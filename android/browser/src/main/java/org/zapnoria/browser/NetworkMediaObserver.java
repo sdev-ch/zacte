@@ -8,14 +8,19 @@ final class NetworkMediaObserver {
  static final int LIMIT=32;
  private static final long TTL_MS=30000;
  private final LinkedHashMap<String,Long> candidates=new LinkedHashMap<>();
- private int tsRequests;
+ private int tsRequests,sessionHints;
  private boolean enabled;
- synchronized void reset(boolean active){candidates.clear();tsRequests=0;enabled=active;}
+ synchronized void reset(boolean active){candidates.clear();tsRequests=0;sessionHints=0;enabled=active;}
  synchronized void observe(String url,String method,boolean mainFrame,Map<String,String> headers,long now){
-  if(!enabled||mainFrame||!"GET".equals(method)||!MediaPolicy.permanent(url))return;
-  if(headers!=null)for(String name:headers.keySet())if("authorization".equalsIgnoreCase(name)||"cookie".equalsIgnoreCase(name)||"proxy-authorization".equalsIgnoreCase(name))return;
+  if(!enabled||mainFrame||!"GET".equals(method)||!MediaPolicy.web(url))return;
   try{
    URI u=new URI(url);String path=u.getPath().toLowerCase(Locale.ROOT);
+   if(!MediaPolicy.media(url))return;
+   boolean session=u.getRawQuery()!=null;
+   if(headers!=null)for(String name:headers.keySet())if("authorization".equalsIgnoreCase(name)||"cookie".equalsIgnoreCase(name)||"proxy-authorization".equalsIgnoreCase(name))session=true;
+   // Authentication evidence is not evidence of DRM or a failed entitlement.
+   // Count only: never retain or copy the session URL or header values.
+   if(session){sessionHints=Math.min(10000,sessionHints+1);return;}
    // A TS request is ambiguous: it may be a live feed or an HLS segment.
    // Count it, never promote it solely on this signal.
    if(MediaPolicy.transportStream(url)){tsRequests=Math.min(10000,tsRequests+1);return;}
@@ -28,4 +33,5 @@ final class NetworkMediaObserver {
  private void prune(long now){Iterator<Map.Entry<String,Long>> it=candidates.entrySet().iterator();while(it.hasNext()){long time=it.next().getValue();if(now<time||now-time>TTL_MS)it.remove();}}
  synchronized List<String> snapshot(long now){prune(now);return new ArrayList<>(candidates.keySet());}
  synchronized int tsRequests(){return tsRequests;}
+ synchronized int sessionHints(){return sessionHints;}
 }
