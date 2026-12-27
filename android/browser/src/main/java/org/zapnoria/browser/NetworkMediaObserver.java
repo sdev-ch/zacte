@@ -21,17 +21,19 @@ final class NetworkMediaObserver {
    // Authentication evidence is not evidence of DRM or a failed entitlement.
    // Count only: never retain or copy the session URL or header values.
    if(session){sessionHints=Math.min(10000,sessionHints+1);return;}
-   // A TS request is ambiguous: it may be a live feed or an HLS segment.
-   // Count it, never promote it solely on this signal.
-   if(MediaPolicy.transportStream(url)){tsRequests=Math.min(10000,tsRequests+1);return;}
-   if(!path.matches(".*\\.(m3u8|mpd|mp4|webm|flv|mp3|aac|m4a|ogg|opus|flac|wav)$"))return;
+   // Explicit media Accept is a hint, not proof of continuous playback.
+   boolean ts=MediaPolicy.transportStream(url),explicitTs=false;
+   if(ts){tsRequests=Math.min(10000,tsRequests+1);if(headers!=null)for(Map.Entry<String,String> h:headers.entrySet())if("accept".equalsIgnoreCase(h.getKey())&&h.getValue()!=null&&h.getValue().toLowerCase(Locale.ROOT).contains("video/mp2t"))explicitTs=true;}
    if(path.matches(".*(?:/|[-_])(?:init|segment|chunk|fragment|part)[-_0-9.].*"))return;
+   if(ts&&!explicitTs)return;
+   if(!ts&&!path.matches(".*\\.(m3u8|mpd|mp4|webm|flv|mp3|aac|m4a|ogg|opus|flac|wav)$"))return;
    prune(now);candidates.remove(url);candidates.put(url,now);
    while(candidates.size()>LIMIT)candidates.remove(candidates.keySet().iterator().next());
   }catch(Exception ignored){}
  }
  private void prune(long now){Iterator<Map.Entry<String,Long>> it=candidates.entrySet().iterator();while(it.hasNext()){long time=it.next().getValue();if(now<time||now-time>TTL_MS)it.remove();}}
  synchronized List<String> snapshot(long now){prune(now);return new ArrayList<>(candidates.keySet());}
+ synchronized void reject(String url){candidates.remove(url);}
  synchronized int tsRequests(){return tsRequests;}
  synchronized int sessionHints(){return sessionHints;}
 }
