@@ -53,7 +53,7 @@ public final class ConnectDiscovery implements AutoCloseable {
    public void onDiscoveryStopped(String t){}
    public void onStartDiscoveryFailed(String t,int e){main.post(()->{if(ticket==generation)finish();});}
    public void onStopDiscoveryFailed(String t,int e){}
-   public void onServiceFound(NsdServiceInfo i){main.post(()->{if(ticket==generation&&callback!=null&&seen.size()<24&&TYPE.equalsIgnoreCase(i.getServiceType())&&seen.add(i.getServiceName())){queue.add(i);resolveNext(ticket);}});}
+   public void onServiceFound(NsdServiceInfo i){main.post(()->{if(ticket==generation&&callback!=null&&seen.size()<24&&(TYPE.equalsIgnoreCase(i.getServiceType())||"_zapnoria._tcp".equalsIgnoreCase(i.getServiceType()))&&seen.add(i.getServiceName())){queue.add(i);resolveNext(ticket);}});}
    public void onServiceLost(NsdServiceInfo i){main.post(()->{if(ticket==generation)devices.remove(i.getServiceName());});}
   };listener=d;
   try{manager.discoverServices(TYPE,NsdManager.PROTOCOL_DNS_SD,d);main.postDelayed(timeout,5000);}catch(Exception e){finish();}
@@ -68,5 +68,6 @@ public final class ConnectDiscovery implements AutoCloseable {
  }
  private void finish(){Result result=callback;List<Device> snapshot=new ArrayList<>(devices.values());stopDiscovery();if(result!=null)result.done(snapshot);}
  private void stopDiscovery(){generation++;callback=null;main.removeCallbacks(timeout);NsdManager.DiscoveryListener old=listener;listener=null;if(old!=null)try{manager.stopServiceDiscovery(old);}catch(Exception ignored){}try{if(multicast!=null&&multicast.isHeld())multicast.release();}catch(Exception ignored){}queue.clear();resolving=false;}
+ public void cancel(){stopDiscovery();}
  @Override public void close(){closed=true;stopDiscovery();NsdManager.RegistrationListener old=registration;registration=null;if(old!=null)try{manager.unregisterService(old);}catch(Exception ignored){}}
 }
