@@ -4,10 +4,10 @@
   if(!raw)return;
   try{const u=new URL(raw,base);
    if(u.protocol!=='https:'||u.username||u.password||u.hash||u.href.length>4096)return;
-   if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mp3|aac|ogg|opus|flac)$/i.test(u.pathname))return;
+   if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mov|mkv|ogv|mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname))return;
    const old=rows.get(u.href);if(old&&old.score>=score)return;
    if(!old&&rows.size>=60)return;
-   rows.set(u.href,{url:u.href,kind:/\.(mp3|aac|ogg|opus|flac)$/i.test(u.pathname)?'radio':kind,name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
+   rows.set(u.href,{url:u.href,kind:/\.(mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname)?'radio':kind,name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
   }catch{}
  };
  const docs=[document];for(let i=0;i<docs.length&&docs.length<12;i++){for(const f of docs[i].querySelectorAll('iframe')){try{const d=f.contentDocument;if(d&&d!==docs[i]&&!docs.includes(d)&&docs.length<12)docs.push(d);}catch{}}}
@@ -36,12 +36,12 @@
  if(!blocked&&typeof performance!=='undefined'&&performance.getEntriesByType){for(const r of performance.getEntriesByType('resource').slice(-150)){try{const u=new URL(r.name);if(/\.(m3u8|mpd)$/i.test(u.pathname))add(u.href,'video',document.title,'observed',25);}catch{}}}
  // A browser-only player is visible to the user but is not a direct Cast source.
  // Only the current page is returned; never export embedded frame URLs or credentials.
- if(!rows.size&&document.URL){
+ if(document.URL&&rows.size<60){
   const known=/^(?:.+\.)?(?:youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|dai\.ly|twitch\.tv|uqload\.(?:com|vc|co|io|to)|uptostream\.com|vidoza\.(?:net|co)|streamtape\.com|streamwish\.(?:com|to)|filemoon\.(?:sx|to)|mixdrop\.(?:co|to)|doodstream\.com|dood\.to|vidmoly\.to)$/i;
   try{
    const page=new URL(document.URL);
    const embedded=elements('iframe[src]').some(f=>{try{return known.test(new URL(f.src,document.baseURI).hostname)||f.hasAttribute('allowfullscreen');}catch{return false;}});
-   if(blocked||elements('video,audio').length||embedded||known.test(page.hostname)){
+   if(!rows.has(page.href)&&(blocked||(!rows.size&&(elements('video,audio').length||known.test(page.hostname)))||embedded&&!Array.from(rows.values()).some(r=>r.selected))){
     if(page.protocol==='https:'&&!page.username&&!page.password&&page.href.length<=8192)
      rows.set(page.href,{url:page.href,kind:'video',name:String(document.title||page.hostname).slice(0,100),origin:'browser-page',score:1,selected:false});
    }
