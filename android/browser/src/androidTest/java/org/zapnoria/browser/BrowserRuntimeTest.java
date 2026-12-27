@@ -136,4 +136,15 @@ import static org.junit.Assert.*;
    scenario.onActivity(a->{android.view.ViewGroup content=a.findViewById(android.R.id.content);View top=content.findViewWithTag("browser_top"),bottom=content.findViewWithTag("browser_bottom"),viewport=content.findViewWithTag("browser_viewport");assertTrue(top.getHeight()>0&&bottom.getHeight()>0);assertTrue("Content must dominate chrome",viewport.getHeight()>top.getHeight()+bottom.getHeight());});
   }
  }
+
+ @Test public void browserOnlyMediaDoesNotExposeQuickCast() throws Exception {
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");w.loadDataWithBaseURL("https://fixture.example.test/watch","<!doctype html><title>Browser-only video</title><video id='v'></video><script>Object.defineProperty(document.getElementById('v'),'currentSrc',{value:'blob:https://fixture.example.test/video'});</script>","text/html","UTF-8","https://fixture.example.test/watch");});
+   AtomicBoolean found=new AtomicBoolean(false);long deadline=SystemClock.elapsedRealtime()+20000;
+   while(SystemClock.elapsedRealtime()<deadline&&!found.get()){
+    scenario.onActivity(a->{try{java.lang.reflect.Field f=BrowserActivity.class.getDeclaredField("candidates");f.setAccessible(true);java.util.List<?> rows=(java.util.List<?>)f.get(a);View quick=a.findViewById(android.R.id.content).findViewWithTag("quick_cast");found.set(rows.size()==1&&"browser-page".equals(((org.json.JSONObject)rows.get(0)).optString("origin"))&&quick.getVisibility()==View.GONE);}catch(Exception e){throw new AssertionError(e);}});SystemClock.sleep(250);
+   }
+   assertTrue("Browser-only video must be detected without enabling direct Cast",found.get());
+  }
+ }
 }

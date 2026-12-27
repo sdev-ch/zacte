@@ -20,3 +20,32 @@ test('same-origin embedded video and public media metadata',()=>{const child={qu
 test('observed public manifest is not a selected player, protected player suppresses observation',()=>{const performance={getEntriesByType:()=>[{name:'https://media.example/live.m3u8'}]};let media=[];const document={baseURI:'https://media.example/',title:'Fixture',querySelectorAll:s=>s==='video,audio'?media:[]};let rows=vm.runInNewContext(script,{document,URL,performance});assert.equal(rows[0].origin,'observed');assert.equal(rows[0].selected,false);media=[node('VIDEO','blob:https://media.example/1',{mediaKeys:{}})];assert.equal(vm.runInNewContext(script,{document,URL,performance}).length,0);});
 
 test('open shadow root and relative embedded source are discoverable',()=>{const media=node('VIDEO','',{ownerDocument:{baseURI:'https://media.example/nested/'},getAttribute:k=>k==='src'?'movie.mp4':null});const root={querySelectorAll:s=>s==='video,audio'?[media]:[]};const document={baseURI:'https://media.example/',title:'Fixture',querySelectorAll:s=>s==='*'?[{shadowRoot:root}]:[]};assert.equal(vm.runInNewContext(script,{document,URL})[0].url,'https://media.example/nested/movie.mp4');});
+
+
+test('cross-origin embedded player is identified as a browser page, not a transferable iframe',()=>{
+ const document={URL:'https://publisher.example/watch/film',baseURI:'https://publisher.example/',title:'Film',querySelectorAll:s=>s==='iframe[src]'?[{src:'https://www.youtube.com/embed/abcdefghijk',hasAttribute:()=>true}]:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');assert.equal(rows[0].url,document.URL);assert.equal(rows[0].selected,false);
+});
+test('protected media may be bookmarked by page but is not a Cast candidate',()=>{
+ const document={URL:'https://publisher.example/watch/film',baseURI:'https://publisher.example/',title:'Film',querySelectorAll:s=>s==='video,audio'?[node('VIDEO','blob:https://publisher.example/123',{mediaKeys:{}})]:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');assert.equal(rows[0].url,document.URL);
+});
+test('known provider page is a browser-only candidate, not an invented stream',()=>{
+ const document={URL:'https://www.youtube.com/watch?v=abcdefghijk',baseURI:'https://www.youtube.com/',title:'Video',querySelectorAll:()=>[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');
+});
+
+test('explicit MPEG-TS stream candidates do not collect HLS transport segments',()=>{
+ const document={baseURI:'https://media.example/',title:'Live TV',querySelectorAll:s=>s==='a[href]'?[{href:'https://media.example/live.ts?channel=1'},{href:'https://media.example/channel.m2ts'}]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://media.example/segment001.ts'},{name:'https://media.example/part.m4s'},{name:'https://media.example/live.m3u8'}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});
+ assert.equal(rows.length,3);assert.equal(rows.filter(x=>x.format==='mpeg-ts').length,2);assert.equal(rows.some(x=>x.url.endsWith('segment001.ts')),false);assert.equal(rows.some(x=>x.format==='hls'),true);
+});
+test('FLV, MPEG-PS, and declared MIME-only sources are recognized',()=>{
+ const links=[{href:'https://media.example/live.flv'},{href:'https://media.example/movie.mpeg'},{href:'https://media.example/channel',type:'video/mp2t'},{href:'https://media.example/manifest',type:'application/dash+xml'},{href:'https://media.example/audio',type:'audio/mpeg'},{href:'https://media.example/page',type:'text/html'}];
+ const document={baseURI:'https://media.example/',title:'Media',querySelectorAll:s=>s==='a[href]'?links:[]};
+ const rows=vm.runInNewContext(script,{document,URL});assert.deepEqual(Array.from(rows,x=>x.format),['flv','video','mpeg-ts','dash','audio']);
+});

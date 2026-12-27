@@ -1,13 +1,24 @@
 (() => {
  const rows=new Map();
- const add=(raw,kind,label,origin,score,selected=false,base=document.baseURI)=>{
+ const format=(u,mime='')=>{
+  const p=u.pathname.toLowerCase(),m=String(mime||'').toLowerCase().split(';')[0].trim();
+  if(/\.m3u8$/.test(p)||['application/vnd.apple.mpegurl','application/x-mpegurl','audio/mpegurl'].includes(m))return 'hls';
+  if(/\.mpd$/.test(p)||m==='application/dash+xml')return 'dash';
+  if(/\.(ts|m2ts|mts)$/.test(p)||m==='video/mp2t')return 'mpeg-ts';
+  if(/\.flv$/.test(p)||m==='video/x-flv')return 'flv';
+  if(/\.(mp3|aac|adts|m4a|wav|oga|ogg|opus|flac|amr)$/.test(p)||/^audio\/(mpeg|mp4|aac|aacp|ogg|opus|flac|wav|x-wav|amr|webm)$/.test(m))return 'audio';
+  if(/\.(mp4|webm|m4v|mov|mkv|ogv|3gp|3g2|mpg|mpeg|vob)$/.test(p)||/^video\/(mp4|webm|quicktime|x-matroska|ogg|3gpp|3gpp2|mpeg)$/.test(m))return 'video';
+  return '';
+ };
+ const add=(raw,kind,label,origin,score,selected=false,base=document.baseURI,mime='')=>{
   if(!raw)return;
   try{const u=new URL(raw,base);
    if(u.protocol!=='https:'||u.username||u.password||u.hash||u.href.length>4096)return;
-   if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mp3|aac|ogg|opus|flac)$/i.test(u.pathname))return;
+   const fmt=format(u,mime);
+   if(origin==='link'&&!fmt)return;
    const old=rows.get(u.href);if(old&&old.score>=score)return;
    if(!old&&rows.size>=60)return;
-   rows.set(u.href,{url:u.href,kind:/\.(mp3|aac|ogg|opus|flac)$/i.test(u.pathname)?'radio':kind,name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
+   rows.set(u.href,{url:u.href,kind:fmt==='audio'?'radio':fmt==='mpeg-ts'?'transport-stream':kind,format:fmt||'unknown',name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
   }catch{}
  };
  const docs=[document];for(let i=0;i<docs.length&&docs.length<12;i++){for(const f of docs[i].querySelectorAll('iframe')){try{const d=f.contentDocument;if(d&&d!==docs[i]&&!docs.includes(d)&&docs.length<12)docs.push(d);}catch{}}}
@@ -24,15 +35,28 @@
    add(v.currentSrc,k,label,'player',score,true,v.ownerDocument?.baseURI||document.baseURI);
    continue;
   }
-  add(v.getAttribute('src'),k,label,'declared',50,false,v.ownerDocument?.baseURI||document.baseURI);
-  for(const s of v.querySelectorAll('source[src]'))add(s.src,k,label,'declared',45);
+  add(v.getAttribute('src'),k,label,'declared',50,false,v.ownerDocument?.baseURI||document.baseURI,v.getAttribute('type'));
+  for(const s of v.querySelectorAll('source[src]'))add(s.src,k,label,'declared',45,false,v.ownerDocument?.baseURI||document.baseURI,s.type);
  }
- for(const a of elements('a[href]'))add(a.href,'video',a.textContent,'link',10);
+ for(const a of elements('a[href]'))add(a.href,'video',a.textContent,'link',10,false,document.baseURI,a.type);
  // Publicly advertised media metadata is not necessarily the active video.
  for(const m of elements('meta[property="og:video:url"],meta[property="og:video:secure_url"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"]')){if(m.content)add(m.content,m.getAttribute('property').includes('audio')?'radio':'video',document.title,'link',20);}
  // Direct manifests already exposed in the document's resource timing list; no requests,
  // header capture, credential transfer, reconstruction of blob media or protected players.
  const blocked=elements('video,audio').some(v=>v.mediaKeys||v.srcObject||String(v.currentSrc||'').startsWith('blob:'));
  if(!blocked&&typeof performance!=='undefined'&&performance.getEntriesByType){for(const r of performance.getEntriesByType('resource').slice(-150)){try{const u=new URL(r.name);if(/\.(m3u8|mpd)$/i.test(u.pathname))add(u.href,'video',document.title,'observed',25);}catch{}}}
+ // A browser-only player is visible to the user but is not a direct Cast source.
+ // Only the current page is returned; never export embedded frame URLs or credentials.
+ if(document.URL&&rows.size<60){
+  const known=/^(?:.+\.)?(?:youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|dai\.ly|twitch\.tv|uqload\.(?:com|vc|co|io|to)|uptostream\.com|vidoza\.(?:net|co)|streamtape\.com|streamwish\.(?:com|to)|filemoon\.(?:sx|to)|mixdrop\.(?:co|to)|doodstream\.com|dood\.to|vidmoly\.to)$/i;
+  try{
+   const page=new URL(document.URL);
+   const embedded=elements('iframe[src]').some(f=>{try{return known.test(new URL(f.src,document.baseURI).hostname)||f.hasAttribute('allowfullscreen');}catch{return false;}});
+   if(!rows.has(page.href)&&(blocked||(!rows.size&&(elements('video,audio').length||known.test(page.hostname)))||embedded&&!Array.from(rows.values()).some(r=>r.selected))){
+    if(page.protocol==='https:'&&!page.username&&!page.password&&page.href.length<=8192)
+     rows.set(page.href,{url:page.href,kind:'video',name:String(document.title||page.hostname).slice(0,100),origin:'browser-page',score:1,selected:false});
+   }
+  }catch{}
+ }
  return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>r);
 })()
