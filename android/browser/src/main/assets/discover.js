@@ -34,5 +34,18 @@
  // header capture, credential transfer, reconstruction of blob media or protected players.
  const blocked=elements('video,audio').some(v=>v.mediaKeys||v.srcObject||String(v.currentSrc||'').startsWith('blob:'));
  if(!blocked&&typeof performance!=='undefined'&&performance.getEntriesByType){for(const r of performance.getEntriesByType('resource').slice(-150)){try{const u=new URL(r.name);if(/\.(m3u8|mpd)$/i.test(u.pathname))add(u.href,'video',document.title,'observed',25);}catch{}}}
+ // A browser-only player is visible to the user but is not a direct Cast source.
+ // Only the current page is returned; never export embedded frame URLs or credentials.
+ if(!rows.size&&document.URL){
+  const known=/^(?:.+\.)?(?:youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|dai\.ly|twitch\.tv|uqload\.(?:com|vc|co|io|to)|uptostream\.com|vidoza\.(?:net|co)|streamtape\.com|streamwish\.(?:com|to)|filemoon\.(?:sx|to)|mixdrop\.(?:co|to)|doodstream\.com|dood\.to|vidmoly\.to)$/i;
+  try{
+   const page=new URL(document.URL);
+   const embedded=elements('iframe[src]').some(f=>{try{return known.test(new URL(f.src,document.baseURI).hostname)||f.hasAttribute('allowfullscreen');}catch{return false;}});
+   if(blocked||elements('video,audio').length||embedded||known.test(page.hostname)){
+    if(page.protocol==='https:'&&!page.username&&!page.password&&page.href.length<=8192)
+     rows.set(page.href,{url:page.href,kind:'video',name:String(document.title||page.hostname).slice(0,100),origin:'browser-page',score:1,selected:false});
+   }
+  }catch{}
+ }
  return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>r);
 })()
