@@ -66,3 +66,9 @@ test('completed response MIME reveals extensionless progressive media, rejects H
  assert.deepEqual(Array.from(rows,r=>r.url),['https://cdn.example/playlist.m3u8','https://cdn.example/video','https://cdn.example/radio']);
  assert.equal(rows.every(r=>r.origin==='observed'&&!r.selected),true);
 });
+
+test('ordinary MSE is not itself DRM: independent public manifest may be offered',()=>{
+ const document={URL:'https://publisher.example/watch',baseURI:'https://publisher.example/',title:'MSE fixture',querySelectorAll:s=>s==='video,audio'?[node('VIDEO','blob:https://publisher.example/123')]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://cdn.example/live.m3u8',contentType:'application/vnd.apple.mpegurl',responseStatus:200}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});assert.equal(rows[0].url,'https://cdn.example/live.m3u8');assert.equal(rows[0].selected,false);assert.equal(rows.some(r=>r.url.startsWith('blob:')),false);
+});
