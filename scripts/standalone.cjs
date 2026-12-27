@@ -5,6 +5,7 @@ const scripts = ['locales/fr.js', 'locales/global.js', 'locales/de.js', 'locales
 if (fs.existsSync(path.join(web, 'vendor/hls.min.js')))
     scripts.unshift('vendor/hls.min.js');
 if (fs.existsSync(path.join(web, 'vendor/mpegts.js'))) scripts.unshift('vendor/mpegts.js');
+if (fs.existsSync(path.join(web, 'vendor/dash.min.js'))) scripts.unshift('vendor/dash.min.js');
 const contents = scripts.map(f => fs.readFileSync(path.join(web, f), 'utf8').replace(/<\/script/gi, '<\\/script'));
 const hashes = contents.map(s => "'sha256-" + crypto.createHash('sha256').update(s).digest('base64') + "'").join(' ');
 html = html.replace("script-src 'self'", 'script-src ' + hashes).replace(/<script defer src="[^"]+"><\/script>/g, '').replace('<link rel="stylesheet" href="style.css">', `<style>${fs.readFileSync(path.join(web, 'style.css'), 'utf8')}</style>`);
