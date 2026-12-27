@@ -106,4 +106,6 @@
 <string name="screen_cast">Screen sharing</string>
 <string name="screen_cast_unavailable">Screen sharing settings are unavailable on this device. Check your phone's wireless display or casting options.</string>
 <string name="return_player">Return to player</string>
+<string name="network_candidate">Observed network request (unverified)</string>
+<string name="network_diagnostics">Network candidates: %1$d · TS requests (not necessarily streams): %2$d</string>
 </resources>
