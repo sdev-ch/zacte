@@ -4,10 +4,10 @@
   if(!raw)return;
   try{const u=new URL(raw,base);
    if(u.protocol!=='https:'||u.username||u.password||u.hash||u.href.length>4096)return;
-   if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mov|mkv|ogv|mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname))return;
+   if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mov|mkv|ogv|ts|m2ts|mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname))return;
    const old=rows.get(u.href);if(old&&old.score>=score)return;
    if(!old&&rows.size>=60)return;
-   rows.set(u.href,{url:u.href,kind:/\.(mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname)?'radio':kind,name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
+   rows.set(u.href,{url:u.href,kind:/\.(mp3|aac|m4a|wav|oga|ogg|opus|flac)$/i.test(u.pathname)?'radio':/\.(ts|m2ts)$/i.test(u.pathname)?'transport-stream':kind,name:String(label||document.title||u.hostname).slice(0,100),origin,score,selected});
   }catch{}
  };
  const docs=[document];for(let i=0;i<docs.length&&docs.length<12;i++){for(const f of docs[i].querySelectorAll('iframe')){try{const d=f.contentDocument;if(d&&d!==docs[i]&&!docs.includes(d)&&docs.length<12)docs.push(d);}catch{}}}
