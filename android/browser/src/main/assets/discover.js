@@ -39,6 +39,15 @@
   for(const s of v.querySelectorAll('source[src]'))add(s.src,k,label,'declared',45,false,v.ownerDocument?.baseURI||document.baseURI,s.type);
  }
  for(const a of elements('a[href]'))add(a.href,'video',a.textContent,'link',10,false,document.baseURI,a.type);
+ // An iframe may itself point to an explicitly published direct media file.
+ // Only its declared URL is considered; never inspect cross-origin documents,
+ // extract credentials, or promote an embedded HTML player to a Cast URL.
+ for(const frame of elements('iframe[src]')){
+  try{
+   const u=new URL(frame.src,document.baseURI);
+   if(u.protocol==='https:'&&!u.search&&!u.hash&&format(u))add(u.href,'video',document.title,'embedded-link',35);
+  }catch{}
+ }
  // Publicly advertised media metadata is not necessarily the active video.
  for(const m of elements('meta[property="og:video:url"],meta[property="og:video:secure_url"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"]')){if(m.content)add(m.content,m.getAttribute('property').includes('audio')?'radio':'video',document.title,'link',20);}
  // Direct manifests already exposed in the document's resource timing list; no requests,
