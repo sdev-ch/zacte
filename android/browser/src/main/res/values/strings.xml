@@ -104,7 +104,7 @@
 <string name="no_direct_title">No direct stream detected</string>
 <string name="no_direct_explain">Start the video and rescan. If it needs authentication, choose a channel from the paired receiver subscription, or use supported Android screen sharing. Saving a page does not transfer its session.</string>
 <string name="screen_cast">Screen sharing</string>
-<string name="screen_cast_unavailable">Screen sharing settings are unavailable on this device. Check your phone's wireless display or casting options.</string>
+<string name="screen_cast_unavailable">Screen sharing settings are unavailable on this device. Check your phone wireless display or casting options.</string>
 <string name="return_player">Return to player</string>
 <string name="network_candidate">Observed network request (unverified)</string>
 <string name="network_diagnostics">Network candidates: %1$d · TS requests (not necessarily streams): %2$d</string>
