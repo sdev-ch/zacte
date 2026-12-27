@@ -67,5 +67,5 @@
    }
   }catch{}
  }
- return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>r);
+ return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>blocked?{...r,restricted:true}:r);
 })()
