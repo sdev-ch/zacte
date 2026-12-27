@@ -20,3 +20,20 @@ test('same-origin embedded video and public media metadata',()=>{const child={qu
 test('observed public manifest is not a selected player, protected player suppresses observation',()=>{const performance={getEntriesByType:()=>[{name:'https://media.example/live.m3u8'}]};let media=[];const document={baseURI:'https://media.example/',title:'Fixture',querySelectorAll:s=>s==='video,audio'?media:[]};let rows=vm.runInNewContext(script,{document,URL,performance});assert.equal(rows[0].origin,'observed');assert.equal(rows[0].selected,false);media=[node('VIDEO','blob:https://media.example/1',{mediaKeys:{}})];assert.equal(vm.runInNewContext(script,{document,URL,performance}).length,0);});
 
 test('open shadow root and relative embedded source are discoverable',()=>{const media=node('VIDEO','',{ownerDocument:{baseURI:'https://media.example/nested/'},getAttribute:k=>k==='src'?'movie.mp4':null});const root={querySelectorAll:s=>s==='video,audio'?[media]:[]};const document={baseURI:'https://media.example/',title:'Fixture',querySelectorAll:s=>s==='*'?[{shadowRoot:root}]:[]};assert.equal(vm.runInNewContext(script,{document,URL})[0].url,'https://media.example/nested/movie.mp4');});
+
+
+test('cross-origin embedded player is identified as a browser page, not a transferable iframe',()=>{
+ const document={URL:'https://publisher.example/watch/film',baseURI:'https://publisher.example/',title:'Film',querySelectorAll:s=>s==='iframe[src]'?[{src:'https://www.youtube.com/embed/abcdefghijk',hasAttribute:()=>true}]:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');assert.equal(rows[0].url,document.URL);assert.equal(rows[0].selected,false);
+});
+test('protected media may be bookmarked by page but is not a Cast candidate',()=>{
+ const document={URL:'https://publisher.example/watch/film',baseURI:'https://publisher.example/',title:'Film',querySelectorAll:s=>s==='video,audio'?[node('VIDEO','blob:https://publisher.example/123',{mediaKeys:{}})]:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');assert.equal(rows[0].url,document.URL);
+});
+test('known provider page is a browser-only candidate, not an invented stream',()=>{
+ const document={URL:'https://www.youtube.com/watch?v=abcdefghijk',baseURI:'https://www.youtube.com/',title:'Video',querySelectorAll:()=>[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');
+});
