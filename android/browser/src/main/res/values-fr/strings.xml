@@ -106,4 +106,6 @@
 <string name="screen_cast">Partager l’écran</string>
 <string name="screen_cast_unavailable">Les réglages de partage d’écran ne sont pas disponibles sur cet appareil. Vérifiez les options de diffusion ou d’affichage sans fil du téléphone.</string>
 <string name="return_player">Revenir au lecteur</string>
+<string name="network_candidate">Requête média observée (non vérifiée)</string>
+<string name="network_diagnostics">Candidats réseau : %1$d · Requêtes TS (flux non confirmé) : %2$d</string>
 </resources>
