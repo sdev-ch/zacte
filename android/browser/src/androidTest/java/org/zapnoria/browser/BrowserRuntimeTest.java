@@ -101,4 +101,22 @@ import static org.junit.Assert.*;
    assertTrue("Site pause must restore the fixture resource",bypass.get());
   }
  }
+
+ @Test public void actualWebViewUsesBrowserOnlyProxy() throws Exception {
+  assertTrue("Emulator WebView must support proxy override",ShieldNetwork.supported());
+  java.util.concurrent.CountDownLatch seen=new java.util.concurrent.CountDownLatch(1),applied=new java.util.concurrent.CountDownLatch(1),cleared=new java.util.concurrent.CountDownLatch(1);
+  try(ShieldTunnel tunnel=new ShieldTunnel(host->{if("shield-fixture.example.invalid".equals(host))seen.countDown();return java.util.Collections.singletonList(java.net.InetAddress.getByName("0.0.0.0"));});
+      ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   try{
+    scenario.onActivity(a->androidx.webkit.ProxyController.getInstance().setProxyOverride(new androidx.webkit.ProxyConfig.Builder().addProxyRule("http://127.0.0.1:"+tunnel.port()).removeImplicitRules().build(),a::runOnUiThread,applied::countDown));
+    assertTrue("Proxy override applied",applied.await(10,java.util.concurrent.TimeUnit.SECONDS));
+    scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");web.loadUrl("https://shield-fixture.example.invalid/watch");});
+    assertTrue("Actual WebView HTTPS request must reach the local resolver",seen.await(15,java.util.concurrent.TimeUnit.SECONDS));
+    assertTrue(tunnel.queries()>0);
+   }finally{
+    scenario.onActivity(a->androidx.webkit.ProxyController.getInstance().clearProxyOverride(a::runOnUiThread,cleared::countDown));
+    assertTrue("Proxy override cleared",cleared.await(10,java.util.concurrent.TimeUnit.SECONDS));
+   }
+  }
+ }
 }

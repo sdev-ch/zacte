@@ -1,21 +1,21 @@
-# Zapnoria Shield
+# Zapnoria Shield — Browser-only DNS (Preview 6 candidate)
 
-[Quick start](START.md) · [Quality](QUALITY.md) · [Release downloads](https://github.com/sdev-ch/zapnoria/releases)
+[Quick start](START.md) · [Quality](QUALITY.md) · [Downloads](https://github.com/sdev-ch/zapnoria/releases)
 
-## Use Shield
+## Activate
 
-Open Browser and tap the shield beside the address field (or Options → Shield). Enable local protection; choose advertising and tracking categories independently. Apply and reload. If playback or a website breaks, pause for the current host or turn the filter off and reload. The filter is opt-in; preferences persist, but the host pause and blocked-request counter are session-only. Clearing browsing data also clears that counter and pause.
+Open Browser → Shield → **Encrypted DNS · Browser only** → Apply and reload. This independent opt-in is remembered and reapplied when Browser opens. No Android settings, VPN, root or additional app required. The local advertising/tracking filter remains separately configurable. Queries go to AdGuard's public filtering service; its resolver hostname alone is bootstrapped using the system DNS. The proxy activation indicator describes configuration, not verified upstream health.
 
-The initial curated list contains known third-party advertising and tracking host suffixes. The filter only intercepts GET subresources, never main-frame navigation, POST requests or unlisted media hosts. It does not modify page HTML, cookies, TLS or stream data. Existing popup restrictions and WebView Safe Browsing are retained. The local filter has no network calls, account, analytics or browsing log.
+## Architecture
 
-## Optional private DNS
+Browser WebView → AndroidX WebKit ProxyController → ephemeral loopback HTTP CONNECT tunnel → encrypted DNS lookup (OkHttp DoH, https://dns.adguard-dns.com/dns-query) → resolved public IP → end-to-end TLS handled by WebView. No HTTPS interception, certificate replacement, HTTP response rewriting or DNS requests for Cast. Other apps keep their own network configuration. The proxy listens only on 127.0.0.1, not on the LAN, with a bounded connection pool; loopback is not an Android app authentication boundary. No DNS cache/history on disk is added by Shield.
 
-Android 9+: tap Android Private DNS in Shield. Copy dns.adguard-dns.com and use the Android settings search for Private DNS. Select provider hostname, enter the name and save. This changes system-wide resolution and sends DNS queries to that provider. Zapnoria neither changes nor verifies the setting itself. To undo, select Automatic in Android settings. See https://adguard-dns.io/en/public-dns.html and https://support.google.com/android/answer/9654714.
+## Constraints
 
-## Limitations
+Requires WebView PROXY_OVERRIDE. HTTPS CONNECT port 443 and public domain names only; private IPs, IP literals, other ports and unencrypted HTTP are refused in this mode. No automatic origin DNS fallback if the resolver fails. Other WebView network mechanisms (e.g. WebRTC) are not asserted to be covered, so this is not an anonymity tool, full VPN or complete DNS-leak protection. Ads delivered by the same domain or embedded in a stream can remain. Local per-site pause does not disable provider filtering; switch encrypted DNS off to return to normal WebView networking. Provider service availability, compatibility, privacy terms and hardware performance must be tested. This new proxy is not independently security audited.
 
-No per-app DNS override, VPN, proxy, remote list updates, cosmetic filtering or universal ad blocking in this candidate. WebView interception does not cover every resource, redirects or service-worker request. Same-domain ads, embedded ads and protected or session-specific streams may remain. Some sites may fail; use the site pause for the local filter. A system DNS block requires changing system DNS, not the local pause. Use only authorized media; Shield does not circumvent access restrictions.
+## Verification
 
-## Validation
+Unit tests exercise rejected addresses, strict destinations and opaque bidirectional transport using deterministic fixtures. Android instrumentation verifies real WebView HTTPS routing to a local resolver and clearing the override. Prior Shield script tests, real video decoding and Cast tests remain mandatory. These fixtures do not verify AdGuard live availability, universal ad blocking or physical-device streaming.
 
-Unit tests verify opt-in, categories, exact host suffix matching, page pause, counter and preservation of navigation and nonlisted media. Android instrumentation uses the actual ShieldWebClient in WebView, deterministic intercepted scripts and verifies that an allowed player script executes, a listed advertising script does not, and site pause restores the fixture script. Previous moving H.264/AAC and Cast tests remain mandatory. Physical compatibility is not established by fixtures.
+Sources: https://developer.android.com/reference/androidx/webkit/ProxyController ; https://adguard-dns.io/en/public-dns.html ; https://github.com/square/okhttp .

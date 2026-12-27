@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 Preview 6 — Browser-only network layer
+- Optional AdGuard DNS-over-HTTPS using an in-process loopback CONNECT proxy and AndroidX WebKit ProxyController; no system DNS changes or VPN. TLS remains end-to-end. Local Shield remains independent.
+- Persistent Browser DNS opt-in, explicit unsupported/failure state, no automatic fallback for proxy DNS requests. HTTPS port 443 public domain destinations only while enabled.
+- Bounded concurrent tunnels, private address rejection, transport unit tests and real WebView proxy-routing instrumentation. Public DNS provider availability and physical playback must still be checked.
+
 ## 0.1.4 Preview 5 — Shield candidate
 - Optional Browser-local conservative advertising/tracking host filtering, separate categories, session-only site pause, session counter and persistent opt-in preferences. No remote filter lookups or browsing history in Shield.
 - Android Private DNS guidance and hostname copy action; no programmatic DNS override, VPN or proxy. System DNS remains controlled by the user.

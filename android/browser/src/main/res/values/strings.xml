@@ -55,4 +55,12 @@
 <string name="shield_dns_info">Optional system-wide DNS filtering. In Android settings search for Private DNS, select provider hostname and enter dns.adguard-dns.com. This affects other apps too; DNS requests go to the chosen provider. Zapnoria does not change or verify your DNS settings. Switch back to Automatic if a connection fails.</string>
 <string name="shield_copy_dns">Copy hostname</string>
 <string name="shield_open_settings">Open Android settings</string>
+<string name="shield_dns_browser">Encrypted DNS · Browser only</string>
+<string name="shield_dns_browser_info">AdGuard DNS filters domain names requested by Browser. DNS queries are sent to AdGuard; TLS stays end-to-end. Other apps and Cast are not changed. The site pause only affects the local filter; turn this DNS switch off to disable DNS filtering.</string>
+<string name="shield_dns_wait">Applying Browser network settings…</string>
+<string name="shield_dns_active">Browser DNS proxy enabled</string>
+<string name="shield_dns_failed">Browser DNS unavailable. Retry in Shield or turn encrypted DNS off. No automatic fallback.</string>
+<string name="shield_dns_inactive">Encrypted DNS disabled</string>
+<string name="shield_dns_unsupported">This Android WebView does not support the proxy override.</string>
+<string name="shield_dns_stats">DNS tunnel attempts: %1$d · refused or failed: %2$d</string>
 </resources>
