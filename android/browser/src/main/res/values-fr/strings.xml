@@ -97,4 +97,7 @@
 <string name="kind_radio">Audio</string>
 <string name="watch_refresh">Actualiser la source</string>
 <string name="watch_refresh_hint">Page rouverte. Choisissez une source détectée puis enregistrez-la pour actualiser ce média.</string>
+<string name="kind_live">TV en direct</string>
+<string name="transport_stream">Flux MPEG-TS</string>
+<string name="transport_stream_info">Flux de transport direct candidat. Lecture selon la compatibilité du récepteur.</string>
 </resources>
