@@ -37,3 +37,15 @@ test('known provider page is a browser-only candidate, not an invented stream',(
  const rows=vm.runInNewContext(script,{document,URL});
  assert.equal(rows.length,1);assert.equal(rows[0].origin,'browser-page');
 });
+
+test('explicit MPEG-TS stream candidates do not collect HLS transport segments',()=>{
+ const document={baseURI:'https://media.example/',title:'Live TV',querySelectorAll:s=>s==='a[href]'?[{href:'https://media.example/live.ts?channel=1'},{href:'https://media.example/channel.m2ts'}]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://media.example/segment001.ts'},{name:'https://media.example/part.m4s'},{name:'https://media.example/live.m3u8'}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});
+ assert.equal(rows.length,3);assert.equal(rows.filter(x=>x.format==='mpeg-ts').length,2);assert.equal(rows.some(x=>x.url.endsWith('segment001.ts')),false);assert.equal(rows.some(x=>x.format==='hls'),true);
+});
+test('FLV, MPEG-PS, and declared MIME-only sources are recognized',()=>{
+ const links=[{href:'https://media.example/live.flv'},{href:'https://media.example/movie.mpeg'},{href:'https://media.example/channel',type:'video/mp2t'},{href:'https://media.example/manifest',type:'application/dash+xml'},{href:'https://media.example/audio',type:'audio/mpeg'},{href:'https://media.example/page',type:'text/html'}];
+ const document={baseURI:'https://media.example/',title:'Media',querySelectorAll:s=>s==='a[href]'?links:[]};
+ const rows=vm.runInNewContext(script,{document,URL});assert.deepEqual(Array.from(rows,x=>x.format),['flv','video','mpeg-ts','dash','audio']);
+});
