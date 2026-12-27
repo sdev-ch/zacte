@@ -1,5 +1,8 @@
 # Changelog
 
+### 0.1.4 Preview 3 — QR regression repair
+- Share the TV QR encoder with regression tests, using compact alphanumeric payloads, four-module quiet zone and M error correction. Verify fixed and random secrets by real ZXing image detection and decoding. The authenticated protocol and all mandatory tests remain unchanged. This does not implement short-code LAN discovery; that remains a separate feature.
+
 ## 0.1.4 Preview 2 — physical-test repair candidate
 - Clear previous media and shutter before tuning.
 - Explicit receiver pairing for Chrome and visible QR/text for Browser/Remote; encrypted local pairing persistence.

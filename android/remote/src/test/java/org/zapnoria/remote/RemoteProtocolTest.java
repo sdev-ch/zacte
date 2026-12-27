@@ -12,13 +12,21 @@ public class RemoteProtocolTest {
    for(String bad:invalid){try{PairingCode.parse(bad);fail("invalid code accepted");}catch(IllegalArgumentException expected){}}
  }
  @Test public void realQrEncodeDecode() throws Exception {
-   String expected=PairingCode.encode("192.168.1.42",RemoteProtocol.randomHex());
-   com.google.zxing.common.BitMatrix m=new com.google.zxing.qrcode.QRCodeWriter().encode(expected,com.google.zxing.BarcodeFormat.QR_CODE,384,384);
-   int[] pixels=new int[384*384];for(int y=0;y<384;y++)for(int x=0;x<384;x++)pixels[y*384+x]=m.get(x,y)?0xff000000:0xffffffff;
-   com.google.zxing.BinaryBitmap bitmap=new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(new com.google.zxing.RGBLuminanceSource(384,384,pixels)));
-   assertEquals(expected,new com.google.zxing.qrcode.QRCodeReader().decode(bitmap).getText());
+   String[] keys={"0123456789abcdef0123456789abcdef","ffffffffffffffffffffffffffffffff","00000000000000000000000000000000",RemoteProtocol.randomHex()};
+   for(String key:keys){
+    String expected=PairingCode.encode("192.168.1.42",key);
+    com.google.zxing.common.BitMatrix m=PairingQr.matrix(expected);
+    int width=m.getWidth(),height=m.getHeight();int[] pixels=new int[width*height];
+    for(int y=0;y<height;y++)for(int x=0;x<width;x++)pixels[y*width+x]=m.get(x,y)?0xff000000:0xffffffff;
+    com.google.zxing.BinaryBitmap bitmap=new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(new com.google.zxing.RGBLuminanceSource(width,height,pixels)));
+    java.util.EnumMap<com.google.zxing.DecodeHintType,Object> hints=new java.util.EnumMap<>(com.google.zxing.DecodeHintType.class);
+    hints.put(com.google.zxing.DecodeHintType.TRY_HARDER,Boolean.TRUE);
+    String decoded=new com.google.zxing.qrcode.QRCodeReader().decode(bitmap,hints).getText();
+    assertEquals(PairingQr.payload(expected),decoded);
+    PairingCode pair=PairingCode.parse(decoded);assertEquals(key,pair.secret);assertEquals("192.168.1.42",pair.address.getHostAddress());
+   }
  }
-
+ 
  @Test public void authenticatedCatalogAndCommands() throws Exception {
   String key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex(),cmd="LIST_40",data="{\"name\":\"Radio Suisse\"}";
   String sealed=RemoteProtocol.sealCatalog(key,nonce,cmd,data);

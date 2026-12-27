@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
     }
     private void showPairingDetails(CompanionServer s){if(s==null)return;try{
             String payload=org.zapnoria.remote.PairingCode.encode(s.address,s.code);
-            com.google.zxing.common.BitMatrix bits=new com.google.zxing.qrcode.QRCodeWriter().encode(payload,com.google.zxing.BarcodeFormat.QR_CODE,512,512,java.util.Collections.singletonMap(com.google.zxing.EncodeHintType.MARGIN,4));
+            com.google.zxing.common.BitMatrix bits=org.zapnoria.remote.PairingQr.matrix(payload);
             int[] pixels=new int[bits.getWidth()*bits.getHeight()];for(int y=0;y<bits.getHeight();y++)for(int x=0;x<bits.getWidth();x++)pixels[y*bits.getWidth()+x]=bits.get(x,y)?Color.BLACK:Color.WHITE;
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(pixels,bits.getWidth(),bits.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
             LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setGravity(Gravity.CENTER);content.setPadding(dp(24),dp(12),dp(24),dp(12));TextView intro=text(localized(R.string.remote_qr_hint),16);intro.setGravity(Gravity.CENTER);content.addView(intro,new LinearLayout.LayoutParams(-1,-2));
