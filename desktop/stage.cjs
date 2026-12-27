@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const web = path.join(root, 'web');
-for (const file of ['vendor/hls.min.js', 'vendor/HLS-LICENSE', 'vendor/mpegts.js', 'vendor/MPEGTS-LICENSE']) {
+for (const file of ['vendor/hls.min.js', 'vendor/HLS-LICENSE', 'vendor/mpegts.js', 'vendor/MPEGTS-LICENSE', 'vendor/dash.min.js', 'vendor/DASH-LICENSE']) {
     if (!fs.existsSync(path.join(web, file))) throw Error('Missing bundled HLS runtime. Run npm install --ignore-scripts and npm run vendor at repository root.');
 }
 fs.rmSync(path.join(__dirname, 'web'), { recursive: true, force: true });
