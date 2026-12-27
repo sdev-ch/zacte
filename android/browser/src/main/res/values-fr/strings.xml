@@ -29,13 +29,13 @@
 <string name="privacy_done">Données de navigation effacées.</string>
 <string name="legal">Utilisez uniquement les médias auxquels vous avez droit. Les flux protégés, sessions privées et publicités intégrées peuvent être incompatibles.</string>
 <string name="about_text">Zapnoria Browser · 0.1.4\nOpen source · Ingénierie assistée par l’IA\nJava · AndroidX · Android System WebView · JavaScript · ZXing · Android Keystore · HMAC · AES-GCM · Zapnoria Cast\nAIO · aio.sdev.ch</string>
-<string name="no_save">Pour un ajout permanent, choisissez un lien direct sans paramètres temporaires.</string>
+<string name="no_save">Aucune référence permanente de média ou de page disponible.</string>
 <string name="confirm">Envoyer cette demande média ?</string>
 <string name="clear_confirm">Effacer les cookies, le cache et l’historique ?</string>
 <string name="home">Accueil</string>
 <string name="media">Médias</string>
 <string name="play_pause">Lecture / pause</string>
-<string name="cast_player">Diffuser la vidéo sur ma TV</string>
+<string name="cast_player">Diffuser sur TV ou PC</string>
 <string name="player_source">Source du lecteur</string>
 <string name="source_changed">La source du lecteur a changé. Choisissez à nouveau.</string>
 <string name="paired_short">Connecté</string>
@@ -76,11 +76,19 @@
 <string name="watch_list">À regarder</string>
 <string name="watch_save">Ajouter à regarder</string>
 <string name="watch_saved">Ajouté à regarder</string>
-<string name="watch_empty">Enregistrez une vidéo directe permanente depuis Médias.</string>
-<string name="watch_full">Liste pleine (100 entrées).</string>
+<string name="watch_empty">Enregistrez une vidéo ou sa page originale depuis Médias.</string>
+<string name="watch_full">Liste pleine (500 entrées).</string>
 <string name="watch_remove">Supprimer</string>
 <string name="diagnose">Diagnostic de lecture</string>
 <string name="diagnose_info">Médias de la page : %1$d\nEn lecture : %2$d\nCadres intégrés : %3$d\nSources internes ou protégées : %4$d\nSources transférables : %5$d\n\nCertains lecteurs intégrés fonctionnent uniquement sur leur page originale ou dans leur application officielle. Aucune source protégée ne sera reconstruite.</string>
 <string name="start_title">Trouvez. Regardez.</string>
 <string name="start_sub">Ouvrez un site, trouvez un média compatible et envoyez-le sur votre écran associé. Retrouvez vos vidéos enregistrées dans les options.</string>
+<string name="browser_only">Lecteur Web</string>
+<string name="browser_only_info">Ce lecteur peut être consulté sur sa page originale. Aucune source directe transférable disponible pour le moment. Enregistrez la page pour plus tard.</string>
+<string name="direct_candidate">Source directe candidate</string>
+<string name="watch_save_page">Enregistrer la page</string>
+<string name="watch_search">Rechercher un média</string>
+<string name="watch_reopen">Ouvrir le média</string>
+<string name="watch_rename">Renommer</string>
+<string name="watch_remove_confirm">Supprimer ce média de votre liste ?</string>
 </resources>
