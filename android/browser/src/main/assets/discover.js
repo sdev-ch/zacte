@@ -52,8 +52,11 @@
  for(const m of elements('meta[property="og:video:url"],meta[property="og:video:secure_url"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"]')){if(m.content)add(m.content,m.getAttribute('property').includes('audio')?'radio':'video',document.title,'link',20);}
  // Observe completed resource metadata where the engine exposes it. No replay,
  // request modification, response body access or transfer of session credentials.
- const blocked=elements('video,audio').some(v=>v.mediaKeys||v.srcObject||String(v.currentSrc||'').startsWith('blob:'));
- if(!blocked){
+ const restricted=elements('video,audio').some(v=>v.mediaKeys||v.srcObject);
+ const blocked=restricted||elements('video,audio').some(v=>String(v.currentSrc||'').startsWith('blob:'));
+ // A blob URL alone can be ordinary Media Source Extensions. Never rebuild it;
+ // independent public manifest candidates remain distinct from the blob itself.
+ if(!restricted){
   const timelines=[typeof performance!=='undefined'?performance:null];
   for(const d of docs.slice(1)){try{if(d.defaultView?.performance)timelines.push(d.defaultView.performance);}catch{}}
   for(const timing of timelines){
@@ -86,5 +89,5 @@
    }
   }catch{}
  }
- return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>blocked?{...r,restricted:true}:r);
+ return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>restricted?{...r,restricted:true}:r);
 })()
