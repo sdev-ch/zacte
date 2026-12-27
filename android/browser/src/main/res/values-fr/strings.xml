@@ -117,4 +117,6 @@
 <string name="receiver_count">%1$d chaînes chargées sur %2$d</string>
 <string name="receiver_unavailable">Bibliothèque du récepteur indisponible. Vérifiez la connexion et votre abonnement.</string>
 <string name="session_diagnostics">Requêtes avec indices de session : %1$d (sans preuve de DRM).</string>
+<string name="cast_temporary">Diffuser ce lien temporaire</string>
+<string name="temporary_source">Source média temporaire</string>
 </resources>
