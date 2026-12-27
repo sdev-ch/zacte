@@ -117,4 +117,6 @@
 <string name="receiver_count">%1$d of %2$d channels loaded</string>
 <string name="receiver_unavailable">Receiver library unavailable. Check the connection and subscription.</string>
 <string name="session_diagnostics">Requests with session hints: %1$d (not proof of DRM).</string>
+<string name="cast_temporary">Cast this temporary link</string>
+<string name="temporary_source">Temporary media source</string>
 </resources>
