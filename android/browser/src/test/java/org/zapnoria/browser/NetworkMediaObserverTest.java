@@ -7,7 +7,7 @@ public class NetworkMediaObserverTest {
   NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);
   for(String u:new String[]{"https://cdn.example/live.m3u8","https://cdn.example/movie.mp4","https://cdn.example/live.ts","https://cdn.example/segment-001.ts","https://cdn.example/init-1.mp4","https://cdn.example/part.m4s","https://cdn.example/movie.mp4?token=secret","https://user:pass@cdn.example/movie.mp4","http://cdn.example/movie.mp4"})o.observe(u,"GET",false,Collections.emptyMap(),100);
   assertEquals(Arrays.asList("https://cdn.example/live.m3u8","https://cdn.example/movie.mp4"),o.snapshot(101));
-  assertEquals(2,o.tsRequests());
+  assertEquals(2,o.tsRequests());assertEquals(1,o.sessionHints());
  }
  @Test public void noSessionHeadersOrMainFrameOrPost(){
   NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);
@@ -16,7 +16,7 @@ public class NetworkMediaObserverTest {
   o.observe(u,"GET",false,Collections.singletonMap("Authorization","private"),100);
   o.observe(u,"GET",true,Collections.emptyMap(),100);
   o.observe(u,"POST",false,Collections.emptyMap(),100);
-  assertTrue(o.snapshot(101).isEmpty());
+  assertTrue(o.snapshot(101).isEmpty());assertEquals(2,o.sessionHints());
  }
  @Test public void boundedDeduplicatedExpiringAndReset(){
   NetworkMediaObserver o=new NetworkMediaObserver();
@@ -27,6 +27,6 @@ public class NetworkMediaObserverTest {
   o.observe("https://cdn.example/99.mp4","GET",false,null,101);assertEquals(32,o.snapshot(101).size());
   assertTrue(o.snapshot(30102).isEmpty());
   o.observe("https://cdn.example/live.m3u8","GET",false,null,30103);
-  o.reset(false);assertTrue(o.snapshot(30103).isEmpty());assertEquals(0,o.tsRequests());
+  o.reset(false);assertTrue(o.snapshot(30103).isEmpty());assertEquals(0,o.tsRequests());assertEquals(0,o.sessionHints());
  }
 }
