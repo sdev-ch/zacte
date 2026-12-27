@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.1.4 Preview 7 — Browser UX and compatibility candidate
+- Automatic direct and browser-only media detection, fullscreen, searchable local catalogue (film, series, video, audio, live TV), durable page references and manual source refresh.
+- MPEG-TS/M2TS/MTS, FLV and additional media extensions plus declared MIME recognition; no observed TS/fMP4 segments promoted as streams.
+- Web/Windows bundle mpegts.js and dash.js. Actual provider playback and physical Cast remain unverified; no DRM bypass.
 - Compact Android browser bars, flat icons, page progress, temporary status messages, six in-memory tabs with a single active WebView and explicit long-press link opening.
 - Allow about:blank embedded frames, block new-window requests and known advertising-domain navigation through local Shield; default local protection for new installations, preserve existing opt-out.
 - Playback diagnostics and user-initiated external-browser fallback. Direct compatible permanent video watch list saved locally in Browser, replay on the paired Player through the existing authenticated Cast command.
