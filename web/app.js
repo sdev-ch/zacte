@@ -27,7 +27,7 @@ let rememberPrivate=!!savedDevice?.rememberPrivate, rememberedM3u=new Set(savedD
 let settingsTab='sources',pinRecord=null,pinUnlocked=false,pinFailures=0,pinRetryAt=0;
 try{pinRecord=JSON.parse(localStorage.getItem('zapnoria-settings-pin')||'null');pinRetryAt=Number(localStorage.getItem('zapnoria-pin-retry')||0);}catch{}
 let audioCtx;
-let page = tvMode?'live':'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, activeBefore = null, toastTimer;
+let page = tvMode?'live':'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, tsPlayer = null, activeBefore = null, toastTimer;
 const makeNavs = () => [['home', t("Home"), 'home'], ['live', t("Live TV"), 'tv'], ['radio', t('Radio'), 'music'], ['media', t('Local media'), 'media'], ['guide', t('Guide TV'), 'guide'], ['movies', t("Movies"), 'film'], ['favorites', t("Favorites"), 'star'], ['search', t("Search"), 'search'], ['settings', t("Settings"), 'settings']];
 let navs = makeNavs();
 const mobilePrimary=['live','radio','media','favorites','settings'];
@@ -204,7 +204,9 @@ for(const b of document.querySelectorAll('[data-wall-count]'))b.onclick=()=>setW
 $('#wallPrimarySelect').onclick=()=>selectWall(0);$('#wallPrimaryPick').onclick=()=>{selectWall(0);openWebChannels();};
 $('#channelDrawerBtn').onclick=()=>openWebChannels();
 $('#lastChannelBtn').onclick=()=>{const prev=wallActive?wallSlots[wallActive-1]?.previous:previousWebChannel;if(prev>=0)changeWebChannel(prev);};
-function stop() { video.classList.add('awaiting-frame');if (hls) {
+function transportKind(c){const u=c?.url||'';return /\.flv(?:$|[?#])/i.test(u)?'flv':/\.(ts|m2ts|mts)(?:$|[?#])/i.test(u)?'mpegts':'';}
+function createTransport(c,v,status){const kind=transportKind(c);if(!kind||!window.mpegts?.isSupported()){status('MPEG-TS / FLV unavailable on this device.');return null;}let engine=null;try{engine=window.mpegts.createPlayer({type:kind,url:c.url,isLive:!(/\.(m2ts|mts)(?:$|[?#])/i.test(c.url)||c.media==='movie')},{enableWorker:false,enableStashBuffer:true});engine.on(window.mpegts.Events.ERROR,()=>status('MPEG-TS / FLV unavailable: network, CORS or codec.'));engine.attachMediaElement(v);engine.load();Promise.resolve(engine.play()).catch(()=>status('Press Play.'));return engine;}catch(e){if(engine)try{engine.destroy();}catch{}status('MPEG-TS / FLV unavailable: network, CORS or codec.');return null;}}
+function stop() { video.classList.add('awaiting-frame');if(tsPlayer){const old=tsPlayer;tsPlayer=null;old.destroy();}if (hls) {
     hls.destroy();
     hls = null;
 } stopSyncWatch();video.pause(); video.removeAttribute('src'); video.load(); releaseSignalAudio(); }
@@ -225,7 +227,7 @@ function tune() { const c = playing[pi]; if (!c)
 } if (location.protocol === 'https:' && c.url.startsWith('http:')) {
     status.textContent = t("HTTP blocked on this HTTPS portal. Use Android.");
     return;
-} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
+} if(transportKind(c)){tsPlayer=createTransport(c,video,msg=>{status.textContent=t(msg);});return;} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
     status.textContent = t("HLS unavailable: install hls.js (npm run vendor) or use Android.");
     return;
 } if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
@@ -275,7 +277,7 @@ function leavePlayerFullscreen(){playerFullscreen=false;syncFullscreen();if(owns
 $('#full').onclick=async()=>{if(playerFullscreen){leavePlayerFullscreen();return;}playerFullscreen=true;syncFullscreen();if(document.fullscreenElement)return;try{if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();if(!playerFullscreen||!dialog.open){await document.exitFullscreen?.();return;}ownsFullscreen=true;}}catch{/* CSS viewport fallback for unsupported or denied browser fullscreen */}};
 document.addEventListener('fullscreenchange',()=>{if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;playerFullscreen=false;syncFullscreen();}});
 
-dialog.addEventListener('close', () => { if(dialog.open)return;leavePlayerFullscreen();resetWall();if(hls||video.hasAttribute('src')||!video.paused)stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
+dialog.addEventListener('close', () => { if(dialog.open)return;leavePlayerFullscreen();resetWall();if(hls||tsPlayer||video.hasAttribute('src')||!video.paused)stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
     Array.from(app.querySelectorAll('[data-action=play]')).find(x => x.dataset.id === activeBefore.dataset.id)?.focus(); });
 function edit(id) { const c = channel(id); if (!c)
     return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }
@@ -800,12 +802,13 @@ function activeWallIndex(){return wallActive?wallSlots[wallActive-1]?.index??pi:
 function wallCompatible(c){return !!c&&!isRadio(c)&&c.kind!=='dash'&&/^(https?:|zapnoria:)/.test(c.url)&&!(location.protocol==='https:'&&c.url.startsWith('http:'));}
 function wallChoices(){return playing.map((c,i)=>i).filter(i=>wallCompatible(playing[i]));}
 function updateWallButtons(){const count=wallChoices().length,allowed=!(demoMode&&!showcaseMode)&&!localVideoUrl&&wallCompatible(playing[pi]);for(const b of document.querySelectorAll('[data-wall-count]')){const n=Number(b.dataset.wallCount);b.disabled=n>1&&(!allowed||count<n);b.setAttribute('aria-pressed',String(n===wallSlots.length+1));}$('#wallPrimaryName').textContent=playing[pi]?.name||'';$('#wallPrimaryPick').setAttribute('aria-label',t('Choose channel')+' 1');}
-function disposeWallSlot(s){s.generation=(s.generation||0)+1;if(s.hls){s.hls.destroy();s.hls=null;}s.video.pause();s.video.removeAttribute('src');s.video.load();}
+function disposeWallSlot(s){s.generation=(s.generation||0)+1;if(s.tsPlayer){const old=s.tsPlayer;s.tsPlayer=null;old.destroy();}if(s.hls){s.hls.destroy();s.hls=null;}s.video.pause();s.video.removeAttribute('src');s.video.load();}
 function resetWall(){const was=wallSlots.length>0;for(const s of wallSlots){disposeWallSlot(s);s.el.remove();}wallSlots=[];wallActive=0;wallStage.dataset.count='1';if(was)video.muted=wallMuted;$('#wallPrimary').removeAttribute('data-selected');updateWallButtons();}
 function loadWallSlot(s,index){disposeWallSlot(s);s.video.classList.add('awaiting-frame');s.index=index;const c=playing[index],v=s.video,gen=s.generation;s.label.textContent=c?.name||'';s.status.textContent=t('Connecting to stream…');s.button.setAttribute('aria-label',t('Select screen')+' '+s.number+' — '+(c?.name||''));v.loop=showcaseMode&&/\.webm$/i.test(c?.url||'');if(!wallCompatible(c)){s.status.textContent=t('Stream incompatible with this browser');return;}
  const status=msg=>{if(s.generation===gen){s.status.textContent=t(msg);if(wallActive===s.number-1)$('#playerStatus').textContent=s.status.textContent;}};
  const play=()=>{if(s.generation===gen)v.play().catch(()=>status('Press Play.'));};
  v.onplaying=()=>{if(s.generation===gen)v.classList.remove('awaiting-frame');status('Playing');};v.onwaiting=()=>status('Buffering…');v.onerror=()=>status('Stream incompatible with this browser');
+ if(transportKind(c)){s.tsPlayer=createTransport(c,v,status);return;}
  const isHls=c.kind==='hls'||/\.m3u8(?:$|[?#])/i.test(c.url);
  if(isHls&&!v.canPlayType('application/vnd.apple.mpegurl')){if(!window.Hls?.isSupported()){status('HLS unavailable');return;}s.hls=new Hls({enableWorker:true,capLevelToPlayerSize:true,maxBufferLength:12,maxMaxBufferLength:20,backBufferLength:0});s.hls.on(Hls.Events.MANIFEST_PARSED,play);s.hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)status('HLS stream unavailable: network, CORS or format.');});s.hls.loadSource(c.url);s.hls.attachMedia(v);}else{v.src=c.url;play();}
 }
