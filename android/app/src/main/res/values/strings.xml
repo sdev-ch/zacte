@@ -98,4 +98,5 @@
 <string name="pair_show_code">Show QR / connection code</string>
 <string name="pair_code_help">Scan using Browser or Remote. For Chrome, enter the complete code above and press Connect. Keep this code private.</string>
 <string name="pair_title">Connect Browser · Cast · Remote</string>
+<string name="link_hint">Chrome Cast: enter the five-character screen code. Compare the six-digit number before approving.</string><string name="link_approve">Approve matching number</string>
 </resources>

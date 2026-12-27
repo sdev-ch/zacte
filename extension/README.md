@@ -7,3 +7,6 @@
 If connection fails, check same private LAN, firewall and current code. Never expose the ports on the Internet. Protected sources and private sessions may be incompatible. Optional third-party blocker is not DNS filtering. Standard Chrome Android cannot install desktop extensions; use Zapnoria Browser instead.
 
 [Architecture](../docs/ARCHITECTURE.md) · [User documentation](https://sdev-ch.github.io/zapnoria/docs/)
+
+## Preview 4 connection
+Open the Player's Connected devices screen. Type its five-character locator in Cast, authorize that one private host, compare the six-digit number and approve on Player. Return to your media tab. QR camera/image or full code remains optional. Use matching Preview 4 builds. No network-wide scan, phone or camera required. [Test guide](../docs/PREVIEW-4.md).

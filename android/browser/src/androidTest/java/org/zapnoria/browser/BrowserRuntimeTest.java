@@ -33,4 +33,45 @@ import static org.junit.Assert.*;
    }
   }
  }
+
+ // Actual moving audiovisual data, not a fabricated currentSrc.
+ @Test public void delayedEmbeddedPlayerDecodesAndExposesActualSource() throws Exception {
+  final String page="https://fixture.example.test/watch",media="https://fixture.example.test/movie.mp4";
+  final byte[] movie;
+  try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4")){
+   java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);movie=out.toByteArray();
+  }
+  assertTrue("Generated MP4 fixture missing",movie.length>10000);
+  final String html="<!doctype html><meta name='viewport' content='width=device-width'><title>Reference streaming page</title><div id='host'>Loading player...</div><script>setTimeout(()=>{const host=document.getElementById('host');const f=document.createElement('iframe');f.id='frame';f.style='width:100%;height:230px';host.replaceChildren(f);f.srcdoc='<video id=\"movie\" muted playsinline loop controls width=\"320\" height=\"180\" src=\"/movie.mp4\"></video><script>document.getElementById(\"movie\").play().catch(()=>{});<\\/script>';},1800);</script>";
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    // Intercept only deterministic test URLs; the actual WebView decoder and discovery code remain in use.
+    web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+    web.setWebViewClient(new android.webkit.WebViewClient(){
+     @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view,android.webkit.WebResourceRequest r){
+      String u=r.getUrl().toString();
+      if(u.equals(page))return new android.webkit.WebResourceResponse("text/html","UTF-8",new java.io.ByteArrayInputStream(html.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+      if(!u.equals(media))return new android.webkit.WebResourceResponse("text/plain","UTF-8",404,"Not Found",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+      String range=r.getRequestHeaders().get("Range");if(range==null)range=r.getRequestHeaders().get("range");int start=0,end=movie.length-1;
+      java.util.Map<String,String> headers=new java.util.HashMap<>();headers.put("Accept-Ranges","bytes");
+      if(range!=null&&range.matches("bytes=[0-9]+-[0-9]*")){String[] p=range.substring(6).split("-",-1);try{start=Integer.parseInt(p[0]);if(!p[1].isEmpty())end=Math.min(end,Integer.parseInt(p[1]));}catch(NumberFormatException e){start=movie.length;}}
+      if(start<0||start>end||start>=movie.length)return new android.webkit.WebResourceResponse("text/plain","UTF-8",416,"Range Not Satisfiable",headers,new java.io.ByteArrayInputStream(new byte[0]));
+      boolean partial=range!=null&&range.matches("bytes=[0-9]+-[0-9]*");if(partial)headers.put("Content-Range","bytes "+start+"-"+end+"/"+movie.length);headers.put("Content-Length",String.valueOf(end-start+1));
+      return new android.webkit.WebResourceResponse("video/mp4",null,partial?206:200,partial?"Partial Content":"OK",headers,new java.io.ByteArrayInputStream(movie,start,end-start+1));
+     }
+    });web.loadUrl(page);
+   });
+   java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("none");
+   AtomicBoolean decoded=new AtomicBoolean(false),detected=new AtomicBoolean(false);
+   long deadline=SystemClock.elapsedRealtime()+35000;
+   while(SystemClock.elapsedRealtime()<deadline&&!(decoded.get()&&detected.get())){
+    scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+     web.evaluateJavascript("(()=>{const v=document.getElementById('frame')?.contentDocument?.getElementById('movie');return v?[v.currentSrc,v.currentTime,v.videoWidth,v.readyState,v.paused,v.error?.code||0]:null})()",raw->{evidence.set(raw);try{org.json.JSONArray x=new org.json.JSONArray(raw);decoded.set(media.equals(x.getString(0))&&x.getDouble(1)>0.7&&x.getInt(2)>0&&x.getInt(3)>=2&&!x.getBoolean(4));}catch(Exception ignored){}});
+     View quick=a.findViewById(android.R.id.content).findViewWithTag("quick_cast");Button count=a.findViewById(android.R.id.content).findViewWithTag("media_scan");try{java.lang.reflect.Field f=BrowserActivity.class.getDeclaredField("quickUrl");f.setAccessible(true);detected.set(quick!=null&&quick.getVisibility()==View.VISIBLE&&count!=null&&media.equals(f.get(a)));}catch(Exception e){throw new AssertionError(e);}
+    });SystemClock.sleep(350);
+   }
+   assertTrue("Real decoded video must advance: "+evidence.get(),decoded.get());
+   assertTrue("Browser must identify the selected source of the delayed embedded player: "+evidence.get(),detected.get());
+  }
+ }
 }

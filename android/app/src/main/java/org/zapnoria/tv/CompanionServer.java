@@ -15,6 +15,7 @@ final class CompanionServer implements AutoCloseable {
  long remainingMillis(){return Math.max(0,expires-android.os.SystemClock.elapsedRealtime());}
  boolean isExpired(){return !isPaired()&&remainingMillis()==0;}
  final String code;
+ final org.zapnoria.remote.PairingLink link;
  private final Runnable onPaired;
  final String address;
  private final ServerSocket listener;
@@ -33,12 +34,13 @@ final class CompanionServer implements AutoCloseable {
  private final Thread thread;
  CompanionServer(InetAddress ip,Receiver r)throws IOException{this(ip,r,null,()->{});}
  CompanionServer(InetAddress ip,Receiver r,String saved,Runnable onPaired)throws IOException{
-  this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();
+  this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();link=new org.zapnoria.remote.PairingLink(code);
   if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
   address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);listener.setSoTimeout(1000);
-  try{browserCast=new CastHttpServer(ip,code,()->!isExpired()&&!closed,value->castReceiver.command(value),this::markPaired);}catch(IOException e){listener.close();throw e;}
+  try{browserCast=new CastHttpServer(ip,code,()->!isExpired()&&!closed,value->castReceiver.command(value),this::markPaired,link);}catch(IOException e){listener.close();throw e;}
   thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
  }
+ boolean approveLink(String id,String code)throws Exception{if(closed||isExpired()||!link.approve(id,code))return false;markPaired();return true;}
  private synchronized void markPaired(){if(!paired&&!closed&&!isExpired()){paired=true;onPaired.run();}}
  private void serve(){long window=0;int accepted=0;while(!closed){if(isExpired()){close();return;}try(Socket s=listener.accept()){
    active=s;if(closed)return;if(!s.getInetAddress().isSiteLocalAddress())continue;s.setSoTimeout(1800);s.setTcpNoDelay(true);
@@ -53,5 +55,5 @@ final class CompanionServer implements AutoCloseable {
    if(RemoteProtocol.libraryCommand(frame[0])){String url=RemoteProtocol.openCatalog(code,nonce,frame[0],RemoteProtocol.readCatalog(s.getInputStream()));if(!org.zapnoria.remote.CastLink.permanent(url))continue;libraryReceiver.add(frame[0],url);}else if("CAST_URL".equals(frame[0])){String url=RemoteProtocol.openCatalog(code,nonce,frame[0],RemoteProtocol.readCatalog(s.getInputStream()));if(!org.zapnoria.remote.CastLink.valid(url))continue;castReceiver.command(url);}else if(!ping)receiver.command(frame[0]);
    RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));
   }catch(Exception ignored){}finally{active=null;}}}
- @Override public void close(){closed=true;if(browserCast!=null)browserCast.close();try{listener.close();}catch(IOException ignored){}Socket s=active;if(s!=null)try{s.close();}catch(IOException ignored){}}
+ @Override public void close(){closed=true;link.close();if(browserCast!=null)browserCast.close();try{listener.close();}catch(IOException ignored){}Socket s=active;if(s!=null)try{s.close();}catch(IOException ignored){}}
 }

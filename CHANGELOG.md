@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 Preview 4 — local screen connection and Browser decoding
+- Five-character private IPv4 locator and explicit receiver-side approval of a matching six-digit verification number. Ephemeral P-256 key agreement and AES-GCM protect delivery of the existing pairing secret. Same local network, no general network scanning. QR and full-code fallback remain.
+- Android and Windows receiver integration, Chrome connection page, native and desktop protocol tests, updated installation guides.
+- Browser instrumentation adds a delayed same-origin embedded HTML5 player with a generated moving H.264/AAC fixture and asserts actual video decoding/time progress and exact selected source detection. No third-party streaming site coverage claimed.
+- Retain all prior release gates and immutable preview tags.
+
 ### 0.1.4 Preview 3 — QR regression repair
 - Share the TV QR encoder with regression tests, using compact alphanumeric payloads, four-module quiet zone and M error correction. Verify fixed and random secrets by real ZXing image detection and decoding. The authenticated protocol and all mandatory tests remain unchanged. This does not implement short-code LAN discovery; that remains a separate feature.
 

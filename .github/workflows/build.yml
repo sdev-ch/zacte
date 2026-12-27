@@ -86,6 +86,8 @@ jobs:
       - name: Generate moving audiovisual HLS regression fixture
         run: |
           mkdir -p web/demo/qa-av
+          mkdir -p android/browser/src/androidTest/assets
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart android/browser/src/androidTest/assets/browser-qa.mp4
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 15 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 64k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename web/demo/qa-av/part%02d.ts web/demo/qa-av/stream.m3u8
       - name: Build Android preview and run lint
         env:
@@ -518,7 +520,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.4-preview.3
+          TAG=v0.1.4-preview.4
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.4-Android-Preview.apk

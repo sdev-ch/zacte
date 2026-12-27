@@ -46,4 +46,15 @@ public class RemoteProtocolTest {
   try{RemoteProtocol.openCatalog(key,RemoteProtocol.randomHex(),"CAST_URL",frame);fail("Replay");}catch(java.security.GeneralSecurityException expected){}
  }
  @Test public void libraryPayloadIsBoundToAction() throws Exception {String key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex(),url="https://example.org/radio.mp3";assertTrue(CastLink.permanent(url));assertFalse(CastLink.permanent(url+"?token=temporary"));String sealed=RemoteProtocol.sealCatalog(key,nonce,"ADD_RADIO",url);assertEquals(url,RemoteProtocol.openCatalog(key,nonce,"ADD_RADIO",sealed));try{RemoteProtocol.openCatalog(key,nonce,"ADD_TV",sealed);fail("Wrong action");}catch(java.security.GeneralSecurityException expected){}}
+
+ @Test public void screenLinkRequiresApprovalAndEncryptsKey() throws Exception {
+  String secret="0123456789abcdef0123456789abcdef";PairingLink link=new PairingLink(secret);
+  assertEquals("22222",PairingLink.locator(java.net.InetAddress.getByName("192.168.0.0")));
+  java.security.KeyPairGenerator g=java.security.KeyPairGenerator.getInstance("EC");g.initialize(new java.security.spec.ECGenParameterSpec("secp256r1"));java.security.KeyPair kp=g.generateKeyPair();
+  byte[] pub=kp.getPublic().getEncoded();String pubHex=hexForLink(pub),commit=hexForLink(java.security.MessageDigest.getInstance("SHA-256").digest(pub));link.open();String[] start=link.start(commit).split(" ");
+  assertEquals("WAIT",link.reveal(start[0],pubHex));assertEquals("WAIT",link.status(start[0]));assertFalse(link.approve(start[0],"wrong"));assertTrue(link.approve(start[0],link.pendingCode()));
+  java.security.PublicKey server=java.security.KeyFactory.getInstance("EC").generatePublic(new java.security.spec.X509EncodedKeySpec(bytesForLink(start[1])));javax.crypto.KeyAgreement a=javax.crypto.KeyAgreement.getInstance("ECDH");a.init(kp.getPrivate());a.doPhase(server,true);String transcript=start[0]+":"+commit+":"+start[1]+":"+pubHex+":"+hexForLink(a.generateSecret());byte[] key=java.util.Arrays.copyOf(java.security.MessageDigest.getInstance("SHA-256").digest(("ZAP-LINK-KEY-1:"+transcript).getBytes(java.nio.charset.StandardCharsets.US_ASCII)),16);byte[] frame=bytesForLink(link.status(start[0]));javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");cipher.init(javax.crypto.Cipher.DECRYPT_MODE,new javax.crypto.spec.SecretKeySpec(key,"AES"),new javax.crypto.spec.GCMParameterSpec(128,frame,0,12));cipher.updateAAD(("ZAP-LINK-1:"+start[0]).getBytes(java.nio.charset.StandardCharsets.US_ASCII));assertEquals(secret,new String(cipher.doFinal(frame,12,frame.length-12),java.nio.charset.StandardCharsets.US_ASCII));
+ }
+ private static String hexForLink(byte[] b){StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return s.toString();}
+ private static byte[] bytesForLink(String s){byte[] b=new byte[s.length()/2];for(int i=0;i<b.length;i++)b[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);return b;}
 }

@@ -11,17 +11,21 @@ import java.util.*;
 final class CastHttpServer implements AutoCloseable {
  static final int PORT=38742;
  interface Enabled {boolean active();}
- private final ServerSocket listener;private final String key;private final Enabled enabled;private final CompanionServer.Receiver receiver;private final Runnable paired;
+ private final ServerSocket listener;private final String key;private final Enabled enabled;private final CompanionServer.Receiver receiver;private final Runnable paired;private final org.zapnoria.remote.PairingLink link;
  private final Map<String,Long> nonces=new LinkedHashMap<>();private volatile boolean closed;private volatile Socket active;
- CastHttpServer(InetAddress ip,String secret,Enabled enabled,CompanionServer.Receiver receiver,Runnable paired)throws IOException{
-  this.key=secret;this.enabled=enabled;this.receiver=receiver;this.paired=paired;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);
+ CastHttpServer(InetAddress ip,String secret,Enabled enabled,CompanionServer.Receiver receiver,Runnable paired,org.zapnoria.remote.PairingLink link)throws IOException{
+  this.key=secret;this.enabled=enabled;this.receiver=receiver;this.paired=paired;this.link=link;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);
   Thread t=new Thread(this::serve,"zapnoria-cast-http");t.setDaemon(true);t.start();
  }
  private void serve(){long window=0;int requests=0;while(!closed){try(Socket s=listener.accept()){active=s;s.setSoTimeout(1800);long now=android.os.SystemClock.elapsedRealtime();if(now-window>=1000){window=now;requests=0;}if(++requests>12||!s.getInetAddress().isSiteLocalAddress()||!enabled.active())continue;
   InputStream in=s.getInputStream();String request=line(in,2048);String[] parts=request.split(" ");if(parts.length!=3||!parts[2].startsWith("HTTP/1."))continue;int length=0;String origin="";boolean transfer=false;
   for(int i=0;i<48;i++){String h=line(in,2048);if(h.isEmpty())break;if(i==47)throw new IOException("headers");int colon=h.indexOf(':');if(colon<1)throw new IOException("header");String name=h.substring(0,colon).toLowerCase(Locale.ROOT),v=h.substring(colon+1).trim();if(name.equals("content-length"))length=Integer.parseInt(v);if(name.equals("origin"))origin=v;if(name.equals("transfer-encoding"))transfer=true;}
   if(transfer||length<0||length>10000||!origin.isEmpty()&&!origin.matches("chrome-extension://[a-p]{32}")){reply(s,403,"");continue;}
-  if(parts[0].equals("OPTIONS")&&!origin.isEmpty()&&length==0&&Arrays.asList("/challenge","/pair","/cast").contains(parts[1])){reply(s,200,"",origin);continue;}
+  if(parts[0].equals("OPTIONS")&&!origin.isEmpty()&&length==0&&Arrays.asList("/challenge","/pair","/cast","/link/start","/link/reveal","/link/status").contains(parts[1])){reply(s,200,"",origin);continue;}
+  if(parts[0].equals("POST")&&Arrays.asList("/link/start","/link/reveal","/link/status").contains(parts[1])&&length>0&&length<=512){
+   byte[] b=new byte[length];new DataInputStream(in).readFully(b);String[] f=new String(b,StandardCharsets.US_ASCII).split(" ",-1);
+   try{String value;if(parts[1].equals("/link/start")&&f.length==1)value=link.start(f[0]);else if(parts[1].equals("/link/reveal")&&f.length==2)value=link.reveal(f[0],f[1]);else if(parts[1].equals("/link/status")&&f.length==1)value=link.status(f[0]);else throw new IOException("link");reply(s,200,value,origin);}catch(Exception e){reply(s,403,"",origin);}continue;
+  }
   if(parts[0].equals("GET")&&parts[1].equals("/challenge")&&length==0){for(Iterator<Map.Entry<String,Long>> it=nonces.entrySet().iterator();it.hasNext();)if(it.next().getValue()<now)it.remove();while(nonces.size()>=16)nonces.remove(nonces.keySet().iterator().next());String nonce=RemoteProtocol.randomHex();nonces.put(nonce,now+15000);reply(s,200,nonce,origin);}
   else if(parts[0].equals("POST")&&parts[1].equals("/pair")&&length>0){byte[] b=new byte[length];new DataInputStream(in).readFully(b);String[] frame=new String(b,StandardCharsets.US_ASCII).split(" ",-1);if(frame.length!=2){reply(s,400,"");continue;}Long expiry=nonces.remove(frame[0]);if(expiry==null||expiry<now||!RemoteProtocol.verify(key,frame[0],"PING","cmd",frame[1])){reply(s,403,"");continue;}paired.run();reply(s,200,RemoteProtocol.sign(key,frame[0],"PING","ack"),origin);}
   else if(parts[0].equals("POST")&&parts[1].equals("/cast")&&length>0){byte[] b=new byte[length];new DataInputStream(in).readFully(b);String[] frame=new String(b,StandardCharsets.US_ASCII).split(" ",-1);if(frame.length!=3){reply(s,400,"");continue;}Long expiry=nonces.remove(frame[0]);if(expiry==null||expiry<now||!RemoteProtocol.verify(key,frame[0],"CAST_URL","cmd",frame[1])){reply(s,403,"");continue;}String value=RemoteProtocol.openCatalog(key,frame[0],"CAST_URL",frame[2]);if(!CastLink.valid(value)){reply(s,400,"");continue;}paired.run();receiver.command(value);reply(s,200,RemoteProtocol.sign(key,frame[0],"CAST_URL","ack"),origin);}

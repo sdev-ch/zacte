@@ -36,7 +36,8 @@
       "web/**/*",
       "assets/icon.png",
       "LICENSE",
-      "package.json"
+      "package.json",
+      "pairing-link.cjs"
     ],
     "win": {
       "target": [

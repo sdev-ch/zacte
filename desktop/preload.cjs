@@ -2,6 +2,9 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('ZapnoriaDesktop', Object.freeze({
+    linkInfo:()=>ipcRenderer.invoke('zap:link-info'),
+    linkApprove:(id,code)=>ipcRenderer.invoke('zap:link-approve',id,code),
+    linkClose:()=>ipcRenderer.send('zap:link-close'),
     pairRemote:()=>ipcRenderer.invoke('zap:remote-pair'),
     remoteCatalog:(rows,current)=>ipcRenderer.send('zap:remote-catalog',rows,current),
     stopRemote:()=>ipcRenderer.send('zap:remote-stop'),

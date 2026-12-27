@@ -24,7 +24,7 @@ No account, subscription or advertising supplied by Zapnoria. Bring your own aut
 
 1. [Download the latest published preview](https://github.com/sdev-ch/zapnoria/releases). Use matching builds for Player, Browser, Remote and Cast.
 2. Install Player. For a TV/PC receiver, open **Settings → Connected devices** and display the QR and connection code.
-3. Scan with Browser or Remote; in Chrome Cast, paste the full code and press **Connect**. Keep the code private. Devices need the same private network.
+3. Scan with Browser or Remote; in Chrome Cast, enter the five-character screen code and confirm the matching number and press **Connect**. Keep the code private. Devices need the same private network.
 4. Open [the reference media page](https://sdev-ch.github.io/zapnoria/test-media.html) in Browser or Chrome, select a direct source and confirm on the receiving screen.
 
 | TV profile | Mobile profile |
@@ -49,3 +49,6 @@ Current source: **0.1.4**. A preview is not a stable signed store release. CI in
 Apache-2.0. AndroidX/Media3, Chromium/WebView, Electron, HLS.js, ZXing, qrcode-generator, XMLTV and other dependencies retain their own licenses. Thanks to GitHub and the open-source communities. No affiliation with external providers.
 
 <div align="center"><a href="https://aio.sdev.ch/"><img src="web/aio-logo.svg" width="48" alt="AIO"></a><br><sub>AIO · Human engineering · AI-assisted development · Open source</sub></div>
+
+### Preview 4: simpler local connection
+Chrome Cast: open the receiving Player's Connected devices screen, enter its five-character locator, compare the six-digit verification number and approve on the receiver. No phone, QR camera or LAN-wide scan is required. QR pairing remains available for Browser and Remote. See [pairing and test guide](docs/PREVIEW-4.md).
