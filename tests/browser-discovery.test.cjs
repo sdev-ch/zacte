@@ -57,3 +57,12 @@ test('explicit public embedded media is a direct candidate, never an auto-select
  const direct=rows.filter(x=>x.origin==='embedded-link');assert.equal(direct.length,1);assert.equal(direct[0].url,'https://media.example/film.mp4');assert.equal(direct[0].selected,false);
  assert.equal(rows.some(x=>x.url.includes('token=')),false);assert.equal(rows.some(x=>x.url==='https://media.example/watch'),false);
 });
+
+test('completed response MIME reveals extensionless progressive media, rejects HTML and failed requests',()=>{
+ const child={querySelectorAll:()=>[],defaultView:{performance:{getEntriesByType:()=>[{name:'https://cdn.example/video',contentType:'video/mp4',responseStatus:200},{name:'https://cdn.example/radio',contentType:'audio/mpeg',responseStatus:206}]}}};
+ const document={baseURI:'https://publisher.example/',title:'Fixture',querySelectorAll:s=>s==='iframe'?[{contentDocument:child}]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://cdn.example/error.m3u8',responseStatus:403},{name:'https://cdn.example/login.mpd',contentType:'text/html',responseStatus:200},{name:'https://cdn.example/chunk-123.mp4',contentType:'video/mp4'},{name:'https://cdn.example/stream.ts',contentType:'video/mp2t'},{name:'https://cdn.example/playlist.m3u8',contentType:'application/vnd.apple.mpegurl',responseStatus:200}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});
+ assert.deepEqual(Array.from(rows,r=>r.url),['https://cdn.example/playlist.m3u8','https://cdn.example/video','https://cdn.example/radio']);
+ assert.equal(rows.every(r=>r.origin==='observed'&&!r.selected),true);
+});
