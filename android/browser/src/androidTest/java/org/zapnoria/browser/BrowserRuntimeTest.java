@@ -119,4 +119,21 @@ import static org.junit.Assert.*;
    }
   }
  }
+
+ @Test public void compactTabsUseOneActiveWebView() throws Exception {
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{
+    android.view.ViewGroup content=a.findViewById(android.R.id.content),viewport=content.findViewWithTag("browser_viewport");
+    Button tabs=content.findViewWithTag("tabs_button");assertEquals("1",tabs.getText().toString());assertEquals(1,viewport.getChildCount());
+    try{
+     java.lang.reflect.Method add=BrowserActivity.class.getDeclaredMethod("newTab",String.class),activate=BrowserActivity.class.getDeclaredMethod("activateTab",int.class),close=BrowserActivity.class.getDeclaredMethod("closeTab");
+     add.setAccessible(true);activate.setAccessible(true);close.setAccessible(true);
+     add.invoke(a,(Object)null);assertEquals("2",tabs.getText().toString());assertEquals(1,viewport.getChildCount());
+     activate.invoke(a,0);assertEquals(1,viewport.getChildCount());close.invoke(a);assertEquals("1",tabs.getText().toString());assertEquals(1,viewport.getChildCount());
+    }catch(Exception e){throw new AssertionError(e);}
+   });
+   androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+   scenario.onActivity(a->{android.view.ViewGroup content=a.findViewById(android.R.id.content);View top=content.findViewWithTag("browser_top"),bottom=content.findViewWithTag("browser_bottom"),viewport=content.findViewWithTag("browser_viewport");assertTrue(top.getHeight()>0&&bottom.getHeight()>0);assertTrue("Content must dominate chrome",viewport.getHeight()>top.getHeight()+bottom.getHeight());});
+  }
+ }
 }

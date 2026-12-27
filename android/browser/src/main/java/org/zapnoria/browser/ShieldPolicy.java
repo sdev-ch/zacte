@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /** Conservative local host filter, no remote lookup and no browsing history. */
 final class ShieldPolicy {
- private static final String[] ADS={"doubleclick.net","googlesyndication.com","googleadservices.com","adnxs.com","adform.net","criteo.com","criteo.net","taboola.com","outbrain.com","pubmatic.com","rubiconproject.com","openx.net","smartadserver.com"};
+ private static final String[] ADS={"doubleclick.net","googlesyndication.com","googleadservices.com","adnxs.com","adform.net","criteo.com","criteo.net","taboola.com","outbrain.com","pubmatic.com","rubiconproject.com","openx.net","smartadserver.com","adservice.google.com","advertising.com","adsrvr.org","bidswitch.net","casalemedia.com","contextweb.com","sharethrough.com"};
  private static final String[] TRACKERS={"google-analytics.com","analytics.google.com","scorecardresearch.com","quantserve.com","hotjar.com","hotjar.io","clarity.ms","mathtag.com"};
  private volatile boolean enabled,ads=true,trackers=true;
  private volatile String page="",pausedHost="";
@@ -26,6 +26,12 @@ final class ShieldPolicy {
  private static boolean belongs(String host,String domain){return host.equals(domain)||host.endsWith("."+domain);}
  boolean block(String url,boolean mainFrame,String method){
   if(!enabled||mainFrame||!"GET".equals(method))return false;
+  String top=page,h=host(url);if(top.isEmpty()||h.isEmpty()||top.equals(pausedHost)||top.equals(h))return false;
+  if((ads&&matches(h,top,ADS))||(trackers&&matches(h,top,TRACKERS))){blocked.incrementAndGet();return true;}
+  return false;
+ }
+ boolean blockNavigation(String url){
+  if(!enabled)return false;
   String top=page,h=host(url);if(top.isEmpty()||h.isEmpty()||top.equals(pausedHost)||top.equals(h))return false;
   if((ads&&matches(h,top,ADS))||(trackers&&matches(h,top,TRACKERS))){blocked.incrementAndGet();return true;}
   return false;

@@ -55,3 +55,6 @@ Chrome Cast: open the receiving Player's Connected devices screen, enter its fiv
 
 ### Shield — optional Browser protection (Preview 5 candidate)
 Local domain filtering and a per-site pause, plus guidance for Android Private DNS. [Shield guide](docs/SHIELD.md). No promise of blocking all advertising; no modification of protected media or access restrictions.
+
+### Browser UX — Preview 7 candidate
+Compact tabs, playback diagnostics, known-ad redirect filtering and a Browser-local Watch later list for compatible permanent media links. [Browser guide](docs/BROWSER-UX.md). Physical acceptance pending.

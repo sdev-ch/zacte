@@ -14,7 +14,7 @@
 <string name="about">À propos d’AIO</string>
 <string name="ready">Ouvrez un site ou un lien média HTTPS direct.</string>
 <string name="found">Médias détectés : %1$d</string>
-<string name="none">Aucun média direct. Relancez la détection quand le lecteur est visible.</string>
+<string name="none">Aucun média direct transférable. Consultez Diagnostic de lecture dans les options.</string>
 <string name="paired">Connecté à Zapnoria</string>
 <string name="sent">Demande envoyée. Confirmez sur le lecteur.</string>
 <string name="failed">Lecteur indisponible ou demande refusée.</string>
@@ -63,4 +63,24 @@
 <string name="shield_dns_inactive">DNS chiffré désactivé</string>
 <string name="shield_dns_unsupported">Ce WebView Android ne permet pas de définir un proxy propre à Browser.</string>
 <string name="shield_dns_stats">Tentatives de tunnel DNS : %1$d · refus ou échecs : %2$d</string>
+<string name="tabs">Onglets</string>
+<string name="tabs_count">%1$d onglets ouverts</string>
+<string name="new_tab">Nouvel onglet</string>
+<string name="open_tab">Ouvrir dans un nouvel onglet</string>
+<string name="close_tab">Fermer cet onglet</string>
+<string name="tab_limit">Six onglets maximum</string>
+<string name="popup_blocked">Nouvelle fenêtre bloquée. Appui long sur un lien pour ouvrir un onglet.</string>
+<string name="redirect_blocked">Redirection publicitaire connue bloquée.</string>
+<string name="page_error">Page inaccessible. Vérifiez Shield et la connexion.</string>
+<string name="external_page">Ouvrir dans un autre navigateur</string>
+<string name="watch_list">À regarder</string>
+<string name="watch_save">Ajouter à regarder</string>
+<string name="watch_saved">Ajouté à regarder</string>
+<string name="watch_empty">Enregistrez une vidéo directe permanente depuis Médias.</string>
+<string name="watch_full">Liste pleine (100 entrées).</string>
+<string name="watch_remove">Supprimer</string>
+<string name="diagnose">Diagnostic de lecture</string>
+<string name="diagnose_info">Médias de la page : %1$d\nEn lecture : %2$d\nCadres intégrés : %3$d\nSources internes ou protégées : %4$d\nSources transférables : %5$d\n\nCertains lecteurs intégrés fonctionnent uniquement sur leur page originale ou dans leur application officielle. Aucune source protégée ne sera reconstruite.</string>
+<string name="start_title">Trouvez. Regardez.</string>
+<string name="start_sub">Ouvrez un site, trouvez un média compatible et envoyez-le sur votre écran associé. Retrouvez vos vidéos enregistrées dans les options.</string>
 </resources>

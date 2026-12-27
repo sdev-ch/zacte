@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 Preview 7 — Browser UX and compatibility candidate
+- Compact Android browser bars, flat icons, page progress, temporary status messages, six in-memory tabs with a single active WebView and explicit long-press link opening.
+- Allow about:blank embedded frames, block new-window requests and known advertising-domain navigation through local Shield; default local protection for new installations, preserve existing opt-out.
+- Playback diagnostics and user-initiated external-browser fallback. Direct compatible permanent video watch list saved locally in Browser, replay on the paired Player through the existing authenticated Cast command.
+- Keep prior decoding, DNS, casting and release gates. No claim of universal streaming-site compatibility or background tab playback.
+
 ## 0.1.4 Preview 6 — Browser-only network layer
 - Optional AdGuard DNS-over-HTTPS using an in-process loopback CONNECT proxy and AndroidX WebKit ProxyController; no system DNS changes or VPN. TLS remains end-to-end. Local Shield remains independent.
 - Persistent Browser DNS opt-in, explicit unsupported/failure state, no automatic fallback for proxy DNS requests. HTTPS port 443 public domain destinations only while enabled.

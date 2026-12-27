@@ -14,7 +14,7 @@
 <string name="about">About AIO</string>
 <string name="ready">Open a website or a direct HTTPS media link.</string>
 <string name="found">Media candidates: %1$d</string>
-<string name="none">No direct media found. Try Find media after the player is visible.</string>
+<string name="none">No transferable direct media. See Playback diagnostics in Options.</string>
 <string name="paired">Connected to Zapnoria</string>
 <string name="sent">Request sent. Confirm on the receiver.</string>
 <string name="failed">Receiver unavailable or request rejected.</string>
@@ -63,4 +63,24 @@
 <string name="shield_dns_inactive">Encrypted DNS disabled</string>
 <string name="shield_dns_unsupported">This Android WebView does not support the proxy override.</string>
 <string name="shield_dns_stats">DNS tunnel attempts: %1$d · refused or failed: %2$d</string>
+<string name="tabs">Tabs</string>
+<string name="tabs_count">%1$d open tabs</string>
+<string name="new_tab">New tab</string>
+<string name="open_tab">Open in new tab</string>
+<string name="close_tab">Close current tab</string>
+<string name="tab_limit">Six tabs maximum</string>
+<string name="popup_blocked">New window blocked. Long-press a link to open a tab.</string>
+<string name="redirect_blocked">Known advertising redirect blocked.</string>
+<string name="page_error">Page could not load. Check Shield and your connection.</string>
+<string name="external_page">Open in another browser</string>
+<string name="watch_list">Watch later</string>
+<string name="watch_save">Save to Watch later</string>
+<string name="watch_saved">Saved to Watch later</string>
+<string name="watch_empty">Save a permanent direct video from Media to watch later.</string>
+<string name="watch_full">Watch list full (100 entries).</string>
+<string name="watch_remove">Remove</string>
+<string name="diagnose">Playback diagnostics</string>
+<string name="diagnose_info">Page media elements: %1$d\nPlaying: %2$d\nEmbedded frames: %3$d\nBrowser-only or protected sources: %4$d\nTransferable candidates: %5$d\n\nSome embedded players only work on their original page or in the official application. No protected source is reconstructed.</string>
+<string name="start_title">Find it. Watch it.</string>
+<string name="start_sub">Open a website, find compatible media and send it to your paired screen. Your saved videos are in Options.</string>
 </resources>
