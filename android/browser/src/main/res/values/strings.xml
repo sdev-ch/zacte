@@ -97,4 +97,7 @@
 <string name="kind_radio">Audio</string>
 <string name="watch_refresh">Refresh media source</string>
 <string name="watch_refresh_hint">Page reopened. Choose a detected source and save it to update this entry.</string>
+<string name="kind_live">Live TV</string>
+<string name="transport_stream">MPEG-TS stream</string>
+<string name="transport_stream_info">Direct transport stream candidate. Playback depends on receiver compatibility.</string>
 </resources>
