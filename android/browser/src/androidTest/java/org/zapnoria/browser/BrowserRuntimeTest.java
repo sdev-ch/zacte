@@ -147,4 +147,47 @@ import static org.junit.Assert.*;
    assertTrue("Browser-only video must be detected without enabling direct Cast",found.get());
   }
  }
+
+ // Cross-origin media fixture: retain the actual production request observer,
+ // and supply a local MP4 response instead of relying on a third-party server.
+ @Test public void crossOriginPlayerTrafficIsObservedAndDecoded() throws Exception {
+  org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=26);
+  final String page="https://publisher.example.test/watch",frame="https://cdn.example.test/player",movieUrl="https://cdn.example.test/movie.mp4";
+  final byte[] movie;
+  try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4")){
+   java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);movie=out.toByteArray();
+  }
+  final String outer="<!doctype html><title>Cross-origin QA</title><script>window.progress=0;addEventListener('message',e=>{if(e.origin==='https://cdn.example.test'&&typeof e.data==='number')window.progress=e.data;});</script><iframe allow='autoplay' allowfullscreen src='"+frame+"'></iframe>";
+  final String inner="<!doctype html><video muted autoplay playsinline loop controls src='"+movieUrl+"'></video><script>const v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.videoWidth>0)parent.postMessage(v.currentTime,'https://publisher.example.test');});v.play().catch(()=>{});</script>";
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");android.webkit.WebViewClient original=w.getWebViewClient();w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+    w.setWebViewClient(new android.webkit.WebViewClient(){
+     @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){original.onPageStarted(v,u,f);}
+     @Override public void onPageFinished(WebView v,String u){original.onPageFinished(v,u);}
+     @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,android.webkit.WebResourceRequest request){
+      android.webkit.WebResourceResponse blocked=original.shouldInterceptRequest(v,request);if(blocked!=null)return blocked;
+      String u=request.getUrl().toString();
+      if(page.equals(u)||frame.equals(u))return new android.webkit.WebResourceResponse("text/html","UTF-8",new java.io.ByteArrayInputStream((page.equals(u)?outer:inner).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+      if(!movieUrl.equals(u))return new android.webkit.WebResourceResponse("text/plain","UTF-8",404,"Not Found",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+      String range=request.getRequestHeaders().get("Range");if(range==null)range=request.getRequestHeaders().get("range");int start=0,end=movie.length-1;
+      boolean partial=range!=null&&range.matches("bytes=[0-9]+-[0-9]*");
+      if(partial){String[] parts=range.substring(6).split("-",-1);try{start=Integer.parseInt(parts[0]);if(!parts[1].isEmpty())end=Math.min(end,Integer.parseInt(parts[1]));}catch(NumberFormatException e){start=movie.length;}}
+      java.util.Map<String,String> headers=new java.util.HashMap<>();headers.put("Accept-Ranges","bytes");
+      if(start<0||start>end||start>=movie.length)return new android.webkit.WebResourceResponse("text/plain","UTF-8",416,"Range Not Satisfiable",headers,new java.io.ByteArrayInputStream(new byte[0]));
+      if(partial)headers.put("Content-Range","bytes "+start+"-"+end+"/"+movie.length);headers.put("Content-Length",String.valueOf(end-start+1));
+      return new android.webkit.WebResourceResponse("video/mp4",null,partial?206:200,partial?"Partial Content":"OK",headers,new java.io.ByteArrayInputStream(movie,start,end-start+1));
+     }
+    });w.loadUrl(page);
+   });
+   AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false);
+   long deadline=SystemClock.elapsedRealtime()+35000;
+   while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get())){
+    scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+     w.evaluateJavascript("window.progress>0.6",raw->{if("true".equals(raw))decoded.set(true);});
+     try{java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("candidates");field.setAccessible(true);for(Object item:(java.util.List<?>)field.get(a)){org.json.JSONObject row=(org.json.JSONObject)item;if(movieUrl.equals(row.optString("url"))&&"network-observed".equals(row.optString("origin")))seen.set(true);}}catch(Exception e){throw new AssertionError(e);}
+    });SystemClock.sleep(300);
+   }
+   assertTrue("Cross-origin controlled video must actually decode",decoded.get());assertTrue("Production request observation must expose the cross-origin public media candidate",seen.get());
+  }
+ }
 }
