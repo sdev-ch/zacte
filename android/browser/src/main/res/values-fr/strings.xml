@@ -91,4 +91,10 @@
 <string name="watch_reopen">Ouvrir le média</string>
 <string name="watch_rename">Renommer</string>
 <string name="watch_remove_confirm">Supprimer ce média de votre liste ?</string>
+<string name="kind_video">Vidéo</string>
+<string name="kind_film">Film</string>
+<string name="kind_series">Série</string>
+<string name="kind_radio">Audio</string>
+<string name="watch_refresh">Actualiser la source</string>
+<string name="watch_refresh_hint">Page rouverte. Choisissez une source détectée puis enregistrez-la pour actualiser ce média.</string>
 </resources>
