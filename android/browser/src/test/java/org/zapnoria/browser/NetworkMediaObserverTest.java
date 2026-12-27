@@ -29,4 +29,14 @@ public class NetworkMediaObserverTest {
   o.observe("https://cdn.example/live.m3u8","GET",false,null,30103);
   o.reset(false);assertTrue(o.snapshot(30103).isEmpty());assertEquals(0,o.tsRequests());assertEquals(0,o.sessionHints());
  }
+
+ @Test public void explicitTsHintsAndFailedRequests(){
+  NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);
+  Map<String,String> accept=Collections.singletonMap("Accept","video/mp2t");
+  o.observe("https://cdn.example/live.ts","GET",false,accept,100);
+  o.observe("https://cdn.example/segment001.ts","GET",false,accept,100);
+  o.observe("https://cdn.example/other.ts","GET",false,Collections.emptyMap(),100);
+  assertEquals(Collections.singletonList("https://cdn.example/live.ts"),o.snapshot(101));
+  assertEquals(3,o.tsRequests());o.reject("https://cdn.example/live.ts");assertTrue(o.snapshot(101).isEmpty());
+ }
 }
