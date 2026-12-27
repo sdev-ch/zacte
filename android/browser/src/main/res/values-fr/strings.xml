@@ -13,7 +13,7 @@
 <string name="unpair">Oublier le lecteur</string>
 <string name="about">À propos d’AIO</string>
 <string name="ready">Ouvrez un site ou un lien média HTTPS direct.</string>
-<string name="found">Médias détectés : %1$d</string>
+<string name="found">Sources directes : %1$d</string>
 <string name="none">Aucun média direct transférable. Consultez Diagnostic de lecture dans les options.</string>
 <string name="paired">Connecté à Zapnoria</string>
 <string name="sent">Demande envoyée. Confirmez sur le lecteur.</string>
@@ -100,4 +100,10 @@
 <string name="kind_live">TV en direct</string>
 <string name="transport_stream">Flux MPEG-TS</string>
 <string name="transport_stream_info">Flux de transport direct candidat. Lecture selon la compatibilité du récepteur.</string>
+<string name="no_direct_short">Lecteur Web seul</string>
+<string name="no_direct_title">Aucun flux direct détecté</string>
+<string name="no_direct_explain">Lancez la vidéo elle-même, puis revenez dans Médias. Certains lecteurs intégrés ne fournissent pas de flux transférable. Vous pouvez utiliser le partage d’écran Android sur un récepteur compatible, ou enregistrer la page. Le partage d’écran est une fonction système distincte du Cast direct Zapnoria.</string>
+<string name="screen_cast">Partager l’écran</string>
+<string name="screen_cast_unavailable">Les réglages de partage d’écran ne sont pas disponibles sur cet appareil. Vérifiez les options de diffusion ou d’affichage sans fil du téléphone.</string>
+<string name="return_player">Revenir au lecteur</string>
 </resources>
