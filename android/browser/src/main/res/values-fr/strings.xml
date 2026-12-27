@@ -102,10 +102,19 @@
 <string name="transport_stream_info">Flux de transport direct candidat. Lecture selon la compatibilité du récepteur.</string>
 <string name="no_direct_short">Lecteur Web seul</string>
 <string name="no_direct_title">Aucun flux direct détecté</string>
-<string name="no_direct_explain">Lancez la vidéo elle-même, puis revenez dans Médias. Certains lecteurs intégrés ne fournissent pas de flux transférable. Vous pouvez utiliser le partage d’écran Android sur un récepteur compatible, ou enregistrer la page. Le partage d’écran est une fonction système distincte du Cast direct Zapnoria.</string>
+<string name="no_direct_explain">Lancez la vidéo et relancez la détection. Si une authentification est nécessaire, choisissez une chaîne de votre abonnement sur le récepteur associé ou utilisez le partage d’écran Android compatible. Enregistrer la page ne transfère pas sa session.</string>
 <string name="screen_cast">Partager l’écran</string>
 <string name="screen_cast_unavailable">Les réglages de partage d’écran ne sont pas disponibles sur cet appareil. Vérifiez les options de diffusion ou d’affichage sans fil du téléphone.</string>
 <string name="return_player">Revenir au lecteur</string>
 <string name="network_candidate">Requête média observée (non vérifiée)</string>
 <string name="network_diagnostics">Candidats réseau : %1$d · Requêtes TS (flux non confirmé) : %2$d</string>
+<string name="receiver_library">Abonnement TV / PC</string>
+<string name="receiver_library_intro">Lancez une chaîne avec votre abonnement déjà configuré sur le récepteur associé.</string>
+<string name="receiver_search">Rechercher parmi les chaînes chargées</string>
+<string name="receiver_more">Charger la suite</string>
+<string name="receiver_loading">Chargement de la bibliothèque…</string>
+<string name="receiver_changed">Bibliothèque modifiée. Actualisez-la.</string>
+<string name="receiver_count">%1$d chaînes chargées sur %2$d</string>
+<string name="receiver_unavailable">Bibliothèque du récepteur indisponible. Vérifiez la connexion et votre abonnement.</string>
+<string name="session_diagnostics">Requêtes avec indices de session : %1$d (sans preuve de DRM).</string>
 </resources>
