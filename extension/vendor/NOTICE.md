@@ -1,0 +1,1 @@
+jsQR by Cosmo Wolfe, Apache-2.0. Vendored unmodified from https://github.com/cozmo/jsQR/tree/8e6a036beafa7053dd44b1b76ac578d22b1b3311 (dist/jsQR.js; Git blob 99ea9df26907009e5553233ffe03c529c1521739). Local QR decoding only; no remote code or image upload. See LICENSE.

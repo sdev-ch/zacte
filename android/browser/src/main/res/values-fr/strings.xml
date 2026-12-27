@@ -39,4 +39,5 @@
 <string name="player_source">Source du lecteur</string>
 <string name="source_changed">La source du lecteur a changé. Choisissez à nouveau.</string>
 <string name="paired_short">Connecté</string>
+<string name="reconnect">Reconnecter l’écran enregistré</string><string name="pair_not_saved">Connecté, mais l’association n’a pas pu être enregistrée.</string><string name="connection_help">Écran indisponible. Ouvrez Zapnoria sur la TV ou le PC, vérifiez le réseau privé puis reconnectez dans Options.</string>
 </resources>

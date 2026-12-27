@@ -1,8 +1,8 @@
 (() => {
  const rows=new Map();
- const add=(raw,kind,label,origin,score,selected=false)=>{
+ const add=(raw,kind,label,origin,score,selected=false,base=document.baseURI)=>{
   if(!raw)return;
-  try{const u=new URL(raw,document.baseURI);
+  try{const u=new URL(raw,base);
    if(u.protocol!=='https:'||u.username||u.password||u.hash||u.href.length>4096)return;
    if(origin==='link'&&!/\.(m3u8|mpd|mp4|webm|m4v|mp3|aac|ogg|opus|flac)$/i.test(u.pathname))return;
    const old=rows.get(u.href);if(old&&old.score>=score)return;
@@ -11,7 +11,8 @@
   }catch{}
  };
  const docs=[document];for(let i=0;i<docs.length&&docs.length<12;i++){for(const f of docs[i].querySelectorAll('iframe')){try{const d=f.contentDocument;if(d&&d!==docs[i]&&!docs.includes(d)&&docs.length<12)docs.push(d);}catch{}}}
- const elements=selector=>docs.flatMap(d=>Array.from(d.querySelectorAll(selector))).slice(0,300);
+ const roots=[...docs];let budget=600;for(let i=0;i<roots.length&&roots.length<24&&budget>0;i++){for(const el of roots[i].querySelectorAll('*')){if(--budget<0)break;try{if(el.shadowRoot&&!roots.includes(el.shadowRoot)&&roots.length<24)roots.push(el.shadowRoot);}catch{}}}
+ const elements=selector=>roots.flatMap(d=>Array.from(d.querySelectorAll(selector))).slice(0,300);
  for(const v of elements('video,audio')){
   // Do not extract a protected player's alternatives or a browser-only media provider.
   if(v.mediaKeys||v.srcObject||v.error)continue;
@@ -20,10 +21,10 @@
   const active=v.paused===false&&!v.ended,score=100+(k==='video'?20:0)+(visible?15:0)+(active?30:0);
   if(v.currentSrc){
    // A selected blob/data/DRM resource is not a transferable URL. Do not try to reconstruct it.
-   add(v.currentSrc,k,label,'player',score,true);
+   add(v.currentSrc,k,label,'player',score,true,v.ownerDocument?.baseURI||document.baseURI);
    continue;
   }
-  add(v.getAttribute('src'),k,label,'declared',50);
+  add(v.getAttribute('src'),k,label,'declared',50,false,v.ownerDocument?.baseURI||document.baseURI);
   for(const s of v.querySelectorAll('source[src]'))add(s.src,k,label,'declared',45);
  }
  for(const a of elements('a[href]'))add(a.href,'video',a.textContent,'link',10);

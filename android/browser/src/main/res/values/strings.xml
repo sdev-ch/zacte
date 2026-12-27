@@ -39,4 +39,5 @@
 <string name="player_source">Player source</string>
 <string name="source_changed">The player source changed. Choose again.</string>
 <string name="paired_short">Connected</string>
+<string name="reconnect">Reconnect saved screen</string><string name="pair_not_saved">Connected, but pairing could not be saved.</string><string name="connection_help">Screen unavailable. Open Zapnoria on the TV or PC, check the same private network, then reconnect in Options.</string>
 </resources>

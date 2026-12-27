@@ -131,6 +131,7 @@ public class PulseRuntimeTest {
     assertNotNull("Private IPv4 required for LAN test",ip);
     java.util.concurrent.LinkedBlockingQueue<String> commands=new java.util.concurrent.LinkedBlockingQueue<>();
     try(CompanionServer server=new CompanionServer(ip,commands::offer)){
+      assertEquals("",httpBody(ip,"OPTIONS","/pair",""));
       String challenge=httpBody(ip,"GET","/challenge","");
       assertTrue(org.zapnoria.remote.RemoteProtocol.validSecret(challenge));
       String frame=challenge+" "+org.zapnoria.remote.RemoteProtocol.sign(server.code,challenge,"PING","cmd");
@@ -209,10 +210,10 @@ public class PulseRuntimeTest {
  private static String httpBody(java.net.InetAddress ip,String method,String path,String data)throws Exception{
   byte[] body=data.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
   try(java.net.Socket s=new java.net.Socket()){s.connect(new java.net.InetSocketAddress(ip,38742),2000);s.setSoTimeout(3000);
-   String header=method+" "+path+" HTTP/1.1\r\nHost: "+ip.getHostAddress()+"\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n";
+   String header=method+" "+path+" HTTP/1.1\r\nHost: "+ip.getHostAddress()+"\r\nOrigin: chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n";
    s.getOutputStream().write(header.getBytes(java.nio.charset.StandardCharsets.US_ASCII));s.getOutputStream().write(body);s.getOutputStream().flush();
    java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[512];for(int n;(n=s.getInputStream().read(buf))!=-1;)out.write(buf,0,n);
-   String response=out.toString("US-ASCII");int boundary=response.indexOf("\r\n\r\n");assertTrue(boundary>=0);return response.startsWith("HTTP/1.1 200 ")?response.substring(boundary+4):null;
+   String response=out.toString("US-ASCII");int boundary=response.indexOf("\r\n\r\n");assertTrue(boundary>=0);if(response.startsWith("HTTP/1.1 200 ")){assertTrue(response.substring(0,boundary).contains("Access-Control-Allow-Origin: chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));return response.substring(boundary+4);}return null;
   }
  }
 }

@@ -123,9 +123,14 @@ public class MainActivity extends Activity {
     private void stopCompanion(){companionEpoch++;CompanionServer s=companion;companion=null;if(s!=null)s.close();}
     private InetAddress localAddress() throws Exception{
         android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
-        android.net.Network n=cm==null?null:cm.getActiveNetwork();android.net.NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);android.net.LinkProperties links=n==null?null:cm.getLinkProperties(n);
-        if(caps==null||links==null||!(caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)||caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)))throw new IOException();
-        for(android.net.LinkAddress link:links.getLinkAddresses()){InetAddress ip=link.getAddress();if(ip instanceof Inet4Address&&ip.isSiteLocalAddress()&&!ip.isLoopbackAddress())return ip;}throw new IOException();
+        if(cm==null)throw new IOException("No network manager");
+        java.util.LinkedHashSet<android.net.Network> networks=new java.util.LinkedHashSet<>();
+        android.net.Network preferred=cm.getActiveNetwork();if(preferred!=null)networks.add(preferred);
+        java.util.Collections.addAll(networks,cm.getAllNetworks());
+        for(android.net.Network n:networks){android.net.NetworkCapabilities caps=cm.getNetworkCapabilities(n);android.net.LinkProperties links=cm.getLinkProperties(n);
+            if(caps==null||links==null||caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)||!(caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)||caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)))continue;
+            for(android.net.LinkAddress link:links.getLinkAddresses()){InetAddress ip=link.getAddress();if(ip instanceof Inet4Address&&ip.isSiteLocalAddress()&&!ip.isLoopbackAddress())return ip;}}
+        throw new IOException("No private Wi-Fi or Ethernet IPv4");
     }
     private void showCompanion(){
         if(companion!=null&&companion.isPaired()){showManaged(new AlertDialog.Builder(this).setTitle(localized(R.string.remote_title)).setMessage(localized(R.string.remote_connected)).setNegativeButton(localized(R.string.remote_disable),(d,w)->forgetCompanion()).setNeutralButton(localized(R.string.pair_show_code),(d,w)->showPairingDetails(companion)).setPositiveButton(android.R.string.ok,null).create());return;}
