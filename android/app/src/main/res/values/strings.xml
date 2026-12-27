@@ -20,7 +20,7 @@
   <string name="about">About</string>
   <string name="about_title">About Zapnoria · 0.1.4</string>
   <string name="about_close">Close</string>
-  <string name="about_credits">AIO · AI-assisted design and software engineering in Switzerland. Human-directed open-source development.\n\nTechnology: Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV and Web Crypto.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
+  <string name="about_credits">AIO · AI-assisted design and software engineering in Switzerland. Human-directed open-source development.\n\nTechnology: Java · AndroidX · Media3/ExoPlayer · Android System WebView · HTML5/CSS/JS · HLS.js · XMLTV · Electron/Chromium · Node.js · NSIS · ZXing · Android Keystore · Web Crypto · Chrome MV3 · Gradle · GitHub Actions.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
   <string name="channels">Channels</string>
   <string name="categories">Categories</string>
   <string name="all_channels">All channels</string>
@@ -95,4 +95,7 @@
   <string name="cast_title">Zapnoria Cast</string>
   <string name="cast_confirm">Play this link from the paired device? Source:</string>
 <string name="browser_add">Add media from Zapnoria Browser?</string>
+<string name="pair_show_code">Show QR / connection code</string>
+<string name="pair_code_help">Scan using Browser or Remote. For Chrome, enter the complete code above and press Connect. Keep this code private.</string>
+<string name="pair_title">Connect Browser · Cast · Remote</string>
 </resources>

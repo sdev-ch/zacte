@@ -28,7 +28,7 @@
 <string name="privacy">Clear browsing data</string>
 <string name="privacy_done">Browsing data cleared.</string>
 <string name="legal">Use media you are authorized to access. Protected streams, private sessions and embedded ads may not be compatible.</string>
-<string name="about_text">Zapnoria Browser · 0.1.4\nOpen source · AI-assisted software engineering\nAndroid System WebView · Zapnoria Cast\nAIO · aio.sdev.ch</string>
+<string name="about_text">Zapnoria Browser · 0.1.4\nOpen source · AI-assisted software engineering\nJava · AndroidX · Android System WebView · JavaScript · ZXing · Android Keystore · HMAC · AES-GCM · Zapnoria Cast\nAIO · aio.sdev.ch</string>
 <string name="no_save">For a permanent library entry, choose a direct URL without temporary query parameters.</string>
 <string name="confirm">Send this media request?</string>
 <string name="clear_confirm">Clear cookies, cache and browsing history?</string>
@@ -38,4 +38,5 @@
 <string name="cast_player">Cast player video to my TV</string>
 <string name="player_source">Player source</string>
 <string name="source_changed">The player source changed. Choose again.</string>
+<string name="paired_short">Connected</string>
 </resources>

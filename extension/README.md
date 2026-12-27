@@ -1,17 +1,9 @@
-# Zapnoria Cast — development candidate, 0.1.3
+# Zapnoria Cast — Chrome desktop
 
-Chrome desktop, Manifest V3. This prototype is in a development branch, not a published extension or a certified Cast receiver. Load the extension directory via chrome://extensions (developer mode, Load unpacked) only after reviewing the code and testing matching receiver builds.
+1. Download the matching extension ZIP from [Releases](https://github.com/sdev-ch/zapnoria/releases), extract it, open `chrome://extensions`, enable Developer mode and Load unpacked.
+2. Open Player on TV/Windows → Settings → Connected devices → show QR / connection code. Enter the entire private code in the extension and press **Connect**. Grant permission for the receiver IP. The connection is authenticated; the code is kept in extension session storage until Chrome closes. Forget or revoke as needed.
+3. Open [reference media](https://sdev-ch.github.io/zapnoria/test-media.html) or an authorized media page, Find media, select a source and Send. Confirm on receiver.
 
-1. On Windows or Android TV, open Zapnoria Remote pairing. Use the displayed pairing code; on Android TV the QR text may be retrieved with your QR reader. Keep it private. The initial code expires after two minutes unless a Remote session is paired.
-2. Open a page containing an authorized, directly accessible media link. Click Find media on this tab. The extension checks video/audio elements, their source tags, explicit media links and already-observed performance resource URLs on that tab only. It does not start playback, access cookies, intercept license calls, defeat DRM, fetch hidden pages or traverse cross-origin frames.
-3. Select a candidate or enter a direct URL; grant only the receiver host permission when prompted. The link is sent encrypted to the private LAN receiver; confirm the source domain on the TV/PC. The receiver opens the stream itself. If the source requires browser credentials, custom headers, DRM or unsupported formats, it may fail. Windows uses existing browser-supported playback/HLS; DASH remains Android-only.
-4. On Android Chrome, use Share to Zapnoria Remote for a direct link or paste a URL into Remote. Desktop extensions are not supported by standard Android Chrome. A web page URL is not necessarily a media URL.
+If connection fails, check same private LAN, firewall and current code. Never expose the ports on the Internet. Protected sources and private sessions may be incompatible. Optional third-party blocker is not DNS filtering. Standard Chrome Android cannot install desktop extensions; use Zapnoria Browser instead.
 
-Optional third-party ad/tracker rules (five example domains) use Chrome declarativeNetRequest, disabled by default. This is not DNS filtering and may break some sites. No system DNS changes or VPN installation. Use only content you are entitled to watch.
-
-Security: fixed private IPv4 ports 38741 (existing Remote protocol) and 38742 (extension HTTP). Challenge-bound HMAC and AES-GCM encrypted URL payload, explicit receiver confirmation, finite nonce cache, replay rejection, bounded frames and timeouts. HTTP is not TLS; network metadata is visible. Pairing code grants remote control: do not share or expose ports to the internet. Windows session is in memory, ends on revoke or app exit. Windows currently chooses the first private IPv4 interface (VPN/multiple adapters may need manual network correction). Firewall may require permission on private networks. The QR generator is vendored from kazuhikoarase/qrcode-generator commit 83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8, MIT license included.
-
-Google Cast Connect for compatibility with existing Cast senders requires a separate registered receiver and integration, not implemented here: https://developers.google.com/cast/docs/android_tv_receiver . Chrome permissions: https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions .
-
-### 0.1.4 integration
-The Chrome desktop extension is included in the unified preview as a ZIP, published only after CI passes. Use matching 0.1.4 receiver builds. Extract the archive and load unpacked; Chrome Web Store distribution is not yet available. Earlier candidate status is historical.
+[Architecture](../docs/ARCHITECTURE.md) · [User documentation](https://sdev-ch.github.io/zapnoria/docs/)

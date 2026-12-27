@@ -1,116 +1,51 @@
 <div align="center">
-  <img src="web/icon.svg" width="112" height="112" alt="Zapnoria logo">
-  <h1>Zapnoria</h1>
-  <p><strong>Your television. Your screens. Your rules.</strong></p>
-  <p>Personal television for Web, Windows, Android and Android TV.</p>
-  <p>
-    <a href="https://sdev-ch.github.io/zapnoria/">Website</a> ·
-    <a href="https://sdev-ch.github.io/zapnoria/player.html?showcase=1">Live demo</a> ·
-    <a href="https://github.com/sdev-ch/zapnoria/releases">Downloads</a> ·
-    <a href="docs/README.fr.md">Français</a>
-  </p>
-  <p>
-    <a href="https://github.com/sdev-ch/zapnoria/actions/workflows/build.yml"><img src="https://github.com/sdev-ch/zapnoria/actions/workflows/build.yml/badge.svg?branch=main" alt="Build and deployment"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-137A70" alt="Apache 2.0"></a>
-    <a href="https://github.com/sdev-ch/zapnoria/releases"><img src="https://img.shields.io/github/v/release/sdev-ch/zapnoria?include_prereleases&amp;label=published" alt="Published release"></a>
-    <img src="https://img.shields.io/badge/source-0.1.1-5974A7" alt="Source version 0.1.1">
-    <img src="https://img.shields.io/badge/open_source-Apache--2.0-137A70" alt="Open source">
-  </p>
+<img src="web/icon.svg" width="96" height="96" alt="Zapnoria">
+<h1>Zapnoria</h1>
+<p><strong>Your web. Your media. Your screen.</strong></p>
+<p>Personal television, media discovery and local casting in one open-source suite.</p>
+<p><a href="https://sdev-ch.github.io/zapnoria/">Website</a> · <a href="https://sdev-ch.github.io/zapnoria/player.html?showcase=1">Try the player</a> · <a href="https://github.com/sdev-ch/zapnoria/releases">Download</a> · <a href="https://sdev-ch.github.io/zapnoria/docs/">Documentation</a> · <a href="docs/README.fr.md">Français</a></p>
+<p><a href="https://github.com/sdev-ch/zapnoria/actions"><img alt="CI status" src="https://github.com/sdev-ch/zapnoria/actions/workflows/build.yml/badge.svg?branch=main"></a> <a href="https://github.com/sdev-ch/zapnoria/releases"><img alt="Published release" src="https://img.shields.io/github/v/release/sdev-ch/zapnoria?include_prereleases"></a> <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-137A70"></a></p>
+<a href="https://sdev-ch.github.io/zapnoria/player.html?showcase=1"><img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Prism-MultiView.png" alt="Zapnoria Web MultiView acceptance capture" width="92%"></a>
 </div>
 
-## 0.1.4 — One media universe
+## The suite
 
-[![Build and validation](https://github.com/sdev-ch/zapnoria/actions/workflows/build.yml/badge.svg)](https://github.com/sdev-ch/zapnoria/actions) · [Download](https://github.com/sdev-ch/zapnoria/releases) · [Live website](https://sdev-ch.github.io/zapnoria/)
+| Product | Platform | Purpose |
+| :--- | :--- | :--- |
+| Player | Android TV, Android, Windows, Web | Live TV, radio, local media, guide, MultiView |
+| Browser | Android | Discover compatible media, cast and add TV/radio sources |
+| Cast | Chrome desktop | Send a direct media link to a paired receiver |
+| Remote | Android | Control TV or Windows, browse channels and select audio |
+| Signal | Player | Optional audio/video profiles and stream diagnostics |
 
-Discover with **Browser**, send with **Cast**, watch with **Player**, control with **Remote**, and improve with optional **Signal**. The 0.1.4 integrates the validated Browser and Cast development branches, with Android TV and Windows receivers and a shared local protocol. The release workflow publishes a complete preview with six packages and six verification files only after all required checks. No subscription, no in-app advertising, no bundled content. Compatible authorized direct media only; not a universal Chromecast/DRM receiver. Physical hardware acceptance and signed store distribution remain pending.
+No account, subscription or advertising supplied by Zapnoria. Bring your own authorized media. Direct-source compatibility, decoder capacity, network and provider rights determine playback. No universal Chromecast/DRM compatibility.
 
-[Browser documentation](docs/BROWSER.md) · [Chrome extension](extension/README.md) · [French documentation](docs/README.fr.md)
+## Get started
 
-## A different way to watch
+1. [Download the latest published preview](https://github.com/sdev-ch/zapnoria/releases). Use matching builds for Player, Browser, Remote and Cast.
+2. Install Player. For a TV/PC receiver, open **Settings → Connected devices** and display the QR and connection code.
+3. Scan with Browser or Remote; in Chrome Cast, paste the full code and press **Connect**. Keep the code private. Devices need the same private network.
+4. Open [the reference media page](https://sdev-ch.github.io/zapnoria/test-media.html) in Browser or Chrome, select a direct source and confirm on the receiving screen.
 
-Zapnoria is an independent media player for your authorized sources. Discover live TV, radio and films, arrange your channels, and watch several streams with one selected audio source. No Zapnoria account or television subscription is supplied.
-
-| Web & Windows | Android TV | Android phone |
-|---|---|---|
-| MultiView, channel drawer, full-screen and native desktop packaging | Directional navigation, native Media3 playback, experimental 2/4-view | Touch gestures, rotation-aware layout and local media |
-| [Open the demo](https://sdev-ch.github.io/zapnoria/player.html?showcase=1) | [Android releases](https://github.com/sdev-ch/zapnoria/releases) | [Android releases](https://github.com/sdev-ch/zapnoria/releases) |
-
-## Product gallery
-
-The gallery uses screenshots generated by the actual browser acceptance suite for the deployed revision, not mockups. TV/mobile screenshots simulate the Android bridge; they are not physical-device photographs.
-
-[<img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Prism-MultiView.png" alt="Web MultiView" width="100%">](https://sdev-ch.github.io/zapnoria/player.html?showcase=1)
-
-<table><tr><td width="66%"><img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-TV-Library.png" alt="TV profile library"></td><td width="34%"><img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-Mobile-Portrait.png" alt="Phone profile"></td></tr></table>
-
-[Configuration on TV](https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-TV-Settings.png) · [Phone landscape](https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-Mobile-Landscape.png)
-
-## Get Zapnoria
-
-Visit the [download portal](https://sdev-ch.github.io/zapnoria/downloads.html). The source version is **0.1.1**. A binary is available only when its release assets are published; prior previews remain in the archive. Check SHA-256 and signing status. Current previews are not store-certified; do not disable device security.
-
-## Your sources
-
-M3U/M3U8, Xtream-compatible live and movies, Basic playlist authentication, Swiss WebTV and optional XMLTV guides. Public demo media is original. Browser playback depends on HTTPS, CORS and codecs; Android also supports native Media3 HLS/DASH/RTSP where available. Provider rights and concurrent stream limits apply. No DRM bypass or supplied subscription.
-
-## Built with care
-
-- Shared playlist and guide model, Web Crypto vault, per-language dictionaries and adaptive layouts.
-- Android Media3, app-private AES-GCM storage and settings PIN; local media and radio.
-- Electron / NSIS for Windows; HLS.js for Web; GitHub Actions for automated checks and distribution.
-- Native TV remote controls and touch gestures, keyboard support and reduced-motion preferences.
-
-## Development
-
-Node.js 22; from the repository root:
-
-```sh
-npm install --ignore-scripts
-npm run check
-npm test
-npm run vendor
-npm start
-```
-
-Open http://127.0.0.1:8080. Native builds and acceptance criteria are documented in [PRISM](docs/PRISM.md), [PULSE](docs/PULSE.md), [benchmark](docs/BENCHMARK.md), [Windows](docs/WINDOWS.md), and [release guide](docs/RELEASE.md).
-
-| Directory | Purpose |
+| TV profile | Mobile profile |
 |---|---|
-| `web/` | Player, sources, guides, locale dictionaries |
-| `site/` | Public product site |
-| `android/` | Phone/TV native player, storage, instrumentation |
-| `desktop/` | Windows application and packaging |
-| `tests/`, `scripts/` | Regression suite and build tooling |
-| `docs/` | Architecture, release process and acceptance criteria |
+| <img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-TV-Library.png" alt="TV profile test capture" width="100%"> | <img src="https://sdev-ch.github.io/zapnoria/screenshots/Zapnoria-Pulse-Mobile-Portrait.png" alt="Mobile profile test capture" width="100%"> |
 
-The CI badge reports the real workflow status. Emulator tests and browser simulations do not replace physical hardware acceptance. See [security](SECURITY.md) and [contributing](CONTRIBUTING.md).
+*Gallery: automated Web/profile captures, not photographs of native devices.*
 
-## Open ecosystem
+## Documentation
 
-Contributions, provider integrations and sponsorship inquiries are welcome via [GitHub Issues](https://github.com/sdev-ch/zapnoria/issues). No commercial affiliation is implied. Apache-2.0; dependencies have their own licenses. Thanks to GitHub for hosting the source, website and CI, and to the communities behind Media3, HLS.js, Electron, IPTV-CH and XMLTV.
+| Start here | Engineering |
+|---|---|
+| [User guide & troubleshooting](https://sdev-ch.github.io/zapnoria/docs/) | [Architecture and security](docs/ARCHITECTURE.md) |
+| [Browser guide](docs/BROWSER.md) | [Development and release checks](docs/DEVELOPMENT.md) |
+| [Chrome extension](extension/README.md) | [Release history](CHANGELOG.md) |
+| [Report a problem](https://github.com/sdev-ch/zapnoria/issues) | [CI results](https://github.com/sdev-ch/zapnoria/actions) |
 
-<div align="center">
-  <a href="https://aio.sdev.ch"><img src="docs/aio-logo.svg" width="44" alt="AIO"></a>
-  <p><a href="https://aio.sdev.ch">AIO · Open source</a></p>
-</div>
+Current source: **0.1.4**. A preview is not a stable signed store release. CI includes browser, Android build/lint/unit and emulator runtime checks, Windows packaging and exact deployment verification. Physical testing remains a separate gate. Report device model, OS, preview tag, reproduction steps and redacted diagnostics; never include IPTV credentials or pairing codes.
 
-### Startup and icon system
-The first screen uses the local Zapnoria vector mark and a lightweight animated ring. The interface is revealed when its initial render completes. Visible channel artwork is prioritized, offscreen images are lazy-decoded, and controls use local vector glyphs. AIO is the discreet creator label, never the product name.
+## License and acknowledgements
 
-### Cinema refinement (0.1.1)
-Compact native zap overlay with channel artwork, responsive touch feedback for volume and brightness, optional navigation sounds, exclusive active-pane audio and remote-first controls. See [the design audit](docs/LEANBACK.md). New browser screenshots are generated during CI and displayed on the [official site](https://sdev-ch.github.io/zapnoria/); native hardware appearance is not inferred from them.
+Apache-2.0. AndroidX/Media3, Chromium/WebView, Electron, HLS.js, ZXing, qrcode-generator, XMLTV and other dependencies retain their own licenses. Thanks to GitHub and the open-source communities. No affiliation with external providers.
 
-### Studio and Zapnoria Remote (0.1.2 candidate)
-TV-focused channel spotlight, separate mobile composition, structured settings and Android system-inset handling. A separate native Android Remote companion is built for an explicitly enabled local TV session. Pair under Settings → Security → Pair remote. See [the UX and security audit](docs/LEANBACK.md). The companion is experimental and not a system-wide TV remote. [Official downloads](https://sdev-ch.github.io/zapnoria/#download).
-
-### QR pairing (0.1.2 Preview 2 candidate)
-On TV open Settings → Security → Pair remote. In Zapnoria Remote scan the temporary QR. No manual IP or code entry; both devices need the same private network. Use matching Preview 2 or later APKs. QR expiry is 120 seconds before authentication; revoke on TV. Native and web About surfaces feature the original AIO vector and AI-assisted engineering credits. See [the audit](docs/LEANBACK.md).
-
-### 0.1.3 production preparation
-See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. At that stage the intended production version was 0.1.3, pending acceptance and packaging. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
-
-### Signal diagnostics — 0.1.3 Preview 2 candidate
-Local stream metrics for Android and Web, optional Android quality ceilings and return to live when supported. Remote channel/volume hold repeat. [Critical audit and acceptance gaps](docs/QUALITY-AUDIT-0.1.3.md).
-
-### 0.1.3 Preview 3 — Signal & Remote candidate
-Opt-in audiovisual processing, guarded playback recovery and native Remote with left volume/right channel rockers, direct navigation and encrypted TV/radio catalog. [Design and acceptance audit](docs/SIGNAL-PREVIEW-3.md). Public deployment requires the complete candidate validation; see [Actions](https://github.com/sdev-ch/zapnoria/actions). Existing public downloads are preserved until publication succeeds.
+<div align="center"><a href="https://aio.sdev.ch/"><img src="web/aio-logo.svg" width="48" alt="AIO"></a><br><sub>AIO · Human engineering · AI-assisted development · Open source</sub></div>

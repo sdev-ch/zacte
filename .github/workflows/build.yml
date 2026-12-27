@@ -447,6 +447,7 @@ jobs:
               try:
                   assert json.loads(get('build.json')) == {'version': '0.1.4', 'commit': sha}, 'revision not propagated'
                   assert '<option value="ar">عربي</option>' in get('').decode('utf-8') and '🇲🇦' not in get('').decode('utf-8'), 'landing language name or flag regression'
+                  assert b'Connect devices' in get('docs/') and b'Reference media' in get('test-media.html'), 'documentation or reference fixture missing'
                   assert b'id="suite"' in get('') and b'Browser-Preview.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
@@ -488,7 +489,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: zapnoria-public-preview-013
+      group: zapnoria-public-preview-014
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v4
@@ -517,7 +518,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.4-preview.1
+          TAG=v0.1.4-preview.2
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.4-Android-Preview.apk

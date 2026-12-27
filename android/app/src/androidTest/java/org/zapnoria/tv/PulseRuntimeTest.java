@@ -131,6 +131,12 @@ public class PulseRuntimeTest {
     assertNotNull("Private IPv4 required for LAN test",ip);
     java.util.concurrent.LinkedBlockingQueue<String> commands=new java.util.concurrent.LinkedBlockingQueue<>();
     try(CompanionServer server=new CompanionServer(ip,commands::offer)){
+      String challenge=httpBody(ip,"GET","/challenge","");
+      assertTrue(org.zapnoria.remote.RemoteProtocol.validSecret(challenge));
+      String frame=challenge+" "+org.zapnoria.remote.RemoteProtocol.sign(server.code,challenge,"PING","cmd");
+      assertEquals(org.zapnoria.remote.RemoteProtocol.sign(server.code,challenge,"PING","ack"),httpBody(ip,"POST","/pair",frame));
+      assertTrue(server.isPaired());
+      assertNull(httpBody(ip,"POST","/pair",frame));
       org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"PING");
       assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,org.zapnoria.remote.RemoteProtocol.randomHex(),"OK");fail("Wrong pairing code accepted");}catch(java.io.IOException expected){}
@@ -178,7 +184,7 @@ public class PulseRuntimeTest {
        }catch(Exception e){throw new AssertionError(e);}});
        for(int zap=0;zap<3;zap++){
           final int expectedChannel=zap;
-          if(zap>0)sc.onActivity(a->{key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(expectedChannel,((int[])field(a,"paneChannels"))[0]);});
+          if(zap>0)sc.onActivity(a->{key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(expectedChannel,((int[])field(a,"paneChannels"))[0]);androidx.media3.ui.PlayerView pv=(androidx.media3.ui.PlayerView)field(a,"playerView");assertEquals(View.VISIBLE,pv.findViewById(androidx.media3.ui.R.id.exo_shutter).getVisibility());});
           long deadline=SystemClock.elapsedRealtime()+25000;AtomicBoolean progressed=new AtomicBoolean(false);
           final long[] basePosition={-1};final int[] baseVideo={-1},baseAudio={-1};
           while(SystemClock.elapsedRealtime()<deadline&&!progressed.get()){
@@ -198,5 +204,15 @@ public class PulseRuntimeTest {
        }
        sc.onActivity(a->call(a,"closePlayer"));
     }
+ }
+
+ private static String httpBody(java.net.InetAddress ip,String method,String path,String data)throws Exception{
+  byte[] body=data.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+  try(java.net.Socket s=new java.net.Socket()){s.connect(new java.net.InetSocketAddress(ip,38742),2000);s.setSoTimeout(3000);
+   String header=method+" "+path+" HTTP/1.1\r\nHost: "+ip.getHostAddress()+"\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n";
+   s.getOutputStream().write(header.getBytes(java.nio.charset.StandardCharsets.US_ASCII));s.getOutputStream().write(body);s.getOutputStream().flush();
+   java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[512];for(int n;(n=s.getInputStream().read(buf))!=-1;)out.write(buf,0,n);
+   String response=out.toString("US-ASCII");int boundary=response.indexOf("\r\n\r\n");assertTrue(boundary>=0);return response.startsWith("HTTP/1.1 200 ")?response.substring(boundary+4):null;
+  }
  }
 }

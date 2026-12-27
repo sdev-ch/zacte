@@ -61,7 +61,7 @@ with sync_playwright() as pw:
  assert p.evaluate('nativePlayback.rows.some(c=>c.name==="News One")')
  assert p.evaluate('nativePlayback.rows.every(c=>c.group&&c.id)')
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened')
- p.locator('nav [data-action=settings]').click();p.locator('[data-tab=security]').click();p.locator('[data-action=remotePair]').click();assert p.evaluate('remotePairRequested')
+ p.locator('nav [data-action=settings]').click();p.locator('[data-tab=devices]').click();p.locator('[data-action=remotePair]').click();assert p.evaluate('remotePairRequested')
  p.get_by_role('button',name='Set PIN').click();p.locator('#pinNew').fill('482716');p.locator('#pinConfirm').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
  p.get_by_role('button',name='Lock now').click();p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible()
  p.locator('#pinOld').fill('111111');p.locator('#pinForm [type=submit]').click();p.get_by_text('Incorrect PIN',exact=True).wait_for()

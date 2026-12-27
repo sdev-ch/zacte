@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 Preview 2 — physical-test repair candidate
+- Clear previous media and shutter before tuning.
+- Explicit receiver pairing for Chrome and visible QR/text for Browser/Remote; encrypted local pairing persistence.
+- Broaden eligible discovery and add reference media page; no universal provider support.
+- Dedicated Connected devices settings tab, unified translucent credits, revised landing and structured documentation.
+- Keep mandatory CI and physical acceptance distinct.
+
 ## 0.1.4 — One media universe (preview candidate)
 - Integrate Browser, Cast and Windows Remote with Android TV and Android player.
 - Prioritize the selected HTML5 media source; confirmed TV/radio library additions.
