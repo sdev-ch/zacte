@@ -91,4 +91,10 @@
 <string name="watch_reopen">Open saved media</string>
 <string name="watch_rename">Rename</string>
 <string name="watch_remove_confirm">Remove this item from your library?</string>
+<string name="kind_video">Video</string>
+<string name="kind_film">Film</string>
+<string name="kind_series">Series</string>
+<string name="kind_radio">Audio</string>
+<string name="watch_refresh">Refresh media source</string>
+<string name="watch_refresh_hint">Page reopened. Choose a detected source and save it to update this entry.</string>
 </resources>
