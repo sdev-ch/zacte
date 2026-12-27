@@ -38,7 +38,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final String HOST="appassets.androidplatform.net", ENTRY="https://"+HOST+"/assets/index.html";
     private FrameLayout root, overlay, startupLayer;
-    private CompanionServer companion;
+    private CompanionServer companion;private org.zapnoria.remote.ConnectDiscovery connectDiscovery;
     private int companionEpoch;
     private AlertDialog managedDialog;
     private long startupTime;
@@ -118,9 +118,10 @@ public class MainActivity extends Activity {
     }
     private org.zapnoria.remote.PairingStore pairingStore;
     private void forgetCompanion(){stopCompanion();if(pairingStore!=null)pairingStore.clear();}
-    private void restoreCompanion(){if(!television||pairingStore==null)return;String saved=pairingStore.load();if(!org.zapnoria.remote.RemoteProtocol.validSecret(saved))return;try{InetAddress ip=localAddress();if(companion!=null&&companion.address.equals(ip.getHostAddress()))return;stopCompanion();final int epoch=++companionEpoch;companion=new CompanionServer(ip,cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),saved,()->{});companion.setCatalog(offset->trustedPage?remoteCatalog.page(offset,remoteCurrent):"{}");companion.setCastReceiver(value->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmCast(value);}));companion.setLibraryReceiver((cmd,url)->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmBrowserAdd(cmd,url);}));}catch(Exception ignored){}}
+    private void restoreCompanion(){if(!television||pairingStore==null)return;String saved=pairingStore.load();if(!org.zapnoria.remote.RemoteProtocol.validSecret(saved))return;try{InetAddress ip=localAddress();if(companion!=null&&companion.address.equals(ip.getHostAddress()))return;stopCompanion();final int epoch=++companionEpoch;companion=new CompanionServer(ip,cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),saved,()->{});advertiseCompanion();companion.setCatalog(offset->trustedPage?remoteCatalog.page(offset,remoteCurrent):"{}");companion.setCastReceiver(value->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmCast(value);}));companion.setLibraryReceiver((cmd,url)->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmBrowserAdd(cmd,url);}));}catch(Exception ignored){}}
     @Override protected void onResume(){super.onResume();restoreCompanion();if(player!=null&&overlay!=null){handler.removeCallbacks(syncWatch);handler.postDelayed(syncWatch,1000);}}
-    private void stopCompanion(){companionEpoch++;CompanionServer s=companion;companion=null;if(s!=null)s.close();}
+    private void advertiseCompanion(){if(connectDiscovery!=null)connectDiscovery.close();connectDiscovery=new org.zapnoria.remote.ConnectDiscovery(this);connectDiscovery.advertise("Zapnoria TV");}
+    private void stopCompanion(){if(connectDiscovery!=null){connectDiscovery.close();connectDiscovery=null;}companionEpoch++;CompanionServer s=companion;companion=null;if(s!=null)s.close();}
     private InetAddress localAddress() throws Exception{
         android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
         if(cm==null)throw new IOException("No network manager");
@@ -137,7 +138,7 @@ public class MainActivity extends Activity {
         restoreCompanion();if(companion!=null&&companion.isPaired()){showCompanion();return;}forgetCompanion();startQrPairing();
     }
     private void startQrPairing(){
-        try{final int epoch=++companionEpoch;CompanionServer s=new CompanionServer(localAddress(),cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),null,()->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&companion.isPaired()&&!pairingStore.save(companion.code))Toast.makeText(this,"Pairing could not be saved",Toast.LENGTH_LONG).show();}));companion=s;s.setCatalog(offset->trustedPage?remoteCatalog.page(offset,remoteCurrent):"{}");s.setCastReceiver(value->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmCast(value);}));s.setLibraryReceiver((cmd,url)->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmBrowserAdd(cmd,url);}));
+        try{final int epoch=++companionEpoch;CompanionServer s=new CompanionServer(localAddress(),cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),null,()->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&companion.isPaired()&&!pairingStore.save(companion.code))Toast.makeText(this,"Pairing could not be saved",Toast.LENGTH_LONG).show();}));companion=s;advertiseCompanion();s.setCatalog(offset->trustedPage?remoteCatalog.page(offset,remoteCurrent):"{}");s.setCastReceiver(value->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmCast(value);}));s.setLibraryReceiver((cmd,url)->handler.post(()->{if(epoch==companionEpoch&&isLocal())confirmBrowserAdd(cmd,url);}));
             showPairingDetails(s);
         }catch(Exception e){stopCompanion();Toast.makeText(this,localized(R.string.remote_network),Toast.LENGTH_LONG).show();}
     }
