@@ -40,8 +40,11 @@ with sync_playwright() as pw:
 
  assert p.locator('nav [data-action=live]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=settings]').click()
- assert p.locator('[data-tab]').count()==7
+ assert set(p.locator('.settings-tab').evaluate_all('els=>els.map(e=>e.dataset.tab)'))=={'devices','sources','accounts','guide','appearance','security','channels','transfer'}
  assert p.locator('[data-settings-page]:visible').count()==1
+ assert p.locator('[data-settings-page=devices]').is_visible()
+ p.locator('[data-tab=sources]').click()
+ assert p.locator('[data-settings-page=sources]').is_visible()
  p.locator('#swissPreset').focus();p.keyboard.press('Enter');assert p.locator('#tvPicker').is_visible()
  p.keyboard.press('ArrowDown');p.keyboard.press('Enter');assert not p.locator('#tvPicker').is_visible()
  assert 'init7.net' in p.locator('#sourceUrl').input_value()
@@ -62,6 +65,7 @@ with sync_playwright() as pw:
  assert p.evaluate('nativePlayback.rows.every(c=>c.group&&c.id)')
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened')
  p.locator('nav [data-action=settings]').click();p.locator('[data-tab=devices]').click();p.locator('[data-action=remotePair]').click();assert p.evaluate('remotePairRequested')
+ p.locator('[data-tab=security]').click();assert p.locator('[data-settings-page=security]').is_visible()
  p.get_by_role('button',name='Set PIN').click();p.locator('#pinNew').fill('482716');p.locator('#pinConfirm').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
  p.get_by_role('button',name='Lock now').click();p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible()
  p.locator('#pinOld').fill('111111');p.locator('#pinForm [type=submit]').click();p.get_by_text('Incorrect PIN',exact=True).wait_for()
@@ -93,4 +97,4 @@ with sync_playwright() as pw:
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened');p.locator('#mediaAddress').fill('https://example.test/clip.mp4');p.locator('#mediaAddressForm button').click();p.wait_for_function("()=>window.nativePlayback?.rows?.[0]?.url==='https://example.test/clip.mp4'")
  assert not errors,errors
  browser.close()
- print('PASS: TV profile, seven tabs, remote-style select, retained playlists after reload, radio, bridge payload, local picker, PIN, mobile portrait and landscape (simulated Android bridge)')
+ print('PASS: TV profile, eight tabs, connected devices, remote-style select, retained playlists after reload, radio, bridge payload, local picker, PIN, mobile portrait and landscape (simulated Android bridge)')
