@@ -520,7 +520,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.4-preview.4
+          TAG=v0.1.4-preview.5
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.4-Android-Preview.apk

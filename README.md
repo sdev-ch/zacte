@@ -52,3 +52,6 @@ Apache-2.0. AndroidX/Media3, Chromium/WebView, Electron, HLS.js, ZXing, qrcode-g
 
 ### Preview 4: simpler local connection
 Chrome Cast: open the receiving Player's Connected devices screen, enter its five-character locator, compare the six-digit verification number and approve on the receiver. No phone, QR camera or LAN-wide scan is required. QR pairing remains available for Browser and Remote. See [pairing and test guide](docs/PREVIEW-4.md).
+
+### Shield — optional Browser protection (Preview 5 candidate)
+Local domain filtering and a per-site pause, plus guidance for Android Private DNS. [Shield guide](docs/SHIELD.md). No promise of blocking all advertising; no modification of protected media or access restrictions.

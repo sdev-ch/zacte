@@ -74,4 +74,31 @@ import static org.junit.Assert.*;
    assertTrue("Browser must identify the selected source of the delayed embedded player: "+evidence.get(),detected.get());
   }
  }
+
+ @Test public void shieldFiltersSubresourcesAndPreservesAllowedScripts() throws Exception {
+  final ShieldPolicy policy=new ShieldPolicy();policy.configure(true,true,true);policy.page("https://fixture.example.test/watch");
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    web.setWebViewClient(new ShieldWebClient(policy){
+     @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,android.webkit.WebResourceRequest r){
+      android.webkit.WebResourceResponse blocked=super.shouldInterceptRequest(v,r);if(blocked!=null)return blocked;
+      String host=r.getUrl().getHost(),code="fixture.example.test".equals(host)?"window.allowed=true;":"window.trackerRan=true;";
+      return new android.webkit.WebResourceResponse("application/javascript","UTF-8",200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),new java.io.ByteArrayInputStream(code.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+     }
+    });
+    web.loadDataWithBaseURL("https://fixture.example.test/watch","<!doctype html><script src='https://fixture.example.test/player.js'></script><script src='https://ads.doubleclick.net/test.js'></script><script>window.finished=true;</script>","text/html","UTF-8","https://fixture.example.test/watch");
+   });
+   AtomicBoolean finished=new AtomicBoolean(false);java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("none");
+   long deadline=SystemClock.elapsedRealtime()+15000;
+   while(SystemClock.elapsedRealtime()<deadline&&!finished.get()){
+    scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");web.evaluateJavascript("[!!window.finished,!!window.allowed,!!window.trackerRan]",raw->{evidence.set(raw);finished.set("[true,true,false]".equals(raw));});});SystemClock.sleep(250);
+   }
+   assertTrue("Allowed player resource must execute and blocked script must not: "+evidence.get(),finished.get());assertTrue(policy.count()>=1);
+   policy.pausePage(true);
+   scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");web.loadDataWithBaseURL("https://fixture.example.test/watch","<!doctype html><script src='https://ads.doubleclick.net/test.js?paused=1'></script><script>window.finished=true;</script>","text/html","UTF-8","https://fixture.example.test/watch");});
+   AtomicBoolean bypass=new AtomicBoolean(false);deadline=SystemClock.elapsedRealtime()+15000;
+   while(SystemClock.elapsedRealtime()<deadline&&!bypass.get()){scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");web.evaluateJavascript("!!window.finished&&!!window.trackerRan",raw->bypass.set("true".equals(raw)));});SystemClock.sleep(250);}
+   assertTrue("Site pause must restore the fixture resource",bypass.get());
+  }
+ }
 }

@@ -40,4 +40,19 @@
 <string name="source_changed">La source du lecteur a changé. Choisissez à nouveau.</string>
 <string name="paired_short">Connecté</string>
 <string name="reconnect">Reconnecter l’écran enregistré</string><string name="pair_not_saved">Connecté, mais l’association n’a pas pu être enregistrée.</string><string name="connection_help">Écran indisponible. Ouvrez Zapnoria sur la TV ou le PC, vérifiez le réseau privé puis reconnectez dans Options.</string>
+<string name="shield">Zapnoria Shield</string>
+<string name="shield_on">Shield activé</string>
+<string name="shield_off">Shield désactivé ou en pause</string>
+<string name="shield_intro">Filtrage local facultatif de domaines publicitaires et de suivi connus. Certains sites peuvent mal fonctionner. Les fenêtres surgissantes restent limitées par Browser. Shield ne conserve aucun historique.</string>
+<string name="shield_enable">Activer la protection locale</string>
+<string name="shield_ads">Domaines publicitaires</string>
+<string name="shield_trackers">Domaines de suivi</string>
+<string name="shield_pause">Pause pour ce site</string>
+<string name="shield_count">Requêtes bloquées durant cette session : %1$d</string>
+<string name="shield_dns">DNS privé Android</string>
+<string name="shield_apply">Appliquer et recharger</string>
+<string name="shield_dns_legacy">Le DNS privé nécessite Android 9 ou ultérieur. Shield local reste disponible.</string>
+<string name="shield_dns_info">Filtrage DNS facultatif pour tout le système. Dans les réglages Android, recherchez DNS privé, choisissez le nom du fournisseur et saisissez dns.adguard-dns.com. Cela concerne aussi les autres applications ; les requêtes DNS sont transmises au fournisseur choisi. Zapnoria ne modifie ni ne vérifie ce réglage. Revenez au mode Automatique en cas de problème.</string>
+<string name="shield_copy_dns">Copier le nom</string>
+<string name="shield_open_settings">Ouvrir les réglages Android</string>
 </resources>

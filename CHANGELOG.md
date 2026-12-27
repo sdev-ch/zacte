@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 Preview 5 — Shield candidate
+- Optional Browser-local conservative advertising/tracking host filtering, separate categories, session-only site pause, session counter and persistent opt-in preferences. No remote filter lookups or browsing history in Shield.
+- Android Private DNS guidance and hostname copy action; no programmatic DNS override, VPN or proxy. System DNS remains controlled by the user.
+- Unit tests and actual WebView fixture test for blocked/allowed resources and site pause. Existing real video and pairing tests retained.
+
 ## 0.1.4 Preview 4 — local screen connection and Browser decoding
 - Five-character private IPv4 locator and explicit receiver-side approval of a matching six-digit verification number. Ephemeral P-256 key agreement and AES-GCM protect delivery of the existing pairing secret. Same local network, no general network scanning. QR and full-code fallback remain.
 - Android and Windows receiver integration, Chrome connection page, native and desktop protocol tests, updated installation guides.

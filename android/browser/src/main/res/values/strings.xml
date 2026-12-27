@@ -40,4 +40,19 @@
 <string name="source_changed">The player source changed. Choose again.</string>
 <string name="paired_short">Connected</string>
 <string name="reconnect">Reconnect saved screen</string><string name="pair_not_saved">Connected, but pairing could not be saved.</string><string name="connection_help">Screen unavailable. Open Zapnoria on the TV or PC, check the same private network, then reconnect in Options.</string>
+<string name="shield">Zapnoria Shield</string>
+<string name="shield_on">Shield enabled</string>
+<string name="shield_off">Shield disabled or paused</string>
+<string name="shield_intro">Optional local filtering of known advertising and tracking domains. Some sites may not work correctly. Pop-ups remain restricted by Browser. No browsing log is kept by Shield.</string>
+<string name="shield_enable">Enable local protection</string>
+<string name="shield_ads">Advertising domains</string>
+<string name="shield_trackers">Tracking domains</string>
+<string name="shield_pause">Pause for this site</string>
+<string name="shield_count">Requests blocked this session: %1$d</string>
+<string name="shield_dns">Android Private DNS</string>
+<string name="shield_apply">Apply and reload</string>
+<string name="shield_dns_legacy">Private DNS requires Android 9 or later. Local Shield remains available.</string>
+<string name="shield_dns_info">Optional system-wide DNS filtering. In Android settings search for Private DNS, select provider hostname and enter dns.adguard-dns.com. This affects other apps too; DNS requests go to the chosen provider. Zapnoria does not change or verify your DNS settings. Switch back to Automatic if a connection fails.</string>
+<string name="shield_copy_dns">Copy hostname</string>
+<string name="shield_open_settings">Open Android settings</string>
 </resources>
