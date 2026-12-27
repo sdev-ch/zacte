@@ -49,3 +49,11 @@ test('FLV, MPEG-PS, and declared MIME-only sources are recognized',()=>{
  const document={baseURI:'https://media.example/',title:'Media',querySelectorAll:s=>s==='a[href]'?links:[]};
  const rows=vm.runInNewContext(script,{document,URL});assert.deepEqual(Array.from(rows,x=>x.format),['flv','video','mpeg-ts','dash','audio']);
 });
+
+test('explicit public embedded media is a direct candidate, never an auto-selected source',()=>{
+ const frames=[{src:'https://media.example/film.mp4',hasAttribute:()=>true},{src:'https://media.example/private.mp4?token=private',hasAttribute:()=>true},{src:'https://media.example/watch',hasAttribute:()=>true}];
+ const document={URL:'https://publisher.example/watch',baseURI:'https://publisher.example/',title:'Authorized sample',querySelectorAll:s=>s==='iframe[src]'?frames:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ const direct=rows.filter(x=>x.origin==='embedded-link');assert.equal(direct.length,1);assert.equal(direct[0].url,'https://media.example/film.mp4');assert.equal(direct[0].selected,false);
+ assert.equal(rows.some(x=>x.url.includes('token=')),false);assert.equal(rows.some(x=>x.url==='https://media.example/watch'),false);
+});
