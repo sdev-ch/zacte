@@ -9,7 +9,8 @@ new Function("browser","Date",code("background.js"))(browser,{now:()=>now});
 const head=(url,id="r",frameId=2,statusCode=200)=>handlers.headers({url,tabId:1,frameId,statusCode,requestId:id,type:"media",responseHeaders:[{name:"Content-Type",value:"video/mp4"}]});
 const proof=(url,frameId=2)=>handlers.message({kind:"playback",source:url,decoded:true,progress:true},{url:frame,tab:{id:1},frameId});
 const last=()=>out.at(-1);
-head(source);proof(source);assert.equal(last().sourceMatched,true);
+head(source);proof(source);assert.equal(last().sourceMatched,true);assert.equal(last().tabId,1);
+handlers.message({kind:"playback",source,decoded:true,progress:true},{url:frame,tab:{id:2},frameId:2});assert.equal(last().tabId,2);assert.equal(last().sourceMatched,false);
 proof(source,3);assert.equal(last().sourceMatched,false);
 proof("https://fixture.test/decoy");assert.equal(last().sourceMatched,false);
 handlers.redirect({url:alias,redirectUrl:source,tabId:1,frameId:2,requestId:"chain"});head(source,"chain");proof(alias);assert.equal(last().sourceMatched,true);
@@ -18,13 +19,13 @@ head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatc
 head(source+"?token=private");assert.equal(last().media,true);proof(source+"?token=private");assert.equal(last().sourceMatched,false);
 head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
 handlers.message({kind:"local-playback",decoded:true,progress:true,source:"blob:private"},{url:frame+"?session=private",tab:{id:1},frameId:2});
-assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true});
+assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true,tabId:1});
 const count=out.length;handlers.message({kind:"local-playback",decoded:true,progress:true},{url:"file:///private",tab:{id:1},frameId:2});assert.equal(out.length,count);
 const ref="https://sdev-ch.github.io/zacte/demo/aurora.webm",refPage="https://sdev-ch.github.io/zacte/test-media.html";
 head(ref);handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:refPage,tab:{id:1},frameId:2});assert.equal(last().reference,true);
 handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:frame,tab:{id:1},frameId:2});assert.equal(last().reference,undefined);
 handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:refPage});assert.equal(last().sourceMatched,false);assert.equal(last().reference,undefined);
-handlers.message({kind:"local-playback",decoded:true,progress:true},{url:frame});assert.equal(last().kind,"local-playback");
+handlers.message({kind:"local-playback",decoded:true,progress:true},{url:frame});assert.equal(last().kind,"local-playback");assert.equal(last().tabId,-1);
 assert(!JSON.stringify(out).includes("sdev-ch.github.io"));assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
 console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
 

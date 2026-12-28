@@ -23,7 +23,7 @@ import java.util.concurrent.*;
 
 /** Single Gecko browser session; the diagnostics are hints, never a cast claim. */
 public final class GeckoBrowserActivity extends Activity {
- private GeckoSession session;private GeckoView view;private EditText address;private TextView status;
+ private GeckoSession session;private WebExtension auditor;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
  private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof;private int safeTop,safeBottom,safeLeft,safeRight;
@@ -87,9 +87,10 @@ public final class GeckoBrowserActivity extends Activity {
    GeckoRuntime runtime=BrowserRuntime.get(this);session.open(runtime);view.setSession(session);
    runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/browser-audit/","gecko-browser@zapnoria.org").accept(ext->{
     if(closed)return;
+    auditor=ext;bindAuditor(session);
     ext.setMessageDelegate(new WebExtension.MessageDelegate(){
      @Override public GeckoResult<Object> onMessage(String name,Object message,WebExtension.MessageSender sender){
-      if(!closed&&"zapnoria_browser".equals(name)&&sender.session==null&&message instanceof JSONObject){JSONObject m=(JSONObject)message;runOnUiThread(()->{if(!closed)record(m);});}return null;
+      if(!closed&&"zapnoria_browser".equals(name)&&sender.session==null&&message instanceof JSONObject){JSONObject m=(JSONObject)message;runOnUiThread(()->{if(!closed&&auditSessions.get(m.optInt("tabId",-1))==session)record(m);});}return null;
      }
     },"zapnoria_browser");
     // A newly opened session already starts blank. Do not enqueue a blank navigation that can race the first requested page.
@@ -97,6 +98,21 @@ public final class GeckoBrowserActivity extends Activity {
    },e->{if(!closed)status.setText(tr("Échec de l'analyseur : ","Auditor failed: ")+e.getClass().getSimpleName());});
   }catch(Exception e){status.setText(tr("Échec du moteur : ","Engine failed: ")+e.getClass().getSimpleName());}
   ui.postDelayed(refresh,1000);
+ }
+ private void bindAuditor(GeckoSession target){
+  target.getWebExtensionController().setMessageDelegate(auditor,new WebExtension.MessageDelegate(){
+   @Override public GeckoResult<Object> onMessage(String name,Object message,WebExtension.MessageSender sender){
+    if(closed||sender.session!=target||!"zapnoria_tab".equals(name)||!(message instanceof JSONObject))return null;
+    JSONObject m=(JSONObject)message;int id=m.optInt("tabId",-1);
+    if("bind".equals(m.optString("kind"))&&id>=0){
+     // Bind only from a native-authenticated content-script session.
+     auditSessions.entrySet().removeIf(e->e.getValue()==target&&e.getKey()!=id);
+     GeckoSession existing=auditSessions.get(id);
+     if(existing==null||existing==target)auditSessions.put(id,target);
+    }
+    return null;
+   }
+  },"zapnoria_tab");
  }
  private TextView homeText(String text,int size,boolean bold){
   TextView t=new TextView(this);t.setText(text);t.setTextSize(size);if(bold)t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));return t;
@@ -279,5 +295,5 @@ public final class GeckoBrowserActivity extends Activity {
  }
  @Override public void onConfigurationChanged(Configuration config){super.onConfigurationChanged(config);if(palette==5)applyAppearance();}
  @Override public void onBackPressed(){if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
- @Override protected void onDestroy(){closed=true;receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }

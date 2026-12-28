@@ -38,6 +38,13 @@
  }
  // Seeking/emptied resets evidence even when the numeric jump is small.
  for(const event of ["seeking","emptied","loadstart"])document.addEventListener(event,e=>{if(e.target)states.delete(e.target);},true);
+ // The native session delegate sees the actual GeckoSession. Associate the
+ // extension tab identifier before using any aggregate network evidence.
+ const bind=()=>browser.runtime.sendMessage({kind:"tab-identity"}).then(info=>{
+  if(Number.isInteger(info?.tabId)&&info.tabId>=0)
+   return browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"bind",tabId:info.tabId});
+ }).catch(()=>{});
+ if(typeof browser.runtime.sendNativeMessage==="function")bind();
  send({kind:"content-ready"});
  // Polling at a bounded cadence avoids timeupdate/event amplification.
  setInterval(check,250);

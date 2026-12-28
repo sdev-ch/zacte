@@ -7,7 +7,7 @@ const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&
 // not evidence of an exportable media URL; never forward it to native.
 const documentAllowed=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=8192&&!u.username&&!u.password&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
 const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
-const send=message=>browser.runtime.sendNativeMessage("zapnoria_browser",message).catch(()=>{});
+const send=(message,tab)=>browser.runtime.sendNativeMessage("zapnoria_browser",{...message,tabId:Number.isInteger(tab)&&tab>=0?tab:-1}).catch(()=>{});
 const fresh=(at,now)=>Number.isFinite(at)&&now>=at&&now-at<=TTL;
 function put(map,k,value){
  for(const [id,row] of map)if(!fresh(row.at,value.at))map.delete(id);
@@ -19,7 +19,7 @@ function reset(tab,frame){
  for(const [id,row] of redirects)if(row.tab===tab&&(frame===0||row.frame===frame))redirects.delete(id);
 }
 browser.webRequest.onBeforeRequest.addListener(d=>{
- if(d.type==="main_frame"||d.type==="sub_frame"){reset(d.tabId,d.frameId);if(d.type==="main_frame")send({kind:"navigation"});}
+ if(d.type==="main_frame"||d.type==="sub_frame"){reset(d.tabId,d.frameId);if(d.type==="main_frame")send({kind:"navigation"},d.tabId);}
 },filter);
 browser.webRequest.onBeforeRedirect.addListener(d=>{
  if(!local(d.url))return;
@@ -29,7 +29,7 @@ browser.webRequest.onBeforeRedirect.addListener(d=>{
   if(chain.length<8)put(redirects,d.requestId,{k,tab:d.tabId,frame:d.frameId,chain:[...chain,d.redirectUrl],next:d.redirectUrl,at:now});
   else redirects.delete(d.requestId);
  }
- send({kind:"redirect"});
+ send({kind:"redirect"},d.tabId);
 },filter);
 browser.webRequest.onHeadersReceived.addListener(d=>{
  // Count media response types even for non-exportable addresses. Never retain their URLs.
@@ -45,19 +45,20 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
- send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400});
+ send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
  if(!local(d.url))return;
  const k=key(d.tabId,d.frameId);if(k!==null)mediaByFrame.delete(k+"\n"+d.url);
- redirects.delete(d.requestId);send({kind:"failure"});
+ redirects.delete(d.requestId);send({kind:"failure"},d.tabId);
 },filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
  if(!documentAllowed(sender.url))return;
+ if(message?.kind==="tab-identity")return Promise.resolve({tabId:Number.isInteger(sender.tab?.id)&&sender.tab.id>=0?sender.tab.id:-1});
  // Aggregate playback remains useful even when Gecko omits frame identity; it is never correlation.
- if(message?.kind==="local-playback"){send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true});return;}
- if(message?.kind==="content-ready"){send({kind:"content-ready"});return;}
- if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true});return;}
+ if(message?.kind==="local-playback"){send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true},sender.tab?.id);return;}
+ if(message?.kind==="content-ready"){send({kind:"content-ready"},sender.tab?.id);return;}
+ if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true},sender.tab?.id);return;}
  if(message?.kind!=="playback")return;
  const k=key(sender.tab?.id,sender.frameId),now=Date.now();
  const row=k!==null&&local(message.source)?mediaByFrame.get(k+"\n"+message.source):null;
@@ -65,5 +66,5 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{})});
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{})},sender.tab?.id);
 });

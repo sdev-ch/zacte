@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zacte Browser signal diagnostics",
-  "version": "1.0",
+  "version": "1.1",
   "browser_specific_settings": {
     "gecko": {
       "id": "gecko-browser@zapnoria.org"
@@ -9,6 +9,7 @@
   },
   "permissions": [
     "nativeMessaging",
+    "nativeMessagingFromContent",
     "geckoViewAddons",
     "webRequest",
     "http://127.0.0.1/*",
