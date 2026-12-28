@@ -9,6 +9,14 @@ public final class RemoteClient {
  public static void cast(InetAddress ip,int port,String secret,String url)throws Exception{
   payload(ip,port,secret,"CAST_URL",url);
  }
+ public static void castTracked(InetAddress ip,int port,String secret,String id,String url)throws Exception{
+  if(!CastProgress.validId(id))throw new IOException("invalid cast id");payload(ip,port,secret,"CAST_START_"+id,url);
+ }
+ public static String castStatus(InetAddress ip,int port,String secret,String id)throws Exception{
+  if(!CastProgress.validId(id)||!RemoteProtocol.validSecret(secret))throw new IOException("invalid cast status");
+  String cmd="CAST_STATUS_"+id;
+  try(Socket s=new Socket()){s.setTcpNoDelay(true);s.connect(new InetSocketAddress(ip,port),1500);s.setSoTimeout(2200);String nonce=RemoteProtocol.readLine(s.getInputStream());if(!RemoteProtocol.validSecret(nonce))throw new IOException("challenge");RemoteProtocol.writeLine(s.getOutputStream(),cmd+" "+RemoteProtocol.sign(secret,nonce,cmd,"cmd"));String state=RemoteProtocol.openCatalog(secret,nonce,cmd,RemoteProtocol.readCatalog(s.getInputStream()));if(!CastProgress.validState(state))throw new IOException("invalid status");return state;}
+ }
  public static void addMedia(InetAddress ip,int port,String secret,String cmd,String url)throws Exception{if(!RemoteProtocol.libraryCommand(cmd)||!CastLink.permanent(url))throw new IOException("invalid library URL");payload(ip,port,secret,cmd,url);}
  private static void payload(InetAddress ip,int port,String secret,String cmd,String url)throws Exception{
   if(!RemoteProtocol.validSecret(secret)||!CastLink.valid(url))throw new IOException("invalid");
