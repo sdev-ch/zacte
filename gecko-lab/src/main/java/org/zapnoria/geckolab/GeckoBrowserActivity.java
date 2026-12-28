@@ -230,13 +230,24 @@ public final class GeckoBrowserActivity extends Activity {
   return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
  }
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
+ private void reset(){formatCounts.clear();observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
+ private final java.util.LinkedHashMap<String,Integer> formatCounts=new java.util.LinkedHashMap<>();
+ private static boolean knownFormat(String f){return java.util.Arrays.asList("video","audio","hls","dash","transport","flv","fragment").contains(f);}
+ private String formatSummary(){
+  StringBuilder b=new StringBuilder();
+  for(java.util.Map.Entry<String,Integer> e:formatCounts.entrySet()){
+   if(b.length()>0)b.append(" · ");
+   String label=e.getKey();if(label.equals("video"))label=tr("Vidéo","Video");else if(label.equals("audio"))label="Audio";else if(label.equals("transport"))label="MPEG-TS";else if(label.equals("fragment"))label=tr("Fragments","Fragments");else label=label.toUpperCase(java.util.Locale.ROOT);
+   b.append(label).append(" ").append(e.getValue());
+  }
+  return b.length()==0?tr("Aucun format observé","No format observed"):b.toString();
+ }
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
    case "content-ready":contentReady++;break;
    case "player-state":playerUpdates++;lastPlayerState="ready="+m.optInt("ready")+" network="+m.optInt("network")+" paused="+m.optBoolean("paused")+" width="+m.optInt("width")+" error="+m.optInt("error")+" position="+m.optInt("position");break;
-   case "response":if(m.optBoolean("media")){observed++;if(firstResponse==0)firstResponse=SystemClock.elapsedRealtime();}if(m.optBoolean("error"))errors++;break;
+   case "response":if(m.optBoolean("media")){observed++;String format=m.optString("format");if(knownFormat(format))formatCounts.put(format,Math.min(1000000,formatCounts.getOrDefault(format,0)+1));if(firstResponse==0)firstResponse=SystemClock.elapsedRealtime();}if(m.optBoolean("error"))errors++;break;
    case "redirect":redirects++;break;
    case "failure":errors++;break;
    case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();if(firstPlayback==0)firstPlayback=lastLocalPlayback;proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(firstMatch==0)firstMatch=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;if(m.optBoolean("directDocument")){directProof=lastLocalPlayback;directPage=page;}}}break;
@@ -257,7 +268,7 @@ public final class GeckoBrowserActivity extends Activity {
  private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
  private void mediaDetails(){
   dialogBuilder().setTitle(tr("Médias et protections","Media and protection"))
-   .setMessage(mediaSummary()+"\n\n"+tr("Réponses média : ","Media responses: ")+observed+"\n"+tr("Redirections observées : ","Observed redirects: ")+redirects+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations+"\n"+tr("Nouvelles fenêtres refusées : ","Denied new windows: ")+blockedPopups+"\n\n"+tr("Les blocages ne sont pas un compteur de publicités. Le transfert manuel nécessite un lien média compatible choisi par vous.","Blocks are not an ad count. Manual handoff requires a compatible media link chosen by you."))
+   .setMessage(mediaSummary()+"\n\n"+tr("Réponses média : ","Media responses: ")+observed+"\n"+formatSummary()+"\n"+tr("Redirections observées : ","Observed redirects: ")+redirects+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations+"\n"+tr("Nouvelles fenêtres refusées : ","Denied new windows: ")+blockedPopups+"\n\n"+tr("Les blocages ne sont pas un compteur de publicités. Le transfert manuel nécessite un lien média compatible choisi par vous.","Blocks are not an ad count. Manual handoff requires a compatible media link chosen by you."))
    .setPositiveButton(tr("Lien média","Media link"),(d,i)->castLinkDialog()).setNegativeButton(tr("Fermer","Close"),null).setNeutralButton(tr("Diffuser l’écran","Cast screen"),(d,i)->castScreen()).show();
  }
  private void castLinkDialog(){

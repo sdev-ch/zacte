@@ -30,6 +30,11 @@ handlers.request({type:"main_frame",tabId:1,frameId:0});
 handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:direct,tab:{id:1},frameId:0});assert.equal(last().sourceMatched,false);
 head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatched,false);
 head(source+"?token=private");assert.equal(last().media,true);proof(source+"?token=private");assert.equal(last().sourceMatched,false);
+for(const [mime,format] of [["application/vnd.apple.mpegurl","hls"],["audio/x-mpegurl","hls"],["application/dash+xml","dash"],["video/mp2t","transport"],["video/x-flv","flv"],["audio/mpeg","audio"],["video/mp4","video"],["video/iso.segment","fragment"],["application/mp4","fragment"]]){
+ const address="https://fixture.test/format/"+format;
+ head(address,"format-"+format,2,200,mime);assert.equal(last().format,format);
+ proof(address);assert.equal(last().sourceMatched,format!=="fragment");assert.equal(last().format,format==="fragment"?"none":format);
+}
 head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
 handlers.message({kind:"local-playback",decoded:true,progress:true,source:"blob:private"},{url:frame+"?session=private",tab:{id:1},frameId:2});
 assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true,tabId:1});

@@ -20,6 +20,17 @@ function invalidate(k,url){
  const row=mediaByFrame.get(k+"\n"+url),target=row?.final||url;
  for(const [id,value] of mediaByFrame)if(value.k===k&&(value.final===target||id===k+"\n"+url))mediaByFrame.delete(id);
 }
+// MIME is a format hint, not proof of an independently playable resource.
+function mediaFormat(mime){
+ if(["application/vnd.apple.mpegurl","application/x-mpegurl","audio/mpegurl","audio/x-mpegurl"].includes(mime))return "hls";
+ if(mime==="application/dash+xml")return "dash";
+ if(mime==="video/mp2t")return "transport";
+ if(["video/iso.segment","audio/iso.segment","application/mp4"].includes(mime))return "fragment";
+ if(mime==="video/x-flv")return "flv";
+ if(mime.startsWith("video/"))return "video";
+ if(mime.startsWith("audio/"))return "audio";
+ return "none";
+}
 function reset(tab,frame){
  for(const [id,row] of mediaByFrame)if(row.tab===tab&&(frame===0||row.frame===frame))mediaByFrame.delete(id);
  for(const [id,row] of redirects)if(row.tab===tab&&(frame===0||row.frame===frame))redirects.delete(id);
@@ -42,20 +53,20 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  if(!documentAllowed(d.url))return;
  const type=(d.responseHeaders||[]).find(h=>String(h.name).toLowerCase()==="content-type");
  const mime=String(type?.value||"").split(";")[0].trim().toLowerCase();
- const media=/^(video|audio)\//.test(mime)||["application/dash+xml","application/vnd.apple.mpegurl","application/x-mpegurl"].includes(mime);
+ const format=mediaFormat(mime),media=format!=="none";
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
  if(!valid&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
- if(valid&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
+ if(valid&&format!=="fragment"&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
   // A direct media document can play in Gecko itself. Only exact URL evidence;
   // its redirects must not be treated as independent playable documents.
   const directDocument=d.type==="main_frame"&&d.frameId===0;
   if(d.type==="main_frame"&&!directDocument)return;
   const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument});
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
- send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
+ send({kind:"response",media:valid,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
  if(!local(d.url))return;
@@ -77,5 +88,5 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{}),...(directDocument?{directDocument:true}:{})},sender.tab?.id);
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(reference?{reference:true}:{}),...(directDocument?{directDocument:true}:{})},sender.tab?.id);
 });
