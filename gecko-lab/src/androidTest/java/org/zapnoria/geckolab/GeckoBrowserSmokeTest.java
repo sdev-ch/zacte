@@ -14,7 +14,7 @@ public class GeckoBrowserSmokeTest {
    long end=SystemClock.elapsedRealtime()+45000;
    while(!ready.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->ready.set(a.testReady()));SystemClock.sleep(250);}
    assertTrue("Browser initializes",ready.get());
-   s.onActivity(a->a.startFixture());end=SystemClock.elapsedRealtime()+45000;
+   s.onActivity(a->{a.chooseAppearance(2,false);assertEquals(2,a.appearancePalette());assertFalse(a.diagnosticsVisible());a.chooseAppearance(0,true);assertTrue(a.diagnosticsVisible());a.startFixture();});end=SystemClock.elapsedRealtime()+45000;
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
    assertTrue("Browser must play and correlate the actual fixture",pass.get());
   }
