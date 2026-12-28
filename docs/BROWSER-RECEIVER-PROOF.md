@@ -1,0 +1,5 @@
+# Receiver playback receipts
+
+Baseline 52409938452 passed WebM/HLS/DASH through the actual Java client, desktop TCP receiver and production Player web renderer with controlled media; the return state was frame. Android browser observation separately passed API 35 and 36 in 52409433251.
+
+This change requires a decoded video frame AND at least 0.75 seconds of plausible advancing playback on the receiver before reporting playing. Audio without a video track uses advancement. Pause, seek, stall and source replacement reset accumulation; old callbacks cannot confirm a new transfer. If video frame callbacks are unavailable, the decoded frame counter is used when available. Frame alone is no longer sufficient for the receiver matrix. The existing Java client distinguishes timeout with frame from confirmed playing. CI reports ordered loading/frame/playing events and receipt timing, not physical TV/PC or live-stream evidence. Test media are controlled original fixtures, with finite manifests. The automatic selection of general authorized sources and installed hardware acceptance remain open.

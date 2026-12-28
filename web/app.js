@@ -208,7 +208,7 @@ function dashKind(c){return c?.kind==='dash'||/\.mpd(?:$|[?#])/i.test(c?.url||''
 function createDash(c,v,status){if(!window.dashjs?.MediaPlayer){status('DASH unavailable on this device.');return null;}let engine=null;try{engine=window.dashjs.MediaPlayer().create();engine.on(window.dashjs.MediaPlayer.events.ERROR,()=>status('DASH stream unavailable: network, CORS or format.'));engine.initialize(v,c.url,true);return engine;}catch(e){if(engine)try{engine.reset();}catch{}status('DASH stream unavailable: network, CORS or format.');return null;}}
 function transportKind(c){const u=c?.url||'';return /\.flv(?:$|[?#])/i.test(u)?'flv':/\.(ts|m2ts|mts)(?:$|[?#])/i.test(u)?'mpegts':'';}
 function createTransport(c,v,status){const kind=transportKind(c);if(!kind||!window.mpegts?.isSupported()){status('MPEG-TS / FLV unavailable on this device.');return null;}let engine=null;try{engine=window.mpegts.createPlayer({type:kind,url:c.url,isLive:!(/\.(m2ts|mts)(?:$|[?#])/i.test(c.url)||c.media==='movie')},{enableWorker:false,enableStashBuffer:true});engine.on(window.mpegts.Events.ERROR,()=>status('MPEG-TS / FLV unavailable: network, CORS or codec.'));engine.attachMediaElement(v);engine.load();Promise.resolve(engine.play()).catch(()=>status('Press Play.'));return engine;}catch(e){if(engine)try{engine.destroy();}catch{}status('MPEG-TS / FLV unavailable: network, CORS or codec.');return null;}}
-function stop() { video.classList.add('awaiting-frame');if(dashPlayer){const old=dashPlayer;dashPlayer=null;try{old.reset();}catch{}}if(tsPlayer){const old=tsPlayer;tsPlayer=null;old.destroy();}if (hls) {
+function stop() { castPlaybackProof=null;video.classList.add('awaiting-frame');if(dashPlayer){const old=dashPlayer;dashPlayer=null;try{old.reset();}catch{}}if(tsPlayer){const old=tsPlayer;tsPlayer=null;old.destroy();}if (hls) {
     hls.destroy();
     hls = null;
 } stopSyncWatch();video.pause(); video.removeAttribute('src'); video.load(); releaseSignalAudio(); }
@@ -247,7 +247,47 @@ let previousWebChannel=-1;
 function changeWebChannel(index){if(index<0||index>=playing.length||(wallSlots.length&&!wallCompatible(playing[index])))return;if(wallActive>0){const slot=wallSlots[wallActive-1];if(!slot||slot.index===index)return;slot.previous=slot.index;loadWallSlot(slot,index);syncWallHeader();return;}if(index===pi)return;previousWebChannel=pi;pi=index;tune();if(wallSlots.length)syncWallHeader();}
 function zap(step) { if (!playing.length)
     return; chime('nav'); changeWebChannel((activeWallIndex() + step + playing.length) % playing.length); }
-function bindPrimary(v){v.addEventListener('playing',()=>{v.classList.remove('awaiting-frame');const id=trackedDesktopCast;if(id&&playing[pi]?.id==='cast-session'&&v===video){if(v.videoWidth>0&&typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(()=>{if(id===trackedDesktopCast&&v===video&&playing[pi]?.id==='cast-session')reportDesktopCast(id,'frame');});else reportDesktopCast(id,'playing');}if(wallActive===0)$('#playerStatus').textContent=t('Playing');startSyncWatch();});v.addEventListener('error',()=>{if(v===video&&playing[pi]?.id==='cast-session')reportDesktopCast(trackedDesktopCast,'failed');if(wallActive===0)$('#playerStatus').textContent=t('Stream unavailable or format incompatible with this browser.');});v.addEventListener('waiting',()=>{if(wallActive===0)$('#playerStatus').textContent=t('Buffering…');});v.addEventListener('volumechange',()=>{if(wallSlots.length&&wallActive!==0&&!v.muted)v.muted=true;});v.addEventListener('pause',()=>{if(v===video)stopSyncWatch();});}
+// A cast receipt confirms what the receiver actually renders, not a play() request.
+let castPlaybackProof=null;
+function currentCast(v,id){return !!id&&id===trackedDesktopCast&&v===video&&playing[pi]?.id==='cast-session';}
+function resetCastProgress(v){const q=castPlaybackProof;if(q&&q.video===v){q.position=v.currentTime;q.at=performance.now();q.advanced=0;q.lastAdvance=q.at;}}
+function beginCastProof(v){
+ const id=trackedDesktopCast;if(!currentCast(v,id))return;
+ if(castPlaybackProof?.id===id&&castPlaybackProof.video===v){resetCastProgress(v);return;}
+ const now=performance.now(),q={id,video:v,frame:false,playing:false,position:v.currentTime,at:now,lastAdvance:now,advanced:0};
+ castPlaybackProof=q;
+ if(v.videoWidth>0&&typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(()=>{
+  if(castPlaybackProof!==q||!currentCast(v,id)||v.error||v.readyState<2)return;
+  q.frame=true;reportDesktopCast(id,'frame');
+ });
+}
+function sampleCastProof(v){
+ const q=castPlaybackProof;if(!q||q.video!==v||!currentCast(v,q.id)||q.playing)return;
+ if(v.paused||v.seeking||v.ended||v.error||v.readyState<2){resetCastProgress(v);return;}
+ const now=performance.now(),pos=v.currentTime,elapsed=(now-q.at)/1000,delta=pos-q.position;
+ if(!Number.isFinite(pos)||elapsed<=0||elapsed>1.5||delta<0||delta>Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1)){
+  resetCastProgress(v);return;
+ }
+ if(delta>.001)q.lastAdvance=now;
+ if(now-q.lastAdvance>750)q.advanced=0;else q.advanced+=delta;
+ q.at=now;q.position=pos;
+ // If frame callbacks are absent, use a decoded-frame counter, not dimensions alone.
+ if(v.videoWidth>0&&!q.frame&&typeof v.requestVideoFrameCallback!=='function'&&(v.getVideoPlaybackQuality?.().totalVideoFrames||0)>0){
+  q.frame=true;reportDesktopCast(q.id,'frame');
+ }
+ if(q.advanced>=.75&&(v.videoWidth===0||q.frame)){
+  q.playing=true;reportDesktopCast(q.id,'playing');
+ }
+}
+function bindPrimary(v){
+ v.addEventListener('playing',()=>{v.classList.remove('awaiting-frame');beginCastProof(v);if(wallActive===0)$('#playerStatus').textContent=t('Playing');startSyncWatch();});
+ v.addEventListener('timeupdate',()=>sampleCastProof(v));
+ for(const event of ['seeking','waiting','stalled','emptied','pause'])v.addEventListener(event,()=>resetCastProgress(v));
+ v.addEventListener('error',()=>{if(v===video&&playing[pi]?.id==='cast-session'){castPlaybackProof=null;reportDesktopCast(trackedDesktopCast,'failed');}if(wallActive===0)$('#playerStatus').textContent=t('Stream unavailable or format incompatible with this browser.');});
+ v.addEventListener('waiting',()=>{if(wallActive===0)$('#playerStatus').textContent=t('Buffering…');});
+ v.addEventListener('volumechange',()=>{if(wallSlots.length&&wallActive!==0&&!v.muted)v.muted=true;});
+ v.addEventListener('pause',()=>{if(v===video)stopSyncWatch();});
+}
 bindPrimary(video);
 function releaseSignalAudio(){signalAudioEpoch++;signalAudio=0;if(!signalGraph)return;const old=video,graph=signalGraph;signalGraph=null;try{graph.source.disconnect();graph.context.close().catch(()=>{});}catch{}const fresh=old.cloneNode(false);fresh.removeAttribute('src');fresh.volume=old.volume;fresh.muted=old.muted;fresh.loop=old.loop;old.replaceWith(fresh);video=fresh;bindPrimary(fresh);}
 function signalAllowed(){// MediaElementSource must never intercept unverified cross-origin media.
@@ -764,7 +804,7 @@ function reportDesktopCast(id,state){if(typeof id==='string'&&/^[a-f0-9]{32}$/.t
   if(demoMode||[...document.querySelectorAll('dialog[open]')].some(d=>d!==dialog)){reportDesktopCast(id,'failed');return;}
   let u;try{u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.hash)throw Error('url');}catch{reportDesktopCast(id,'failed');return;}
   const d=ensureDialog('castConfirmDialog');d.replaceChildren();const h=document.createElement('h2'),p=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
-  let accepted=false;h.textContent=t('Zapnoria Cast');p.textContent=t('Play authorized media link from')+' '+u.hostname+'?';yes.textContent=t('Play');no.textContent=t('Close');
+  let accepted=false;h.textContent='Zacte Cast';p.textContent=t('Play authorized media link from')+' '+u.hostname+'?';yes.textContent=t('Play');no.textContent=t('Close');
   d.addEventListener('close',()=>{if(!accepted)reportDesktopCast(id,'cancelled');},{once:true});
   yes.onclick=()=>{accepted=true;d.close();try{if(dialog.open)closeWebPlayer();if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;}resetWall();playing=[{id:'cast-session',name:'Zacte Cast',url:value,group:'Cast',kind:/\.m3u8$/i.test(u.pathname)?'hls':/\.mpd$/i.test(u.pathname)?'dash':'auto'}];pi=0;trackedDesktopCast=id||null;reportDesktopCast(id,'loading');dialog.showModal();tune();}catch{reportDesktopCast(id,'failed');}};
   no.onclick=()=>d.close();d.append(h,p,yes,no);d.showModal();

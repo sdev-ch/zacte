@@ -2,7 +2,7 @@ name: Browser to Player decoded receipt
 on:
   push:
     branches: [feature/gecko-streams, feature/browser-observation-performance]
-    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','.github/workflows/browser-receiver-decode.yml']
+    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','.github/workflows/browser-receiver-decode.yml']
 permissions:
   contents: read
 jobs:

@@ -40,7 +40,7 @@ try:
         page.goto("https://receiver.test/",wait_until="domcontentloaded")
         page.wait_for_function("typeof window.testCast==='function'")
         send({"kind":"start"})
-        decoded=False;receipts=[];result=None;deadline=time.monotonic()+30
+        decoded=False;receipts=[];result=None;deadline=time.monotonic()+30;sent_at=time.monotonic();receipt_times={}
         while time.monotonic()<deadline and result is None:
             try:m=events.get_nowait()
             except queue.Empty:page.wait_for_timeout(100);continue
@@ -50,17 +50,21 @@ try:
                 page.wait_for_function("()=>{const v=document.querySelector('#video');return v.videoWidth>0&&v.readyState>=2&&v.currentTime>.35&&!v.paused}",timeout=12000)
                 decoded=True
                 print("PASS: production Player decoded actual reference video and advanced")
-            elif m["kind"]=="receipt":receipts.append(m["state"])
+            elif m["kind"]=="receipt":
+                receipts.append(m["state"]);receipt_times.setdefault(m["state"],round((time.monotonic()-sent_at)*1000))
             elif m["kind"]=="result":result=m
             elif m["kind"]=="failure":raise AssertionError(m)
         assert decoded and result and result["code"]==0,result
-        assert "loading" in receipts and "frame" in receipts,receipts
+        assert all(x in receipts for x in ("loading","frame","playing")),receipts
+        assert receipts.index("loading")<receipts.index("frame")<receipts.index("playing"),receipts
+        assert "FINAL playing" in result["output"],result
+        print("RECEIPT_TIMING_MS "+mode+" "+json.dumps(receipt_times,sort_keys=True))
         assert not errors,errors
         assert paths[mode] in requests,requests
         if mode=="hls":assert any(x.endswith(".ts") and x.startswith("/fixture/hls/") for x in requests),requests
         if mode=="dash":assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
         print("PASS: "+mode+" receiver requested the source and decoded playback; resource requests="+str(len(requests)))
-        print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame receipt")
+        print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame and sustained playback receipt")
         browser.close()
 finally:
     if proc.poll() is None:
