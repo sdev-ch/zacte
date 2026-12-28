@@ -15,9 +15,6 @@ import com.google.android.gms.cast.framework.CastButtonFactory;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.media.RemoteMediaClient;
-import org.zapnoria.remote.CastLink;
-import java.net.URI;
-import java.util.Locale;
 
 /** Explicit sender for independent media URLs. Never copies WebView credentials. */
 public final class GoogleCastActivity extends AppCompatActivity {
@@ -28,24 +25,12 @@ public final class GoogleCastActivity extends AppCompatActivity {
  private Button load,playPause,stop;
  private MediaRouteButton route;
  private String pending,sent;
- private boolean resumed,loading,failed;
+ private boolean resumed,loading,failed,initializing=true;
+ private final java.util.concurrent.ExecutorService initWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
  private int request;
  private final Runnable tick=new Runnable(){public void run(){if(!resumed)return;refresh();main.postDelayed(this,1000);}};
  public static void open(Activity context,String url){Intent intent=new Intent(context,GoogleCastActivity.class);if(url!=null&&mime(url)!=null)intent.putExtra(EXTRA,url);context.startActivity(intent);}
- public static String mime(String url){
-  if(!CastLink.permanent(url))return null;
-  try{String p=new URI(url).getPath().toLowerCase(Locale.ROOT);
-   if(p.endsWith(".m3u8"))return "application/x-mpegURL";
-   if(p.endsWith(".mpd"))return "application/dash+xml";
-   if(p.endsWith(".mp4")||p.endsWith(".m4v"))return "video/mp4";
-   if(p.endsWith(".webm"))return "video/webm";
-   if(p.endsWith(".mp3"))return "audio/mpeg";
-   if(p.endsWith(".m4a"))return "audio/mp4";
-   if(p.endsWith(".aac"))return "audio/aac";
-   if(p.endsWith(".wav"))return "audio/wav";
-   if(p.endsWith(".ogg")||p.endsWith(".oga"))return "audio/ogg";
-  }catch(Exception ignored){}return null;
- }
+ public static String mime(String url){return GoogleCastMedia.mime(url);}
  private String tr(String en,String fr){return "fr".equals(getResources().getConfiguration().locale.getLanguage())?fr:en;}
  private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
  private Button add(LinearLayout panel,String label,Runnable action){Button button=new Button(this);button.setAllCaps(false);button.setText(label);button.setOnClickListener(v->action.run());panel.addView(button,new LinearLayout.LayoutParams(-1,dp(52)));return button;}
@@ -60,7 +45,8 @@ public final class GoogleCastActivity extends AppCompatActivity {
   playPause=add(panel,tr("Play / pause","Lecture / pause"),()->{RemoteMediaClient c=client();if(c!=null){if(c.isPlaying())c.pause();else c.play();}});
   stop=add(panel,tr("Stop casting","Arrêter la diffusion"),()->{if(cast!=null)cast.getSessionManager().endCurrentSession(true);});
   add(panel,tr("Back","Retour"),this::finish);
-  try{cast=CastContext.getSharedInstance(this);CastButtonFactory.setUpMediaRouteButton(this,route);}catch(Exception|LinkageError e){cast=null;route.setEnabled(false);}
+  route.setEnabled(false);
+  try{CastContext.getSharedInstance(getApplicationContext(),initWorker).addOnSuccessListener(result->{if(isDestroyed()||isFinishing())return;try{cast=result;CastButtonFactory.setUpMediaRouteButton(this,route);route.setEnabled(true);}catch(Exception|LinkageError e){cast=null;}initializing=false;refresh();}).addOnFailureListener(error->{if(isDestroyed()||isFinishing())return;initializing=false;refresh();});}catch(Exception|LinkageError e){initializing=false;}
   refresh();
  }
  private RemoteMediaClient client(){if(cast==null)return null;try{CastSession session=cast.getSessionManager().getCurrentCastSession();return session!=null&&session.isConnected()?session.getRemoteMediaClient():null;}catch(Exception e){return null;}}
@@ -74,7 +60,8 @@ public final class GoogleCastActivity extends AppCompatActivity {
  private void refresh(){
   if(status==null)return;RemoteMediaClient c=client();load.setEnabled(c!=null&&pending!=null&&!loading);playPause.setEnabled(c!=null);stop.setEnabled(c!=null);
   String text;
-  if(cast==null)text=tr("Google Cast unavailable on this device.","Google Cast indisponible sur cet appareil.");
+  if(initializing)text=tr("Initializing Google Cast…","Initialisation de Google Cast…");
+  else if(cast==null)text=tr("Google Cast unavailable on this device.","Google Cast indisponible sur cet appareil.");
   else if(c==null)text=tr("Select a screen on the local network.","Sélectionnez un écran sur le réseau local.");
   else if(failed)text=tr("Receiver rejected the media. Try Zapnoria local Cast.","Le récepteur a refusé le média. Essayez le Cast local Zapnoria.");
   else if(loading)text=tr("Media request sent; waiting for receiver.","Demande envoyée ; attente du récepteur.");
@@ -87,5 +74,5 @@ public final class GoogleCastActivity extends AppCompatActivity {
  }
  @Override protected void onResume(){super.onResume();resumed=true;main.removeCallbacks(tick);main.post(tick);}
  @Override protected void onPause(){resumed=false;main.removeCallbacks(tick);super.onPause();}
- @Override protected void onDestroy(){request++;pending=null;sent=null;main.removeCallbacksAndMessages(null);super.onDestroy();}
+ @Override protected void onDestroy(){request++;pending=null;sent=null;main.removeCallbacksAndMessages(null);initWorker.shutdownNow();super.onDestroy();}
 }
