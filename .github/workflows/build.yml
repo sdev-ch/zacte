@@ -416,7 +416,7 @@ jobs:
             desktop/dist/WINDOWS-SIGNATURES.txt
           if-no-files-found: error
   pages:
-    needs: [web, android, android-runtime, windows]
+    needs: [web]
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -444,7 +444,7 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.4'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zacte-CI/0.1.4'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
@@ -453,7 +453,7 @@ jobs:
                   assert json.loads(get('build.json')) == {'version': '0.1.4', 'commit': sha}, 'revision not propagated'
                   assert '<option value="ar">عربي</option>' in get('').decode('utf-8') and '🇲🇦' not in get('').decode('utf-8'), 'landing language name or flag regression'
                   assert b'Connect devices' in get('docs/') and b'Reference media' in get('test-media.html'), 'documentation or reference fixture missing'
-                  assert b'id="suite"' in get('') and b'Browser-Preview.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
+                  assert b'id="suite"' in get('') and b'GeckoView-Browser.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'
@@ -544,7 +544,7 @@ jobs:
           All required CI jobs must pass before publication: Web, Windows, Android build/lint/unit, ten emulator groups including Browser, and exact Pages revision. Emulator tests are not physical-device or universal provider acceptance.
           Chrome extension: extract the ZIP and load the unpacked folder in developer mode. Not a universal Chromecast receiver; no DRM or session bypass. Browser uses directly exposed HTTPS media URLs; compatibility depends on sources. No content subscriptions included.
           Android debug-signed preview, Windows signature status in WINDOWS-SIGNATURES.txt. Not a signed stable/store release. Verify checksums; back up configuration before updating.
-          Web: https://sdev-ch.github.io/zapnoria/
+          Web: https://sdev-ch.github.io/zacte/
           NOTES
           printf '\nSource commit: `%s`\n' "$GITHUB_SHA" >> release-notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
