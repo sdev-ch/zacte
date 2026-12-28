@@ -32,16 +32,17 @@ browser.webRequest.onBeforeRedirect.addListener(d=>{
  send({kind:"redirect"});
 },filter);
 browser.webRequest.onHeadersReceived.addListener(d=>{
- if(!local(d.url))return;
+ // Count media response types even for non-exportable addresses. Never retain their URLs.
+ if(!documentAllowed(d.url))return;
  const type=(d.responseHeaders||[]).find(h=>String(h.name).toLowerCase()==="content-type");
  const mime=String(type?.value||"").split(";")[0].trim().toLowerCase();
  const media=/^(video|audio)\//.test(mime)||["application/dash+xml","application/vnd.apple.mpegurl","application/x-mpegurl"].includes(mime);
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
  if(d.statusCode>=400&&k!==null)mediaByFrame.delete(k+"\n"+d.url);
- if(valid&&k!==null&&d.type!=="main_frame"&&d.type!=="sub_frame"){
+ if(valid&&local(d.url)&&k!==null&&d.type!=="main_frame"&&d.type!=="sub_frame"){
   const aliases=redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now});
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400});
@@ -52,7 +53,8 @@ browser.webRequest.onErrorOccurred.addListener(d=>{
  redirects.delete(d.requestId);send({kind:"failure"});
 },filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
- if(!documentAllowed(sender.url)||key(sender.tab?.id,sender.frameId)===null)return;
+ if(!documentAllowed(sender.url))return;
+ // Aggregate playback remains useful even when Gecko omits frame identity; it is never correlation.
  if(message?.kind==="local-playback"){send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true});return;}
  if(message?.kind==="content-ready"){send({kind:"content-ready"});return;}
  if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true});return;}
@@ -61,5 +63,7 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const row=k!==null&&local(message.source)?mediaByFrame.get(k+"\n"+message.source):null;
  const matched=!!row&&fresh(row.at,now);
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched});
+ const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
+ const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{})});
 });

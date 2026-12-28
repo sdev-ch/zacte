@@ -26,7 +26,7 @@ public final class GeckoBrowserActivity extends Activity {
  private GeckoSession session;private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
- private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback;private int safeTop,safeBottom,safeLeft,safeRight;
+ private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof;private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
@@ -155,7 +155,7 @@ public final class GeckoBrowserActivity extends Activity {
  boolean testReady(){return initialized;}
  boolean fixturePassed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0&&matched>0&&proofs>0;}
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=0;lastPlayerState="none";}
+ private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=0;lastPlayerState="none";}
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
@@ -164,11 +164,12 @@ public final class GeckoBrowserActivity extends Activity {
    case "response":if(m.optBoolean("media"))observed++;if(m.optBoolean("error"))errors++;break;
    case "redirect":redirects++;break;
    case "failure":errors++;break;
-   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched"))matched++;}break;
+   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;}}break;
    case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded"))lastLocalPlayback=SystemClock.elapsedRealtime();break;
   }
  }
  private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());status.setVisibility(!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE);}ui.postDelayed(this,1000);}};
+ private boolean ownedReferenceReady(){return referenceProof>0&&SystemClock.elapsedRealtime()-referenceProof<5000&&"https://sdev-ch.github.io/zacte/test-media.html".equals(page);}
  private boolean localPlaying(){return lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000;}
  private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(matched>0?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
  private void mediaDetails(){
@@ -179,7 +180,7 @@ public final class GeckoBrowserActivity extends Activity {
  private void castLinkDialog(){
   if(castBusy){Toast.makeText(this,tr("Diffusion en cours","Transfer in progress"),Toast.LENGTH_SHORT).show();return;}
   LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(10),dp(20),0);
-  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);form.addView(link);
+  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);if(ownedReferenceReady())link.setText("https://sdev-ch.github.io/zacte/demo/aurora.webm");form.addView(link);
   EditText pairing=new EditText(this);pairing.setHint(tr("Code complet Player TV / PC","Full TV / PC Player code"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);form.addView(pairing);
   AlertDialog dialog=dialogBuilder().setTitle(tr("Diffuser sur Zacte Player","Send to Zacte Player"))
    .setMessage(tr("Choisissez un lien média direct autorisé. Sur Player, ouvrez Appareils connectés pour obtenir le code. Aucun compte ni cookie n’est transféré.","Choose an authorized direct media link. On Player, open Connected devices for the pairing code. No account or cookies are transferred."))
@@ -256,7 +257,7 @@ public final class GeckoBrowserActivity extends Activity {
   brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(field);
   for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button))shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),shape,null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
-  for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(icon,null,null,null);button.setGravity(Gravity.CENTER);button.setPadding(dp(12),0,dp(12),0);}
+  for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
   homeOpen.setTextColor(light?0xff14291d:0xfff0fff5);
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }

@@ -15,12 +15,17 @@ proof("https://fixture.test/decoy");assert.equal(last().sourceMatched,false);
 handlers.redirect({url:alias,redirectUrl:source,tabId:1,frameId:2,requestId:"chain"});head(source,"chain");proof(alias);assert.equal(last().sourceMatched,true);
 handlers.request({type:"sub_frame",tabId:1,frameId:2});proof(source);assert.equal(last().sourceMatched,false);
 head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatched,false);
-head(source+"?token=private");proof(source+"?token=private");assert.equal(last().sourceMatched,false);
+head(source+"?token=private");assert.equal(last().media,true);proof(source+"?token=private");assert.equal(last().sourceMatched,false);
 head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
 handlers.message({kind:"local-playback",decoded:true,progress:true,source:"blob:private"},{url:frame+"?session=private",tab:{id:1},frameId:2});
 assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true});
 const count=out.length;handlers.message({kind:"local-playback",decoded:true,progress:true},{url:"file:///private",tab:{id:1},frameId:2});assert.equal(out.length,count);
-assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
+const ref="https://sdev-ch.github.io/zacte/demo/aurora.webm",refPage="https://sdev-ch.github.io/zacte/test-media.html";
+head(ref);handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:refPage,tab:{id:1},frameId:2});assert.equal(last().reference,true);
+handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:frame,tab:{id:1},frameId:2});assert.equal(last().reference,undefined);
+handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:refPage});assert.equal(last().sourceMatched,false);assert.equal(last().reference,undefined);
+handlers.message({kind:"local-playback",decoded:true,progress:true},{url:frame});assert.equal(last().kind,"local-playback");
+assert(!JSON.stringify(out).includes("sdev-ch.github.io"));assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
 console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
 
 /* Exercise the actual content script with a controlled advancing HTML5 player. */
