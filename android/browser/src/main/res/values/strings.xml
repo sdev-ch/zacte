@@ -154,4 +154,6 @@
 <string name="preview_unavailable">Native preview is unavailable while Browser DNS protection is enabled.</string>
 <string name="copy_diagnostic">Copy diagnostic</string>
 <string name="diagnostic_copied">Diagnostic copied</string>
+<string name="renderer_recovery_title">Browser engine restarted</string>
+<string name="renderer_recovery_info">The web engine stopped. The old media candidates have been cleared. You can reopen the page or continue browsing.</string>
 </resources>
