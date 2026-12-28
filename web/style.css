@@ -161,3 +161,26 @@ html[data-device=tv] #player .playerfoot button:focus-visible,html[data-device=t
 video.awaiting-frame{visibility:hidden!important}dialog:not(#player){border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:22px;color:var(--text);background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 85%,transparent),color-mix(in srgb,var(--bg) 90%,transparent));box-shadow:0 18px 70px #0006;max-width:94vw;max-height:88dvh}dialog:not(#player)::backdrop{background:#0004}dialog:not(#player)[open]{animation:modal-arrive .18s ease-out}@keyframes modal-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}html[data-device=tv] dialog:not(#player){backdrop-filter:none;animation:none;max-height:86dvh}html[data-device=tv] .settings-workspace{grid-template-columns:minmax(155px,210px) minmax(0,1fr);gap:14px}html[data-device=tv] .settings-workspace .settings-tab{min-height:48px;letter-spacing:0}html[data-device=tv] .settings-pages .panel h2{font-size:18px;margin:0 0 8px}html[data-device=tv] .settings-pages .panel p{font-size:14px;line-height:1.45}html[data-device=tv] .settings-pages .panel form{display:grid;gap:6px}html[data-device=tv] .settings-pages .panel textarea{min-height:72px}html[data-device=tv] .settings-pages .panel input,html[data-device=tv] .settings-pages .panel select{min-height:42px}html[data-device=tv] .settings-pages .panel input[type=checkbox]{min-height:0}html[data-device=tv] .main:has(.settings-workspace) .stats{display:none}.credits-watermark .aio-signature{opacity:.11}@media(prefers-reduced-motion:reduce){dialog:not(#player)[open]{animation:none!important}}
 
 .screen-locator{display:block;text-align:center;font:700 clamp(26px,5vw,42px) system-ui;letter-spacing:.18em;color:var(--accent);margin:12px}#linkVerification{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:center}#linkVerification strong{display:block;font:700 30px monospace;margin-bottom:8px}
+
+/* Zacte design system — shared green, quiet surfaces and explicit light mode. */
+:root,:root[data-theme=aurora]{--accent:#25d366;--glow:#25d36625;--bg:#0b1711;--panel:#14251c;--hero1:#132b1d;--hero2:#1c3828;--muted:#a6bcaf;--text:#f0faf3;--line:#b8dec020}
+:root[data-theme=light]{color-scheme:light;--accent:#087f3e;--glow:#25d36625;--bg:#f3f8f4;--panel:#fff;--hero1:#e5f4e9;--hero2:#ccebd6;--muted:#496456;--text:#14261b;--line:#16452b22}
+:root[data-theme=aurora] body,:root[data-theme=light] body{background:var(--bg)}
+:root[data-theme=aurora] .rail,:root[data-theme=light] .rail{background:var(--panel)}
+:root[data-theme=aurora] .panel,:root[data-theme=light] .panel{background:var(--panel);border-color:var(--line)}
+:root[data-theme=aurora] .primary,:root[data-theme=light] .primary{background:#25d366;color:#092a18}
+:root[data-theme=aurora] .aio-signature,:root[data-theme=light] .aio-signature{color:var(--accent)}
+:root[data-theme=light] .navbtn,:root[data-theme=light] .status,:root[data-theme=light] .version,:root[data-theme=light] label{color:var(--muted)}
+:root[data-theme=light] .navbtn.active{background:#25d36622;color:#087f3e}
+:root[data-theme=light] .hero{background:linear-gradient(110deg,#e8f7ed,#d0eddb);border-color:var(--line);box-shadow:none}
+:root[data-theme=light] .hero:after{background:linear-gradient(90deg,#edf9f0e8,transparent)}
+:root[data-theme=light] .tile,:root[data-theme=light] .stat,:root[data-theme=light] .themechoice,:root[data-theme=light] .source-row,:root[data-theme=light] .settings-tab,:root[data-theme=light] .searchbox{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:none}
+:root[data-theme=light] .tile small,:root[data-theme=light] .tilemeta,:root[data-theme=light] .tile span{color:var(--muted)}
+:root[data-theme=light] input,:root[data-theme=light] textarea,:root[data-theme=light] select,:root[data-theme=light] .secondary,:root[data-theme=light] .iconbtn,:root[data-theme=light] .soundbtn{background:#fff;color:var(--text);border-color:var(--line)}
+:root[data-theme=light] #player{background:#0b1711;color:#f0faf3;color-scheme:dark}
+:root[data-theme=light] #player .secondary,:root[data-theme=light] #player .iconbtn{background:#172b20;color:#f0faf3;border-color:#ffffff25}
+:root[data-theme=light] #player p,:root[data-theme=light] #player small{color:#b5cdbd}
+:root[data-theme=light] .favbtn{background:#e8f5ed;color:#245c38;border-color:var(--line)}
+:root[data-theme=light] .favbtn.on{color:#946200}
+:root[data-theme=light] .brand{color:#087f3e}
+:root[data-theme=aurora] .brand{color:#25d366}

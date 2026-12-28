@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  p.wait_for_function("()=>(document.documentElement.dataset.ready==='true')");p.locator('#startup').wait_for(state='detached');assert p.evaluate("performance.getEntriesByName('zapnoria:first-render').length===1")
  assert p.locator('nav .navbtn svg').count()>=8
  # Visual signature stays subordinate to its control, retaining the original SVG aspect ratio.
- for theme in ['aurora','violet','oled','amber']:
+ for theme in ['aurora','light','violet','oled','amber']:
   p.evaluate("(theme)=>document.documentElement.dataset.theme=theme",theme)
   proportions=p.locator('.topbar .aio-label').evaluate("""el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect();return {w:v.width/b.width,h:v.height/b.height,ratio:v.width/v.height}}""")
   assert proportions['w']<=.65 and proportions['h']<=.5 and 1.4<proportions['ratio']<1.7,proportions
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Lock now').click();p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible()
  p.locator('#pinOld').fill('111111');p.locator('#pinForm [type=submit]').click();p.get_by_text('Incorrect PIN',exact=True).wait_for()
  p.locator('#pinOld').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
- p.locator('[data-tab=sources]').click();p.locator('#sourceName').fill('Unsaved form');p.locator('[data-tab=guide]').click();p.locator('[data-tab=sources]').click();assert p.locator('#sourceName').input_value()=='Unsaved form';p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Settings.png'),animations='disabled')
+ p.locator('[data-tab=sources]').click();p.locator('#sourceName').fill('Unsaved form');p.locator('[data-tab=guide]').click();p.locator('[data-tab=sources]').click();assert p.locator('#sourceName').input_value()=='Unsaved form';p.screenshot(path=str(OUT/'Zacte-Pulse-TV-Settings.png'),animations='disabled')
  # Check remembered PIN after a reload; source data must remain available.
  p.reload();p.wait_for_function('()=>(cfg.channels.length===5)');p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible();p.locator('#pinCancel').click();assert not p.locator('#pinDialog').is_visible()
  # Large provider library: page size is bounded, all groups remain reachable from the player bridge.
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
  assert p.locator('.tile').count()<=24
  p.locator('.tile').first.focus();assert p.locator('#spotName').inner_text()==p.locator('.tile').first.locator('.tiletitle').inner_text();assert p.locator('.channel-spotlight').is_visible()
  p.locator('.tile').first.click();assert p.evaluate('nativePlayback.rows.length>=1200')
- p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Library.png'),animations='disabled')
+ p.screenshot(path=str(OUT/'Zacte-Pulse-TV-Library.png'),animations='disabled')
  assert not errors,errors
  ctx.close()
  ctx,p,errors=make(False,{'width':390,'height':844})
@@ -87,13 +87,21 @@ with sync_playwright() as pw:
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
  p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=settings]').click();p.locator('[data-tab=appearance]').click()
+ p.get_by_role('button',name='Light',exact=True).click()
+ assert p.locator('html').get_attribute('data-theme')=='light'
+ assert p.evaluate("getComputedStyle(document.documentElement).colorScheme==='light'")
+ assert p.locator('.wordmark').inner_text()=='ZACTE'
+ assert 'Zapnoria' not in p.locator('body').inner_text()
+ p.screenshot(path=str(OUT/'Zacte-Player-Light.png'),animations='disabled')
+ p.get_by_role('button',name='Aurora',exact=True).click()
+ p.screenshot(path=str(OUT/'Zacte-Player-Dark.png'),animations='disabled')
  p.get_by_role('button',name='Nebula').click()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
- p.screenshot(path=str(OUT/'Zapnoria-Pulse-Mobile-Portrait.png'),animations='disabled')
+ p.screenshot(path=str(OUT/'Zacte-Pulse-Mobile-Portrait.png'),animations='disabled')
  p.set_viewport_size({'width':844,'height':390});p.locator('[data-tab=sources]').click()
  assert p.locator('#sourceForm').is_visible()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
- p.screenshot(path=str(OUT/'Zapnoria-Pulse-Mobile-Landscape.png'),animations='disabled')
+ p.screenshot(path=str(OUT/'Zacte-Pulse-Mobile-Landscape.png'),animations='disabled')
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened');p.locator('#mediaAddress').fill('https://example.test/clip.mp4');p.locator('#mediaAddressForm button').click();p.wait_for_function("()=>window.nativePlayback?.rows?.[0]?.url==='https://example.test/clip.mp4'")
  assert not errors,errors
  browser.close()

@@ -12,7 +12,9 @@ const WEB = path.join(__dirname, 'web');
 const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+// Keep the established application profile during the visual migration.
 if (smoke) app.setPath('userData', fsSync.mkdtempSync(path.join(os.tmpdir(), 'zapnoria-smoke-')));
+else app.setPath('userData', path.join(app.getPath('appData'),'Zapnoria'));
 app.setAppUserModelId('org.zapnoria.player');
 let win, fetching = 0, language = 'en';
 const trusted = event => !!win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === HOME;
@@ -20,7 +22,7 @@ function command(value) { if (win && !win.isDestroyed()) win.webContents.send('z
 function setupMenu(lang) {
     const fr = lang === 'fr';
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-        { label: 'Zapnoria', submenu: [
+        { label: 'Zacte', submenu: [
             { label: fr ? 'Ajouter une source' : 'Add a source', accelerator: 'Ctrl+O', click: () => command('settings') },
             { label: fr ? 'Accueil' : 'Home', accelerator: 'Ctrl+H', click: () => command('home') },
             { label: fr ? 'Rechercher' : 'Search', accelerator: 'Ctrl+F', click: () => command('search') },
@@ -35,9 +37,9 @@ function setupMenu(lang) {
     ]));
 }
 async function createWindow() {
-    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#080d18', title: 'Zapnoria', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
+    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#0b1711', title: 'Zacte Player', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged } });
-    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zapnoria','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
+    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zacte','https://sdev-ch.github.io/zacte/','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());

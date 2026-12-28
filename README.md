@@ -37,7 +37,7 @@ GeckoView is the sole target browser engine, not the scope of the entire project
 
 ## Product charter and engineering
 
-[System scope and commitments](docs/PROJECT.md) · [Quality gates and evidence](docs/QUALITY-GATES.md) · [Distribution contract](docs/DISTRIBUTION.md)
+[System scope and commitments](docs/PROJECT.md) · [Quality gates and evidence](docs/QUALITY-GATES.md) · [Distribution contract](docs/DISTRIBUTION.md) · [Migration ledger](docs/MIGRATION.md) · [Security](SECURITY.md)
 
 Zacte is designed around explicit media choice rather than engagement. The products share a compatibility and acceptance contract, but browser observation, native decoding, and receiver confirmation remain independently tested stages.
 
@@ -45,7 +45,7 @@ Zacte is designed around explicit media choice rather than engagement. The produ
 
 [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Release history](CHANGELOG.md) · [Active development](https://github.com/sdev-ch/zacte/pull/10).
 
-New original contributions use GNU GPL-3.0-or-later; the inherited Apache-2.0 and third-party terms remain in force. See [LICENSE](LICENSE) and [original Apache grant](LICENSES/Apache-2.0.txt). [Licensing scope](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/LICENSES/README.md). All claims distinguish tested functions from planned work.
+New original contributions use GNU GPL-3.0-or-later; inherited Apache-2.0 and third-party terms remain in force. See [LICENSE](LICENSE) and [original Apache grant](LICENSES/Apache-2.0.txt). [Licensing scope](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/LICENSES/README.md). All claims distinguish tested functions from planned work.
 
 <div align="center">
 
