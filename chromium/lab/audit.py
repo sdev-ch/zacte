@@ -52,8 +52,8 @@ class Fixture(http.server.BaseHTTPRequestHandler):
                     if not 0<=start<=end<len(data): raise ValueError()
                 except ValueError:
                     self.reply(416,'text/plain',b''); return
-                self.reply(206, 'video/mp4', data[start:end+1], {'Content-Range':f'bytes {start}-{end}/{len(data)}','Accept-Ranges':'bytes'})
-            else: self.reply(200,'video/mp4',data,{'Accept-Ranges':'bytes'})
+                self.reply(206, 'video/webm', data[start:end+1], {'Content-Range':f'bytes {start}-{end}/{len(data)}','Accept-Ranges':'bytes'})
+            else: self.reply(200,'video/webm',data,{'Accept-Ranges':'bytes'})
         else: self.reply(404,'text/plain',b'missing')
     def reply(self, status, mime, data, extra=None):
         self.send_response(status); self.send_header('Content-Type',mime); self.send_header('Content-Length',str(len(data)))
@@ -64,19 +64,20 @@ class Fixture(http.server.BaseHTTPRequestHandler):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        video=Path(tmp)/'fixture.mp4'
-        subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','lavfi','-i','testsrc2=size=320x180:rate=25','-t','6','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',str(video)],check=True)
+        video=Path(tmp)/'fixture.webm'
+        subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','lavfi','-i','testsrc2=size=320x180:rate=25','-t','6','-c:v','libvpx','-deadline','realtime','-cpu-used','4','-pix_fmt','yuv420p',str(video)],check=True)
         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Fixture); server.media=video.read_bytes()
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
             with sync_playwright() as p:
-                binary=os.environ.get('CHROMIUM_BINARY') or shutil.which('chromium')
-                browser=p.chromium.launch(executable_path=binary,headless=True)
+                binary=os.environ.get('CHROMIUM_BINARY')
+                browser=p.chromium.launch(executable_path=binary,headless=True,chromium_sandbox=True)
                 context=browser.new_context(); page=context.new_page(); audit=Audit(); session=context.new_cdp_session(page); audit.bind(session)
                 page.goto(f'http://127.0.0.1:{server.server_port}/'); page.get_by_role('button',name='Play').click()
-                frame=page.frame_locator('#child'); frame.locator('video').evaluate('(v) => new Promise((resolve,reject)=>{let end=Date.now()+12000;let timer=setInterval(()=>{if(v.videoWidth>0&&v.currentTime>1){clearInterval(timer);resolve(true)}else if(Date.now()>end||v.error){clearInterval(timer);reject(Error("decode failed"))}},100)})')
+                frame=page.frame_locator('#child')
+                frame.locator('video').evaluate("""(v) => new Promise((resolve,reject)=>{let end=Date.now()+12000;let timer=setInterval(()=>{if(v.videoWidth>0&&v.currentTime>1){clearInterval(timer);resolve(true)}else if(Date.now()>end||v.error){clearInterval(timer);reject(Error(JSON.stringify({reason:"decode failed",code:v.error?.code||0,message:v.error?.message||"",ready:v.readyState,position:v.currentTime,webm:v.canPlayType('video/webm; codecs=vp8'),mp4:v.canPlayType('video/mp4; codecs=avc1.42E01E')}))) }},100)})""")
                 page.wait_for_timeout(300)
-                result={'chromium':browser.version,'decoded':True,**audit.counts}
+                result={'chromium':browser.version,'fixture':'WebM VP8','decoded':True,'mp4_support_hint':frame.locator('video').evaluate("v=>v.canPlayType('video/mp4; codecs=avc1.42E01E')"),**audit.counts}
                 assert result['media_responses']>0 and result['redirects']>0 and result['http_errors']>0 and result['received_bytes']>0, result
                 print(json.dumps(result,indent=2));browser.close()
         finally: server.shutdown();server.server_close();thread.join(timeout=3)
