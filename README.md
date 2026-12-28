@@ -1,3 +1,15 @@
+# Zacte — Zap And Control Time & Entertainment
+
+**THE END OF ENDLESS. · THE RIGHT TO ZAP.**
+
+The project previously called Zapnoria is transitioning to **Zacte**, with GeckoView as the sole target browser engine. The current technical version remains 0.1.4. Follow the [active Zacte development branch](https://github.com/sdev-ch/zapnoria/tree/feature/gecko-streams), [English manifesto](https://github.com/sdev-ch/zapnoria/blob/feature/gecko-streams/docs/MANIFESTO.md), [French manifesto](https://github.com/sdev-ch/zapnoria/blob/feature/gecko-streams/docs/MANIFESTO.fr.md), and [migration status](https://github.com/sdev-ch/zapnoria/pull/10). The GNU GPLv3 transition applies to new original contributions on that branch; the published Apache-2.0 baseline and existing licenses remain unchanged.
+
+[Download the previously validated GeckoView Browser APK](https://github.com/sdev-ch/zapnoria/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) (legacy name; emulator smoke passed, physical test pending).
+
+---
+
+## Historical Zapnoria documentation and downloads
+
 <div align="center">
 <img src="web/icon.svg" width="96" height="96" alt="Zapnoria">
 <h1>Zapnoria</h1>
