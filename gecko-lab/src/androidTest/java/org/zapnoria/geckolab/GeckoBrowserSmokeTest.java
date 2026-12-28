@@ -30,6 +30,9 @@ public class GeckoBrowserSmokeTest {
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
    assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
+   s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
+   capture(s,"tabs-home");
+   s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});
   }
  }
 }

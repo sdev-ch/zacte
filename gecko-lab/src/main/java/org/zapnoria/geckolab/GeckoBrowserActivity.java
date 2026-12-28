@@ -21,9 +21,12 @@ import java.util.List;
 import org.zapnoria.remote.PairingCode;
 import java.util.concurrent.*;
 
-/** Single Gecko browser session; the diagnostics are hints, never a cast claim. */
+/** Bounded Gecko tab sessions. Media evidence is never carried across tab switches. */
 public final class GeckoBrowserActivity extends Activity {
- private GeckoSession session;private WebExtension auditor;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
+ private GeckoSession session;private WebExtension auditor;private GeckoRuntime runtime;
+ private static final int MAX_TABS=8;
+ private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
+ private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
  private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof;private int safeTop,safeBottom,safeLeft,safeRight;
@@ -55,36 +58,10 @@ public final class GeckoBrowserActivity extends Activity {
   viewport=new FrameLayout(this);view=new GeckoView(this);view.setTag("gecko_browser_view");viewport.addView(view,new FrameLayout.LayoutParams(-1,-1));root.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));buildHome();
   status=new TextView(this);status.setTextColor(0xffb9e5db);status.setTextSize(12);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setMaxLines(2);status.setOnClickListener(v->mediaDetails());status.setContentDescription(tr("État des médias et protections","Media and protection status"));root.addView(status);
   actions=new LinearLayout(this);back=iconButton("back",tr("Retour","Back"),()->{if(canBack)session.goBack();});forward=iconButton("forward",tr("Suivant","Forward"),()->{if(canForward)session.goForward();});back.setEnabled(false);forward.setEnabled(false);
-  add(actions,back);add(actions,forward);add(actions,iconButton("reload",tr("Actualiser","Reload"),()->{if(initialized){pinned=false;session.reload();}}));add(actions,iconButton("cast",tr("Médias et diffusion","Media and casting"),this::mediaDetails));add(actions,iconButton("menu",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();
+  add(actions,back);add(actions,forward);add(actions,iconButton("reload",tr("Actualiser","Reload"),()->{if(initialized){pinned=false;session.reload();}}));add(actions,iconButton("cast",tr("Médias et diffusion","Media and casting"),this::mediaDetails));tabButton=button("1",tr("Onglets","Tabs"),this::tabsMenu);add(actions,tabButton);add(actions,iconButton("menu",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();
   try{
-   GeckoSessionSettings cfg=new GeckoSessionSettings.Builder().userAgentMode(desktop?GeckoSessionSettings.USER_AGENT_MODE_DESKTOP:GeckoSessionSettings.USER_AGENT_MODE_MOBILE).viewportMode(desktop?GeckoSessionSettings.VIEWPORT_MODE_DESKTOP:GeckoSessionSettings.VIEWPORT_MODE_MOBILE).build();
-   session=new GeckoSession(cfg);
-   session.setNavigationDelegate(new GeckoSession.NavigationDelegate(){
-    @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s,LoadRequest req){
-     boolean allow=allowed(req.uri)&&(!pinned||sameHost(page,req.uri)||req.hasUserGesture);
-     if(!allow)blockedNavigations++;
-     return GeckoResult.fromValue(allow?AllowOrDeny.ALLOW:AllowOrDeny.DENY);
-    }
-    @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession s,String uri){blockedPopups++;return null;}
-    @Override public void onLocationChange(GeckoSession s,String url,List<GeckoSession.PermissionDelegate.ContentPermission> perms,Boolean gesture){
-     if(url!=null&&allowed(url)){if(!"about:blank".equals(url))home.setVisibility(View.GONE);page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
-    }
-    @Override public void onCanGoBack(GeckoSession s,boolean value){canBack=value;back.setEnabled(value);}
-    @Override public void onCanGoForward(GeckoSession s,boolean value){canForward=value;forward.setEnabled(value);}
-   });
-   session.setProgressDelegate(new GeckoSession.ProgressDelegate(){
-    @Override public void onProgressChange(GeckoSession s,int progress){bar.setProgress(progress);bar.setVisibility(progress<100?View.VISIBLE:View.GONE);}
-   });
-   session.setContentDelegate(new GeckoSession.ContentDelegate(){
-    @Override public void onFullScreen(GeckoSession s,boolean full){toolbar.setVisibility(full?View.GONE:View.VISIBLE);actions.setVisibility(full?View.GONE:View.VISIBLE);inFullscreen=full;status.setVisibility(full||!showDiagnostics?View.GONE:View.VISIBLE);}
-   });
-   session.setPermissionDelegate(new GeckoSession.PermissionDelegate(){
-    @Override public GeckoResult<Integer> onContentPermissionRequest(GeckoSession s,ContentPermission perm){
-     boolean allow=perm.permission==PERMISSION_AUTOPLAY_INAUDIBLE&&(https(perm.uri)||(fixture!=null&&fixture.ownsOrigin(perm.uri)));
-     return GeckoResult.fromValue(allow?ContentPermission.VALUE_ALLOW:ContentPermission.VALUE_DENY);
-    }
-   });
-   GeckoRuntime runtime=BrowserRuntime.get(this);session.open(runtime);view.setSession(session);
+   runtime=BrowserRuntime.get(this);
+   activeTab=createTab();tabs.add(activeTab);session=activeTab.session;view.setSession(session);runtime.getWebExtensionController().setTabActive(session,true);updateTabButton();
    runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/browser-audit/","gecko-browser@zapnoria.org").accept(ext->{
     if(closed)return;
     auditor=ext;bindAuditor(session);
@@ -98,6 +75,68 @@ public final class GeckoBrowserActivity extends Activity {
    },e->{if(!closed)status.setText(tr("Échec de l'analyseur : ","Auditor failed: ")+e.getClass().getSimpleName());});
   }catch(Exception e){status.setText(tr("Échec du moteur : ","Engine failed: ")+e.getClass().getSimpleName());}
   ui.postDelayed(refresh,1000);
+ }
+ private Tab createTab(){
+  GeckoSessionSettings cfg=new GeckoSessionSettings.Builder().userAgentMode(desktop?GeckoSessionSettings.USER_AGENT_MODE_DESKTOP:GeckoSessionSettings.USER_AGENT_MODE_MOBILE).viewportMode(desktop?GeckoSessionSettings.VIEWPORT_MODE_DESKTOP:GeckoSessionSettings.VIEWPORT_MODE_MOBILE).build();
+  GeckoSession target=new GeckoSession(cfg);Tab tab=new Tab(target,desktop);
+  target.setNavigationDelegate(new GeckoSession.NavigationDelegate(){
+   @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s,LoadRequest req){
+    boolean guard=tab==activeTab?pinned:tab.pinned;String current=tab==activeTab?page:tab.page;
+    boolean allow=allowed(req.uri)&&(!guard||sameHost(current,req.uri)||req.hasUserGesture);
+    if(!allow&&tab==activeTab)blockedNavigations++;
+    return GeckoResult.fromValue(allow?AllowOrDeny.ALLOW:AllowOrDeny.DENY);
+   }
+   @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession s,String uri){if(tab==activeTab)blockedPopups++;return null;}
+   @Override public void onLocationChange(GeckoSession s,String url,List<GeckoSession.PermissionDelegate.ContentPermission> perms,Boolean gesture){
+    if(url==null||!allowed(url))return;
+    tab.page=url;if(!"about:blank".equals(url))tab.home=false;
+    if(tab==activeTab){if(!"about:blank".equals(url))home.setVisibility(View.GONE);page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
+   }
+   @Override public void onCanGoBack(GeckoSession s,boolean value){tab.back=value;if(tab==activeTab){canBack=value;back.setEnabled(value);}}
+   @Override public void onCanGoForward(GeckoSession s,boolean value){tab.forward=value;if(tab==activeTab){canForward=value;forward.setEnabled(value);}}
+  });
+  target.setProgressDelegate(new GeckoSession.ProgressDelegate(){
+   @Override public void onProgressChange(GeckoSession s,int progress){if(tab==activeTab){bar.setProgress(progress);bar.setVisibility(progress<100?View.VISIBLE:View.GONE);}}
+  });
+  target.setContentDelegate(new GeckoSession.ContentDelegate(){
+   @Override public void onFullScreen(GeckoSession s,boolean full){if(tab!=activeTab)return;toolbar.setVisibility(full?View.GONE:View.VISIBLE);actions.setVisibility(full?View.GONE:View.VISIBLE);inFullscreen=full;status.setVisibility(full||!showDiagnostics?View.GONE:View.VISIBLE);}
+  });
+  target.setPermissionDelegate(new GeckoSession.PermissionDelegate(){
+   @Override public GeckoResult<Integer> onContentPermissionRequest(GeckoSession s,ContentPermission perm){
+    boolean allow=perm.permission==PERMISSION_AUTOPLAY_INAUDIBLE&&(https(perm.uri)||(fixture!=null&&fixture.ownsOrigin(perm.uri)));
+    return GeckoResult.fromValue(allow?ContentPermission.VALUE_ALLOW:ContentPermission.VALUE_DENY);
+   }
+  });
+  if(auditor!=null)bindAuditor(target);target.open(runtime);return tab;
+ }
+ private void updateTabButton(){if(tabButton!=null){tabButton.setText(Integer.toString(tabs.size()));tabButton.setContentDescription(tr("Onglets ouverts : ","Open tabs: ")+tabs.size());}}
+ boolean newTab(){
+  if(!initialized||inFullscreen)return false;
+  if(tabs.size()>=MAX_TABS){Toast.makeText(this,tr("Limite de huit onglets","Eight-tab limit"),Toast.LENGTH_SHORT).show();return false;}
+  try{Tab next=createTab();tabs.add(next);selectTab(tabs.size()-1);return true;}catch(Exception e){Toast.makeText(this,tr("Impossible d’ouvrir un onglet","Could not open tab"),Toast.LENGTH_SHORT).show();return false;}
+ }
+ void selectTab(int index){
+  if(index<0||index>=tabs.size()||inFullscreen)return;Tab next=tabs.get(index);if(next==activeTab)return;
+  if(activeTab!=null){activeTab.page=page;activeTab.back=canBack;activeTab.forward=canForward;activeTab.pinned=pinned;activeTab.desktop=desktop;activeTab.home=homeVisible();}
+  GeckoSession previous=view.releaseSession();if(previous!=null){runtime.getWebExtensionController().setTabActive(previous,false);previous.setActive(false);}
+  activeTab=next;session=next.session;reset();page=next.page;canBack=next.back;canForward=next.forward;pinned=next.pinned;desktop=next.desktop;
+  view.setSession(session);session.setActive(true);runtime.getWebExtensionController().setTabActive(session,true);
+  address.clearFocus();address.setText("about:blank".equals(page)?"":page);home.setVisibility(next.home?View.VISIBLE:View.GONE);back.setEnabled(canBack);forward.setEnabled(canForward);bar.setVisibility(View.GONE);status.setText(mediaSummary());updateTabButton();
+ }
+ void closeCurrentTab(){
+  if(!initialized||inFullscreen||activeTab==null)return;
+  Tab old=activeTab;int index=tabs.indexOf(old);
+  if(tabs.size()==1){if(!newTab())return;}else selectTab(index==0?1:index-1);
+  if(activeTab==old)return;
+  auditSessions.entrySet().removeIf(e->e.getValue()==old.session);tabs.remove(old);old.session.close();updateTabButton();
+ }
+ int tabCount(){return tabs.size();}
+ GeckoSession currentTabSession(){return session;}
+ String currentTabPage(){return page;}
+ int currentMatched(){return matched;}
+ private void tabsMenu(){
+  if(!initialized)return;String[] labels=new String[tabs.size()];for(int i=0;i<labels.length;i++){Tab tab=tabs.get(i);String url=tab==activeTab?page:tab.page;String host;try{host=new URI(url).getHost();}catch(Exception e){host=null;}labels[i]=(i+1)+" · "+(host==null?tr("Nouvel onglet","New tab"):host);}
+  dialogBuilder().setTitle(tr("Onglets","Tabs")).setSingleChoiceItems(labels,tabs.indexOf(activeTab),(d,i)->{d.dismiss();selectTab(i);}).setPositiveButton(tr("Nouvel onglet","New tab"),(d,i)->newTab()).setNeutralButton(tr("Fermer l’onglet","Close tab"),(d,i)->closeCurrentTab()).setNegativeButton(tr("Annuler","Cancel"),null).show();
  }
  private void bindAuditor(GeckoSession target){
   target.getWebExtensionController().setMessageDelegate(auditor,new WebExtension.MessageDelegate(){
@@ -137,7 +176,7 @@ public final class GeckoBrowserActivity extends Activity {
   castState=homeText("",13,false);content.addView(castState);
   viewport.addView(home,new FrameLayout.LayoutParams(-1,-1));
  }
- private void showHome(){if(home!=null){home.setVisibility(View.VISIBLE);address.clearFocus();}}
+ private void showHome(){if(home!=null){home.setVisibility(View.VISIBLE);address.clearFocus();if(activeTab!=null)activeTab.home=true;}}
  boolean homeVisible(){return home!=null&&home.getVisibility()==View.VISIBLE;}
  private void installInsets(){
   if(Build.VERSION.SDK_INT<30){root.setFitsSystemWindows(true);return;}
@@ -294,6 +333,6 @@ public final class GeckoBrowserActivity extends Activity {
     .setNegativeButton(android.R.string.cancel,null).show();
  }
  @Override public void onConfigurationChanged(Configuration config){super.onConfigurationChanged(config);if(palette==5)applyAppearance();}
- @Override public void onBackPressed(){if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
- @Override protected void onDestroy(){closed=true;auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override public void onBackPressed(){if(homeVisible()&&!"about:blank".equals(page)){home.setVisibility(View.GONE);if(activeTab!=null)activeTab.home=false;}else if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
+ @Override protected void onDestroy(){closed=true;auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
 }
