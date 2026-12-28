@@ -154,4 +154,6 @@
 <string name="preview_unavailable">Le test natif est indisponible lorsque la protection DNS de Browser est activée.</string>
 <string name="copy_diagnostic">Copier le diagnostic</string>
 <string name="diagnostic_copied">Diagnostic copié</string>
+<string name="renderer_recovery_title">Moteur du navigateur redémarré</string>
+<string name="renderer_recovery_info">Le moteur Web s’est arrêté. Les anciens candidats médias ont été effacés. Vous pouvez rouvrir la page ou poursuivre la navigation.</string>
 </resources>
