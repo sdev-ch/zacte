@@ -13,9 +13,10 @@ final class FixtureServer implements AutoCloseable {
  private final ExecutorService workers=new ThreadPoolExecutor(6,6,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(24));
  private final java.util.Set<Socket> sockets=java.util.concurrent.ConcurrentHashMap.newKeySet();
  private final java.util.concurrent.atomic.AtomicInteger servedMedia=new java.util.concurrent.atomic.AtomicInteger(),servedRedirects=new java.util.concurrent.atomic.AtomicInteger(),servedErrors=new java.util.concurrent.atomic.AtomicInteger();
- private final byte[] video;private final String mime,format;
+ private final Context context;private final byte[] video;private final String mime,format;
  FixtureServer(Context context)throws IOException{this(context,"webm");}
  FixtureServer(Context context,String requested)throws IOException{
+  this.context=context.getApplicationContext();
   format="mp4".equals(requested)?"mp4":"webm";mime="mp4".equals(format)?"video/mp4":"video/webm";
   try(InputStream in=context.getAssets().open("fixture."+format);ByteArrayOutputStream out=new ByteArrayOutputStream()){
    byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);if(out.size()>8*1024*1024)throw new IOException("fixture too large");}video=out.toByteArray();
@@ -25,6 +26,8 @@ final class FixtureServer implements AutoCloseable {
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
  String format(){return format;}
+ final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
+ String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
@@ -37,6 +40,7 @@ final class FixtureServer implements AutoCloseable {
    String first=line(in);if(first==null)return;String[] parts=first.split(" ");if(parts.length!=3||!parts[0].equals("GET"))return;
    String range="";for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();}
    String path=parts[1];
+   if(!top&&path.startsWith("/streams/")){stream(out,path,range);return;}
    if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
    else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});let v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.currentTime>1&&v.videoWidth>0&&!v.paused&&!v.error)parent.postMessage('fixture-progress','http://127.0.0.1:"+page.getLocalPort()+"')});</script>");
    else if(!top&&path.equals("/redirect")){servedRedirects.incrementAndGet();response(out,302,"Found","text/plain",new byte[0],0,0,"Location: /opaque\r\n");}
@@ -47,6 +51,32 @@ final class FixtureServer implements AutoCloseable {
     servedMedia.incrementAndGet();response(out,partial?206:200,partial?"Partial Content":"OK",mime,video,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+video.length+"\r\n":""));
    }else{if(path.equals("/missing"))servedErrors.incrementAndGet();response(out,404,"Not Found","text/plain",new byte[0],0,0,"");}
   }catch(IOException ignored){}
+ }
+ private void stream(OutputStream out,String path,String range)throws IOException{
+  // Fixed fixture namespace; no arbitrary paths or outbound requests.
+  String asset=null,mime=null;boolean manifest=false,unknownLength=false;
+  if(path.equals("/streams/hls/entry")){asset="streams/hls/list.m3u8";mime="application/vnd.apple.mpegurl";manifest=true;}
+  else if(path.equals("/streams/dash/entry")){asset="streams/dash/list.mpd";mime="application/dash+xml";manifest=true;}
+  else if(path.equals("/streams/ts/entry")){asset="streams/live.ts";mime="video/mp2t";unknownLength=true;}
+  else if(path.equals("/streams/audio/entry")){asset="streams/radio.mp3";mime="audio/mpeg";}
+  else if(path.matches("/streams/hls/seg[0-9]{3}\\.ts")){asset=path.substring(1);mime="video/mp2t";}
+  else if(path.matches("/streams/dash/(init|chunk)-[0-9]+(-[0-9]+)?\\.m4s")){asset=path.substring(1);mime="video/mp4";}
+  if(asset==null){response(out,404,"Not Found","text/plain",new byte[0],0,0,"");return;}
+  byte[] data;
+  try(InputStream in=context.getAssets().open(asset);ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
+   byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){bytes.write(buf,0,n);if(bytes.size()>8*1024*1024)throw new IOException("asset too large");}data=bytes.toByteArray();
+  }catch(FileNotFoundException e){response(out,404,"Not Found","text/plain",new byte[0],0,0,"");return;}
+  if(unknownLength){
+   // Finite, paced HTTP stream without a declared Content-Length; not an endless live service.
+   payloads.incrementAndGet();
+   out.write(("HTTP/1.1 200 OK\r\nContent-Type: "+mime+"\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+   for(int i=0;i<data.length;i+=188*16){int n=Math.min(188*16,data.length-i);out.write(data,i,n);out.flush();try{Thread.sleep(12);}catch(InterruptedException e){Thread.currentThread().interrupt();return;}}
+   return;
+  }
+  int start=0,end=data.length-1;boolean partial=range.startsWith("bytes=");
+  if(partial){try{String[] parts=range.substring(6).split("-",-1);if(parts.length!=2)throw new Exception();start=Integer.parseInt(parts[0]);if(!parts[1].isEmpty())end=Math.min(end,Integer.parseInt(parts[1]));if(start<0||start>end)throw new Exception();}catch(Exception e){response(out,416,"Range Not Satisfiable","text/plain",new byte[0],0,0,"Content-Range: bytes */"+data.length+"\r\n");return;}}
+  if(manifest)manifests.incrementAndGet();else payloads.incrementAndGet();
+  response(out,partial?206:200,partial?"Partial Content":"OK",mime,data,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+data.length+"\r\n":""));
  }
  private static void html(OutputStream out,String html)throws IOException{byte[] data=html.getBytes(StandardCharsets.UTF_8);response(out,200,"OK","text/html; charset=utf-8",data,0,data.length,"");}
  private static void response(OutputStream out,int status,String text,String mime,byte[] data,int offset,int length,String extra)throws IOException{

@@ -6,6 +6,10 @@ android {
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+ implementation 'androidx.media3:media3-exoplayer:1.6.1'
+ implementation 'androidx.media3:media3-exoplayer-hls:1.6.1'
+ implementation 'androidx.media3:media3-exoplayer-dash:1.6.1'
+ implementation 'androidx.media3:media3-ui:1.6.1'
  implementation 'org.mozilla.geckoview:geckoview:162.0.20261218144139'
  androidTestImplementation 'androidx.test:runner:1.6.2'
  androidTestImplementation 'androidx.test.ext:junit:1.2.1'

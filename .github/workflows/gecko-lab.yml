@@ -51,6 +51,14 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.webm -t 2 -f null -
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 96k -movflags +faststart gecko-lab/src/main/assets/fixture.mp4
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
+          mkdir -p gecko-lab/src/main/assets/streams/{hls,dash}
+          root=gecko-lab/src/main/assets
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename "$root/streams/hls/seg%03d.ts" "$root/streams/hls/list.m3u8"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 -init_seg_name 'init-$RepresentationID$.m4s' -media_seg_name 'chunk-$RepresentationID$-$Number%05d$.m4s' "$root/streams/dash/list.mpd"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f mpegts "$root/streams/live.ts"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -vn -c:a libmp3lame -b:a 96k "$root/streams/radio.mp3"
+          for f in "$root/streams/hls/list.m3u8" "$root/streams/dash/list.mpd" "$root/streams/live.ts"; do ffmpeg -nostdin -hide_banner -loglevel error -i "$f" -map 0:v:0 -map 0:a:0 -t 2 -f null -; done
+          ffmpeg -nostdin -hide_banner -loglevel error -i "$root/streams/radio.mp3" -map 0:a:0 -t 2 -f null -
           node --check gecko-lab/src/main/assets/audit/background.js
           node --check gecko-lab/src/main/assets/audit/playback.js
           bash -n gecko-lab/run-runtime.sh
@@ -63,7 +71,7 @@ jobs:
   runtime:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

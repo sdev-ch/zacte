@@ -14,12 +14,13 @@ adb logcat -c
 # Execute each method independently, preserve both receipts even if one fails.
 : > gecko-runtime.log
 failed=0
-for method in decodedCrossOriginExtensionlessVideoAndResponseEvidence referenceWebViewDecodesIdenticalFixture geckoDecodesExtensionlessMp4WithAudio webViewDecodesIdenticalMp4WithAudio; do
+for method in decodedCrossOriginExtensionlessVideoAndResponseEvidence referenceWebViewDecodesIdenticalFixture geckoDecodesExtensionlessMp4WithAudio webViewDecodesIdenticalMp4WithAudio nativeHlsWithoutExtension nativeDashWithoutExtension nativePacedTsWithoutContentLength nativeAudioWithoutExtension mimeClassificationRejectsNonMedia; do
+  case "$method" in native*|mime*) class=NativeStreamLabTest;; *) class=GeckoLabTest;; esac
   echo "RUN $method" | tee -a gecko-runtime.log
   adb shell am force-stop org.zapnoria.geckolab
   adb shell am force-stop org.zapnoria.geckolab.test
   set +e
-  timeout 110s adb shell am instrument -w -r -e class "org.zapnoria.geckolab.GeckoLabTest#$method" org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee "gecko-$method.log"
+  timeout 110s adb shell am instrument -w -r -e class "org.zapnoria.geckolab.$class#$method" org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee "gecko-$method.log"
   rc=${PIPESTATUS[0]}
   set -e
   cat "gecko-$method.log" >> gecko-runtime.log
