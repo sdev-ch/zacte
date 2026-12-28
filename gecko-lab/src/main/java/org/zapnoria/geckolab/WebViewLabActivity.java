@@ -16,7 +16,7 @@ public final class WebViewLabActivity extends Activity {
  @Override public void onCreate(Bundle saved){
   super.onCreate(saved);
   try{
-   fixture=new FixtureServer(this);view=new WebView(this);setContentView(view);
+   fixture=new FixtureServer(this,getIntent().getStringExtra("fixture"));view=new WebView(this);setContentView(view);
    WebSettings settings=view.getSettings();settings.setJavaScriptEnabled(true);settings.setMediaPlaybackRequiresUserGesture(false);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
    view.setWebViewClient(new WebViewClient(){
     @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !local(r.getUrl().toString());}
@@ -26,7 +26,7 @@ public final class WebViewLabActivity extends Activity {
    started=SystemClock.elapsedRealtime();view.loadUrl(fixture.url());handler.post(poll);
   }catch(Exception e){failed=true;}
  }
- String result(){return "engine=WebView decoded="+decoded+" decodeMs="+decodeMs+" requests="+requests.get()+" httpErrors="+httpErrors.get()+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
+ String result(){return "format="+(fixture==null?"unknown":fixture.format())+" engine=WebView decoded="+decoded+" decodeMs="+decodeMs+" requests="+requests.get()+" httpErrors="+httpErrors.get()+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
  boolean serverConfirmed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0;}
  @Override protected void onDestroy(){closed=true;handler.removeCallbacksAndMessages(null);if(view!=null){view.stopLoading();view.destroy();view=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
