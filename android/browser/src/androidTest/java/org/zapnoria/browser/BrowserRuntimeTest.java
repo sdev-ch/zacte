@@ -298,4 +298,16 @@ import static org.junit.Assert.*;
    });
   }
  }
+
+ @Test public void lightweightBrowserHandoffDoesNotForwardPrivateQueryOrCredentials(){
+  assertEquals("https://publisher.example/watch",BrowserCompatibility.publicPage("https://publisher.example/watch"));
+  assertEquals("https://www.youtube.com/watch?v=abcdefghijk",BrowserCompatibility.publicPage("https://www.youtube.com/watch?v=abcdefghijk&session=private"));
+  assertNull(BrowserCompatibility.publicPage("https://publisher.example/watch?token=private"));
+  assertNull(BrowserCompatibility.publicPage("https://user:secret@publisher.example/watch"));
+  assertNull(BrowserCompatibility.publicPage("https://publisher.example/watch#private"));
+  assertNull(BrowserCompatibility.publicPage("javascript:alert(1)"));
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{String version=BrowserCompatibility.engineVersion(a);assertNotNull(version);assertFalse("Active WebView provider must be identified",version.isEmpty());});
+  }
+ }
 }
