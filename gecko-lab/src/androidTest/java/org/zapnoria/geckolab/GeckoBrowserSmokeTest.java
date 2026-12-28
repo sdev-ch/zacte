@@ -8,6 +8,12 @@ import android.os.SystemClock;
 import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class GeckoBrowserSmokeTest {
+ private void capture(ActivityScenario<GeckoBrowserActivity> s,String name){
+  androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+  android.graphics.Bitmap bitmap=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+  assertNotNull("Native screenshot",bitmap);
+  s.onActivity(a->{try{java.io.File dir=new java.io.File(a.getExternalFilesDir(null),"ux");dir.mkdirs();try(java.io.FileOutputStream stream=new java.io.FileOutputStream(new java.io.File(dir,name+".png"))){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,stream));}}catch(Exception e){throw new AssertionError(e);}});bitmap.recycle();
+ }
  @Test public void realBrowserLaunchAndPlayback(){
   AtomicBoolean ready=new AtomicBoolean(),pass=new AtomicBoolean();
   try(ActivityScenario<GeckoBrowserActivity> s=ActivityScenario.launch(GeckoBrowserActivity.class)){
@@ -16,6 +22,9 @@ public class GeckoBrowserSmokeTest {
    assertTrue("Browser initializes",ready.get());
    s.onActivity(a->assertTrue("Native Zacte home is visible",a.homeVisible()));
    s.onActivity(a->{android.util.Log.i("ZacteBrowserSmoke",a.insetEvidence());assertTrue("Controls must remain outside Android system bars: "+a.insetEvidence(),a.controlsInSafeArea());});
+   s.onActivity(a->a.chooseAppearance(0,false));capture(s,"home-dark");
+   s.onActivity(a->a.chooseAppearance(4,false));capture(s,"home-light");
+   java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> about=new java.util.concurrent.atomic.AtomicReference<>();s.onActivity(a->about.set(a.showAbout()));SystemClock.sleep(750);capture(s,"about-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{a.chooseAppearance(4,true);assertEquals(4,a.appearancePalette());assertTrue(a.lightChrome());a.chooseAppearance(2,false);assertEquals(2,a.appearancePalette());assertFalse(a.diagnosticsVisible());a.chooseAppearance(0,true);assertTrue(a.diagnosticsVisible());a.startFixture();assertFalse(a.homeVisible());});end=SystemClock.elapsedRealtime()+45000;
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
