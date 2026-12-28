@@ -211,4 +211,25 @@ import static org.junit.Assert.*;
   report.put("restricted",1);audit.receive("https://fixture.example.test",report.toString(),102);assertTrue(audit.candidates(103,java.util.Collections.singletonList(url)).isEmpty());
   assertEquals(0,audit.count(8103));
  }
+
+ @Test public void nativeMedia3DecoderRendersControlledFixture() throws Exception {
+  java.io.File file=java.io.File.createTempFile("zap-browser-qa-", ".mp4", androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
+  try {
+   try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4");java.io.OutputStream out=new java.io.FileOutputStream(file)){byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);}
+   AtomicBoolean frame=new AtomicBoolean(false);
+   java.util.concurrent.atomic.AtomicReference<androidx.media3.exoplayer.ExoPlayer> decoder=new java.util.concurrent.atomic.AtomicReference<>();
+   java.util.concurrent.atomic.AtomicReference<String> error=new java.util.concurrent.atomic.AtomicReference<>("");
+   try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+    try{
+     scenario.onActivity(a->{androidx.media3.ui.PlayerView view=new androidx.media3.ui.PlayerView(a);a.addContentView(view,new android.view.ViewGroup.LayoutParams(-1,-1));
+      androidx.media3.exoplayer.ExoPlayer player=new androidx.media3.exoplayer.ExoPlayer.Builder(a).build();decoder.set(player);view.setPlayer(player);
+      player.addListener(new androidx.media3.common.Player.Listener(){@Override public void onRenderedFirstFrame(){frame.set(true);}@Override public void onPlayerError(androidx.media3.common.PlaybackException e){error.set(e.getErrorCodeName());}});
+      player.setMediaItem(androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(file)));player.prepare();player.play();
+     });
+     long deadline=SystemClock.elapsedRealtime()+30000;while(!frame.get()&&error.get().isEmpty()&&SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(200);
+     assertTrue("Native decoder must render a controlled local video fixture: "+error.get(),frame.get());
+    }finally{scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer player=decoder.getAndSet(null);if(player!=null)player.release();});}
+   }
+  }finally{file.delete();}
+ }
 }
