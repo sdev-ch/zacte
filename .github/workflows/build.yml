@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run check && npm test && npm run vendor
+      - run: node scripts/check-migration.cjs
       - run: python tests/android_runtime_harness.py
       - run: node --test desktop/tests/companion.test.cjs
       - run: node --check extension/popup.js

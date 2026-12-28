@@ -37,7 +37,7 @@ GeckoView is the sole target browser engine, not the scope of the entire project
 
 ## Product charter and engineering
 
-[System scope and commitments](docs/PROJECT.md) · [Quality gates and evidence](docs/QUALITY-GATES.md) · [Distribution contract](docs/DISTRIBUTION.md)
+[System scope and commitments](docs/PROJECT.md) · [Quality gates and evidence](docs/QUALITY-GATES.md) · [Distribution contract](docs/DISTRIBUTION.md) · [Migration ledger](docs/MIGRATION.md) · [Security](SECURITY.md)
 
 Zacte is designed around explicit media choice rather than engagement. The products share a compatibility and acceptance contract, but browser observation, native decoding, and receiver confirmation remain independently tested stages.
 
