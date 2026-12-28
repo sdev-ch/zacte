@@ -49,6 +49,8 @@ jobs:
           mkdir -p gecko-lab/src/main/assets
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -t 12 -c:v libvpx -deadline realtime -cpu-used 4 -pix_fmt yuv420p gecko-lab/src/main/assets/fixture.webm
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.webm -t 2 -f null -
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 96k -movflags +faststart gecko-lab/src/main/assets/fixture.mp4
+          ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
           node --check gecko-lab/src/main/assets/audit/background.js
           node --check gecko-lab/src/main/assets/audit/playback.js
           bash -n gecko-lab/run-runtime.sh
