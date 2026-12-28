@@ -35,6 +35,7 @@ for(const [mime,format] of [["application/vnd.apple.mpegurl","hls"],["audio/x-mp
  head(address,"format-"+format,2,200,mime);assert.equal(last().format,format);
  proof(address);assert.equal(last().sourceMatched,format!=="fragment");assert.equal(last().format,format==="fragment"?"none":format);
 }
+head(source);proof(source);assert.equal(last().sourceMatched,true);head(source,"fragment-reclass",2,200,"video/iso.segment");proof(source);assert.equal(last().sourceMatched,false);
 head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
 handlers.message({kind:"local-playback",decoded:true,progress:true,source:"blob:private"},{url:frame+"?session=private",tab:{id:1},frameId:2});
 assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true,tabId:1});

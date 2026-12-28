@@ -6,7 +6,11 @@ import json, pathlib, queue, subprocess, sys, threading, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
-proc=subprocess.Popen(["node",str(root/"tests/receiver-cast-bridge.cjs"),sys.argv[1]],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+mode=sys.argv[2] if len(sys.argv)>2 else "webm"
+paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd"}
+target="https://receiver.test"+paths[mode]
+requests=[]
+proc=subprocess.Popen(["node",str(root/"tests/receiver-cast-bridge.cjs"),sys.argv[1],target],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
 events=queue.Queue()
 def read():
     for line in proc.stdout:
@@ -22,10 +26,13 @@ try:
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         def route(r):
             u=urlparse(r.request.url)
-            f=root/"web"/(u.path.lstrip("/") or "index.html")
+            f=(root/"web"/(u.path.lstrip("/") or "index.html")).resolve()
+            if not f.is_relative_to(root/"web"):
+                r.abort();return
             if u.hostname!="receiver.test" or not f.is_file():
                 r.abort();return
-            types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm"}
+            types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm",".m3u8":"application/vnd.apple.mpegurl",".mpd":"application/dash+xml",".ts":"video/mp2t",".m4s":"video/iso.segment"}
+            requests.append(u.path)
             r.fulfill(path=str(f),content_type=types.get(f.suffix,"application/octet-stream"))
         page.route("**/*",route)
         page.expose_function("testReceipt",lambda id,state:send({"kind":"receipt","id":id,"state":state}))
@@ -49,6 +56,10 @@ try:
         assert decoded and result and result["code"]==0,result
         assert "loading" in receipts and "frame" in receipts,receipts
         assert not errors,errors
+        assert paths[mode] in requests,requests
+        if mode=="hls":assert any(x.endswith(".ts") and x.startswith("/fixture/hls/") for x in requests),requests
+        if mode=="dash":assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
+        print("PASS: "+mode+" receiver requested the source and decoded playback; resource requests="+str(len(requests)))
         print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame receipt")
         browser.close()
 finally:

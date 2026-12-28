@@ -56,7 +56,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  const format=mediaFormat(mime),media=format!=="none";
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
- if(!valid&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
+ if((!valid||format==="fragment")&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
  if(valid&&format!=="fragment"&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
   // A direct media document can play in Gecko itself. Only exact URL evidence;
   // its redirects must not be treated as independent playable documents.
