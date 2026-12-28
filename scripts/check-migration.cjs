@@ -7,7 +7,9 @@ for(const p of ['site/index.html','web/index.html','site/docs/index.html','exten
  const s=read(p);assert(!s.includes('sdev-ch.github.io/zapnoria')&&!s.includes('github.com/sdev-ch/zapnoria'),p+' obsolete public URL');
  assert(!/<title>[^<]*Zapnoria/i.test(s),p+' obsolete title');
 }
-expect('web/app.js','ZAC<span>TE</span>');
+expect('web/app.js','<div class="wordmark">Zacte</div>');
+assert(!read('site/index.html').includes('ZAC<span>TE</span>'));
+assert(!read('web/app.js').includes('ZAC<span>TE</span>'));
 expect('web/app.js',"localStorage.getItem('zapnoria-prefs')");
 expect('android/app/src/main/AndroidManifest.xml','android:label="Zacte Player"');
 expect('android/app/src/main/AndroidManifest.xml','android:scheme="zapnoria"');

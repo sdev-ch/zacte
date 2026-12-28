@@ -184,3 +184,6 @@ video.awaiting-frame{visibility:hidden!important}dialog:not(#player){border:1px 
 :root[data-theme=light] .favbtn.on{color:#946200}
 :root[data-theme=light] .brand{color:#087f3e}
 :root[data-theme=aurora] .brand{color:#25d366}
+
+/* The brand is a single word in both themes. */
+.wordmark{letter-spacing:-.055em;font-weight:800;text-transform:none;color:var(--text)}
