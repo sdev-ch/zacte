@@ -253,7 +253,7 @@ public class MainActivity extends Activity {
     }
     private void attachPrimaryListener(ExoPlayer p){
         p.addListener(new Player.Listener(){
-            @Override public void onIsPlayingChanged(boolean playing){if(currentPlayer(0,p)&&selectedPane==0)updatePlayGlyph();}
+            @Override public void onIsPlayingChanged(boolean playing){if(currentPlayer(0,p)){if(selectedPane==0)updatePlayGlyph();if(playing&&p.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO)&&!p.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO))reportCast("playing");}}
             @Override public void onRenderedFirstFrame(){if(currentPlayer(0,p))recordFirstFrame(0);}
             @Override public void onPlaybackStateChanged(int state){onPaneState(0,p,state);}
             @Override public void onPlayerError(@NonNull PlaybackException e){onPaneError(0,p,e);}
