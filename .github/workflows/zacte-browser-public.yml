@@ -76,7 +76,8 @@ jobs:
           This is a debug-signed preview, not a store release or a certification of distribution compliance.
           EOF
           cp ../jobs.txt CI-JOBS.txt
-          sha256sum *.apk *.zip *.txt | grep -v ' SHA256SUMS.txt$' > ALL-SHA256SUMS.txt
+          printf '{"source_commit":"%s","distribution_commit":"%s","build_run":"%s"}\\n' "$SOURCE_SHA" "$GITHUB_SHA" "$RUN_ID" > DISTRIBUTION.json
+          sha256sum *.apk *.zip *.txt DISTRIBUTION.json | grep -v ' SHA256SUMS.txt$' > ALL-SHA256SUMS.txt
       - name: Publish immutable prerelease and verify assets
         shell: bash
         run: |
@@ -85,7 +86,7 @@ jobs:
           if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists; verifying existing immutable APK instead of replacing it."
           else
-            gh release create "$TAG" --repo "$GH_REPO" --target "$SOURCE_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID. 217.7 MB; 61.3% reduction vs universal APK. GeckoView navigation, appearance and local media diagnostics; x86_64 emulator smoke passed, ARM64 physical acceptance pending. Direct receiver handoff is not yet integrated. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
+            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 217.7 MB; 61.3% reduction vs universal APK. GeckoView navigation, appearance and local media diagnostics; x86_64 emulator smoke passed, ARM64 physical acceptance pending. Direct receiver handoff is not yet integrated. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
             gh release edit "$TAG" --repo "$GH_REPO" --draft=false
           fi
           gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 217687137 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
