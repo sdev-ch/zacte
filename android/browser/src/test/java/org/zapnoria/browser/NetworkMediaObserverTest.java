@@ -37,7 +37,7 @@ public class NetworkMediaObserverTest {
   o.observe("https://cdn.example/segment001.ts","GET",false,accept,100);
   o.observe("https://cdn.example/other.ts","GET",false,Collections.emptyMap(),100);
   assertEquals(Collections.singletonList("https://cdn.example/live.ts"),o.snapshot(101));
-  assertEquals(3,o.tsRequests());o.reject("https://cdn.example/live.ts");assertTrue(o.snapshot(101).isEmpty());
+  assertEquals(3,o.tsRequests());o.reject("https://cdn.example/live.ts",101);assertTrue(o.snapshot(101).isEmpty());
  }
 
  @Test public void explicitExtensionlessMediaAndAuditCounters(){
@@ -47,7 +47,7 @@ public class NetworkMediaObserverTest {
   o.observe("https://cdn.example/script","GET",false,Collections.singletonMap("Sec-Fetch-Dest","script"),100);
   o.observe(u+"?session=demo","GET",false,Collections.singletonMap("Sec-Fetch-Dest","video"),100);
   assertEquals(Collections.singletonList(u),o.snapshot(101));assertEquals(3,o.totalRequests());assertEquals(2,o.mediaRequests());assertEquals(2,o.extensionless());assertEquals(1,o.sessionHints());
-  o.reject(u);assertEquals(1,o.errors());assertTrue(o.snapshot(102).isEmpty());
+  o.reject(u,101);assertEquals(1,o.errors());assertTrue(o.snapshot(102).isEmpty());
  }
 
  @Test public void corroborationIsBoundedAndAuthenticationInvalidatesEvidence(){
@@ -57,5 +57,14 @@ public class NetworkMediaObserverTest {
   o.observe(opaque,"GET",false,Collections.singletonMap("Cookie","private"),102);assertFalse(o.evidence(103).contains(opaque));
   for(int i=0;i<150;i++)o.observe("https://cdn.example/resource/"+i,"GET",false,Collections.emptyMap(),104);
   assertEquals(128,o.evidence(105).size());assertTrue(o.evidence(30105).isEmpty());
+ }
+
+ @Test public void rejectedCandidateCannotResurfaceDuringSameEvidenceWindow(){
+  NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);String url="https://cdn.example/live.m3u8";
+  o.observe(url,"GET",false,Collections.emptyMap(),100);o.reject(url,101);
+  o.observe(url,"GET",false,Collections.emptyMap(),102);
+  assertTrue(o.rejected(url,103));assertTrue(o.snapshot(103).isEmpty());assertFalse(o.evidence(103).contains(url));
+  o.reset(true);o.observe(url,"GET",false,Collections.emptyMap(),104);
+  assertFalse(o.rejected(url,105));assertTrue(o.snapshot(105).contains(url));
  }
 }
