@@ -14,3 +14,16 @@ test('authenticated LAN command and browser cast',async t=>{const ip=Object.valu
 });
 
 test('short code maps private ranges and handshake requires explicit matching approval',async()=>{const {locator,createLink}=require('../pairing-link.cjs'),client=require('../../extension/link.js'),subtle=require('node:crypto').webcrypto.subtle;for(const ip of ['192.168.0.1','192.168.255.254','172.16.0.1','172.31.255.254','10.0.0.1','10.255.255.254'])assert.equal(client.decode(locator(ip)),ip);assert.throws(()=>client.decode('ZZZZZ'));const secret='0123456789abcdef0123456789abcdef',link=createLink(secret);const post=async(path,body)=>path.endsWith('/start')?link.start(body):path.endsWith('/reveal')?link.reveal(...body.split(' ')):link.status(body);await assert.rejects(client.start(post,subtle));link.open();const pending=await client.start(post,subtle);assert.equal(link.info().code,pending.code);assert.equal(await pending.poll(),null);assert.equal(link.approve(link.info().id,'not-match'),false);assert.equal(await pending.poll(),null);assert.equal(link.approve(link.info().id,pending.code),true);assert.equal(await pending.poll(),secret);link.close();assert.equal(await pending.poll(),secret);});
+
+test('DNS-SD advertisement contains no pairing secrets and closes once',()=>{
+ const {advertise}=require('../discovery.cjs');let options,closed=0,unpublished=0;
+ const stop=advertise('192.168.1.20',ip=>({publish:x=>(options=x,{}),unpublishAll:cb=>{unpublished++;cb();},destroy:()=>closed++}));
+ assert.equal(options.type,'zapnoria');assert.equal(options.port,38741);assert.deepEqual(options.txt,{version:'1',platform:'windows'});stop();stop();assert.equal(closed,1);assert.equal(unpublished,1);
+});
+test('tracked Cast receipt is authenticated, correlated and not implied by the ACK',async t=>{
+ const ip=Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;if(!ip){t.skip('No private IPv4');return;}
+ const seen=[],s=await startCompanion(ip,()=>{},(url,id)=>seen.push({url,id}));t.after(()=>s.close());const key=s.payload.split(':').at(-1),id='1'.repeat(32),other='2'.repeat(32),url='https://example.com/sample.mp4';
+ const call=(cmd,payload)=>new Promise((resolve,reject)=>{const sock=net.connect(38741,ip);let nonce='',buf='';const timeout=setTimeout(()=>{sock.destroy();reject(Error('timeout'));},4000);sock.on('error',e=>{clearTimeout(timeout);reject(e);});sock.on('data',chunk=>{buf+=chunk.toString('ascii');let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!nonce){nonce=line;sock.write(cmd+' '+sign(key,nonce,cmd,'cmd')+'\n'+(payload===undefined?'':seal(key,nonce,cmd,payload)+'\n'));}else{clearTimeout(timeout);sock.end();resolve({line,nonce});}}});});
+ await call('PING');const status=async x=>{const cmd='CAST_STATUS_'+x,{line,nonce}=await call(cmd);return unseal(key,nonce,cmd,line);};
+ assert.equal(await status(id),'unknown');await call('CAST_START_'+id,url);assert.deepEqual(seen,[{url,id}]);assert.equal(await status(id),'pending');s.castProgress(id,'loading');assert.equal(await status(id),'loading');s.castProgress(id,'frame');assert.equal(await status(id),'frame');assert.equal(await status(other),'unknown');
+});
