@@ -141,4 +141,5 @@
 <string name="protect_page_on">Page actuelle protégée</string>
 <string name="protect_page_off">Protection de page désactivée</string>
 <string name="audit_response">Indices de réponse : %1$d médias · %2$d fragments · %3$d erreurs · %4$d types MIME inconnus</string>
+<string name="audit_progress">Médias dont la lecture progresse : %1$d</string>
 </resources>
