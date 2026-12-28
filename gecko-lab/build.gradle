@@ -1,7 +1,7 @@
-plugins { id 'com.android.application' version '9.2.1' }
+plugins { id 'com.android.application' version '9.4.0' }
 android {
  namespace 'org.zapnoria.geckolab'
- compileSdk 37
+ compileSdk { version = release(37) { minorApiLevel = 2 } }
  defaultConfig { applicationId 'org.zapnoria.geckolab'; minSdk 28; targetSdk 36; versionCode 1; versionName '0.1.4'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
