@@ -152,4 +152,6 @@
 <string name="preview_error">Erreur de lecture : %1$s</string>
 <string name="preview_unconfirmed">Lecture non confirmée. Vérifiez la source ou le format.</string>
 <string name="preview_unavailable">Le test natif est indisponible lorsque la protection DNS de Browser est activée.</string>
+<string name="copy_diagnostic">Copier le diagnostic</string>
+<string name="diagnostic_copied">Diagnostic copié</string>
 </resources>
