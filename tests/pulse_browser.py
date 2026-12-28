@@ -90,7 +90,7 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Light',exact=True).click()
  assert p.locator('html').get_attribute('data-theme')=='light'
  assert p.evaluate("getComputedStyle(document.documentElement).colorScheme==='light'")
- assert p.locator('.wordmark').inner_text()=='ZACTE'
+ assert p.locator('.wordmark').inner_text()=='Zacte'
  assert 'Zapnoria' not in p.locator('body').inner_text()
  p.screenshot(path=str(OUT/'Zacte-Player-Light.png'),animations='disabled')
  p.get_by_role('button',name='Aurora',exact=True).click()
