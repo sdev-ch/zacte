@@ -57,4 +57,18 @@ public class RemoteProtocolTest {
  }
  private static String hexForLink(byte[] b){StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return s.toString();}
  private static byte[] bytesForLink(String s){byte[] b=new byte[s.length()/2];for(int i=0;i<b.length;i++)b[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);return b;}
+
+ @Test public void castReceiptsBoundToRequestAndExpire() throws Exception {
+  String id=RemoteProtocol.randomHex(),other=RemoteProtocol.randomHex(),key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex();
+  CastProgress p=new CastProgress();assertEquals("unknown",p.status(id,100));assertTrue(p.start(id,100));assertFalse(p.start(id,101));assertTrue(p.start(other,100));p.update(id,"loading",102);assertEquals("loading",p.status(id,102));assertEquals("pending",p.status(other,102));p.update(id,"frame",103);assertEquals("frame",p.status(id,103));p.update(other,"failed",104);p.update(other,"frame",105);assertEquals("failed",p.status(other,105));assertEquals("unknown",p.status(id,120104));
+  String cmd="CAST_STATUS_"+id,frame=RemoteProtocol.sealCatalog(key,nonce,cmd,"frame");
+  assertEquals("frame",RemoteProtocol.openCatalog(key,nonce,cmd,frame));assertTrue(RemoteProtocol.validCommand("CAST_START_"+id));assertFalse(RemoteProtocol.validCommand("CAST_STATUS_invalid"));
+  try{RemoteProtocol.openCatalog(key,nonce,"CAST_STATUS_"+other,frame);fail("wrong request");}catch(java.security.GeneralSecurityException expected){}
+ }
+ @Test public void discoveryRejectsNonLocalEndpoints() throws Exception {
+  assertTrue(ConnectDiscovery.validAddress(InetAddress.getByName("192.168.1.20"),PairingCode.PORT));
+  assertFalse(ConnectDiscovery.validAddress(InetAddress.getByName("8.8.8.8"),PairingCode.PORT));
+  assertFalse(ConnectDiscovery.validAddress(InetAddress.getByName("127.0.0.1"),PairingCode.PORT));
+  assertFalse(ConnectDiscovery.validAddress(InetAddress.getByName("192.168.1.20"),80));
+ }
 }
