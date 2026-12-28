@@ -23,7 +23,24 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0'
+      - name: Resolve Android 37 from official SDK channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'cmdline-tools;latest'
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$manager" --list --channel=3 > "$RUNNER_TEMP/gecko-sdk-catalog.txt"
+          grep -E 'platforms;android-37|platforms;android-Cinnamon|build-tools;37' "$RUNNER_TEMP/gecko-sdk-catalog.txt" || true
+          if ! grep -Eq '^[[:space:]]*platforms;android-37[[:space:]]*\|' "$RUNNER_TEMP/gecko-sdk-catalog.txt"; then
+            echo 'Official numeric API 37 SDK not available in this runner catalog' >&2; exit 1
+          fi
+          "$manager" --channel=3 'platforms;android-37' 'build-tools;36.0.0'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gecko-sdk-catalog
+          path: ${{ runner.temp }}/gecko-sdk-catalog.txt
+          if-no-files-found: ignore
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.4.1'
@@ -67,12 +84,16 @@ jobs:
             adb install -r -t "$(find lab-apks -name '*debug.apk' ! -name '*androidTest*' | head -1)"
             adb install -r -t "$(find lab-apks -name '*androidTest*.apk' | head -1)"
             adb shell am instrument -w -r org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee gecko-runtime.log
-            grep -Fq 'OK (1 test)' gecko-runtime.log
+            grep -Fq 'OK (2 tests)' gecko-runtime.log
             grep -q 'INSTRUMENTATION_STATUS_CODE: 0' gecko-runtime.log
+            adb logcat -d -s GeckoLabTest:I > gecko-evidence.log
+            cat gecko-evidence.log
             ! grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|AssertionError|INSTRUMENTATION_STATUS_CODE: -2' gecko-runtime.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gecko-lab-runtime-report
-          path: gecko-runtime.log
+          path: |
+            gecko-runtime.log
+            gecko-evidence.log
           if-no-files-found: ignore
