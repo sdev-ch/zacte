@@ -25,7 +25,7 @@ public final class GeckoBrowserActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
- private static final int[] ACCENTS={0xff25d366,0xff8af3a7,0xff81b9ff,0xffe8c17a};
+ private static final int[] ACCENTS={0xff25d366,0xff8af3a7,0xff81b9ff,0xffe8c17a,0xff087f3e};
  private String tr(String french,String english){return fr?french:english;}
  private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
  private Button button(String text,String desc,Runnable work){Button v=new Button(this);v.setText(text);v.setAllCaps(false);v.setContentDescription(desc);v.setMinWidth(0);v.setMinimumWidth(0);v.setPadding(dp(8),0,dp(8),0);v.setOnClickListener(w->work.run());buttons.add(v);return v;}
@@ -33,7 +33,7 @@ public final class GeckoBrowserActivity extends Activity {
  @Override public void onCreate(Bundle state){
   super.onCreate(state);fr="fr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
   desktop=getPreferences(MODE_PRIVATE).getBoolean("desktop",false);
-  palette=Math.max(0,Math.min(3,getPreferences(MODE_PRIVATE).getInt("palette",0)));showDiagnostics=getPreferences(MODE_PRIVATE).getBoolean("diagnostics",true);
+  palette=Math.max(0,Math.min(ACCENTS.length-1,getPreferences(MODE_PRIVATE).getInt("palette",0)));showDiagnostics=getPreferences(MODE_PRIVATE).getBoolean("diagnostics",true);
   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101b26);
   toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(8),dp(4),dp(8),dp(4));
   brand=new TextView(this);brand.setText("Z");brand.setTextSize(23);brand.setTypeface(null,android.graphics.Typeface.BOLD);brand.setGravity(Gravity.CENTER);brand.setContentDescription("Zacte");toolbar.addView(brand,new LinearLayout.LayoutParams(dp(40),dp(44)));
@@ -116,24 +116,26 @@ public final class GeckoBrowserActivity extends Activity {
   }
  }
  private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){boolean active=lastProof>0&&SystemClock.elapsedRealtime()-lastProof<5000;status.setText("GeckoView 162 · "+(desktop?tr("Ordinateur","Desktop"):tr("Mobile","Mobile"))+" | "+tr("Médias ","Media ")+observed+" · "+tr("Lecture ","Playing ")+(active?"✓":"—")+" · "+tr("Corrélés ","Matched ")+matched+" · HTTP "+errors);}ui.postDelayed(this,1000);}};
- private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){new AlertDialog.Builder(this).setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
+ private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){dialogBuilder().setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
  private void menu(){
   String[] labels={tr("Profil mobile / ordinateur","Mobile / desktop profile"),tr("Protection de page","Page protection"),tr("Test multimédia local","Local media test"),tr("Personnalisation","Appearance"),tr("À propos","About")};
-  new AlertDialog.Builder(this).setTitle("Zacte Browser").setItems(labels,(dialog,i)->{
+  dialogBuilder().setTitle("Zacte Browser").setItems(labels,(dialog,i)->{
    if(i==0&&initialized){desktop=!desktop;getPreferences(MODE_PRIVATE).edit().putBoolean("desktop",desktop).apply();session.getSettings().setUserAgentMode(desktop?GeckoSessionSettings.USER_AGENT_MODE_DESKTOP:GeckoSessionSettings.USER_AGENT_MODE_MOBILE);session.getSettings().setViewportMode(desktop?GeckoSessionSettings.VIEWPORT_MODE_DESKTOP:GeckoSessionSettings.VIEWPORT_MODE_MOBILE);pinned=false;reset();session.reload();}
    else if(i==1){pinned=!pinned;Toast.makeText(this,pinned?tr("Protection activée","Protection enabled"):tr("Protection désactivée","Protection disabled"),Toast.LENGTH_SHORT).show();}
    else if(i==2)startFixture();
    else if(i==3)appearanceMenu();
-   else if(i==4)new AlertDialog.Builder(this).setTitle("Zacte 0.1.4 · AIO").setMessage(tr("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nPréversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert direct de médias vers les récepteurs existants n'est pas encore intégré.","THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nGeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Direct media handoff to existing receivers is not yet integrated.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
+   else if(i==4)dialogBuilder().setTitle("Zacte 0.1.4 · AIO").setMessage(tr("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nPréversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert direct de médias vers les récepteurs existants n'est pas encore intégré.","THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nGeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Direct media handoff to existing receivers is not yet integrated.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
   }).show();
  }
  private void applyAppearance(){
-  int accent=ACCENTS[palette],bg=palette==1?0xff000000:0xff0b1712;
+  boolean light=palette==4;int accent=ACCENTS[palette],bg=light?0xfff4f9f5:palette==1?0xff000000:0xff0b1712;
   root.setBackgroundColor(bg);toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
+  getWindow().getDecorView().setSystemUiVisibility(light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);
+  address.setTextColor(light?0xff14291d:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
   brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   address.setBackgroundTintList(ColorStateList.valueOf(accent));
-  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(0xff17271f);shape.setCornerRadius(dp(13));shape.setStroke(dp(1),0xff2c4838);button.setBackground(shape);button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
+  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));shape.setStroke(dp(1),light?0xffb8d5c2:0xff2c4838);button.setBackground(shape);button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }
  void chooseAppearance(int value,boolean diagnostics){
@@ -142,9 +144,11 @@ public final class GeckoBrowserActivity extends Activity {
  }
  int appearancePalette(){return palette;}
  boolean diagnosticsVisible(){return showDiagnostics&&status.getVisibility()==View.VISIBLE;}
+ private AlertDialog.Builder dialogBuilder(){return palette==4?new AlertDialog.Builder(this,android.R.style.Theme_Material_Light_Dialog_Alert):new AlertDialog.Builder(this);}
+ boolean lightChrome(){return palette==4&&address.getCurrentTextColor()==0xff14291d;}
  private void appearanceMenu(){
-  String[] names={tr("Vert Zacte","Zacte green"),tr("OLED noir","OLED black"),tr("Bleu calme","Calm blue"),tr("Ambre","Amber")};
-  new AlertDialog.Builder(this).setTitle(tr("Personnalisation","Appearance"))
+  String[] names={tr("Vert Zacte · sombre","Zacte green · dark"),tr("OLED noir","OLED black"),tr("Bleu calme","Calm blue"),tr("Ambre","Amber"),tr("Vert Zacte · clair","Zacte green · light")};
+  dialogBuilder().setTitle(tr("Personnalisation","Appearance"))
     .setSingleChoiceItems(names,palette,(dialog,i)->{chooseAppearance(i,showDiagnostics);dialog.dismiss();})
     .setNeutralButton(showDiagnostics?tr("Masquer diagnostic","Hide diagnostics"):tr("Afficher diagnostic","Show diagnostics"),(dialog,i)->chooseAppearance(palette,!showDiagnostics))
     .setNegativeButton(android.R.string.cancel,null).show();
