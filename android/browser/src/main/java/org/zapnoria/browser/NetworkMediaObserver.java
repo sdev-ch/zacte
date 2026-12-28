@@ -30,9 +30,9 @@ final class NetworkMediaObserver {
    if(session){if(media)sessionHints=Math.min(10000,sessionHints+1);invalidate(url,now);return;}
    // Bounded in-memory corroboration for an actually playing frame source,
    // including extensionless media not identifiable from request headers alone.
-   prune(now);recentRequests.remove(url);recentRequests.put(url,now);
+   prune(now);if(rejected.containsKey(url))return;recentRequests.remove(url);recentRequests.put(url,now);
    while(recentRequests.size()>128)recentRequests.remove(recentRequests.keySet().iterator().next());
-   if(!media||rejected.containsKey(url))return;
+   if(!media)return;
    // Explicit media Accept is a hint, not proof of continuous playback.
    boolean ts=MediaPolicy.transportStream(url),explicitTs=false;
    if(ts){tsRequests=Math.min(10000,tsRequests+1);if(headers!=null)for(Map.Entry<String,String> h:headers.entrySet())if("accept".equalsIgnoreCase(h.getKey())&&h.getValue()!=null&&h.getValue().toLowerCase(Locale.ROOT).contains("video/mp2t"))explicitTs=true;}
