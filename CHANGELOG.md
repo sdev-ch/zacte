@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 Preview 8 — development candidate
+- Passive WebView request observation and available response metadata; classify media candidates, distinguish MSE from explicitly encrypted media, filter known fragments and failed requests.
+- Shared Browser/Remote DNS-SD picker for active receivers and first-Cast continuation after pairing; TV/Windows service announcement.
+- Request-correlated Cast playback status over the existing encrypted local protocol, with legacy compatibility. New tests and physical validation required. Google Cast Connect launch and native session mirroring are not yet implemented.
+
+
 ## 0.1.4 Preview 7 — Browser UX and compatibility candidate
 - Automatic direct and browser-only media detection, fullscreen, searchable local catalogue (film, series, video, audio, live TV), durable page references and manual source refresh.
 - MPEG-TS/M2TS/MTS, FLV and additional media extensions plus declared MIME recognition; no observed TS/fMP4 segments promoted as streams.
