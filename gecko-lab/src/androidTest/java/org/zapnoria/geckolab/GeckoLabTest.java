@@ -18,12 +18,25 @@ public class GeckoLabTest {
    while(SystemClock.elapsedRealtime()<deadline&&!pass.get()&&!failed.get()){
     scenario.onActivity(a->{
      failed.set(a.failed);
-     evidence.set("ready="+a.ready+" decoded="+a.decoded+" progressing="+a.progress+" media="+a.mediaResponses+" redirect="+a.redirects+" httpErrors="+a.httpErrors+" range="+a.rangeResponses+" failed="+a.failed);
-     pass.set(a.ready&&a.decoded&&a.progress&&a.mediaResponses>0&&a.redirects>0&&a.httpErrors>0);
+     evidence.set(a.result());
+     pass.set(a.ready&&a.decoded&&a.progress&&a.mediaResponses>0&&a.redirects>0&&a.httpErrors>0&&a.serverConfirmed()&&a.decodeMs>=0);
     });SystemClock.sleep(250);
    }
    android.util.Log.i("GeckoLabTest",evidence.get());
    assertTrue("GeckoView must decode and observe real response evidence: "+evidence.get(),pass.get());
+  }
+ }
+
+ @Test public void referenceWebViewDecodesIdenticalFixture(){
+  AtomicBoolean pass=new AtomicBoolean(),failed=new AtomicBoolean();
+  AtomicReference<String> evidence=new AtomicReference<>("");
+  try(ActivityScenario<WebViewLabActivity> scenario=ActivityScenario.launch(WebViewLabActivity.class)){
+   long deadline=SystemClock.elapsedRealtime()+45000;
+   while(SystemClock.elapsedRealtime()<deadline&&!pass.get()&&!failed.get()){
+    scenario.onActivity(a->{failed.set(a.failed);evidence.set(a.result());pass.set(a.decoded&&a.decodeMs>=0&&a.serverConfirmed());});SystemClock.sleep(250);
+   }
+   android.util.Log.i("GeckoLabTest",evidence.get());
+   assertTrue("Reference WebView must decode identical fixture: "+evidence.get(),pass.get());
   }
  }
 }
