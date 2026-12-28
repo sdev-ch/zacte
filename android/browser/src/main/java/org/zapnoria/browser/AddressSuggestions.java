@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 package org.zapnoria.browser;
-import java.net.URI;
 import java.net.URLEncoder;
 import java.util.*;
 /** Offline suggestions: publisher entry points, not extracted or guessed stream URLs. */
@@ -9,7 +8,7 @@ final class AddressSuggestions {
   {"RTS Play suisse radio télévision direct live","https://www.rts.ch/play/tv"},
   {"ARTE direct live documentary documentaire","https://www.arte.tv/fr/direct/"},
   {"France 24 actualités news direct live","https://www.france24.com/fr/direct"},
-  {"TV5MONDE plus replay film","https://www.tv5mondeplus.com/"},
+  {"TV5MONDE plus replay film","https://www.tv5mondeplus.com/fr"},
   {"YouTube vidéo video","https://www.youtube.com/"},
   {"Vimeo vidéo video","https://vimeo.com/"},
   {"Internet Archive films public domain","https://archive.org/details/movies"},
@@ -26,10 +25,11 @@ final class AddressSuggestions {
  }
  static String resolve(String raw){
   if(raw==null)return null;String q=raw.trim();if(q.isEmpty()||q.length()>8192)return null;
-  if(q.matches("(?i)^[a-z][a-z0-9+.-]*:.*")&&!q.matches("(?i)^https://.*"))return null;
   if(MediaPolicy.page(q))return q;
-  if(q.matches("^[^\\s]+\\.[^\\s]+$")){String u="https://"+q;return MediaPolicy.page(u)?u:null;}
-  if(q.contains("://")||q.contains("@")||q.contains("?")||q.contains("#"))return null;
+  if(q.matches("(?i)^[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:[/?#][^\\s]*)?$")){
+   String u="https://"+q;return MediaPolicy.page(u)?u:null;
+  }
+  if(q.matches("(?i)^[a-z][a-z0-9+.-]*:.*")||q.contains("://")||q.contains("@")||q.contains("?")||q.contains("#"))return null;
   try{return "https://www.google.com/search?q="+URLEncoder.encode(q,"UTF-8");}catch(Exception e){return null;}
  }
 }
