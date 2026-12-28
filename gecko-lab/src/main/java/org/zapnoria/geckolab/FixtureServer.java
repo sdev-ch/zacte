@@ -23,6 +23,7 @@ final class FixtureServer implements AutoCloseable {
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
+ boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
  private void accept(ServerSocket server){while(!server.isClosed())try{Socket s=server.accept();sockets.add(s);try{workers.execute(()->{try{serve(s,server==page);}finally{sockets.remove(s);}});}catch(RejectedExecutionException e){sockets.remove(s);s.close();}}catch(IOException e){break;}}
  private static String line(InputStream in)throws IOException{
