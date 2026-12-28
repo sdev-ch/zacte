@@ -31,10 +31,10 @@ jobs:
           manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           "$manager" --list --channel=3 > "$RUNNER_TEMP/gecko-sdk-catalog.txt"
           grep -E 'platforms;android-37|platforms;android-Cinnamon|build-tools;37' "$RUNNER_TEMP/gecko-sdk-catalog.txt" || true
-          if ! grep -Eq '^[[:space:]]*platforms;android-37[[:space:]]*\|' "$RUNNER_TEMP/gecko-sdk-catalog.txt"; then
-            echo 'Official numeric API 37 SDK not available in this runner catalog' >&2; exit 1
+          if ! grep -Eq '^[[:space:]]*platforms;android-37\.0[[:space:]]*\|' "$RUNNER_TEMP/gecko-sdk-catalog.txt"; then
+            echo 'Official API 37.0 SDK not available in this runner catalog' >&2; exit 1
           fi
-          "$manager" --channel=3 'platforms;android-37' 'build-tools;36.0.0'
+          "$manager" --channel=3 'platforms;android-37.0' 'build-tools;36.0.0'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
