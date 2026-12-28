@@ -38,12 +38,11 @@ abstract class ReceiverSources extends DefaultTask {
   }
  }
 }
-def syncReceiverProtocol = tasks.register('syncReceiverProtocol', ReceiverSources) {
- protocolSources.set(layout.projectDirectory.dir('../android/remote-common/src/main/java'))
- outputDirectory.set(layout.buildDirectory.dir('generated/zacte-receiver'))
-}
 androidComponents {
  onVariants(selector().all()) { variant ->
+  def syncReceiverProtocol = tasks.register("syncReceiverProtocol" + variant.name.capitalize(), ReceiverSources) {
+   protocolSources.set(layout.projectDirectory.dir('../android/remote-common/src/main/java'))
+  }
   variant.sources.java.addGeneratedSourceDirectory(syncReceiverProtocol) { it.outputDirectory }
  }
 }
