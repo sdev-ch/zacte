@@ -181,7 +181,8 @@ public final class GeckoBrowserActivity extends Activity {
   if(castBusy){Toast.makeText(this,tr("Diffusion en cours","Transfer in progress"),Toast.LENGTH_SHORT).show();return;}
   LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(10),dp(20),0);
   EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);if(ownedReferenceReady())link.setText("https://sdev-ch.github.io/zacte/demo/aurora.webm");form.addView(link);
-  EditText pairing=new EditText(this);pairing.setHint(tr("Code complet Player TV / PC","Full TV / PC Player code"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);form.addView(pairing);
+  EditText pairing=new EditText(this);pairing.setHint(receiver==null?tr("Code complet Player TV / PC","Full TV / PC Player code"):tr("Nouveau code (facultatif)","New pairing code (optional)"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);pairing.setSaveEnabled(false);form.addView(pairing);
+  if(receiver!=null){TextView paired=homeText(tr("Récepteur mémorisé pour cette session. Laissez le code vide pour le réutiliser.","Receiver remembered for this session. Leave the code empty to reuse it."),13,false);paired.setPadding(0,dp(8),0,dp(8));form.addView(paired);Button forget=new Button(this);forget.setText(tr("Oublier le récepteur","Forget receiver"));forget.setAllCaps(false);forget.setMinHeight(dp(48));forget.setOnClickListener(v->{receiver=null;paired.setText(tr("Récepteur oublié. Saisissez un nouveau code.","Receiver forgotten. Enter a new code."));pairing.setHint(tr("Code complet Player TV / PC","Full TV / PC Player code"));forget.setEnabled(false);});form.addView(forget);}
   AlertDialog dialog=dialogBuilder().setTitle(tr("Diffuser sur Zacte Player","Send to Zacte Player"))
    .setMessage(tr("Choisissez un lien média direct autorisé. Sur Player, ouvrez Appareils connectés pour obtenir le code. Aucun compte ni cookie n’est transféré.","Choose an authorized direct media link. On Player, open Connected devices for the pairing code. No account or cookies are transferred."))
    .setView(form).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Diffuser","Send"),null).create();
@@ -189,7 +190,7 @@ public final class GeckoBrowserActivity extends Activity {
    String url=link.getText().toString().trim();
    if(!BrowserCast.validSource(url)){link.setError(tr("Lien HTTPS direct sans paramètres privés requis","Direct HTTPS link without private parameters required"));return;}
    PairingCode target;
-   try{target=PairingCode.parse(pairing.getText().toString().trim());}catch(Exception e){pairing.setError(tr("Code invalide","Invalid code"));return;}
+   try{String entered=pairing.getText().toString().trim();target=entered.isEmpty()&&receiver!=null?receiver:PairingCode.parse(entered);if(target==null)throw new IllegalArgumentException();}catch(Exception e){pairing.setError(tr("Code invalide","Invalid code"));return;}
    dialog.dismiss();startCast(target,url);
   }));dialog.show();
  }
@@ -212,7 +213,7 @@ public final class GeckoBrowserActivity extends Activity {
    String finalState;
    try{finalState=BrowserCast.run(BrowserCast.receiver(target),url,()->cancelCast||Thread.currentThread().isInterrupted(),state->ui.post(()->{if(!closed)result.setText(receiptText(state));}),()->Thread.sleep(900));}
    catch(Exception e){finalState="failed";}
-   String state=finalState;ui.post(()->{if(closed)return;castBusy=false;result.setText(receiptText(state));castState.setText(receiptText(state));if(progress.isShowing())progress.getButton(AlertDialog.BUTTON_NEGATIVE).setText(tr("Fermer","Close"));});
+   String state=finalState;ui.post(()->{if(closed)return;castBusy=false;if("playing".equals(state)||"frame".equals(state))receiver=target;result.setText(receiptText(state));castState.setText(receiptText(state));if(progress.isShowing())progress.getButton(AlertDialog.BUTTON_NEGATIVE).setText(tr("Fermer","Close"));});
   });
  }
  private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){dialogBuilder().setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
@@ -278,5 +279,5 @@ public final class GeckoBrowserActivity extends Activity {
  }
  @Override public void onConfigurationChanged(Configuration config){super.onConfigurationChanged(config);if(palette==5)applyAppearance();}
  @Override public void onBackPressed(){if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
- @Override protected void onDestroy(){closed=true;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
