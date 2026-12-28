@@ -133,7 +133,7 @@ public final class GeckoBrowserActivity extends Activity {
    case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded"))lastLocalPlayback=SystemClock.elapsedRealtime();break;
   }
  }
- private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());}ui.postDelayed(this,1000);}};
+ private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());status.setVisibility(!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE);}ui.postDelayed(this,1000);}};
  private boolean localPlaying(){return lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000;}
  private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(matched>0?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
  private void mediaDetails(){

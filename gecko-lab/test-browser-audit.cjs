@@ -22,3 +22,21 @@ assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true});
 const count=out.length;handlers.message({kind:"local-playback",decoded:true,progress:true},{url:"file:///private",tab:{id:1},frameId:2});assert.equal(out.length,count);
 assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
 console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
+
+/* Exercise the actual content script with a controlled advancing HTML5 player. */
+function contentCase(src,restricted=false){
+ let clock=0,poll,seen=[];
+ const v={localName:"video",currentTime:0,currentSrc:src,readyState:4,networkState:1,paused:false,muted:true,videoWidth:320,error:null,seeking:false,playbackRate:1,mediaKeys:restricted?{}:null,srcObject:null};
+ const doc={createTreeWalker(){let done=false;return{nextNode(){if(done)return null;done=true;return v}}},addEventListener(){}};
+ new Function("document","performance","browser","setInterval",code("playback.js"))(doc,{now:()=>clock},{runtime:{sendMessage:m=>{seen.push(m);return Promise.resolve()}}},fn=>{poll=fn});
+ for(let k=0;k<9;k++){clock+=250;v.currentTime+=.25;poll()}
+ return seen;
+}
+assert(contentCase(source).some(m=>m.kind==="playback"));
+for(const src of ["blob:https://fixture.test/private","https://fixture.test/media?token=private"]){
+ const m=contentCase(src);
+ assert(m.some(x=>x.kind==="local-playback"));assert(!m.some(x=>x.kind==="playback"));
+ assert(!JSON.stringify(m).includes("private"));
+}
+assert(!contentCase(source,true).some(m=>["playback","local-playback"].includes(m.kind)));
+console.log("PASS: actual content-script progression, non-exportable local playback and restricted media exclusion");

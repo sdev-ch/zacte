@@ -2,7 +2,8 @@
 """Report the actual compressed APK contents, reject mixed ABIs and size regressions."""
 import sys
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZIP_STORED
+import zlib
 
 BASELINE = 562_025_653
 MAX_ARM64_BYTES = 250 * 1024 * 1024
@@ -21,6 +22,20 @@ def inspect(path, expected):
         print(f"Reduction versus universal public APK: {(1-size/BASELINE)*100:.1f}%")
         for entry in sorted(z.infolist(), key=lambda i: i.compress_size, reverse=True)[:12]:
             print(f"  {entry.compress_size:>12,} compressed | {entry.file_size:>12,} raw | {entry.filename}")
+        if expected == "arm64-v8a":
+            native_stored = [i for i in libs if i.compress_type == ZIP_STORED]
+            print(f"Uncompressed native entries: {len(native_stored)}; {sum(i.file_size for i in native_stored):,} bytes")
+            # Estimate only. Changing APK extraction/compression needs separate device validation.
+            for entry in sorted(native_stored, key=lambda i: i.file_size, reverse=True)[:3]:
+                compressor=zlib.compressobj(6, zlib.DEFLATED, -15)
+                packed=0
+                with z.open(entry) as stream:
+                    while True:
+                        block=stream.read(1024*1024)
+                        if not block: break
+                        packed+=len(compressor.compress(block))
+                packed+=len(compressor.flush())
+                print(f"  Hypothetical deflate only: {entry.filename}: {packed:,} bytes; savings {entry.file_size-packed:,} (not a built APK)")
         if expected == "arm64-v8a" and size > MAX_ARM64_BYTES:
             raise SystemExit(f"ARM64 exceeds initial 250 MiB budget: {size}")
         return size
