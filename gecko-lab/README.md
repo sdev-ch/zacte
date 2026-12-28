@@ -1,0 +1,9 @@
+# GeckoView Android laboratory — Zapnoria 0.1.4
+
+Isolated experimental application `org.zapnoria.geckolab`; not a production browser or replacement for PR #6. Uses Mozilla's prebuilt GeckoView stable 162.0.20261218144139 (catalogued 2026-12-21; security review needed before production). No full engine compilation. Own Gradle project, separate CI and APK. No new paid infrastructure.
+
+The fixture server binds only to 127.0.0.1 and uses two ephemeral ports (distinct origins). A generated WebM VP8 sample is served as an extensionless resource after an HTTP 302; a controlled 404 is also requested. A scoped built-in WebExtension observes response Content-Type and status, range responses, redirects, and errors. Content script checks advancing video time and actual video dimensions, then reports to the extension background; native receives only aggregate events. No external URL entry, credentials, response bodies, protected-session transfer or remote debugging exposed. This proves only the controlled laboratory case if runtime passes.
+
+Run: generate fixture.webm in src/main/assets (see workflow), gradle -p gecko-lab assembleDebug assembleDebugAndroidTest, install both APKs and run instrumentation. Production version and other apps unchanged. CI must prove dependency resolution, compilation, extension startup, actual video progress and media response / redirect / HTTP error evidence. Later compare WebView on the exact fixture, add MP4/HLS/DASH/continuous TS, popup/navigation tests, memory and startup measurements, then integrate the shared decision contract if justified. No production publication.
+
+References: https://source.firefox.dev/docs/mobile/android/geckoview/consumer/geckoview-quick-start.html and https://source.firefox.dev/docs/mobile/android/geckoview/consumer/web-extensions.html .
