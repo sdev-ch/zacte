@@ -1,31 +1,61 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// Controlled laboratory only. Correlate evidence inside the extension, not by exporting URLs.
+// Loopback benchmark only. Keep resource identity within the extension; native gets aggregate proof.
 const filter={urls:["http://127.0.0.1/*"]};
-const frames=new Map(),MAX=64,TTL=60000;
-const local=raw=>typeof raw==="string"&&/^http:\/\/127\.0\.0\.1:[0-9]{1,5}\/[^?#\s]*$/.test(raw);
+const mediaByFrame=new Map(),redirects=new Map(),MAX=128,TTL=60000;
+const local=raw=>typeof raw==="string"&&raw.length<=2048&&/^http:\/\/127\.0\.0\.1:[0-9]{1,5}\/[^?#\s]*$/.test(raw);
 const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
 const send=message=>browser.runtime.sendNativeMessage("zapnoria_lab",message).catch(()=>{});
-const remember=(k,now)=>{
- for(const [id,at] of frames)if(now<at||now-at>TTL)frames.delete(id);
- if(k===null)return;frames.delete(k);frames.set(k,now);
- while(frames.size>MAX)frames.delete(frames.keys().next().value);
-};
+const fresh=(at,now)=>Number.isFinite(at)&&now>=at&&now-at<=TTL;
+function put(map,k,value){
+ for(const [id,row] of map)if(!fresh(row.at,value.at))map.delete(id);
+ map.delete(k);map.set(k,value);
+ while(map.size>MAX)map.delete(map.keys().next().value);
+}
+function reset(tab,frame){
+ for(const [id,row] of mediaByFrame)if(row.tab===tab&&(frame===0||row.frame===frame))mediaByFrame.delete(id);
+ for(const [id,row] of redirects)if(row.tab===tab&&(frame===0||row.frame===frame))redirects.delete(id);
+}
+browser.webRequest.onBeforeRequest.addListener(d=>{
+ if(d.type==="main_frame"||d.type==="sub_frame")reset(d.tabId,d.frameId);
+},filter);
+browser.webRequest.onBeforeRedirect.addListener(d=>{
+ if(!local(d.url))return;
+ const k=key(d.tabId,d.frameId),prior=redirects.get(d.requestId),now=Date.now();
+ if(k!==null&&local(d.redirectUrl)&&typeof d.requestId==="string"){
+  const chain=prior&&prior.k===k&&prior.next===d.url&&fresh(prior.at,now)?prior.chain:[d.url];
+  if(chain.length<8)put(redirects,d.requestId,{k,tab:d.tabId,frame:d.frameId,chain:[...chain,d.redirectUrl],next:d.redirectUrl,at:now});
+  else redirects.delete(d.requestId);
+ }
+ send({kind:"redirect"});
+},filter);
 browser.webRequest.onHeadersReceived.addListener(d=>{
  if(!local(d.url))return;
  const type=(d.responseHeaders||[]).find(h=>String(h.name).toLowerCase()==="content-type");
  const mime=String(type?.value||"").split(";")[0].trim().toLowerCase();
  const media=/^(video|audio)\//.test(mime)||["application/dash+xml","application/vnd.apple.mpegurl","application/x-mpegurl"].includes(mime);
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
- if(valid)remember(key(d.tabId,d.frameId),Date.now());
+ const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
+ if(d.statusCode>=400&&k!==null)mediaByFrame.delete(k+"\n"+d.url);
+ if(valid&&k!==null&&d.type!=="main_frame"&&d.type!=="sub_frame"){
+  const aliases=redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now});
+ }
+ if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400});
 },filter,["responseHeaders"]);
-browser.webRequest.onBeforeRedirect.addListener(d=>{if(local(d.url))send({kind:"redirect"});},filter);
-browser.webRequest.onErrorOccurred.addListener(d=>{if(local(d.url))send({kind:"failure"});},filter);
+browser.webRequest.onErrorOccurred.addListener(d=>{
+ if(!local(d.url))return;
+ const k=key(d.tabId,d.frameId);if(k!==null)mediaByFrame.delete(k+"\n"+d.url);
+ redirects.delete(d.requestId);send({kind:"failure"});
+},filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
  if(!local(sender.url))return;
  if(message?.kind==="content-ready"){send({kind:"content-ready"});return;}
  if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true});return;}
  if(message?.kind!=="playback")return;
- const k=key(sender.tab?.id,sender.frameId),at=k===null?undefined:frames.get(k),now=Date.now();
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:at!==undefined&&now>=at&&now-at<=TTL});
+ const k=key(sender.tab?.id,sender.frameId),now=Date.now();
+ const row=k!==null&&local(message.source)?mediaByFrame.get(k+"\n"+message.source):null;
+ const matched=!!row&&fresh(row.at,now);
+ const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched});
 });

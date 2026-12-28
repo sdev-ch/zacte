@@ -54,7 +54,7 @@ jobs:
           mkdir -p gecko-lab/src/main/assets/streams/{hls,dash}
           root=gecko-lab/src/main/assets
           ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename "$root/streams/hls/seg%03d.ts" "$root/streams/hls/list.m3u8"
-          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 -init_seg_name 'init-$RepresentationID$.m4s' -media_seg_name 'chunk-$RepresentationID$-$Number%05d$.m4s' "$root/streams/dash/list.mpd"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 -init_seg_name 'init-$RepresentationID$.m4s' -media_seg_name 'chunk-$RepresentationID$-$Number$.m4s' "$root/streams/dash/list.mpd"
           ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f mpegts "$root/streams/live.ts"
           ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -vn -c:a libmp3lame -b:a 96k "$root/streams/radio.mp3"
           for f in "$root/streams/hls/list.m3u8" "$root/streams/dash/list.mpd" "$root/streams/live.ts"; do ffmpeg -nostdin -hide_banner -loglevel error -i "$f" -map 0:v:0 -map 0:a:0 -t 2 -f null -; done
@@ -62,6 +62,7 @@ jobs:
           node --check gecko-lab/src/main/assets/audit/background.js
           node --check gecko-lab/src/main/assets/audit/playback.js
           bash -n gecko-lab/run-runtime.sh
+          node gecko-lab/test-audit.cjs
       - run: gradle -p gecko-lab assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:

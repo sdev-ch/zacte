@@ -15,7 +15,7 @@ public final class LabActivity extends Activity {
  private TextView status;
  private boolean closed;
  int mediaResponses,rangeResponses,redirects,httpErrors,failures;
- boolean decoded,progress,correlated,ready,failed;long started,decodeMs=-1;
+ boolean decoded,progress,correlated,sourceMatched,ready,failed;long started,decodeMs=-1;
  int contentReady,playerUpdates,nativePlay,nativePause,autoplayAllowed,permissionDenied;private String playerState="none";
 
  @Override public void onCreate(Bundle state){
@@ -60,11 +60,11 @@ public final class LabActivity extends Activity {
    case "failure":failures++;break;
    case "content-ready":contentReady++;break;
    case "player-state":playerUpdates++;playerState="ready="+msg.optInt("ready")+" network="+msg.optInt("network")+" paused="+msg.optBoolean("paused")+" muted="+msg.optBoolean("muted")+" width="+msg.optInt("width")+" error="+msg.optInt("error")+" position10="+msg.optInt("position")+" restricted="+msg.optBoolean("restricted");break;
-   case "playback":decoded|=msg.optBoolean("decoded");progress|=msg.optBoolean("progress");correlated|=msg.optBoolean("correlated");if(decoded&&progress&&decodeMs<0)decodeMs=android.os.SystemClock.elapsedRealtime()-started;break;
+   case "playback":decoded|=msg.optBoolean("decoded");progress|=msg.optBoolean("progress");correlated|=msg.optBoolean("correlated");sourceMatched|=msg.optBoolean("decoded")&&msg.optBoolean("progress")&&msg.optBoolean("sourceMatched");if(decoded&&progress&&decodeMs<0)decodeMs=android.os.SystemClock.elapsedRealtime()-started;break;
   }refresh();
  }
  boolean serverConfirmed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0;}
- String result(){return "format="+(fixture==null?"unknown":fixture.format())+" engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" correlated="+correlated+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" nativePlay="+nativePlay+" nativePause="+nativePause+" autoplayAllowed="+autoplayAllowed+" permissionDenied="+permissionDenied+" playerState=["+playerState+"] serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
+ String result(){return "format="+(fixture==null?"unknown":fixture.format())+" engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" correlated="+correlated+" sourceMatched="+sourceMatched+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" nativePlay="+nativePlay+" nativePause="+nativePause+" autoplayAllowed="+autoplayAllowed+" permissionDenied="+permissionDenied+" playerState=["+playerState+"] serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
  private void refresh(){status.setText("GeckoView 162 | local fixture\nMedia responses: "+mediaResponses+" | range: "+rangeResponses+"\nRedirects: "+redirects+" | HTTP errors: "+httpErrors+" | failures: "+failures+"\nDecoded: "+decoded+" | progressing: "+progress+" | same-frame evidence: "+correlated+"\nContent scripts: "+contentReady+" | native play: "+nativePlay+"\n"+playerState);}
  @Override protected void onDestroy(){closed=true;if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
