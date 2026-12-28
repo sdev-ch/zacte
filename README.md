@@ -3,7 +3,7 @@
 <p><strong>Zap And Control Time &amp; Entertainment</strong></p>
 <p><strong>THE END OF ENDLESS. · THE RIGHT TO ZAP.</strong></p>
 <p>Your time. Your attention. Your entertainment.</p>
-<p><a href="docs/MANIFESTO.md">Manifesto</a> · <a href="docs/MANIFESTO.fr.md">Français</a> · <a href="docs/REBRAND.md">Transition and status</a> · <a href="https://github.com/sdev-ch/zapnoria/releases">Existing downloads</a></p>
+<p><a href="docs/MANIFESTO.md">Manifesto</a> · <a href="docs/MANIFESTO.fr.md">Français</a> · <a href="docs/REBRAND.md">Transition and status</a> · <a href="https://github.com/sdev-ch/zacte/releases">Existing downloads</a></p>
 </div>
 
 ## One project, one direction
@@ -17,7 +17,7 @@ Zacte (formerly Zapnoria) is an open-source, provider-neutral multimedia suite d
 | Zacte Remote | Playback control and LAN pairing | Existing implementation preserved; branding migration pending |
 | Zacte Connect | Device connection and media handoff | GeckoView direct handoff incomplete |
 
-Current version: **0.1.4**. Previous validated preview, under its original name: [Android GeckoView APK](https://github.com/sdev-ch/zapnoria/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) ([checksums](https://github.com/sdev-ch/zapnoria/releases/download/v0.1.4-gecko-physical-f03ac614/SHA256SUMS.txt)). [Build and emulator smoke](https://github.com/sdev-ch/zapnoria/actions/runs/52296354811) passed; physical testing pending. This is not a Zacte-branded binary.
+Current version: **0.1.4**. Previous validated preview, under its original name: [Android GeckoView APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) ([checksums](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/SHA256SUMS.txt)). [Build and emulator smoke](https://github.com/sdev-ch/zacte/actions/runs/52296354811) passed; physical testing pending. This is not a Zacte-branded binary.
 
 ## Engineering
 [Manifesto](docs/MANIFESTO.md) · [Migration](docs/REBRAND.md) · [GeckoView Browser](gecko-lab/PHYSICAL.md) · [Inherited architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Release history](CHANGELOG.md).
