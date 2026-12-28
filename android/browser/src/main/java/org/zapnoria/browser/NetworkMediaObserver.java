@@ -8,14 +8,22 @@ final class NetworkMediaObserver {
  static final int LIMIT=32;
  private static final long TTL_MS=30000;
  private final LinkedHashMap<String,Long> candidates=new LinkedHashMap<>();
- private int tsRequests,sessionHints;
+ private int tsRequests,sessionHints,totalRequests,mediaRequests,extensionless,errors;
  private boolean enabled;
- synchronized void reset(boolean active){candidates.clear();tsRequests=0;sessionHints=0;enabled=active;}
+ synchronized void reset(boolean active){candidates.clear();tsRequests=0;sessionHints=0;totalRequests=0;mediaRequests=0;extensionless=0;errors=0;enabled=active;}
  synchronized void observe(String url,String method,boolean mainFrame,Map<String,String> headers,long now){
   if(!enabled||mainFrame||!"GET".equals(method)||!MediaPolicy.web(url))return;
   try{
    URI u=new URI(url);String path=u.getPath().toLowerCase(Locale.ROOT);
-   if(!MediaPolicy.media(url))return;
+   totalRequests=Math.min(100000,totalRequests+1);
+   boolean explicitMedia=false;
+   if(headers!=null)for(Map.Entry<String,String> h:headers.entrySet()){
+    if("sec-fetch-dest".equalsIgnoreCase(h.getKey())&&("video".equalsIgnoreCase(h.getValue())||"audio".equalsIgnoreCase(h.getValue())))explicitMedia=true;
+   }
+   boolean recognized=MediaPolicy.media(url);
+   if(!recognized&&!explicitMedia)return;
+   mediaRequests=Math.min(100000,mediaRequests+1);
+   if(!recognized)extensionless=Math.min(100000,extensionless+1);
    boolean session=u.getRawQuery()!=null;
    if(headers!=null)for(String name:headers.keySet())if("authorization".equalsIgnoreCase(name)||"cookie".equalsIgnoreCase(name)||"proxy-authorization".equalsIgnoreCase(name))session=true;
    // Authentication evidence is not evidence of DRM or a failed entitlement.
@@ -26,14 +34,18 @@ final class NetworkMediaObserver {
    if(ts){tsRequests=Math.min(10000,tsRequests+1);if(headers!=null)for(Map.Entry<String,String> h:headers.entrySet())if("accept".equalsIgnoreCase(h.getKey())&&h.getValue()!=null&&h.getValue().toLowerCase(Locale.ROOT).contains("video/mp2t"))explicitTs=true;}
    if(path.matches(".*(?:/|[-_])(?:init|segment|chunk|fragment|part)[-_0-9.].*"))return;
    if(ts&&!explicitTs)return;
-   if(!ts&&!path.matches(".*\\.(m3u8|mpd|mp4|webm|flv|mp3|aac|m4a|ogg|opus|flac|wav)$"))return;
+   if(!ts&&!explicitMedia&&!path.matches(".*\\.(m3u8|mpd|mp4|webm|flv|mp3|aac|m4a|ogg|opus|flac|wav)$"))return;
    prune(now);candidates.remove(url);candidates.put(url,now);
    while(candidates.size()>LIMIT)candidates.remove(candidates.keySet().iterator().next());
   }catch(Exception ignored){}
  }
  private void prune(long now){Iterator<Map.Entry<String,Long>> it=candidates.entrySet().iterator();while(it.hasNext()){long time=it.next().getValue();if(now<time||now-time>TTL_MS)it.remove();}}
  synchronized List<String> snapshot(long now){prune(now);return new ArrayList<>(candidates.keySet());}
- synchronized void reject(String url){candidates.remove(url);}
+ synchronized void reject(String url){if(candidates.remove(url)!=null)errors=Math.min(100000,errors+1);}
+ synchronized int totalRequests(){return totalRequests;}
+ synchronized int mediaRequests(){return mediaRequests;}
+ synchronized int extensionless(){return extensionless;}
+ synchronized int errors(){return errors;}
  synchronized int tsRequests(){return tsRequests;}
  synchronized int sessionHints(){return sessionHints;}
 }
