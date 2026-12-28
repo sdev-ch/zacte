@@ -49,3 +49,26 @@ test('FLV, MPEG-PS, and declared MIME-only sources are recognized',()=>{
  const document={baseURI:'https://media.example/',title:'Media',querySelectorAll:s=>s==='a[href]'?links:[]};
  const rows=vm.runInNewContext(script,{document,URL});assert.deepEqual(Array.from(rows,x=>x.format),['flv','video','mpeg-ts','dash','audio']);
 });
+
+test('explicit public embedded media is a direct candidate, never an auto-selected source',()=>{
+ const frames=[{src:'https://media.example/film.mp4',hasAttribute:()=>true},{src:'https://media.example/private.mp4?token=private',hasAttribute:()=>true},{src:'https://media.example/watch',hasAttribute:()=>true}];
+ const document={URL:'https://publisher.example/watch',baseURI:'https://publisher.example/',title:'Authorized sample',querySelectorAll:s=>s==='iframe[src]'?frames:[]};
+ const rows=vm.runInNewContext(script,{document,URL});
+ const direct=rows.filter(x=>x.origin==='embedded-link');assert.equal(direct.length,1);assert.equal(direct[0].url,'https://media.example/film.mp4');assert.equal(direct[0].selected,false);
+ assert.equal(rows.some(x=>x.url.includes('token=')),false);assert.equal(rows.some(x=>x.url==='https://media.example/watch'),false);
+});
+
+test('completed response MIME reveals extensionless progressive media, rejects HTML and failed requests',()=>{
+ const child={querySelectorAll:()=>[],defaultView:{performance:{getEntriesByType:()=>[{name:'https://cdn.example/video',contentType:'video/mp4',responseStatus:200},{name:'https://cdn.example/radio',contentType:'audio/mpeg',responseStatus:206}]}}};
+ const document={baseURI:'https://publisher.example/',title:'Fixture',querySelectorAll:s=>s==='iframe'?[{contentDocument:child}]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://cdn.example/error.m3u8',responseStatus:403},{name:'https://cdn.example/login.mpd',contentType:'text/html',responseStatus:200},{name:'https://cdn.example/chunk-123.mp4',contentType:'video/mp4'},{name:'https://cdn.example/stream.ts',contentType:'video/mp2t'},{name:'https://cdn.example/playlist.m3u8',contentType:'application/vnd.apple.mpegurl',responseStatus:200}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});
+ assert.deepEqual(Array.from(rows,r=>r.url),['https://cdn.example/playlist.m3u8','https://cdn.example/video','https://cdn.example/radio']);
+ assert.equal(rows.every(r=>r.origin==='observed'&&!r.selected),true);
+});
+
+test('ordinary MSE is not itself DRM: independent public manifest may be offered',()=>{
+ const document={URL:'https://publisher.example/watch',baseURI:'https://publisher.example/',title:'MSE fixture',querySelectorAll:s=>s==='video,audio'?[node('VIDEO','blob:https://publisher.example/123')]:[]};
+ const performance={getEntriesByType:()=>[{name:'https://cdn.example/live.m3u8',contentType:'application/vnd.apple.mpegurl',responseStatus:200}]};
+ const rows=vm.runInNewContext(script,{document,URL,performance});assert.equal(rows[0].url,'https://cdn.example/live.m3u8');assert.equal(rows[0].selected,false);assert.equal(rows.some(r=>r.url.startsWith('blob:')),false);
+});

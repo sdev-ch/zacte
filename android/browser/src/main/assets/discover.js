@@ -39,12 +39,43 @@
   for(const s of v.querySelectorAll('source[src]'))add(s.src,k,label,'declared',45,false,v.ownerDocument?.baseURI||document.baseURI,s.type);
  }
  for(const a of elements('a[href]'))add(a.href,'video',a.textContent,'link',10,false,document.baseURI,a.type);
+ // An iframe may itself point to an explicitly published direct media file.
+ // Only its declared URL is considered; never inspect cross-origin documents,
+ // extract credentials, or promote an embedded HTML player to a Cast URL.
+ for(const frame of elements('iframe[src]')){
+  try{
+   const u=new URL(frame.src,document.baseURI);
+   if(u.protocol==='https:'&&!u.search&&!u.hash&&format(u))add(u.href,'video',document.title,'embedded-link',35);
+  }catch{}
+ }
  // Publicly advertised media metadata is not necessarily the active video.
  for(const m of elements('meta[property="og:video:url"],meta[property="og:video:secure_url"],meta[property="og:audio:url"],meta[property="og:audio:secure_url"]')){if(m.content)add(m.content,m.getAttribute('property').includes('audio')?'radio':'video',document.title,'link',20);}
- // Direct manifests already exposed in the document's resource timing list; no requests,
- // header capture, credential transfer, reconstruction of blob media or protected players.
- const blocked=elements('video,audio').some(v=>v.mediaKeys||v.srcObject||String(v.currentSrc||'').startsWith('blob:'));
- if(!blocked&&typeof performance!=='undefined'&&performance.getEntriesByType){for(const r of performance.getEntriesByType('resource').slice(-150)){try{const u=new URL(r.name);if(/\.(m3u8|mpd)$/i.test(u.pathname))add(u.href,'video',document.title,'observed',25);}catch{}}}
+ // Observe completed resource metadata where the engine exposes it. No replay,
+ // request modification, response body access or transfer of session credentials.
+ const restricted=elements('video,audio').some(v=>v.mediaKeys||v.srcObject);
+ const blocked=restricted||elements('video,audio').some(v=>String(v.currentSrc||'').startsWith('blob:'));
+ // A blob URL alone can be ordinary Media Source Extensions. Never rebuild it;
+ // independent public manifest candidates remain distinct from the blob itself.
+ if(!restricted){
+  const timelines=[typeof performance!=='undefined'?performance:null];
+  for(const d of docs.slice(1)){try{if(d.defaultView?.performance)timelines.push(d.defaultView.performance);}catch{}}
+  for(const timing of timelines){
+   if(!timing?.getEntriesByType)continue;
+   for(const entry of timing.getEntriesByType('resource').slice(-150)){
+    try{
+     const u=new URL(entry.name),mime=String(entry.contentType||'').toLowerCase().split(';')[0].trim(),fmt=format(u,mime),status=Number(entry.responseStatus||0);
+     if(u.search||u.hash||status>=400||status>0&&status<200||/^(?:text\/html|application\/json|text\/javascript|application\/javascript)$/.test(mime))continue;
+     if(/\.(m4s|cmfv|cmfa|aacp)$/.test(u.pathname.toLowerCase())||/(?:\/|[-_])(?:init|segment|chunk|fragment|part)[-_0-9.]/i.test(u.pathname))continue;
+     // A completed TS response is still potentially one segment. Do not infer live.
+     // MIME-only candidates are shown only for progressive media; adaptive
+     // extensionless manifests need a format-aware receiver command.
+     if(fmt==='hls'&&/\.m3u8$/i.test(u.pathname)||fmt==='dash'&&/\.mpd$/i.test(u.pathname)||mime&&fmt==='video'||mime&&fmt==='audio'||mime&&fmt==='flv'){
+      add(u.href,'video',document.title,'observed',25,false,document.baseURI,mime);
+     }
+    }catch{}
+   }
+  }
+ }
  // A browser-only player is visible to the user but is not a direct Cast source.
  // Only the current page is returned; never export embedded frame URLs or credentials.
  if(document.URL&&rows.size<60){
@@ -58,5 +89,5 @@
    }
   }catch{}
  }
- return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>r);
+ return [...rows.values()].sort((a,b)=>b.score-a.score).map(({score,...r})=>restricted?{...r,restricted:true}:r);
 })()
