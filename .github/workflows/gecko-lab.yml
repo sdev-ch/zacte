@@ -1,0 +1,97 @@
+name: GeckoView Android laboratory
+on:
+  push:
+    branches: [feature/geckoview-lab]
+    paths: ['gecko-lab/**', '.github/workflows/gecko-lab.yml']
+  pull_request:
+    paths: ['gecko-lab/**', '.github/workflows/gecko-lab.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gecko-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Resolve Android 37 from official SDK channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'cmdline-tools;latest'
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$manager" --list --channel=3 > "$RUNNER_TEMP/gecko-sdk-catalog.txt"
+          grep -E 'platforms;android-37|platforms;android-Cinnamon|build-tools;37' "$RUNNER_TEMP/gecko-sdk-catalog.txt" || true
+          if ! grep -Eq '^[[:space:]]*platforms;android-37\.2[[:space:]]*\|' "$RUNNER_TEMP/gecko-sdk-catalog.txt"; then
+            echo 'Official API 37.2 SDK not available in this runner catalog' >&2; exit 1
+          fi
+          "$manager" --channel=3 'platforms;android-37.2' 'build-tools;36.0.0'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gecko-sdk-catalog
+          path: ${{ runner.temp }}/gecko-sdk-catalog.txt
+          if-no-files-found: ignore
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: |
+          mkdir -p gecko-lab/src/main/assets
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -t 12 -c:v libvpx -deadline realtime -cpu-used 4 -pix_fmt yuv420p gecko-lab/src/main/assets/fixture.webm
+          ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.webm -t 2 -f null -
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 96k -movflags +faststart gecko-lab/src/main/assets/fixture.mp4
+          ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
+          node --check gecko-lab/src/main/assets/audit/background.js
+          node --check gecko-lab/src/main/assets/audit/playback.js
+          bash -n gecko-lab/run-runtime.sh
+      - run: gradle -p gecko-lab assembleDebug assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gecko-lab-apks
+          path: gecko-lab/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+  runtime:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gecko-lab-apks
+          path: lab-apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash gecko-lab/run-runtime.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gecko-lab-runtime-report
+          path: |
+            gecko-runtime.log
+            gecko-evidence.log
+            gecko-logcat.txt
+            gecko-apk-sha256.txt
+            gecko-install.log
+          if-no-files-found: ignore
