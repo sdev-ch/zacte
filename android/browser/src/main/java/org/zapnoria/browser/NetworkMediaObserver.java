@@ -27,7 +27,7 @@ final class NetworkMediaObserver {
    if(headers!=null)for(String name:headers.keySet())if("authorization".equalsIgnoreCase(name)||"cookie".equalsIgnoreCase(name)||"proxy-authorization".equalsIgnoreCase(name))session=true;
    // Authentication evidence is not evidence of DRM or a failed entitlement.
    // Count only: never retain or copy the session URL or header values.
-   if(session){if(media)sessionHints=Math.min(10000,sessionHints+1);return;}
+   if(session){if(media)sessionHints=Math.min(10000,sessionHints+1);recentRequests.remove(url);candidates.remove(url);return;}
    // Bounded in-memory corroboration for an actually playing frame source,
    // including extensionless media not identifiable from request headers alone.
    prune(now);recentRequests.remove(url);recentRequests.put(url,now);
