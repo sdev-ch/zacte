@@ -15,7 +15,7 @@ No advertising added by Zacte, no imposed infinite feed, no monetization of user
 | Product | Purpose |
 | --- | --- |
 | **Zacte Player** | Personal TV, radio, local media, guide and multiview on Android, Android TV, Windows and web |
-| **Zacte Browser** | Android GeckoView browser, media observation and navigation; direct receiver handoff under development |
+| **Zacte Browser** | Android GeckoView browser, media observation and navigation; experimental manually selected direct-link handoff; automatic selection and receiver hardware tests pending |
 | **Zacte Remote** | Control a paired TV or Windows player, browse channels and select playback |
 | **Zacte Connect / Cast** | Authenticated LAN pairing and compatible direct media handoff; desktop browser extension |
 | **Zacte Signal** | Optional audio/video profiles and playback diagnostics |
@@ -26,14 +26,14 @@ Previous public binaries remain unchanged and retain their original filenames. T
 
 | Product | Direct download |
 | --- | --- |
-| Browser (GeckoView) | [ARM64 public APK — 217.7 MB](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-70a48acb/Zacte-0.1.4-GeckoView-Browser-arm64.apk) · [previous public universal APK — 562 MB](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) · [checksum](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-70a48acb/SHA256SUMS.txt) |
+| Browser (GeckoView) | [ARM64 public APK — 118.3 MB](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-1cebbf60/Zacte-0.1.4-GeckoView-Browser-arm64.apk) · [previous public universal APK — 562 MB](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) · [checksum](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-1cebbf60/SHA256SUMS.txt) |
 | Player | [Android/TV APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Android-Preview.apk) |
 | Remote | [Android APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Remote-Preview.apk) |
 | Windows Player | [Setup](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Windows-x64-Setup.exe) · [Portable](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Windows-x64-Portable.exe) |
 | Cast | [Chrome ZIP](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Chrome-Extension.zip) |
 | Web Player | [Open player](https://sdev-ch.github.io/zacte/player.html) |
 
-GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 217.7 MB (61.3% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52318573847). [Public ARM64 preview](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-70a48acb/Zacte-0.1.4-GeckoView-Browser-arm64.apk). The ARM64 preview is published with checksum and source archive; physical device acceptance and branded Player/Remote releases remain separate gates. Existing Player and Remote interoperability is preserved.
+GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 118.3 MB (78.9% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52376368400). [Public ARM64 preview](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-1cebbf60/Zacte-0.1.4-GeckoView-Browser-arm64.apk). The ARM64 preview is published with checksum and source archive; physical device acceptance and branded Player/Remote releases remain separate gates. Existing Player and Remote interoperability is preserved.
 
 ## Product charter and engineering
 

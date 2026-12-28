@@ -18,3 +18,7 @@ Release process:
 6. Revalidate landing, downloads and README. No CI artifact as the primary consumer download.
 
 Current releases are debug-signed previews. Hardware acceptance and full dependency/distribution review remain separate from successful emulator tests. Never claim universal direct cast or DRM compatibility.
+
+
+## Compressed Browser preview
+The new public ARM64 APK measures 118,345,163 bytes. Source commit `1cebbf60d2545582416b202af1c756f57b6335e1`; build and API 35/36 x86_64 smoke: [52376368400](https://github.com/sdev-ch/zacte/actions/runs/52376368400). Publication and public checksum verified in [52379560834](https://github.com/sdev-ch/zacte/actions/runs/52379560834). [Public APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-1cebbf60/Zacte-0.1.4-GeckoView-Browser-arm64.apk). Manual direct-link handoff is experimental; receiver decoding and ARM64 physical installation remain unverified. Debug signing keys may differ between CI runners; do not assume upgrade compatibility.

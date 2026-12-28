@@ -22,15 +22,15 @@ function Check-Receipt {
 try {
     # NSIS /D must be the final argument; use an explicit isolated installation path.
     Run-Checked $installer "/S /D=$installDir"
-    Run-Checked (Join-Path $installDir 'Zapnoria.exe') '--smoke-test'
+    Run-Checked (Join-Path $installDir 'Zacte Player.exe') '--smoke-test'
     Check-Receipt
     $uninstaller = Get-ChildItem $installDir -Filter 'Uninstall*.exe' | Select-Object -First 1
     if (!$uninstaller) { throw 'Uninstaller missing' }
     # NSIS self-copies before uninstalling; give the spawned process time to finish.
     Run-Checked $uninstaller.FullName '/S'
     $deadline = (Get-Date).AddSeconds(30)
-    while ((Test-Path (Join-Path $installDir 'Zapnoria.exe')) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
-    if (Test-Path (Join-Path $installDir 'Zapnoria.exe')) { throw 'Installed executable still exists after uninstall' }
+    while ((Test-Path (Join-Path $installDir 'Zacte Player.exe')) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    if (Test-Path (Join-Path $installDir 'Zacte Player.exe')) { throw 'Installed executable still exists after uninstall' }
     Run-Checked $portable '--smoke-test'
     Check-Receipt
     Write-Host 'PASS: installer, installed app startup, bilingual UI, HLS bundle, uninstaller and portable startup.'
