@@ -212,11 +212,26 @@ import static org.junit.Assert.*;
   assertEquals(0,audit.count(8103));
  }
 
- @Test public void nativeMedia3DecoderRendersControlledFixture() throws Exception {
-  java.io.File file=java.io.File.createTempFile("zap-browser-qa-", ".mp4", androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
+
+ @Test public void nativeMedia3DecoderRendersControlledFixture() throws Exception { nativeDecode("browser-qa.mp4"); }
+ @Test public void nativeMedia3DecoderRendersTransportStream() throws Exception { nativeDecode("browser-qa.ts"); }
+ @Test public void nativeMedia3DecoderRendersHls() throws Exception { nativeDecode("qa-hls/stream.m3u8"); }
+ @Test public void nativeMedia3DecoderRendersDash() throws Exception { nativeDecode("qa-dash/stream.mpd"); }
+ private static void copyAsset(android.content.res.AssetManager assets,String name,java.io.File target)throws Exception{
+  String[] children=assets.list(name);
+  if(children!=null&&children.length>0){if(!target.isDirectory()&&!target.mkdirs())throw new java.io.IOException("fixture directory");for(String child:children)copyAsset(assets,name+"/"+child,new java.io.File(target,child));return;}
+  try(java.io.InputStream in=assets.open(name);java.io.OutputStream out=new java.io.FileOutputStream(target)){byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);}
+ }
+ private static void deleteFixture(java.io.File file){java.io.File[] children=file.listFiles();if(children!=null)for(java.io.File child:children)deleteFixture(child);file.delete();}
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private void nativeDecode(String asset) throws Exception {
+  androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+  java.io.File root=java.io.File.createTempFile("zap-browser-qa-", ".fixture", androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
+  assertTrue(root.delete());assertTrue(root.mkdir());
   try {
-   try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4");java.io.OutputStream out=new java.io.FileOutputStream(file)){byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);}
-   AtomicBoolean frame=new AtomicBoolean(false);
+   android.content.res.AssetManager assets=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets();
+   String top=asset.split("/",2)[0];copyAsset(assets,top,new java.io.File(root,top));java.io.File file=new java.io.File(root,asset);
+   AtomicBoolean frame=new AtomicBoolean(false),advanced=new AtomicBoolean(false);
    java.util.concurrent.atomic.AtomicReference<androidx.media3.exoplayer.ExoPlayer> decoder=new java.util.concurrent.atomic.AtomicReference<>();
    java.util.concurrent.atomic.AtomicReference<String> error=new java.util.concurrent.atomic.AtomicReference<>("");
    try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
@@ -226,10 +241,14 @@ import static org.junit.Assert.*;
       player.addListener(new androidx.media3.common.Player.Listener(){@Override public void onRenderedFirstFrame(){frame.set(true);}@Override public void onPlayerError(androidx.media3.common.PlaybackException e){error.set(e.getErrorCodeName());}});
       player.setMediaItem(androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(file)));player.prepare();player.play();
      });
-     long deadline=SystemClock.elapsedRealtime()+30000;while(!frame.get()&&error.get().isEmpty()&&SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(200);
-     assertTrue("Native decoder must render a controlled local video fixture: "+error.get(),frame.get());
+     long deadline=SystemClock.elapsedRealtime()+30000;
+     while(!(frame.get()&&advanced.get())&&error.get().isEmpty()&&SystemClock.elapsedRealtime()<deadline){
+      scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer p=decoder.get();if(p!=null&&p.getCurrentPosition()>1000&&p.isPlaying())advanced.set(true);});SystemClock.sleep(200);
+     }
+     assertTrue("Native decoder must render video for "+asset+": "+error.get(),frame.get());
+     assertTrue("Playback must advance beyond one second for "+asset+": "+error.get(),advanced.get());
     }finally{scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer player=decoder.getAndSet(null);if(player!=null)player.release();});}
    }
-  }finally{file.delete();}
+  }finally{deleteFixture(root);}
  }
 }
