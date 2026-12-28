@@ -49,4 +49,13 @@ public class NetworkMediaObserverTest {
   assertEquals(Collections.singletonList(u),o.snapshot(101));assertEquals(3,o.totalRequests());assertEquals(2,o.mediaRequests());assertEquals(2,o.extensionless());assertEquals(1,o.sessionHints());
   o.reject(u);assertEquals(1,o.errors());assertTrue(o.snapshot(102).isEmpty());
  }
+
+ @Test public void corroborationIsBoundedAndAuthenticationInvalidatesEvidence(){
+  NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);
+  String opaque="https://cdn.example/resource";
+  o.observe(opaque,"GET",false,Collections.emptyMap(),100);assertTrue(o.snapshot(101).isEmpty());assertTrue(o.evidence(101).contains(opaque));
+  o.observe(opaque,"GET",false,Collections.singletonMap("Cookie","private"),102);assertFalse(o.evidence(103).contains(opaque));
+  for(int i=0;i<150;i++)o.observe("https://cdn.example/resource/"+i,"GET",false,Collections.emptyMap(),104);
+  assertEquals(128,o.evidence(105).size());assertTrue(o.evidence(30105).isEmpty());
+ }
 }
