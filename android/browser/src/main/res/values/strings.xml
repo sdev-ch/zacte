@@ -128,4 +128,11 @@
 <string name="cast_cancelled">Playback request cancelled</string>
 <string name="cast_sent_unverified">Request sent; playback not confirmed</string>
 <string name="google_cast">Chromecast / Google Cast</string>
+<string name="frame_candidate">Playing frame source (unverified)</string>
+<string name="playback_redirect_blocked">Unwanted redirect blocked. Pause Shield for this site if needed.</string>
+<string name="audit_network">Requests: %1$d · media hints: %2$d · extensionless: %3$d · rejected candidates: %4$d</string>
+<string name="audit_frames">Frame audit: %1$s · frames: %2$d · playing: %3$d · blob: %4$d · protected/capture hints: %5$d</string>
+<string name="audit_navigation">Blocked popups: %1$d · playback redirects: %2$d</string>
+<string name="audit_available">active</string>
+<string name="audit_unavailable">unavailable</string>
 </resources>
