@@ -141,4 +141,5 @@
 <string name="protect_page_on">Current page protected</string>
 <string name="protect_page_off">Page protection off</string>
 <string name="audit_response">Response hints: %1$d media · %2$d fragments · %3$d errors · %4$d MIME unknown</string>
+<string name="audit_progress">Media elements with advancing playback: %1$d</string>
 </resources>
