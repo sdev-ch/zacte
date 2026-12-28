@@ -8,9 +8,11 @@ android {
   signingConfigs { release { storeFile file(System.getenv('ZAP_REMOTE_KEYSTORE')); storePassword System.getenv('ZAP_REMOTE_STORE_PASSWORD'); keyAlias System.getenv('ZAP_REMOTE_KEY_ALIAS'); keyPassword System.getenv('ZAP_REMOTE_KEY_PASSWORD') } }
   buildTypes { release { signingConfig signingConfigs.release } }
  }
- sourceSets { main { java.srcDirs += ['../remote-common/src/main/java'] } }
+ sourceSets { main { java.srcDirs += ['../remote-common/src/main/java','../cast-sender-common/src/main/java'] } }
 }
 dependencies {
+ implementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
+ implementation 'androidx.appcompat:appcompat:1.6.1'
  implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
  implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
  implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
