@@ -24,12 +24,26 @@ dependencies {
  androidTestImplementation 'androidx.test:core:1.6.1'
 }
 
+
  // Reuse the existing authenticated receiver protocol, not a second implementation.
-def syncReceiverProtocol = tasks.register('syncReceiverProtocol', Sync) {
- from('../android/remote-common/src/main/java') {
-  include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java'
+abstract class ReceiverSources extends DefaultTask {
+ @InputDirectory abstract DirectoryProperty getProtocolSources()
+ @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+ @javax.inject.Inject abstract org.gradle.api.file.FileSystemOperations getFileOps()
+ @TaskAction void copySources() {
+  fileOps.sync {
+   from(protocolSources)
+   include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java'
+   into(outputDirectory)
+  }
  }
- into(layout.buildDirectory.dir('generated/zacte-receiver'))
 }
-android.sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/zacte-receiver'))
-tasks.named('preBuild').configure { dependsOn(syncReceiverProtocol) }
+def syncReceiverProtocol = tasks.register('syncReceiverProtocol', ReceiverSources) {
+ protocolSources.set(layout.projectDirectory.dir('../android/remote-common/src/main/java'))
+ outputDirectory.set(layout.buildDirectory.dir('generated/zacte-receiver'))
+}
+androidComponents {
+ onVariants(selector().all()) { variant ->
+  variant.sources.java.addGeneratedSourceDirectory(syncReceiverProtocol) { it.outputDirectory }
+ }
+}
