@@ -86,3 +86,37 @@ const seek=playbackHarness();seek.tick(.25);seek.tick(.25);seek.reset("seeking")
 const changed=playbackHarness();changed.tick(.25);changed.tick(.25);changed.tick(.25);changed.v.currentSrc="https://fixture.test/replacement";changed.tick(.25);assert.equal(changed.proofs().length,0);
 for(let i=0;i<4;i++)changed.tick(.25);assert.equal(changed.proofs()[0].source,changed.v.currentSrc);
 console.log("PASS: bounded playback confirmation on deterministic clock; audio, pause, stall, seek, errors, missing frame, source replacement");
+
+// DOM-work and message-volume regression: use a deterministic clock and count
+// actual TreeWalker construction, not a simulated CPU benchmark.
+function inventoryHarness(){
+ let clock=0,poll,seen=[],listeners={},walks=0,nodes=[];
+ const doc={createTreeWalker(){walks++;let i=0;return{nextNode(){return nodes[i++]||null}}},addEventListener(name,fn){listeners[name]=fn}};
+ new Function("document","performance","browser","setInterval",code("playback.js"))(doc,{now:()=>clock},{runtime:{sendMessage:m=>{seen.push(m);return Promise.resolve()}}},fn=>{poll=fn});
+ const make=()=>({localName:"video",currentTime:0,currentSrc:source,readyState:4,networkState:1,paused:false,muted:true,videoWidth:320,error:null,seeking:false,playbackRate:1,mediaKeys:null,srcObject:null,isConnected:true});
+ return {seen,nodes,make,event(v){listeners.play({target:v})},tick(ms=250){clock+=ms;poll()},walks:()=>walks};
+}
+const inventory=inventoryHarness(),candidate=inventory.make();
+inventory.nodes.push(candidate);
+for(let i=0;i<40;i++){candidate.currentTime+=.25;inventory.tick()}
+assert.equal(inventory.walks(),5);
+assert(inventory.seen.filter(m=>m.kind==="player-state").length<=11);
+assert(inventory.seen.some(m=>m.kind==="playback"));
+candidate.isConnected=false;const beforeRemoval=inventory.seen.length;
+for(let i=0;i<4;i++)inventory.tick();
+assert.equal(inventory.seen.length,beforeRemoval);
+const eventsOnly=inventoryHarness(),late=eventsOnly.make();
+eventsOnly.tick();eventsOnly.event(late);
+assert(!eventsOnly.seen.some(m=>m.kind==="playback"));
+for(let i=0;i<5;i++){late.currentTime+=.25;eventsOnly.tick()}
+assert.equal(eventsOnly.walks(),1);
+assert(eventsOnly.seen.some(m=>m.kind==="playback"));
+const bounded=inventoryHarness(),many=Array.from({length:80},()=>bounded.make());
+for(const v of many)bounded.event(v);
+bounded.tick();
+assert.equal(bounded.seen.filter(m=>m.kind==="player-state").length,32);
+const sparse=playbackHarness();
+sparse.tick(.1);
+for(let i=0;i<8;i++){sparse.tick(.2);for(let j=0;j<5;j++)sparse.tick(0)}
+assert.equal(sparse.proofs().length,0);
+console.log("PASS: bounded media inventory, event hints without proof, detached-player cleanup, diagnostic throttling and stall reset");

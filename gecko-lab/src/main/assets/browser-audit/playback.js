@@ -1,6 +1,16 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 (() => {
- const states=new WeakMap();
+ const states=new WeakMap(),tracked=new Set();
+ const MAX_PLAYERS=32,SCAN_MS=2000;let lastScan=-Infinity;
+ function remember(v){
+  if(!v||(v.localName!=="video"&&v.localName!=="audio")||v.isConnected===false||tracked.has(v))return;
+  if(tracked.size>=MAX_PLAYERS){
+   const inactive=Array.from(tracked).find(x=>x.isConnected===false||x.paused||x.ended);
+   if(!inactive||v.paused||v.ended)return;
+   tracked.delete(inactive);states.delete(inactive);
+  }
+  tracked.add(v);
+ }
  const send=message=>browser.runtime.sendMessage(message).catch(()=>{});
  const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
  // Bound each walk; open shadow roots are part of the supported DOM surface.
@@ -16,7 +26,9 @@
  }
  function check(){
   const now=performance.now();
-  for(const v of players()){
+  for(const v of tracked)if(v.isConnected===false){tracked.delete(v);states.delete(v);}
+  if(now-lastScan>=SCAN_MS){lastScan=now;for(const v of players())remember(v);}
+  for(const v of tracked){
    const t=Number(v.currentTime),source=v.currentSrc||"",prior=states.get(v);
    const restricted=!!(v.mediaKeys||v.srcObject);
    const state={kind:"player-state",ready:v.readyState,network:v.networkState,paused:v.paused,muted:v.muted,width:v.videoWidth||0,error:v.error?.code||0,position:Number.isFinite(t)?Math.floor(t*10):0,restricted};
@@ -24,20 +36,27 @@
    const same=prior&&prior.source===source;
    const elapsed=same?(now-prior.now)/1000:0,delta=same?t-prior.t:0;
    // Do not infer playback from a seek or jump. Count sustained plausible progression.
-   const step=active&&same&&prior.active&&elapsed>0&&elapsed<=2&&delta>=0&&delta<=Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1);
+   // A long stall breaks accumulation: sparse isolated jumps must not add up
+   // to evidence of sustained playback.
+   const lastAdvance=same&&delta>.001?now:same?prior.lastAdvance:now;
+   const step=active&&same&&prior.active&&elapsed>0&&elapsed<=2&&delta>=0&&now-lastAdvance<=750&&delta<=Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1);
    const advanced=step?prior.advanced+delta:0;
-   const encoded=JSON.stringify(state);
-   if(!same||encoded!==prior.diagnostic)send(state);
+   const encoded=JSON.stringify({...state,position:0});
+   const diagnosticDue=!same||encoded!==prior.diagnostic||now-prior.lastDiagnostic>=1000;
+   if(diagnosticDue)send(state);
    const lastProof=same&&step?prior.lastProof:-Infinity;
    const proved=active&&advanced>=.7&&now-lastProof>=1500;
    // Local playback is not a transferable source. Keep noneligible addresses
    // inside the document; do not request, reconstruct or export them.
    if(proved){if(local(source))send({kind:"playback",decoded:true,progress:true,source});else send({kind:"local-playback",decoded:true,progress:true});}
-   states.set(v,{source,t,now,active,advanced,lastProof:proved?now:lastProof,diagnostic:encoded});
+   states.set(v,{source,t,now,active,advanced,lastAdvance,lastProof:proved?now:lastProof,diagnostic:encoded,lastDiagnostic:diagnosticDue?now:prior.lastDiagnostic});
   }
  }
  // Seeking/emptied resets evidence even when the numeric jump is small.
- for(const event of ["seeking","emptied","loadstart"])document.addEventListener(event,e=>{if(e.target)states.delete(e.target);},true);
+ for(const event of ["seeking","emptied","loadstart"])document.addEventListener(event,e=>{if(e.target){states.delete(e.target);remember(e.target);}},true);
+ // Standard media lifecycle events keep the bounded inventory current between walks.
+ // They are discovery hints only, never proof of decoding or progression.
+ for(const event of ["play","playing","loadeddata","canplay"])document.addEventListener(event,e=>remember(e.target),true);
  // The native session delegate sees the actual GeckoSession. Associate the
  // extension tab identifier before using any aggregate network evidence.
  const bind=()=>browser.runtime.sendMessage({kind:"tab-identity"}).then(info=>{
