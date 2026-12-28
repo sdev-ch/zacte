@@ -197,4 +197,15 @@ import static org.junit.Assert.*;
    assertTrue("Unsolicited cross-host redirect must not replace the playing page",guarded.get());
   }
  }
+
+ @Test public void frameEvidenceCannotCreateUncorroboratedOrProtectedCastCandidates() throws Exception {
+  FrameMediaAudit audit=new FrameMediaAudit();String id="123456789012345678901234",url="https://fixture.example.test/movie.mp4";
+  org.json.JSONArray urls=new org.json.JSONArray().put(new org.json.JSONObject().put("url",url).put("kind","video")).put(new org.json.JSONObject().put("url",url+"?session=demo").put("kind","video"));
+  org.json.JSONObject report=new org.json.JSONObject().put("id",id).put("media",1).put("playing",1).put("restricted",0).put("blob",0).put("urls",urls);
+  audit.receive("https://fixture.example.test",report.toString(),100);
+  assertEquals(1,audit.playing(101));assertTrue(audit.candidates(101,java.util.Collections.emptyList()).isEmpty());
+  java.util.List<org.json.JSONObject> rows=audit.candidates(101,java.util.Arrays.asList(url,url+"?session=demo"));assertEquals(1,rows.size());assertEquals(url,rows.get(0).getString("url"));assertFalse(rows.get(0).optBoolean("selected"));
+  report.put("restricted",1);audit.receive("https://fixture.example.test",report.toString(),102);assertTrue(audit.candidates(103,java.util.Collections.singletonList(url)).isEmpty());
+  assertEquals(0,audit.count(8103));
+ }
 }
