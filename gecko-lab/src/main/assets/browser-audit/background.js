@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// Local observation only. Native receives bounded aggregate evidence, never source addresses.
+// Local observation. Only an already visible top-level HTTPS media document may carry its own address; never embedded resource addresses or credentials.
 const filter={urls:["http://127.0.0.1/*","https://*/*"]};
 const mediaByFrame=new Map(),redirects=new Map(),MAX=128,TTL=60000;
 const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
@@ -88,5 +88,5 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(reference?{reference:true}:{}),...(directDocument?{directDocument:true}:{})},sender.tab?.id);
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
 });

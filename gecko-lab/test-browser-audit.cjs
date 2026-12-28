@@ -24,8 +24,8 @@ head(source);handlers.message({kind:"playback",source,decoded:true,progress:fals
 handlers.request({type:"sub_frame",tabId:1,frameId:2});proof(source);assert.equal(last().sourceMatched,false);
 const direct="https://fixture.test/public.webm";
 head(direct,"document",0,200,"video/webm","main_frame");
-handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:direct,tab:{id:1},frameId:0});assert.equal(last().directDocument,true);
-handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:frame,tab:{id:1},frameId:0});assert.equal(last().directDocument,undefined);
+handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:direct,tab:{id:1},frameId:0});assert.equal(last().directDocument,true);assert.equal(last().visibleDocument,direct);
+handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:frame,tab:{id:1},frameId:0});assert.equal(last().directDocument,undefined);assert.equal(last().visibleDocument,undefined);
 handlers.request({type:"main_frame",tabId:1,frameId:0});
 handlers.message({kind:"playback",source:direct,decoded:true,progress:true},{url:direct,tab:{id:1},frameId:0});assert.equal(last().sourceMatched,false);
 head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatched,false);
@@ -45,7 +45,9 @@ head(ref);handlers.message({kind:"playback",source:ref,decoded:true,progress:tru
 handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:frame,tab:{id:1},frameId:2});assert.equal(last().reference,undefined);
 handlers.message({kind:"playback",source:ref,decoded:true,progress:true},{url:refPage});assert.equal(last().sourceMatched,false);assert.equal(last().reference,undefined);
 handlers.message({kind:"local-playback",decoded:true,progress:true},{url:frame});assert.equal(last().kind,"local-playback");assert.equal(last().tabId,-1);
-assert(!JSON.stringify(out).includes("sdev-ch.github.io"));assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
+assert(out.filter(m=>m.visibleDocument).every(m=>m.visibleDocument===direct&&m.directDocument===true));
+const aggregate=out.map(({visibleDocument,...m})=>m);
+assert(!JSON.stringify(aggregate).includes("sdev-ch.github.io"));assert(!JSON.stringify(aggregate).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
 console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
 
 /* Exercise the actual content script with a controlled advancing HTML5 player. */

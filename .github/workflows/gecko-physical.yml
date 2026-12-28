@@ -38,9 +38,10 @@ jobs:
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs
           mkdir -p /tmp/zacte-cast-test
-          javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java gecko-lab/tests/BrowserCastTest.java gecko-lab/tests/BrowserCastLanTest.java
+          javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java gecko-lab/tests/BrowserCastTest.java gecko-lab/tests/BrowserCastLanTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserMediaSelection.java gecko-lab/tests/BrowserMediaSelectionTest.java
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserLibrary.java gecko-lab/tests/BrowserLibraryTest.java
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserLibraryTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserMediaSelectionTest
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserCastTest
           node gecko-lab/tests/browser-cast-lan.cjs /tmp/zacte-cast-test
           mkdir -p physical handset

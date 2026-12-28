@@ -43,7 +43,7 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->{String row=a.fixtureTiming("local_only_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(false));try{java.io.File dir=new java.io.File(a.getExternalFilesDir(null),"ux");dir.mkdirs();try(java.io.FileOutputStream stream=new java.io.FileOutputStream(new java.io.File(dir,"media-timing.tsv"))){stream.write(timings.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}}catch(Exception e){throw new AssertionError(e);}});
    // A second sample after sustained playback prevents an instant zero-match check
    // from hiding a delayed erroneous match.
-   SystemClock.sleep(1800);s.onActivity(a->{assertTrue(a.localOnlyFixturePassed());assertEquals(0,a.currentMatched());});
+   SystemClock.sleep(1800);s.onActivity(a->{assertTrue(a.localOnlyFixturePassed());assertEquals(0,a.currentMatched());assertNull(a.confirmedCastSource());});
   }
  }
 }
