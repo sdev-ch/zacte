@@ -63,7 +63,6 @@ import static org.junit.Assert.*;
    });
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("none");
    AtomicBoolean decoded=new AtomicBoolean(false),detected=new AtomicBoolean(false);
-   if(requireAuditor)assertTrue("Extensionless playback fixture requires document-start WebView auditing",frameSupported);
    long deadline=SystemClock.elapsedRealtime()+35000;
    while(SystemClock.elapsedRealtime()<deadline&&!(decoded.get()&&detected.get())){
     scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
@@ -185,6 +184,7 @@ import static org.junit.Assert.*;
    });
    AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false),audited=new AtomicBoolean(false);
    boolean frameSupported=androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)&&androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT);
+   if(requireAuditor)assertTrue("Extensionless playback fixture requires document-start WebView auditing",frameSupported);
    long deadline=SystemClock.elapsedRealtime()+35000;
    while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get()&&(!frameSupported||audited.get()))){
     scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
