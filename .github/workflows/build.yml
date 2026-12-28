@@ -42,6 +42,10 @@ jobs:
         env:
           ZAP_REQUIRE_NETWORK: '1'
       - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - name: Validate public download inventory against GitHub Releases
+        run: node scripts/check-distribution.cjs --online
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: mkdir -p "$RUNNER_TEMP/zapnoria-pulse"
       - run: python tests/nova_browser.py
         env:

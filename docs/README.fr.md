@@ -1,9 +1,21 @@
-# Zacte — Guide français
+# Zacte — Guide de l'écosystème
 
-**Zap And Control Time & Entertainment.** Le projet précédemment nommé Zapnoria continue en version 0.1.4, avec GeckoView comme seul moteur navigateur cible.
+**Zap And Control Time & Entertainment.** The End of Endless. The Right to Zap.
 
-[Manifeste français](MANIFESTO.fr.md) · [État de migration](REBRAND.md) · [Préversions existantes](https://github.com/sdev-ch/zacte/releases)
+Zacte rassemble télévision, radio, films, médias personnels et sources en ligne compatibles. Choisir, zapper, filtrer, faire une pause et arrêter restent des actions de l'utilisateur. La télévision peut retrouver sa place de divertissement familial, le téléphone celle d'outil de communication et de télécommande.
 
-Les anciens guides et captures conservent leur nom historique. L'APK GeckoView précédemment publié a passé un test sur émulateur ; la diffusion directe et la validation physique ne sont pas terminées. Les Player et Remote existants sont préservés.
+| Produit | Fonction |
+| --- | --- |
+| Player | Télévision, radio, bibliothèque et lecture sur Android/TV, Windows et Web |
+| Browser | Navigation GeckoView et observation multimédia ; diffusion directe en développement |
+| Remote | Appairage et contrôle du lecteur |
+| Connect/Cast | Connexion des appareils et transfert compatible |
+| Signal | Diagnostic et traitement audio/vidéo facultatif |
 
-[AIO](https://aio.sdev.ch/) · Open source.
+[Site officiel](https://sdev-ch.github.io/zacte/) · [Téléchargements publics](https://github.com/sdev-ch/zacte/releases) · [Manifeste](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/docs/MANIFESTO.fr.md) · [Architecture](ARCHITECTURE.md) · [Critères qualité](QUALITY-GATES.md).
+
+Version 0.1.4 : préversions, non certifiées sur tous les appareils. Les anciens fichiers conservent leur nom historique. Les archives de développement ne sont pas des téléchargements publics.
+
+Pour Player/Remote : installer les versions compatibles, ouvrir les appareils connectés sur le lecteur, confirmer l'appairage local et tester les médias de référence. Ne jamais partager de code d'appairage ou d'identifiants. Le Browser GeckoView actuel ne revendique pas encore le transfert direct vers le lecteur.
+
+[AIO](https://aio.sdev.ch/) · Ingénierie humaine · Open source.

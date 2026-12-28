@@ -1,4 +1,8 @@
-# Architecture and security
+# Zacte — architecture and security
+
+[Product charter](PROJECT.md) · [Quality gates](QUALITY-GATES.md) · [Distribution](DISTRIBUTION.md)
+
+The system spans Player, Browser, Remote, Connect/Cast and Signal. The inherited WebView implementation is an engineering reference, not the target browser. The active GeckoView implementation lives on `feature/gecko-streams`; direct receiver integration is unfinished.
 
 ## Components
 
@@ -7,7 +11,8 @@
 | Player Android | Java, AndroidX, Media3/ExoPlayer | Native decoding, surfaces, audio selection, optional Signal |
 | Player Web | HTML, CSS, JS, HLS.js, Web Crypto | UI, config, browser playback |
 | Windows | Electron, Node.js, NSIS | Packaged Web player, network transport and local receiver |
-| Browser | Android System WebView, Java | User-visible HTTPS navigation and direct-source discovery |
+| Browser (target) | GeckoView, Java, built-in WebExtension | HTTPS navigation, frame-scoped network evidence and exact playback-source correlation; candidate/receiver integration pending |
+| Browser (legacy reference) | Android System WebView, Java | Existing discovery and handoff regression baseline, not the new consumer engine |
 | Remote | AndroidX, ZXing | Pairing, catalog, authenticated commands |
 | Cast | Chrome MV3 | Explicit active-tab discovery and encrypted local link handoff |
 
