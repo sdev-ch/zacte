@@ -29,3 +29,10 @@ expect('.github/workflows/build.yml','permissions:\n  contents: read');
 expect('.github/workflows/zacte-browser-public.yml','permissions:\n  contents: read\n  actions: read');
 for(const name of fs.readdirSync(path.resolve(__dirname,'../.github/workflows')).filter(x=>/\.ya?ml$/.test(x)))assert(!/^\s*pull_request_target\s*:/m.test(read('.github/workflows/'+name)),name+' unexpected elevated PR trigger');
 console.log('PASS: visible identity, legacy compatibility, extension permission boundary, Electron isolation, CSP and workflow privilege baseline');
+
+// The identity mark is exactly one ordinary Z, not a play/cast illustration.
+const brandGlyph='M37 30H91V40L51 88H91V98H37V88L77 40H37Z';
+for(const file of ['web/icon.svg','web/zacte-banner.svg','web/index.html','android/app/src/main/res/drawable/icon.xml','android/browser/src/main/res/drawable/browser_icon.xml','android/remote/src/main/res/drawable/remote_icon.xml'])expect(file,brandGlyph);
+assert(!read('site/index.html').includes('class="freedom-mark"'));
+assert.equal((read('web/icon.svg').match(/<path /g)||[]).length,1);
+console.log('PASS: one plain Z identity across Web and Android');
