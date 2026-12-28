@@ -23,7 +23,7 @@ public final class DirectPreviewActivity extends Activity {
  private static final String EXTRA="org.zapnoria.browser.PREVIEW";
  private final Handler main=new Handler(Looper.getMainLooper());
  private ExoPlayer player;private PlayerView surface;private TextView status;
- private String url;private boolean frame,failed;
+ private String url;private boolean frame,failed;private long resumePosition;private boolean resumePlay=true;
  private final Runnable timeout=()->{if(player!=null&&!frame&&!failed&&!audioPlaying())status.setText(R.string.preview_unconfirmed);};
  static void open(Activity owner,String url){
   if(!MediaPolicy.permanent(url)||!MediaPolicy.media(url))return;
@@ -52,10 +52,10 @@ public final class DirectPreviewActivity extends Activity {
     @Override public void onIsPlayingChanged(boolean playing){if(player!=null&&!failed&&!frame&&audioPlaying()){status.setText(R.string.preview_audio);main.removeCallbacks(timeout);}}
     @Override public void onPlayerError(PlaybackException error){failed=true;main.removeCallbacks(timeout);status.setText(getString(R.string.preview_error,error.getErrorCodeName()));}
    });
-   player.setMediaItem(MediaItem.fromUri(url));player.prepare();player.play();main.postDelayed(timeout,30000);
+   player.setMediaItem(MediaItem.fromUri(url));if(resumePosition>0)player.seekTo(resumePosition);player.prepare();player.setPlayWhenReady(resumePlay);main.postDelayed(timeout,30000);
   }catch(Exception e){failed=true;status.setText(R.string.preview_unconfirmed);release();}
  }
  private void release(){main.removeCallbacks(timeout);if(player!=null){surface.setPlayer(null);player.release();player=null;}}
- @Override protected void onStop(){release();super.onStop();}
+ @Override protected void onStop(){if(player!=null&&!failed){resumePosition=player.isCurrentMediaItemLive()?0:Math.max(0,player.getCurrentPosition());resumePlay=player.getPlayWhenReady();}release();super.onStop();}
  @Override protected void onDestroy(){release();url=null;super.onDestroy();}
 }
