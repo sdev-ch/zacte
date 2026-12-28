@@ -63,6 +63,7 @@ import static org.junit.Assert.*;
    });
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("none");
    AtomicBoolean decoded=new AtomicBoolean(false),detected=new AtomicBoolean(false);
+   if(requireAuditor)assertTrue("Extensionless playback fixture requires document-start WebView auditing",frameSupported);
    long deadline=SystemClock.elapsedRealtime()+35000;
    while(SystemClock.elapsedRealtime()<deadline&&!(decoded.get()&&detected.get())){
     scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
@@ -150,9 +151,11 @@ import static org.junit.Assert.*;
 
  // Cross-origin media fixture: retain the actual production request observer,
  // and supply a local MP4 response instead of relying on a third-party server.
- @Test public void crossOriginPlayerTrafficIsObservedAndDecoded() throws Exception {
+ @Test public void crossOriginPlayerTrafficIsObservedAndDecoded() throws Exception {crossOriginFixture("movie.mp4",false);}
+ @Test public void crossOriginExtensionlessMediaIsObservedAndDecoded() throws Exception {crossOriginFixture("resource",true);}
+ private void crossOriginFixture(String filename,boolean requireAuditor) throws Exception {
   org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=26);
-  final String page="https://publisher.example.test/watch",frame="https://cdn.example.test/player",movieUrl="https://cdn.example.test/movie.mp4";
+  final String page="https://publisher.example.test/watch",frame="https://cdn.example.test/player",movieUrl="https://cdn.example.test/"+filename;
   final byte[] movie;
   try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4")){
    java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);movie=out.toByteArray();
