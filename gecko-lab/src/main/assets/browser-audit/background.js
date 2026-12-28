@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// Loopback benchmark only. Keep resource identity within the extension; native gets aggregate proof.
+// Local observation only. Native receives bounded aggregate evidence, never source addresses.
 const filter={urls:["http://127.0.0.1/*","https://*/*"]};
 const mediaByFrame=new Map(),redirects=new Map(),MAX=128,TTL=60000;
 const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
+// Validate the document separately from resource eligibility. A page's query is
+// not evidence of an exportable media URL; never forward it to native.
+const documentAllowed=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=8192&&!u.username&&!u.password&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
 const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
 const send=message=>browser.runtime.sendNativeMessage("zapnoria_browser",message).catch(()=>{});
 const fresh=(at,now)=>Number.isFinite(at)&&now>=at&&now-at<=TTL;
@@ -49,7 +52,8 @@ browser.webRequest.onErrorOccurred.addListener(d=>{
  redirects.delete(d.requestId);send({kind:"failure"});
 },filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
- if(!local(sender.url))return;
+ if(!documentAllowed(sender.url)||key(sender.tab?.id,sender.frameId)===null)return;
+ if(message?.kind==="local-playback"){send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true});return;}
  if(message?.kind==="content-ready"){send({kind:"content-ready"});return;}
  if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true});return;}
  if(message?.kind!=="playback")return;

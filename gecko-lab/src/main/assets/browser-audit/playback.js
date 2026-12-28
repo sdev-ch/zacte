@@ -29,8 +29,10 @@
    const encoded=JSON.stringify(state);
    if(!same||encoded!==prior.diagnostic)send(state);
    const lastProof=same&&step?prior.lastProof:-Infinity;
-   const proved=active&&advanced>=.7&&local(source)&&now-lastProof>=1500;
-   if(proved)send({kind:"playback",decoded:true,progress:true,source});
+   const proved=active&&advanced>=.7&&now-lastProof>=1500;
+   // Local playback is not a transferable source. Keep noneligible addresses
+   // inside the document; do not request, reconstruct or export them.
+   if(proved){if(local(source))send({kind:"playback",decoded:true,progress:true,source});else send({kind:"local-playback",decoded:true,progress:true});}
    states.set(v,{source,t,now,active,advanced,lastProof:proved?now:lastProof,diagnostic:encoded});
   }
  }

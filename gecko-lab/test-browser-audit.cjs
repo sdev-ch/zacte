@@ -17,5 +17,8 @@ handlers.request({type:"sub_frame",tabId:1,frameId:2});proof(source);assert.equa
 head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatched,false);
 head(source+"?token=private");proof(source+"?token=private");assert.equal(last().sourceMatched,false);
 head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
+handlers.message({kind:"local-playback",decoded:true,progress:true,source:"blob:private"},{url:frame+"?session=private",tab:{id:1},frameId:2});
+assert.deepEqual(last(),{kind:"local-playback",decoded:true,progress:true});
+const count=out.length;handlers.message({kind:"local-playback",decoded:true,progress:true},{url:"file:///private",tab:{id:1},frameId:2});assert.equal(out.length,count);
 assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
 console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
