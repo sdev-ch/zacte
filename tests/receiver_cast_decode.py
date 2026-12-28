@@ -1,0 +1,58 @@
+"""Real Java TCP client -> desktop companion -> production Player renderer.
+Controlled original WebM is delivered by Playwright route; no external provider.
+The native Windows shell and physical devices are not exercised here.
+"""
+import json, pathlib, queue, subprocess, sys, threading, time
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+root=pathlib.Path(__file__).resolve().parents[1]
+proc=subprocess.Popen(["node",str(root/"tests/receiver-cast-bridge.cjs"),sys.argv[1]],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+events=queue.Queue()
+def read():
+    for line in proc.stdout:
+        events.put(json.loads(line))
+threading.Thread(target=read,daemon=True).start()
+def send(m):
+    proc.stdin.write(json.dumps(m)+"\n");proc.stdin.flush()
+try:
+    assert events.get(timeout=10)["kind"]=="ready"
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--autoplay-policy=no-user-gesture-required"])
+        page=browser.new_page(viewport={"width":1280,"height":800},locale="en-US")
+        errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        def route(r):
+            u=urlparse(r.request.url)
+            f=root/"web"/(u.path.lstrip("/") or "index.html")
+            if u.hostname!="receiver.test" or not f.is_file():
+                r.abort();return
+            types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm"}
+            r.fulfill(path=str(f),content_type=types.get(f.suffix,"application/octet-stream"))
+        page.route("**/*",route)
+        page.expose_function("testReceipt",lambda id,state:send({"kind":"receipt","id":id,"state":state}))
+        page.add_init_script("""window.ZapnoriaDesktop={onCast(fn){window.testCast=fn},castProgress(id,state){window.testReceipt(id,state).catch(()=>{})}};""")
+        page.goto("https://receiver.test/",wait_until="domcontentloaded")
+        page.wait_for_function("typeof window.testCast==='function'")
+        send({"kind":"start"})
+        decoded=False;receipts=[];result=None;deadline=time.monotonic()+30
+        while time.monotonic()<deadline and result is None:
+            try:m=events.get_nowait()
+            except queue.Empty:page.wait_for_timeout(100);continue
+            if m["kind"]=="cast":
+                page.evaluate("m=>window.testCast(m.url,m.id)",m)
+                page.locator("#castConfirmDialog").get_by_role("button",name="Play",exact=True).click()
+                page.wait_for_function("()=>{const v=document.querySelector('#video');return v.videoWidth>0&&v.readyState>=2&&v.currentTime>.35&&!v.paused}",timeout=12000)
+                decoded=True
+                print("PASS: production Player decoded actual reference video and advanced")
+            elif m["kind"]=="receipt":receipts.append(m["state"])
+            elif m["kind"]=="result":result=m
+            elif m["kind"]=="failure":raise AssertionError(m)
+        assert decoded and result and result["code"]==0,result
+        assert "loading" in receipts and "frame" in receipts,receipts
+        assert not errors,errors
+        print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame receipt")
+        browser.close()
+finally:
+    if proc.poll() is None:
+        proc.terminate()
+        try:proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:proc.kill();proc.wait()
