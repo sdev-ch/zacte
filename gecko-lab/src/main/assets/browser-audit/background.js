@@ -14,6 +14,12 @@ function put(map,k,value){
  map.delete(k);map.set(k,value);
  while(map.size>MAX)map.delete(map.keys().next().value);
 }
+// Invalidate every alias of a failed/reclassified resource within this frame.
+function invalidate(k,url){
+ if(k===null)return;
+ const row=mediaByFrame.get(k+"\n"+url),target=row?.final||url;
+ for(const [id,value] of mediaByFrame)if(value.k===k&&(value.final===target||id===k+"\n"+url))mediaByFrame.delete(id);
+}
 function reset(tab,frame){
  for(const [id,row] of mediaByFrame)if(row.tab===tab&&(frame===0||row.frame===frame))mediaByFrame.delete(id);
  for(const [id,row] of redirects)if(row.tab===tab&&(frame===0||row.frame===frame))redirects.delete(id);
@@ -39,17 +45,21 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  const media=/^(video|audio)\//.test(mime)||["application/dash+xml","application/vnd.apple.mpegurl","application/x-mpegurl"].includes(mime);
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
- if(d.statusCode>=400&&k!==null)mediaByFrame.delete(k+"\n"+d.url);
- if(valid&&local(d.url)&&k!==null&&d.type!=="main_frame"&&d.type!=="sub_frame"){
-  const aliases=redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url});
+ if(!valid&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
+ if(valid&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
+  // A direct media document can play in Gecko itself. Only exact URL evidence;
+  // its redirects must not be treated as independent playable documents.
+  const directDocument=d.type==="main_frame"&&d.frameId===0;
+  if(d.type==="main_frame"&&!directDocument)return;
+  const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
  if(!local(d.url))return;
- const k=key(d.tabId,d.frameId);if(k!==null)mediaByFrame.delete(k+"\n"+d.url);
+ const k=key(d.tabId,d.frameId);invalidate(k,d.url);
  redirects.delete(d.requestId);send({kind:"failure"},d.tabId);
 },filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
@@ -62,9 +72,10 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  if(message?.kind!=="playback")return;
  const k=key(sender.tab?.id,sender.frameId),now=Date.now();
  const row=k!==null&&local(message.source)?mediaByFrame.get(k+"\n"+message.source):null;
- const matched=!!row&&fresh(row.at,now);
+ const matched=!!row&&fresh(row.at,now)&&message.decoded===true&&message.progress===true;
+ const directDocument=matched&&row.directDocument===true&&sender.frameId===0&&sender.url===message.source&&row.final===message.source;
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{})},sender.tab?.id);
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,...(reference?{reference:true}:{}),...(directDocument?{directDocument:true}:{})},sender.tab?.id);
 });
