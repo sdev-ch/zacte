@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Zacte — Le droit de zapper
+
+**THE END OF ENDLESS. — THE RIGHT TO ZAP.**
+
+Le divertissement devrait être un moment choisi, non une compétition pour capter notre attention. Notre temps, notre attention et nos écrans nous appartiennent.
+
+Nous avons le droit de choisir ce que nous regardons et écoutons, de zapper, de filtrer, de faire une pause et de nous arrêter. La télévision peut redevenir un espace de divertissement partagé, le téléphone un outil de communication et de contrôle. Chacun garde la liberté de choisir son écran et sa navigation.
+
+Zacte rassemble télévision, radio, films et autres médias choisis. Nous ne sommes pas contre la publicité, les créateurs, les réseaux sociaux ou l'évolution technologique. Nous refusons l'exposition permanente imposée à l'attention.
+
+Nos filtres et préférences familiales doivent rester facultatifs, explicites, réversibles et sous le contrôle de chacun. Pas de fil infini imposé ni de publicité ajoutée par Zacte. Pas de monétisation de l'attention. Des interfaces calmes, des commandes d'arrêt visibles, une interopérabilité ouverte et des données traitées localement autant que possible.
+
+Un projet AIO : ingénierie humaine, assistée par l'intelligence artificielle, fondée sur l'open source.
+
+[Manifeste canonique anglais](MANIFESTO.md).
