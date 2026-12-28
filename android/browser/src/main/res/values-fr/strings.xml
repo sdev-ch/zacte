@@ -143,4 +143,13 @@
 <string name="audit_response">Indices de réponse : %1$d médias · %2$d fragments · %3$d erreurs · %4$d types MIME inconnus</string>
 <string name="audit_progress">Médias dont la lecture progresse : %1$d</string>
 <string name="browser_menu_intro">Navigation, médias et confidentialité</string>
+<string name="direct_link_title">Lien multimédia direct</string>
+<string name="preview_title">Tester la lecture sur ce téléphone</string>
+<string name="preview_close">Revenir au navigateur</string>
+<string name="preview_loading">Ouverture du média indépendant…</string>
+<string name="preview_frame">Image vidéo affichée sur ce téléphone</string>
+<string name="preview_audio">Lecture audio active</string>
+<string name="preview_error">Erreur de lecture : %1$s</string>
+<string name="preview_unconfirmed">Lecture non confirmée. Vérifiez la source ou le format.</string>
+<string name="preview_unavailable">Le test natif est indisponible lorsque la protection DNS de Browser est activée.</string>
 </resources>
