@@ -8,7 +8,7 @@ import org.json.JSONObject;
 import org.mozilla.geckoview.*;
 
 public final class LabActivity extends Activity {
- private static GeckoRuntime runtime;
+ private GeckoRuntime runtime;
  private GeckoSession session;
  private GeckoView view;
  private FixtureServer fixture;
@@ -25,7 +25,7 @@ public final class LabActivity extends Activity {
   view=new GeckoView(this);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   try{
    fixture=new FixtureServer(this,getIntent().getStringExtra("fixture"));
-   if(runtime==null)runtime=GeckoRuntime.create(getApplicationContext());
+   runtime=BrowserRuntime.get(this);
    session=new GeckoSession();session.setContentDelegate(new GeckoSession.ContentDelegate(){});
    session.setPermissionDelegate(new GeckoSession.PermissionDelegate(){
     @Override public GeckoResult<Integer> onContentPermissionRequest(GeckoSession s,ContentPermission perm){

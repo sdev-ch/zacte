@@ -1,0 +1,22 @@
+package org.zapnoria.geckolab;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.util.concurrent.atomic.AtomicBoolean;
+import android.os.SystemClock;
+import static org.junit.Assert.*;
+@RunWith(AndroidJUnit4.class)
+public class GeckoBrowserSmokeTest {
+ @Test public void realBrowserLaunchAndPlayback(){
+  AtomicBoolean ready=new AtomicBoolean(),pass=new AtomicBoolean();
+  try(ActivityScenario<GeckoBrowserActivity> s=ActivityScenario.launch(GeckoBrowserActivity.class)){
+   long end=SystemClock.elapsedRealtime()+45000;
+   while(!ready.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->ready.set(a.testReady()));SystemClock.sleep(250);}
+   assertTrue("Browser initializes",ready.get());
+   s.onActivity(a->a.startFixture());end=SystemClock.elapsedRealtime()+45000;
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
+   assertTrue("Browser must play and correlate the actual fixture",pass.get());
+  }
+ }
+}

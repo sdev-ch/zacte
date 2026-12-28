@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+(() => {
+ const states=new WeakMap();
+ const send=message=>browser.runtime.sendMessage(message).catch(()=>{});
+ const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
+ // Bound each walk; open shadow roots are part of the supported DOM surface.
+ function players(){
+  const found=[],roots=[document];let budget=2048;
+  for(let i=0;i<roots.length&&i<32&&budget>0&&found.length<32;i++){
+   const walker=document.createTreeWalker(roots[i],1);
+   for(let el=walker.nextNode();el&&budget-->0;el=walker.nextNode()){
+    if(el.localName==="video"||el.localName==="audio"){found.push(el);if(found.length>=32)break;}
+    if(el.shadowRoot&&roots.length<32)roots.push(el.shadowRoot);
+   }
+  }return found;
+ }
+ function check(){
+  const now=performance.now();
+  for(const v of players()){
+   const t=Number(v.currentTime),source=v.currentSrc||"",prior=states.get(v);
+   const restricted=!!(v.mediaKeys||v.srcObject);
+   const state={kind:"player-state",ready:v.readyState,network:v.networkState,paused:v.paused,muted:v.muted,width:v.videoWidth||0,error:v.error?.code||0,position:Number.isFinite(t)?Math.floor(t*10):0,restricted};
+   const active=!restricted&&!state.error&&!v.paused&&!v.seeking&&state.ready>=2&&(v.localName==="audio"||state.width>0)&&Number.isFinite(t);
+   const same=prior&&prior.source===source;
+   const elapsed=same?(now-prior.now)/1000:0,delta=same?t-prior.t:0;
+   // Do not infer playback from a seek or jump. Count sustained plausible progression.
+   const step=active&&same&&prior.active&&elapsed>0&&elapsed<=2&&delta>=0&&delta<=Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1);
+   const advanced=step?prior.advanced+delta:0;
+   const encoded=JSON.stringify(state);
+   if(!same||encoded!==prior.diagnostic)send(state);
+   const lastProof=same&&step?prior.lastProof:-Infinity;
+   const proved=active&&advanced>=.7&&local(source)&&now-lastProof>=1500;
+   if(proved)send({kind:"playback",decoded:true,progress:true,source});
+   states.set(v,{source,t,now,active,advanced,lastProof:proved?now:lastProof,diagnostic:encoded});
+  }
+ }
+ // Seeking/emptied resets evidence even when the numeric jump is small.
+ for(const event of ["seeking","emptied","loadstart"])document.addEventListener(event,e=>{if(e.target)states.delete(e.target);},true);
+ send({kind:"content-ready"});
+ // Polling at a bounded cadence avoids timeupdate/event amplification.
+ setInterval(check,250);
+})();
