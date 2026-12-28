@@ -26,14 +26,14 @@ Previous public binaries remain unchanged and retain their original filenames. T
 
 | Product | Direct download |
 | --- | --- |
-| Browser (GeckoView) | [Android APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) · [checksum](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/SHA256SUMS.txt) |
+| Browser (GeckoView) | [ARM64 test build — 217.7 MB (sign in)](https://github.com/sdev-ch/zacte/actions/runs/52318573847/artifacts/18059706718) · [previous public universal APK — 562 MB](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/Zapnoria-0.1.4-GeckoView-Browser.apk) · [checksum](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-gecko-physical-f03ac614/SHA256SUMS.txt) |
 | Player | [Android/TV APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Android-Preview.apk) |
 | Remote | [Android APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Remote-Preview.apk) |
 | Windows Player | [Setup](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Windows-x64-Setup.exe) · [Portable](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Windows-x64-Portable.exe) |
 | Cast | [Chrome ZIP](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Chrome-Extension.zip) |
 | Web Player | [Open player](https://sdev-ch.github.io/zacte/player.html) |
 
-GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 217.7 MB (61.3% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52313272210). [ARM64 CI artifact (GitHub login required)](https://github.com/sdev-ch/zacte/actions/runs/52313272210/artifacts/18057946133). Public branded binaries and physical device acceptance remain separate gates. Existing Player and Remote interoperability is preserved.
+GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 217.7 MB (61.3% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52318573847). [ARM64 CI artifact (GitHub login required)](https://github.com/sdev-ch/zacte/actions/runs/52318573847/artifacts/18059706718). Public branded binaries and physical device acceptance remain separate gates. Existing Player and Remote interoperability is preserved.
 
 ## Engineering and licenses
 
