@@ -49,7 +49,6 @@ final class NetworkMediaObserver {
  synchronized List<String> snapshot(long now){prune(now);return new ArrayList<>(candidates.keySet());}
  private void invalidate(String url,long now){recentRequests.remove(url);candidates.remove(url);if(MediaPolicy.permanent(url)){rejected.remove(url);rejected.put(url,now);while(rejected.size()>128)rejected.remove(rejected.keySet().iterator().next());}}
  synchronized boolean rejected(String url,long now){prune(now);return rejected.containsKey(url);}
- synchronized void reject(String url){reject(url,android.os.SystemClock.elapsedRealtime());}
  synchronized void reject(String url,long now){boolean found=recentRequests.containsKey(url)||candidates.containsKey(url);invalidate(url,now);if(found)errors=Math.min(100000,errors+1);}
  synchronized int totalRequests(){return totalRequests;}
  synchronized int mediaRequests(){return mediaRequests;}
