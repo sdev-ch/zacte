@@ -24,7 +24,7 @@ public final class LabActivity extends Activity {
   status=new TextView(this);status.setText("GeckoView 162 | starting controlled test");status.setTextSize(16);status.setPadding(16,16,16,16);root.addView(status);
   view=new GeckoView(this);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   try{
-   fixture=new FixtureServer(this);
+   fixture=new FixtureServer(this,getIntent().getStringExtra("fixture"));
    if(runtime==null)runtime=GeckoRuntime.create(getApplicationContext());
    session=new GeckoSession();session.setContentDelegate(new GeckoSession.ContentDelegate(){});
    session.setPermissionDelegate(new GeckoSession.PermissionDelegate(){
@@ -64,7 +64,7 @@ public final class LabActivity extends Activity {
   }refresh();
  }
  boolean serverConfirmed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0;}
- String result(){return "engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" correlated="+correlated+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" nativePlay="+nativePlay+" nativePause="+nativePause+" autoplayAllowed="+autoplayAllowed+" permissionDenied="+permissionDenied+" playerState=["+playerState+"] serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
+ String result(){return "format="+(fixture==null?"unknown":fixture.format())+" engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" correlated="+correlated+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" nativePlay="+nativePlay+" nativePause="+nativePause+" autoplayAllowed="+autoplayAllowed+" permissionDenied="+permissionDenied+" playerState=["+playerState+"] serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
  private void refresh(){status.setText("GeckoView 162 | local fixture\nMedia responses: "+mediaResponses+" | range: "+rangeResponses+"\nRedirects: "+redirects+" | HTTP errors: "+httpErrors+" | failures: "+failures+"\nDecoded: "+decoded+" | progressing: "+progress+" | same-frame evidence: "+correlated+"\nContent scripts: "+contentReady+" | native play: "+nativePlay+"\n"+playerState);}
  @Override protected void onDestroy(){closed=true;if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
