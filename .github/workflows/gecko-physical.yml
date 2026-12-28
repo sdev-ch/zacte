@@ -36,6 +36,7 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
+          node gecko-lab/test-browser-audit.cjs
           mkdir -p physical handset
           gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleDebug
           cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
@@ -81,10 +82,12 @@ jobs:
           script: |
             adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
             adb install -r -t physical/smoke-test.apk
-            bash -c 'set -euo pipefail; timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log; grep -Fq "OK (1 test)" smoke.log; grep -q "INSTRUMENTATION_CODE: -1" smoke.log; ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log'
+            bash -c 'set -euo pipefail; adb logcat -c; trap "adb logcat -d -t 3000 > smoke-logcat.txt || true" EXIT; timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log; grep -Fq "OK (1 test)" smoke.log; grep -q "INSTRUMENTATION_CODE: -1" smoke.log; ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gecko-physical-smoke
-          path: smoke.log
+          path: |
+            smoke.log
+            smoke-logcat.txt
           if-no-files-found: ignore

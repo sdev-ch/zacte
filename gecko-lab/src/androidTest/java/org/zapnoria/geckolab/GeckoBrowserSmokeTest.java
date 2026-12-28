@@ -16,7 +16,9 @@ public class GeckoBrowserSmokeTest {
    assertTrue("Browser initializes",ready.get());
    s.onActivity(a->{a.chooseAppearance(2,false);assertEquals(2,a.appearancePalette());assertFalse(a.diagnosticsVisible());a.chooseAppearance(0,true);assertTrue(a.diagnosticsVisible());a.startFixture();});end=SystemClock.elapsedRealtime()+45000;
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
-   assertTrue("Browser must play and correlate the actual fixture",pass.get());
+   java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
+   s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
+   assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
   }
  }
 }

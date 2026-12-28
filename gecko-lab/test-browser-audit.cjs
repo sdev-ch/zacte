@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const code=n=>fs.readFileSync(path.join(__dirname,"src/main/assets/browser-audit",n),"utf8");
+let now=100000,handlers={},out=[],tick,events={},players=[];
+const evt=n=>({addListener:fn=>handlers[n]=fn});
+const frame="https://fixture.test/frame",source="https://fixture.test/media",alias="https://fixture.test/redirect";
+const browser={webRequest:{onBeforeRequest:evt("request"),onBeforeRedirect:evt("redirect"),onHeadersReceived:evt("headers"),onErrorOccurred:evt("error")},runtime:{onMessage:evt("message"),sendNativeMessage:(_,m)=>{out.push(m);return Promise.resolve()},sendMessage:m=>{handlers.message(m,{url:frame,tab:{id:1},frameId:2});return Promise.resolve()}}};
+new Function("browser","Date",code("background.js"))(browser,{now:()=>now});
+const head=(url,id="r",frameId=2,statusCode=200)=>handlers.headers({url,tabId:1,frameId,statusCode,requestId:id,type:"media",responseHeaders:[{name:"Content-Type",value:"video/mp4"}]});
+const proof=(url,frameId=2)=>handlers.message({kind:"playback",source:url,decoded:true,progress:true},{url:frame,tab:{id:1},frameId});
+const last=()=>out.at(-1);
+head(source);proof(source);assert.equal(last().sourceMatched,true);
+proof(source,3);assert.equal(last().sourceMatched,false);
+proof("https://fixture.test/decoy");assert.equal(last().sourceMatched,false);
+handlers.redirect({url:alias,redirectUrl:source,tabId:1,frameId:2,requestId:"chain"});head(source,"chain");proof(alias);assert.equal(last().sourceMatched,true);
+handlers.request({type:"sub_frame",tabId:1,frameId:2});proof(source);assert.equal(last().sourceMatched,false);
+head(source);head(source,"r",2,404);proof(source);assert.equal(last().sourceMatched,false);
+head(source+"?token=private");proof(source+"?token=private");assert.equal(last().sourceMatched,false);
+head(source);now+=60001;proof(source);assert.equal(last().sourceMatched,false);
+assert(!JSON.stringify(out).includes("fixture.test"));assert(!JSON.stringify(out).includes("private"));
+console.log("PASS: production browser exact identity, frame isolation, redirects, navigation, HTTP errors, private URL exclusion and expiry");
