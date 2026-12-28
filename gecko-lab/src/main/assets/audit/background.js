@@ -1,16 +1,28 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// Test-only aggregate observations. No URLs, cookies or response bodies leave the extension.
+// Controlled laboratory only. Correlate evidence inside the extension, not by exporting URLs.
 const filter={urls:["http://127.0.0.1/*"]};
+const frames=new Map(),MAX=64,TTL=60000;
+const local=raw=>typeof raw==="string"&&/^http:\/\/127\.0\.0\.1:[0-9]{1,5}\/[^?#\s]*$/.test(raw);
+const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
 const send=message=>browser.runtime.sendNativeMessage("zapnoria_lab",message).catch(()=>{});
+const remember=(k,now)=>{
+ for(const [id,at] of frames)if(now<at||now-at>TTL)frames.delete(id);
+ if(k===null)return;frames.delete(k);frames.set(k,now);
+ while(frames.size>MAX)frames.delete(frames.keys().next().value);
+};
 browser.webRequest.onHeadersReceived.addListener(d=>{
+ if(!local(d.url))return;
  const type=(d.responseHeaders||[]).find(h=>String(h.name).toLowerCase()==="content-type");
  const mime=String(type?.value||"").split(";")[0].trim().toLowerCase();
  const media=/^(video|audio)\//.test(mime)||["application/dash+xml","application/vnd.apple.mpegurl","application/x-mpegurl"].includes(mime);
- send({kind:"response",media:media&&d.statusCode>=200&&d.statusCode<300,range:d.statusCode===206,error:d.statusCode>=400});
+ const valid=media&&d.statusCode>=200&&d.statusCode<300;
+ if(valid)remember(key(d.tabId,d.frameId),Date.now());
+ send({kind:"response",media:valid,range:valid&&d.statusCode===206,error:d.statusCode>=400});
 },filter,["responseHeaders"]);
-browser.webRequest.onBeforeRedirect.addListener(()=>send({kind:"redirect"}),filter);
-browser.webRequest.onErrorOccurred.addListener(()=>send({kind:"failure"}),filter);
+browser.webRequest.onBeforeRedirect.addListener(d=>{if(local(d.url))send({kind:"redirect"});},filter);
+browser.webRequest.onErrorOccurred.addListener(d=>{if(local(d.url))send({kind:"failure"});},filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
- if(!sender.url||!sender.url.startsWith("http://127.0.0.1:")||message?.kind!=="playback")return;
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true});
+ if(!local(sender.url)||message?.kind!=="playback")return;
+ const k=key(sender.tab?.id,sender.frameId),at=k===null?undefined:frames.get(k),now=Date.now();
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:at!==undefined&&now>=at&&now-at<=TTL});
 });
