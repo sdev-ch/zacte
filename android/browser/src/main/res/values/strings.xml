@@ -143,4 +143,13 @@
 <string name="audit_response">Response hints: %1$d media · %2$d fragments · %3$d errors · %4$d MIME unknown</string>
 <string name="audit_progress">Media elements with advancing playback: %1$d</string>
 <string name="browser_menu_intro">Navigation, media and privacy</string>
+<string name="direct_link_title">Direct media link</string>
+<string name="preview_title">Test playback on this phone</string>
+<string name="preview_close">Return to Browser</string>
+<string name="preview_loading">Opening the independent media…</string>
+<string name="preview_frame">Video frame rendered on this phone</string>
+<string name="preview_audio">Audio playback active</string>
+<string name="preview_error">Playback error: %1$s</string>
+<string name="preview_unconfirmed">Playback not confirmed. Check the source or format.</string>
+<string name="preview_unavailable">Native preview is unavailable while Browser DNS protection is enabled.</string>
 </resources>
