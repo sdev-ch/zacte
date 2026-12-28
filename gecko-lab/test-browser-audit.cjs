@@ -59,3 +59,30 @@ for(const src of ["blob:https://fixture.test/private","https://fixture.test/medi
 }
 assert(!contentCase(source,true).some(m=>["playback","local-playback"].includes(m.kind)));
 console.log("PASS: actual content-script progression, non-exportable local playback and restricted media exclusion");
+
+// Exercise false playback signals and recovery without inventing wall-clock performance.
+function playbackHarness(kind="video"){
+ let clock=0,poll,seen=[],listeners={};
+ const v={localName:kind,currentTime:0,currentSrc:source,readyState:4,networkState:1,paused:false,muted:true,videoWidth:kind==="audio"?0:320,error:null,seeking:false,playbackRate:1,mediaKeys:null,srcObject:null};
+ const doc={createTreeWalker(){let done=false;return{nextNode(){if(done)return null;done=true;return v}}},addEventListener(name,fn){listeners[name]=fn}};
+ new Function("document","performance","browser","setInterval",code("playback.js"))(doc,{now:()=>clock},{runtime:{sendMessage:m=>{seen.push({...m,at:clock});return Promise.resolve()}}},fn=>{poll=fn});
+ return {v,seen,tick(delta=0,ms=250){clock+=ms;v.currentTime+=delta;poll()},reset(event){listeners[event]({target:v})},proofs(){return seen.filter(m=>m.kind==="playback"||m.kind==="local-playback")}};
+}
+for(const kind of ["video","audio"]){
+ const h=playbackHarness(kind);for(let i=0;i<5;i++)h.tick(.25);
+ assert(h.proofs().length>0);assert(h.proofs()[0].at<=1250);
+}
+for(const mode of ["paused","stalled","seeking","error","no-frame"]){
+ const h=playbackHarness();
+ if(mode==="paused")h.v.paused=true;
+ if(mode==="seeking")h.v.seeking=true;
+ if(mode==="error")h.v.error={code:3};
+ if(mode==="no-frame")h.v.videoWidth=0;
+ for(let i=0;i<16;i++)h.tick(mode==="stalled"?0:.25);
+ assert.equal(h.proofs().length,0,mode);
+}
+const seek=playbackHarness();seek.tick(.25);seek.tick(.25);seek.reset("seeking");seek.tick(40);
+ assert.equal(seek.proofs().length,0);for(let i=0;i<4;i++)seek.tick(.25);assert(seek.proofs().length>0);
+const changed=playbackHarness();changed.tick(.25);changed.tick(.25);changed.tick(.25);changed.v.currentSrc="https://fixture.test/replacement";changed.tick(.25);assert.equal(changed.proofs().length,0);
+for(let i=0;i<4;i++)changed.tick(.25);assert.equal(changed.proofs()[0].source,changed.v.currentSrc);
+console.log("PASS: bounded playback confirmation on deterministic clock; audio, pause, stall, seek, errors, missing frame, source replacement");

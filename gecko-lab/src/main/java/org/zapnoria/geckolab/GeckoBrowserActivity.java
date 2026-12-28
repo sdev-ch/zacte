@@ -30,7 +30,7 @@ public final class GeckoBrowserActivity extends Activity {
  private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
- private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private String directPage;private int safeTop,safeBottom,safeLeft,safeRight;
+ private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
@@ -210,27 +210,33 @@ public final class GeckoBrowserActivity extends Activity {
  }
  void startFixture(){
   if(!initialized)return;
-  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();session.loadUri(fixture.url());}
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();fixtureStarted=SystemClock.elapsedRealtime();session.loadUri(fixture.url());}
   catch(Exception e){status.setText(tr("Test local indisponible","Local test unavailable"));}
  }
  boolean testReady(){return initialized;}
  void startLocalOnlyFixture(){
-  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();session.loadUri(fixture.localOnlyUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();fixtureStarted=SystemClock.elapsedRealtime();session.loadUri(fixture.localOnlyUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}
  }
  boolean localOnlyFixturePassed(){return fixture!=null&&fixture.mediaCount()>0&&page.equals(fixture.localOnlyUrl())&&observed>0&&localPlaying()&&matched==0&&!ownedReferenceReady()&&!directAddressReady();}
  boolean fixturePassed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0&&matched>0&&proofs>0;}
+ private long fixtureDelay(long event){return fixtureStarted>0&&event>=fixtureStarted?event-fixtureStarted:-1;}
+ String fixtureTiming(String scenario){return scenario+"\t"+fixtureDelay(firstResponse)+"\t"+fixtureDelay(firstPlayback)+"\t"+fixtureDelay(firstMatch);}
+ boolean fixtureTimingPassed(boolean exact){
+  long playback=fixtureDelay(firstPlayback),match=fixtureDelay(firstMatch);
+  return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
+ }
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;lastPlayerState="none";}
+ private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
    case "content-ready":contentReady++;break;
    case "player-state":playerUpdates++;lastPlayerState="ready="+m.optInt("ready")+" network="+m.optInt("network")+" paused="+m.optBoolean("paused")+" width="+m.optInt("width")+" error="+m.optInt("error")+" position="+m.optInt("position");break;
-   case "response":if(m.optBoolean("media"))observed++;if(m.optBoolean("error"))errors++;break;
+   case "response":if(m.optBoolean("media")){observed++;if(firstResponse==0)firstResponse=SystemClock.elapsedRealtime();}if(m.optBoolean("error"))errors++;break;
    case "redirect":redirects++;break;
    case "failure":errors++;break;
-   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;if(m.optBoolean("directDocument")){directProof=lastLocalPlayback;directPage=page;}}}break;
-   case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded"))lastLocalPlayback=SystemClock.elapsedRealtime();break;
+   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();if(firstPlayback==0)firstPlayback=lastLocalPlayback;proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(firstMatch==0)firstMatch=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;if(m.optBoolean("directDocument")){directProof=lastLocalPlayback;directPage=page;}}}break;
+   case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();if(firstPlayback==0)firstPlayback=lastLocalPlayback;}break;
   }
  }
  private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());status.setVisibility(!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE);}ui.postDelayed(this,1000);}};

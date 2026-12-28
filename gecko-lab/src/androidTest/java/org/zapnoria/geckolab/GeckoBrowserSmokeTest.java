@@ -16,6 +16,7 @@ public class GeckoBrowserSmokeTest {
  }
  @Test public void realBrowserLaunchAndPlayback(){
   AtomicBoolean ready=new AtomicBoolean(),pass=new AtomicBoolean();
+  StringBuilder timings=new StringBuilder("scenario\tfirst_media_response_ms\tfirst_playback_proof_ms\tfirst_exact_match_ms\n");
   try(ActivityScenario<GeckoBrowserActivity> s=ActivityScenario.launch(GeckoBrowserActivity.class)){
    long end=SystemClock.elapsedRealtime()+45000;
    while(!ready.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->ready.set(a.testReady()));SystemClock.sleep(250);}
@@ -30,6 +31,7 @@ public class GeckoBrowserSmokeTest {
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
    assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
+   s.onActivity(a->{String row=a.fixtureTiming("redirected_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(true));});
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
    capture(s,"tabs-home");
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});
@@ -38,6 +40,7 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke","local-only "+evidence.get());
    assertTrue("Local video must play without a transferable source, even with a misleading MIME response: "+evidence.get(),pass.get());
    capture(s,"media-local-only");
+   s.onActivity(a->{String row=a.fixtureTiming("local_only_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(false));try{java.io.File dir=new java.io.File(a.getExternalFilesDir(null),"ux");dir.mkdirs();try(java.io.FileOutputStream stream=new java.io.FileOutputStream(new java.io.File(dir,"media-timing.tsv"))){stream.write(timings.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}}catch(Exception e){throw new AssertionError(e);}});
    // A second sample after sustained playback prevents an instant zero-match check
    // from hiding a delayed erroneous match.
    SystemClock.sleep(1800);s.onActivity(a->{assertTrue(a.localOnlyFixturePassed());assertEquals(0,a.currentMatched());});
