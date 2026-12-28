@@ -120,4 +120,11 @@
 <string name="cast_temporary">Cast this temporary link</string>
 <string name="temporary_source">Temporary media source</string>
 <string name="discover_devices">Find nearby devices</string>
+<string name="cast_waiting">Waiting for confirmation on the screen</string>
+<string name="cast_loading">Receiver is loading the media</string>
+<string name="cast_frame">Video confirmed on the screen</string>
+<string name="cast_playing">Receiver reports playback</string>
+<string name="cast_failed">Receiver could not play this media</string>
+<string name="cast_cancelled">Playback request cancelled</string>
+<string name="cast_sent_unverified">Request sent; playback not confirmed</string>
 </resources>
