@@ -277,4 +277,25 @@ import static org.junit.Assert.*;
   @Override public android.net.Uri getUri(){return uri;}
   @Override public void close()throws java.io.IOException{try{if(stream!=null)stream.close();}finally{stream=null;uri=null;if(opened){opened=false;transferEnded();}}}
  }
+
+ @Test public void rendererRecoveryRecreatesWebViewAndClearsCandidateState() throws Exception {
+  org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=26);
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{
+    WebView old=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    assertNotNull(old);
+    android.webkit.WebViewClient client=old.getWebViewClient();
+    boolean handled=client.onRenderProcessGone(old,new android.webkit.RenderProcessGoneDetail(){
+     @Override public boolean didCrash(){return true;}
+     @Override public int rendererPriorityAtExit(){return 0;}
+    });
+    assertTrue(handled);
+    WebView replacement=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    assertNotNull(replacement);assertNotSame(old,replacement);
+    Button media=a.findViewById(android.R.id.content).findViewWithTag("media_scan");
+    assertEquals(a.getString(R.string.scan),media.getText().toString());
+    View quick=a.findViewById(android.R.id.content).findViewWithTag("quick_cast");assertEquals(View.GONE,quick.getVisibility());
+   });
+  }
+ }
 }
