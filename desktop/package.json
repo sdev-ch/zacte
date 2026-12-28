@@ -37,7 +37,8 @@
       "assets/icon.png",
       "LICENSE",
       "package.json",
-      "pairing-link.cjs"
+      "pairing-link.cjs",
+      "discovery.cjs"
     ],
     "win": {
       "target": [
@@ -79,5 +80,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/sdev-ch/zapnoria.git"
+  },
+  "dependencies": {
+    "bonjour-service": "1.4.4"
   }
 }
