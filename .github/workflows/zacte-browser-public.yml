@@ -20,9 +20,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SOURCE_SHA: 70a48acbe2a147ac696f43114c2f778b014881c5
-      RUN_ID: '52318573847'
-      TAG: v0.1.4-zacte-browser-arm64-70a48acb
+      SOURCE_SHA: 1cebbf60d2545582416b202af1c756f57b6335e1
+      RUN_ID: '52376368400'
+      TAG: v0.1.4-zacte-browser-arm64-1cebbf60
     steps:
       - name: Retrieve only the exact successfully tested build
         shell: bash
@@ -31,7 +31,8 @@ jobs:
           gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$SOURCE_SHA completed success"
           gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | [.name,.conclusion] | join(" ")' | tee jobs.txt
           grep -Fx 'build success' jobs.txt
-          grep -Fx 'smoke success' jobs.txt
+          grep -Fx 'smoke (35) success' jobs.txt
+          grep -Fx 'smoke (36) success' jobs.txt
           mkdir distribution
           gh run download "$RUN_ID" --repo "$GH_REPO" --name zacte-browser-arm64 --dir distribution
           cd distribution
@@ -41,14 +42,15 @@ jobs:
           test -s APK-SIZE-REPORT.txt
           python - <<'PY'
           from pathlib import Path
-          from zipfile import ZipFile
+          from zipfile import ZipFile, ZIP_DEFLATED
           import os
           apk=Path('Zacte-0.1.4-GeckoView-Browser-arm64.apk')
-          assert apk.stat().st_size == 217687137
+          assert apk.stat().st_size == 118345163
           with ZipFile(apk) as z:
               libs=[n for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')]
               assert {n.split('/')[1] for n in libs} == {'arm64-v8a'}
               assert 'lib/arm64-v8a/libxul.so' in libs
+              assert all(z.getinfo(n).compress_type == ZIP_DEFLATED for n in libs)
               entries=[n for n in z.namelist() if n.startswith('META-INF/') and (n.lower().endswith('.version') or any(x in n.lower() for x in ('license','notice','copyright')))]
               lines=['Packaged dependency and notice entries (as present in the APK):']
               for n in sorted(entries):
@@ -65,7 +67,7 @@ jobs:
           PY
           cat > THIRD-PARTY-SOURCES.txt <<'EOF'
           Zacte Browser 0.1.4 experimental build. Original project source and build instructions:
-          https://github.com/sdev-ch/zacte/tree/70a48acbe2a147ac696f43114c2f778b014881c5
+          https://github.com/sdev-ch/zacte/tree/1cebbf60d2545582416b202af1c756f57b6335e1
           Source archive and inherited Apache/GPL license texts accompany this preview.
           GeckoView 162.0.20261218144139: Mozilla Public License 2.0 and additional third-party notices.
           Mozilla source access and license information: https://firefox-source-docs.mozilla.org/ and https://www.mozilla.org/MPL/
@@ -86,10 +88,10 @@ jobs:
           if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists; verifying existing immutable APK instead of replacing it."
           else
-            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 217.7 MB; 61.3% reduction vs universal APK. GeckoView navigation, appearance and local media diagnostics; x86_64 emulator smoke passed, ARM64 physical acceptance pending. Direct receiver handoff is not yet integrated. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
+            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 118.3 MB; 78.9% reduction vs universal APK. GeckoView navigation, native home, light/dark appearance, local media diagnostics and experimental manually selected direct-link handoff. Android API 35/36 x86_64 emulator smoke and unit protocol tests passed. ARM64 hardware and actual receiver playback remain unverified. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
             gh release edit "$TAG" --repo "$GH_REPO" --draft=false
           fi
-          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 217687137 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
+          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 118345163 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
           url="https://github.com/$GH_REPO/releases/download/$TAG"
           curl --fail --silent --show-error --location "$url/SHA256SUMS.txt" -o /tmp/public-sha256.txt
           cmp SHA256SUMS.txt /tmp/public-sha256.txt
