@@ -16,7 +16,7 @@
    }
   }
  };
- send({kind:"content-ready"});
+ send({kind:"content-ready",agent:String(navigator.userAgent||"").slice(0,512)});
  for(const event of ["timeupdate","loadedmetadata","playing","pause","error","waiting","canplay"])document.addEventListener(event,check,true);
  setInterval(check,500);
 })();

@@ -13,7 +13,7 @@ final class FixtureServer implements AutoCloseable {
  private final ExecutorService workers=new ThreadPoolExecutor(6,6,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(24));
  private final java.util.Set<Socket> sockets=java.util.concurrent.ConcurrentHashMap.newKeySet();
  private final java.util.concurrent.atomic.AtomicInteger servedMedia=new java.util.concurrent.atomic.AtomicInteger(),servedRedirects=new java.util.concurrent.atomic.AtomicInteger(),servedErrors=new java.util.concurrent.atomic.AtomicInteger();
- private final byte[] video;private final String mime,format;
+ private String observedAgent;private int agentSamples,agentMismatch;private final byte[] video;private final String mime,format;
  FixtureServer(Context context)throws IOException{this(context,"webm");}
  FixtureServer(Context context,String requested)throws IOException{
   format="mp4".equals(requested)?"mp4":"webm";mime="mp4".equals(format)?"video/mp4":"video/webm";
@@ -27,6 +27,10 @@ final class FixtureServer implements AutoCloseable {
  String format(){return format;}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
+ private synchronized void observeAgent(String agent){agentSamples++;if(agent==null||agent.isEmpty()||agent.length()>512){agentMismatch++;return;}if(observedAgent==null)observedAgent=agent;else if(!observedAgent.equals(agent))agentMismatch++;}
+ synchronized boolean matchesAgent(String agent){return observedAgent!=null&&observedAgent.equals(agent);}
+ synchronized boolean stableAgent(){return agentSamples>=4&&agentMismatch==0&&observedAgent!=null;}
+ synchronized int agentSamples(){return agentSamples;}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
  private void accept(ServerSocket server){while(!server.isClosed())try{Socket s=server.accept();sockets.add(s);try{workers.execute(()->{try{serve(s,server==page);}finally{sockets.remove(s);}});}catch(RejectedExecutionException e){sockets.remove(s);s.close();}}catch(IOException e){break;}}
  private static String line(InputStream in)throws IOException{
@@ -35,8 +39,8 @@ final class FixtureServer implements AutoCloseable {
  private void serve(Socket socket,boolean top){
   try(Socket s=socket){s.setSoTimeout(5000);InputStream in=new BufferedInputStream(s.getInputStream());OutputStream out=s.getOutputStream();
    String first=line(in);if(first==null)return;String[] parts=first.split(" ");if(parts.length!=3||!parts[0].equals("GET"))return;
-   String range="";for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();}
-   String path=parts[1];
+   String range="",agent=null;for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();if(h.regionMatches(true,0,"User-Agent:",0,11))agent=h.substring(11).trim();}
+   String path=parts[1];if(path.equals("/")||path.equals("/frame")||path.equals("/redirect")||path.equals("/opaque")||path.equals("/missing"))observeAgent(agent);
    if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
    else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});let v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.currentTime>1&&v.videoWidth>0&&!v.paused&&!v.error)parent.postMessage('fixture-progress','http://127.0.0.1:"+page.getLocalPort()+"')});</script>");
    else if(!top&&path.equals("/redirect")){servedRedirects.incrementAndGet();response(out,302,"Found","text/plain",new byte[0],0,0,"Location: /opaque\r\n");}
