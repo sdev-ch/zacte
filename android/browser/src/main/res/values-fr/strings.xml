@@ -120,4 +120,11 @@
 <string name="cast_temporary">Diffuser ce lien temporaire</string>
 <string name="temporary_source">Source média temporaire</string>
 <string name="discover_devices">Rechercher les appareils</string>
+<string name="cast_waiting">En attente de confirmation sur l’écran</string>
+<string name="cast_loading">Chargement du média sur le récepteur</string>
+<string name="cast_frame">Image vidéo confirmée sur l’écran</string>
+<string name="cast_playing">Lecture signalée par le récepteur</string>
+<string name="cast_failed">Le récepteur ne peut pas lire ce média</string>
+<string name="cast_cancelled">Demande de lecture annulée</string>
+<string name="cast_sent_unverified">Demande envoyée ; lecture non confirmée</string>
 </resources>
