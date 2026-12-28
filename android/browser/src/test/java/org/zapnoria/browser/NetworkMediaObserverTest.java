@@ -39,4 +39,14 @@ public class NetworkMediaObserverTest {
   assertEquals(Collections.singletonList("https://cdn.example/live.ts"),o.snapshot(101));
   assertEquals(3,o.tsRequests());o.reject("https://cdn.example/live.ts");assertTrue(o.snapshot(101).isEmpty());
  }
+
+ @Test public void explicitExtensionlessMediaAndAuditCounters(){
+  NetworkMediaObserver o=new NetworkMediaObserver();o.reset(true);
+  String u="https://cdn.example/resource";
+  o.observe(u,"GET",false,Collections.singletonMap("Sec-Fetch-Dest","video"),100);
+  o.observe("https://cdn.example/script","GET",false,Collections.singletonMap("Sec-Fetch-Dest","script"),100);
+  o.observe(u+"?session=demo","GET",false,Collections.singletonMap("Sec-Fetch-Dest","video"),100);
+  assertEquals(Collections.singletonList(u),o.snapshot(101));assertEquals(3,o.totalRequests());assertEquals(2,o.mediaRequests());assertEquals(2,o.extensionless());assertEquals(1,o.sessionHints());
+  o.reject(u);assertEquals(1,o.errors());assertTrue(o.snapshot(102).isEmpty());
+ }
 }
