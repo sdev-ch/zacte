@@ -152,4 +152,6 @@
 <string name="preview_error">Playback error: %1$s</string>
 <string name="preview_unconfirmed">Playback not confirmed. Check the source or format.</string>
 <string name="preview_unavailable">Native preview is unavailable while Browser DNS protection is enabled.</string>
+<string name="copy_diagnostic">Copy diagnostic</string>
+<string name="diagnostic_copied">Diagnostic copied</string>
 </resources>
