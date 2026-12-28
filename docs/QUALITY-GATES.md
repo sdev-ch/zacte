@@ -1,0 +1,25 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Quality gates — Zacte 0.1.4
+
+## Evidence ledger, 2026-12-28
+- [Public suite and website](https://github.com/sdev-ch/zacte/actions/runs/52321481217): web, Windows, Android, 10 runtime groups and Pages succeeded. Public binaries from the older suite retain historical filenames.
+- [ARM64 browser 217,687,137 bytes](https://github.com/sdev-ch/zacte/actions/runs/52318573847): ABI build and x86_64 smoke passed. This is not an ARM64 hardware test.
+- [GeckoView media lab](https://github.com/sdev-ch/zacte/actions/runs/52320953750): build and runtime passed. Controlled fixtures only, not proof of general site or receiver compatibility.
+- [Browser regression](https://github.com/sdev-ch/zacte/actions/runs/52320943765): build passed, source correlation smoke failed. Do not promote that build.
+- [Publication failure](https://github.com/sdev-ch/zacte/actions/runs/52323931150): APK checksum and source checks passed, GitHub release creation returned HTTP 403.
+
+## Required release gates
+| Area | Blocking checks |
+| --- | --- |
+| Source | Reproducible exact commit, pinned dependencies, license and source materials |
+| Browser | Launch, navigation, exact correlation, redirect isolation, errors, privacy, appearance, local playback |
+| Media | HLS, DASH, progressive MP4/WebM, TS, audio, decoys; distinguish MIME from actual payload |
+| Player | Native decode, zapping, audio continuity, multiview, fullscreen, guide, recovery |
+| Remote/Connect | Pairing consent, revocation, receiver acknowledgment, network loss, wrong receiver rejection |
+| Web | Responsive, multilingual and RTL, links, theme, accessibility, exact public deployed revision |
+| Windows | Packaging, installation, portable launch and receiver smoke |
+| APK | Single intended ABI, Gecko present, signed package, measured size and checksum |
+| Distribution | Real release metadata, exact filenames and bytes, public access, source and SHA verification |
+| Physical | ARM64 Android, Android TV, Windows hardware and receiver interoperability; record device and outcome |
+
+A passing build cannot replace runtime proof. Never hide an intermittent failure: preserve logs and reproduce, then require a passing independent campaign. No new version number, no stable certification, and no removed feature without a documented decision. 

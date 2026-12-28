@@ -35,6 +35,12 @@ Previous public binaries remain unchanged and retain their original filenames. T
 
 GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 217.7 MB (61.3% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52318573847). [ARM64 CI artifact (GitHub login required)](https://github.com/sdev-ch/zacte/actions/runs/52318573847/artifacts/18059706718). Public branded binaries and physical device acceptance remain separate gates. Existing Player and Remote interoperability is preserved.
 
+## Product charter and engineering
+
+[System scope and commitments](docs/PROJECT.md) · [Quality gates and evidence](docs/QUALITY-GATES.md) · [Distribution contract](docs/DISTRIBUTION.md)
+
+Zacte is designed around explicit media choice rather than engagement. The products share a compatibility and acceptance contract, but browser observation, native decoding, and receiver confirmation remain independently tested stages.
+
 ## Engineering and licenses
 
 [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Release history](CHANGELOG.md) · [Active development](https://github.com/sdev-ch/zacte/pull/10).

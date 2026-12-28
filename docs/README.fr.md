@@ -1,23 +1,21 @@
-# Zapnoria — Guide français
+# Zacte — Guide de l'écosystème
 
-**Regarder, découvrir, diffuser, contrôler.** Zapnoria est une suite multimédia open source, sans compte ni abonnement inclus.
+**Zap And Control Time & Entertainment.** The End of Endless. The Right to Zap.
 
-[Site officiel](https://sdev-ch.github.io/zapnoria/) · [Documentation structurée](https://sdev-ch.github.io/zapnoria/docs/) · [Téléchargements](https://github.com/sdev-ch/zapnoria/releases)
+Zacte rassemble télévision, radio, films, médias personnels et sources en ligne compatibles. Choisir, zapper, filtrer, faire une pause et arrêter restent des actions de l'utilisateur. La télévision peut retrouver sa place de divertissement familial, le téléphone celle d'outil de communication et de télécommande.
 
-## Démarrage
+| Produit | Fonction |
+| --- | --- |
+| Player | Télévision, radio, bibliothèque et lecture sur Android/TV, Windows et Web |
+| Browser | Navigation GeckoView et observation multimédia ; diffusion directe en développement |
+| Remote | Appairage et contrôle du lecteur |
+| Connect/Cast | Connexion des appareils et transfert compatible |
+| Signal | Diagnostic et traitement audio/vidéo facultatif |
 
-1. Installez Player sur Android TV ou Windows et utilisez des versions identiques pour les compagnons.
-2. Réglages → Appareils connectés → Connecter des appareils. Affichez le QR et le code privé.
-3. Browser et Remote : scannez le QR. Chrome Cast : saisissez le code complet, puis Connect. Confirmez sur le récepteur.
-4. Testez la [page média de référence](https://sdev-ch.github.io/zapnoria/test-media.html) avant un site tiers.
+[Site officiel](https://sdev-ch.github.io/zacte/) · [Téléchargements publics](https://github.com/sdev-ch/zacte/releases) · [Manifeste](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/docs/MANIFESTO.fr.md) · [Architecture](ARCHITECTURE.md) · [Critères qualité](QUALITY-GATES.md).
 
-## Guides
+Version 0.1.4 : préversions, non certifiées sur tous les appareils. Les anciens fichiers conservent leur nom historique. Les archives de développement ne sont pas des téléchargements publics.
 
-- [Browser](BROWSER.md) : découverte, diffusion et ajout à la bibliothèque.
-- [Cast Chrome](../extension/README.md) : installation et diagnostic.
-- [Architecture](ARCHITECTURE.md) : composants et sécurité.
-- [Développement](DEVELOPMENT.md) : compilation, tests et publication.
+Pour Player/Remote : installer les versions compatibles, ouvrir les appareils connectés sur le lecteur, confirmer l'appairage local et tester les médias de référence. Ne jamais partager de code d'appairage ou d'identifiants. Le Browser GeckoView actuel ne revendique pas encore le transfert direct vers le lecteur.
 
-Les flux protégés, les URL privées et les sources dépendant de cookies peuvent ne pas fonctionner. Les préversions restent à tester physiquement. Ne partagez jamais de code d’appairage ni d’identifiants IPTV.
-
-[AIO · Open source](https://aio.sdev.ch/)
+[AIO](https://aio.sdev.ch/) · Ingénierie humaine · Open source.
