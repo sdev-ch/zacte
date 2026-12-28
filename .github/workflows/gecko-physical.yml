@@ -1,4 +1,4 @@
-name: GeckoView Browser physical preview
+name: Zacte GeckoView Browser physical build
 on:
   push:
     branches: [feature/gecko-streams]
@@ -38,10 +38,14 @@ jobs:
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           gradle -p gecko-lab assembleDebug assembleDebugAndroidTest
           mkdir -p physical
-          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zapnoria-0.1.4-GeckoView-Browser.apk
+          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser.apk
           cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk
           cd physical
-          sha256sum Zapnoria-0.1.4-GeckoView-Browser.apk > SHA256SUMS.txt
+          sha256sum Zacte-0.1.4-GeckoView-Browser.apk > SHA256SUMS.txt
+          cd ..
+          cp LICENSE physical/GPL-3.0.txt
+          cp LICENSES/Apache-2.0.txt physical/Apache-2.0.txt
+          git archive --format=zip --output=physical/Zacte-0.1.4-source.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
           name: gecko-physical-browser
@@ -68,7 +72,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           emulator-boot-timeout: 600
           script: |
-            adb install -r -t physical/Zapnoria-0.1.4-GeckoView-Browser.apk
+            adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser.apk
             adb install -r -t physical/smoke-test.apk
             bash -c 'set -euo pipefail; timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log; grep -Fq "OK (1 test)" smoke.log; grep -q "INSTRUMENTATION_CODE: -1" smoke.log; ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log'
       - uses: actions/upload-artifact@v4
@@ -77,23 +81,3 @@ jobs:
           name: gecko-physical-smoke
           path: smoke.log
           if-no-files-found: ignore
-  publish:
-    needs: [build,smoke]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: gecko-physical-browser
-          path: physical
-      - name: Publish only the browser APK as a public prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          cd physical
-          sha256sum -c SHA256SUMS.txt
-          tag="v0.1.4-gecko-physical-${SOURCE_SHA:0:8}"
-          gh release create "$tag" Zapnoria-0.1.4-GeckoView-Browser.apk SHA256SUMS.txt --target "$SOURCE_SHA" --prerelease --latest=false --title "Zapnoria 0.1.4 GeckoView physical preview" --notes "Experimental GeckoView-only Browser with HTTPS navigation, mobile/desktop profiles, aggregate signal diagnostics, local media self-test and Android screen-cast settings. Emulator smoke passed; real-device validation pending. Direct Zapnoria receiver handoff and adaptive stream laboratory are not yet validated. Debug-signed, not a stable release."

@@ -1,23 +1,9 @@
-# Zapnoria — Guide français
+# Zacte — Guide français
 
-**Regarder, découvrir, diffuser, contrôler.** Zapnoria est une suite multimédia open source, sans compte ni abonnement inclus.
+**Zap And Control Time & Entertainment.** Le projet précédemment nommé Zapnoria continue en version 0.1.4, avec GeckoView comme seul moteur navigateur cible.
 
-[Site officiel](https://sdev-ch.github.io/zapnoria/) · [Documentation structurée](https://sdev-ch.github.io/zapnoria/docs/) · [Téléchargements](https://github.com/sdev-ch/zapnoria/releases)
+[Manifeste français](MANIFESTO.fr.md) · [État de migration](REBRAND.md) · [Préversions existantes](https://github.com/sdev-ch/zapnoria/releases)
 
-## Démarrage
+Les anciens guides et captures conservent leur nom historique. L'APK GeckoView précédemment publié a passé un test sur émulateur ; la diffusion directe et la validation physique ne sont pas terminées. Les Player et Remote existants sont préservés.
 
-1. Installez Player sur Android TV ou Windows et utilisez des versions identiques pour les compagnons.
-2. Réglages → Appareils connectés → Connecter des appareils. Affichez le QR et le code privé.
-3. Browser et Remote : scannez le QR. Chrome Cast : saisissez le code complet, puis Connect. Confirmez sur le récepteur.
-4. Testez la [page média de référence](https://sdev-ch.github.io/zapnoria/test-media.html) avant un site tiers.
-
-## Guides
-
-- [Browser](BROWSER.md) : découverte, diffusion et ajout à la bibliothèque.
-- [Cast Chrome](../extension/README.md) : installation et diagnostic.
-- [Architecture](ARCHITECTURE.md) : composants et sécurité.
-- [Développement](DEVELOPMENT.md) : compilation, tests et publication.
-
-Les flux protégés, les URL privées et les sources dépendant de cookies peuvent ne pas fonctionner. Les préversions restent à tester physiquement. Ne partagez jamais de code d’appairage ni d’identifiants IPTV.
-
-[AIO · Open source](https://aio.sdev.ch/)
+[AIO](https://aio.sdev.ch/) · Open source.

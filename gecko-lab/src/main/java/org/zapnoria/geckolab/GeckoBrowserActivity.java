@@ -109,11 +109,11 @@ public final class GeckoBrowserActivity extends Activity {
  private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){new AlertDialog.Builder(this).setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
  private void menu(){
   String[] labels={tr("Profil mobile / ordinateur","Mobile / desktop profile"),tr("Protection de page","Page protection"),tr("Test multimédia local","Local media test"),tr("À propos","About")};
-  new AlertDialog.Builder(this).setTitle("Zapnoria Browser").setItems(labels,(dialog,i)->{
+  new AlertDialog.Builder(this).setTitle("Zacte Browser").setItems(labels,(dialog,i)->{
    if(i==0&&initialized){desktop=!desktop;getPreferences(MODE_PRIVATE).edit().putBoolean("desktop",desktop).apply();session.getSettings().setUserAgentMode(desktop?GeckoSessionSettings.USER_AGENT_MODE_DESKTOP:GeckoSessionSettings.USER_AGENT_MODE_MOBILE);session.getSettings().setViewportMode(desktop?GeckoSessionSettings.VIEWPORT_MODE_DESKTOP:GeckoSessionSettings.VIEWPORT_MODE_MOBILE);pinned=false;reset();session.reload();}
    else if(i==1){pinned=!pinned;Toast.makeText(this,pinned?tr("Protection activée","Protection enabled"):tr("Protection désactivée","Protection disabled"),Toast.LENGTH_SHORT).show();}
    else if(i==2)startFixture();
-   else if(i==3)new AlertDialog.Builder(this).setTitle("Zapnoria 0.1.4 · AIO").setMessage(tr("Préversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert direct de médias vers les récepteurs Zapnoria n'est pas encore intégré.","GeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Direct media handoff to Zapnoria receivers is not yet integrated.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
+   else if(i==3)new AlertDialog.Builder(this).setTitle("Zacte 0.1.4 · AIO").setMessage(tr("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nPréversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert direct de médias vers les récepteurs existants n'est pas encore intégré.","THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nGeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Direct media handoff to existing receivers is not yet integrated.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
   }).show();
  }
  @Override public void onBackPressed(){if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
