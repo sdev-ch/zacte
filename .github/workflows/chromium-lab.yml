@@ -1,0 +1,34 @@
+name: Chromium Browser laboratory
+on:
+  push:
+    branches: [feature/chromium-browser]
+    paths: ['chromium/**', '.github/workflows/chromium-lab.yml']
+  pull_request:
+    paths: ['chromium/**', '.github/workflows/chromium-lab.yml']
+permissions:
+  contents: read
+concurrency:
+  group: chromium-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  laboratory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash -n chromium/build-baseline.sh && python -m py_compile chromium/lab/audit.py
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          set -o pipefail
+          python chromium/lab/audit.py | tee chromium-lab-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-lab-result
+          path: chromium-lab-result.json
+          if-no-files-found: ignore
