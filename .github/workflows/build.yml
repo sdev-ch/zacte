@@ -38,6 +38,10 @@ jobs:
         env:
           ZAP_REQUIRE_NETWORK: '1'
       - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - name: Validate public download inventory against GitHub Releases
+        run: node scripts/check-distribution.cjs --online
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: mkdir -p "$RUNNER_TEMP/zapnoria-pulse"
       - run: python tests/nova_browser.py
         env:
@@ -453,7 +457,7 @@ jobs:
                   assert json.loads(get('build.json')) == {'version': '0.1.4', 'commit': sha}, 'revision not propagated'
                   assert '<option value="ar">عربي</option>' in get('').decode('utf-8') and '🇲🇦' not in get('').decode('utf-8'), 'landing language name or flag regression'
                   assert b'Connect devices' in get('docs/') and b'Reference media' in get('test-media.html'), 'documentation or reference fixture missing'
-                  assert b'id="suite"' in get('') and b'GeckoView-Browser.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
+                  assert b'id="suite"' in get('') and b'Zacte-0.1.4-GeckoView-Browser-arm64.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'

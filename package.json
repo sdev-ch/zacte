@@ -1,5 +1,5 @@
 {
-  "name": "zapnoria",
+  "name": "zacte",
   "version": "0.1.4",
   "private": true,
   "license": "Apache-2.0",
@@ -15,14 +15,14 @@
     "mpegts.js": "1.8.2",
     "dashjs": "5.3.0"
   },
-  "description": "Open-source personal IPTV player for Windows, web, Android and Android TV",
+  "description": "Zacte — open-source personal multimedia, attention and entertainment control",
   "author": {
     "name": "AIO",
     "url": "https://aio.sdev.ch"
   },
-  "homepage": "https://github.com/sdev-ch/zapnoria",
+  "homepage": "https://github.com/sdev-ch/zacte",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sdev-ch/zapnoria.git"
+    "url": "https://github.com/sdev-ch/zacte.git"
   }
 }
