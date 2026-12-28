@@ -215,6 +215,7 @@ import static org.junit.Assert.*;
 
  @Test public void nativeMedia3DecoderRendersControlledFixture() throws Exception { nativeDecode("browser-qa.mp4"); }
  @Test public void nativeMedia3DecoderRendersTransportStream() throws Exception { nativeDecode("browser-qa.ts"); }
+ @Test public void nativeMedia3DecoderHandlesPacedUnknownLengthTs() throws Exception { nativeDecode("browser-qa.ts",true); }
  @Test public void nativeMedia3DecoderRendersHls() throws Exception { nativeDecode("qa-hls/stream.m3u8"); }
  @Test public void nativeMedia3DecoderRendersDash() throws Exception { nativeDecode("qa-dash/stream.mpd"); }
  private static void copyAsset(android.content.res.AssetManager assets,String name,java.io.File target)throws Exception{
@@ -224,7 +225,9 @@ import static org.junit.Assert.*;
  }
  private static void deleteFixture(java.io.File file){java.io.File[] children=file.listFiles();if(children!=null)for(java.io.File child:children)deleteFixture(child);file.delete();}
  @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
- private void nativeDecode(String asset) throws Exception {
+ private void nativeDecode(String asset) throws Exception {nativeDecode(asset,false);}
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private void nativeDecode(String asset,boolean paced) throws Exception {
   androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
   java.io.File root=java.io.File.createTempFile("zap-browser-qa-", ".fixture", androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
   assertTrue(root.delete());assertTrue(root.mkdir());
@@ -239,16 +242,39 @@ import static org.junit.Assert.*;
      scenario.onActivity(a->{androidx.media3.ui.PlayerView view=new androidx.media3.ui.PlayerView(a);a.addContentView(view,new android.view.ViewGroup.LayoutParams(-1,-1));
       androidx.media3.exoplayer.ExoPlayer player=new androidx.media3.exoplayer.ExoPlayer.Builder(a).build();decoder.set(player);view.setPlayer(player);
       player.addListener(new androidx.media3.common.Player.Listener(){@Override public void onRenderedFirstFrame(){frame.set(true);}@Override public void onPlayerError(androidx.media3.common.PlaybackException e){error.set(e.getErrorCodeName());}});
-      player.setMediaItem(androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(file)));player.prepare();player.play();
+      androidx.media3.common.MediaItem item=androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(file));
+      if(paced)player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(()->new PacedFixtureSource(file)).createMediaSource(item));else player.setMediaItem(item);
+      player.prepare();player.play();
      });
-     long deadline=SystemClock.elapsedRealtime()+30000;
+     long deadline=SystemClock.elapsedRealtime()+(paced?45000:30000);
      while(!(frame.get()&&advanced.get())&&error.get().isEmpty()&&SystemClock.elapsedRealtime()<deadline){
-      scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer p=decoder.get();if(p!=null&&p.getCurrentPosition()>1000&&p.isPlaying())advanced.set(true);});SystemClock.sleep(200);
+      scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer p=decoder.get();if(p!=null&&p.getCurrentPosition()>(paced?3000:1000)&&p.isPlaying())advanced.set(true);});SystemClock.sleep(200);
      }
      assertTrue("Native decoder must render video for "+asset+": "+error.get(),frame.get());
      assertTrue("Playback must advance beyond one second for "+asset+": "+error.get(),advanced.get());
     }finally{scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer player=decoder.getAndSet(null);if(player!=null)player.release();});}
    }
   }finally{deleteFixture(root);}
+ }
+
+ /** Test-only transport simulator: finite controlled TS, unknown size, bounded read chunks. */
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private static final class PacedFixtureSource extends androidx.media3.datasource.BaseDataSource {
+  private final java.io.File file;private java.io.RandomAccessFile stream;private android.net.Uri uri;private boolean opened;private long remaining;
+  PacedFixtureSource(java.io.File file){super(false);this.file=file;}
+  @Override public long open(androidx.media3.datasource.DataSpec spec)throws java.io.IOException{
+   transferInitializing(spec);uri=spec.uri;stream=new java.io.RandomAccessFile(file,"r");
+   if(spec.position>stream.length())throw new java.io.EOFException("Fixture range");stream.seek(spec.position);
+   remaining=spec.length;opened=true;transferStarted(spec);return spec.length;
+  }
+  @Override public int read(byte[] data,int offset,int length)throws java.io.IOException{
+   if(length==0)return 0;if(remaining==0)return androidx.media3.common.C.RESULT_END_OF_INPUT;
+   int max=Math.min(length,188*16);if(remaining>0)max=(int)Math.min(max,remaining);
+   int n=stream.read(data,offset,max);if(n<0)return androidx.media3.common.C.RESULT_END_OF_INPUT;
+   try{Thread.sleep(15);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new java.io.InterruptedIOException("Fixture cancelled");}
+   if(remaining>0)remaining-=n;bytesTransferred(n);return n;
+  }
+  @Override public android.net.Uri getUri(){return uri;}
+  @Override public void close()throws java.io.IOException{try{if(stream!=null)stream.close();}finally{stream=null;uri=null;if(opened){opened=false;transferEnded();}}}
  }
 }
