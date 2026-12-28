@@ -15,6 +15,8 @@ import org.json.JSONObject;
 import org.mozilla.geckoview.*;
 import java.net.URI;
 import java.util.List;
+import org.zapnoria.remote.PairingCode;
+import java.util.concurrent.*;
 
 /** Single Gecko browser session; the diagnostics are hints, never a cast claim. */
 public final class GeckoBrowserActivity extends Activity {
@@ -25,6 +27,9 @@ public final class GeckoBrowserActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
+ private FrameLayout viewport;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;
+ private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
+ private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;
  private static final int[] ACCENTS={0xff25d366,0xff8af3a7,0xff81b9ff,0xffe8c17a,0xff087f3e};
  private String tr(String french,String english){return fr?french:english;}
  private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
@@ -37,12 +42,12 @@ public final class GeckoBrowserActivity extends Activity {
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101b26);
   toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(8),dp(6),dp(8),dp(6));
-  brand=new TextView(this);brand.setText("Z");brand.setTextSize(23);brand.setTypeface(null,android.graphics.Typeface.BOLD);brand.setGravity(Gravity.CENTER);brand.setContentDescription("Zacte");toolbar.addView(brand,new LinearLayout.LayoutParams(dp(40),dp(44)));
+  brand=new TextView(this);brand.setText("Z");brand.setTextSize(23);brand.setTypeface(null,android.graphics.Typeface.BOLD);brand.setGravity(Gravity.CENTER);brand.setContentDescription(tr("Accueil Zacte","Zacte home"));brand.setOnClickListener(v->showHome());toolbar.addView(brand,new LinearLayout.LayoutParams(dp(48),dp(48)));
   address=new EditText(this);address.setSingleLine(true);address.setTextColor(Color.WHITE);address.setHintTextColor(0xffb9c8d2);address.setHint(tr("Adresse HTTPS","HTTPS address"));address.setTextSize(15);address.setPadding(dp(12),0,dp(12),0);address.setSelectAllOnFocus(true);address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);address.setImeOptions(EditorInfo.IME_ACTION_GO);
   toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(50),1));go=button("→",tr("Ouvrir","Open"),()->open(address.getText().toString()));toolbar.addView(go,new LinearLayout.LayoutParams(dp(54),dp(50)));
   address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO){open(address.getText().toString());return true;}return false;});
   root.addView(toolbar);bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setVisibility(View.GONE);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(3)));
-  view=new GeckoView(this);view.setTag("gecko_browser_view");root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
+  viewport=new FrameLayout(this);view=new GeckoView(this);view.setTag("gecko_browser_view");viewport.addView(view,new FrameLayout.LayoutParams(-1,-1));root.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));buildHome();
   status=new TextView(this);status.setTextColor(0xffb9e5db);status.setTextSize(12);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setMaxLines(2);status.setOnClickListener(v->mediaDetails());status.setContentDescription(tr("État des médias et protections","Media and protection status"));root.addView(status);
   actions=new LinearLayout(this);back=button("‹",tr("Retour","Back"),()->{if(canBack)session.goBack();});forward=button("›",tr("Suivant","Forward"),()->{if(canForward)session.goForward();});back.setEnabled(false);forward.setEnabled(false);
   add(actions,back);add(actions,forward);add(actions,button("↻",tr("Actualiser","Reload"),()->{if(initialized){pinned=false;session.reload();}}));add(actions,button(tr("Média","Media"),tr("État du média et diffusion","Media status and casting"),this::mediaDetails));add(actions,button("⋯",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();
@@ -57,7 +62,7 @@ public final class GeckoBrowserActivity extends Activity {
     }
     @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession s,String uri){blockedPopups++;return null;}
     @Override public void onLocationChange(GeckoSession s,String url,List<GeckoSession.PermissionDelegate.ContentPermission> perms,Boolean gesture){
-     if(url!=null&&allowed(url)){page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
+     if(url!=null&&allowed(url)){if(!"about:blank".equals(url))home.setVisibility(View.GONE);page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
     }
     @Override public void onCanGoBack(GeckoSession s,boolean value){canBack=value;back.setEnabled(value);}
     @Override public void onCanGoForward(GeckoSession s,boolean value){canForward=value;forward.setEnabled(value);}
@@ -88,6 +93,25 @@ public final class GeckoBrowserActivity extends Activity {
   }catch(Exception e){status.setText(tr("Échec du moteur : ","Engine failed: ")+e.getClass().getSimpleName());}
   ui.postDelayed(refresh,1000);
  }
+ private TextView homeText(String text,int size,boolean bold){
+  TextView t=new TextView(this);t.setText(text);t.setTextSize(size);if(bold)t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));return t;
+ }
+ private void buildHome(){
+  home=new ScrollView(this);home.setFillViewport(true);home.setTag("zacte_home");
+  LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setGravity(Gravity.CENTER_VERTICAL);content.setPadding(dp(24),dp(24),dp(24),dp(24));home.addView(content,new ScrollView.LayoutParams(-1,-2));
+  ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.zacte_icon);icon.setContentDescription("Zacte");content.addView(icon,new LinearLayout.LayoutParams(dp(72),dp(72)));
+  homeKicker=homeText("ZACTE BROWSER",12,true);homeKicker.setLetterSpacing(.16f);homeKicker.setPadding(0,dp(24),0,dp(8));content.addView(homeKicker);
+  homeTitle=homeText(tr("À vous de choisir.","Your media.\nYour move."),36,true);content.addView(homeTitle);
+  homeLead=homeText(tr("Naviguez. Regardez. Zappez.\nRetrouvez votre temps.","Browse. Watch. Zap.\nTake back your time."),16,false);homeLead.setPadding(0,dp(12),0,dp(24));content.addView(homeLead);
+  homeOpen=button(tr("Ouvrir une adresse","Open an address"),tr("Saisir une adresse web","Enter web address"),()->{address.requestFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(address,InputMethodManager.SHOW_IMPLICIT);});
+  content.addView(homeOpen,new LinearLayout.LayoutParams(-1,dp(54)));
+  homeCast=button(tr("Diffuser un lien média","Send a media link"),tr("Diffuser un média direct vers Player","Send direct media to Player"),this::castLinkDialog);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(54));lp.topMargin=dp(10);content.addView(homeCast,lp);
+  castState=homeText("",13,false);castState.setPadding(0,dp(16),0,0);content.addView(castState);
+  viewport.addView(home,new FrameLayout.LayoutParams(-1,-1));
+ }
+ private void showHome(){if(home!=null){home.setVisibility(View.VISIBLE);address.clearFocus();}}
+ boolean homeVisible(){return home!=null&&home.getVisibility()==View.VISIBLE;}
  private void installInsets(){
   if(Build.VERSION.SDK_INT<30){root.setFitsSystemWindows(true);return;}
   root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -110,11 +134,11 @@ public final class GeckoBrowserActivity extends Activity {
   if(!initialized)return;String u=raw.trim();if(u.isEmpty())return;
   if(!u.contains("://"))u="https://"+u;
   if(!https(u)){status.setText(tr("Adresse HTTPS invalide","Invalid HTTPS address"));return;}
-  pinned=false;reset();address.clearFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(),0);session.loadUri(u);
+  pinned=false;reset();home.setVisibility(View.GONE);address.clearFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(),0);session.loadUri(u);
  }
  void startFixture(){
   if(!initialized)return;
-  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");pinned=false;reset();session.loadUri(fixture.url());}
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();session.loadUri(fixture.url());}
   catch(Exception e){status.setText(tr("Test local indisponible","Local test unavailable"));}
  }
  boolean testReady(){return initialized;}
@@ -138,8 +162,46 @@ public final class GeckoBrowserActivity extends Activity {
  private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(matched>0?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
  private void mediaDetails(){
   dialogBuilder().setTitle(tr("Médias et protections","Media and protection"))
-   .setMessage(mediaSummary()+"\n\n"+tr("Réponses média : ","Media responses: ")+observed+"\n"+tr("Redirections observées : ","Observed redirects: ")+redirects+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations+"\n"+tr("Nouvelles fenêtres refusées : ","Denied new windows: ")+blockedPopups+"\n\n"+tr("Les blocages ne sont pas un compteur de publicités. Le transfert direct vers Player n'est pas encore disponible.","Blocks are not an ad count. Direct Player handoff is not yet available."))
-   .setPositiveButton(tr("Fermer","Close"),null).setNeutralButton(tr("Diffuser l’écran","Cast screen"),(d,i)->castScreen()).show();
+   .setMessage(mediaSummary()+"\n\n"+tr("Réponses média : ","Media responses: ")+observed+"\n"+tr("Redirections observées : ","Observed redirects: ")+redirects+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations+"\n"+tr("Nouvelles fenêtres refusées : ","Denied new windows: ")+blockedPopups+"\n\n"+tr("Les blocages ne sont pas un compteur de publicités. Le transfert manuel nécessite un lien média compatible choisi par vous.","Blocks are not an ad count. Manual handoff requires a compatible media link chosen by you."))
+   .setPositiveButton(tr("Lien média","Media link"),(d,i)->castLinkDialog()).setNegativeButton(tr("Fermer","Close"),null).setNeutralButton(tr("Diffuser l’écran","Cast screen"),(d,i)->castScreen()).show();
+ }
+ private void castLinkDialog(){
+  if(castBusy){Toast.makeText(this,tr("Diffusion en cours","Transfer in progress"),Toast.LENGTH_SHORT).show();return;}
+  LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(10),dp(20),0);
+  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);form.addView(link);
+  EditText pairing=new EditText(this);pairing.setHint(tr("Code complet Player TV / PC","Full TV / PC Player code"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);form.addView(pairing);
+  AlertDialog dialog=dialogBuilder().setTitle(tr("Diffuser sur Zacte Player","Send to Zacte Player"))
+   .setMessage(tr("Choisissez un lien média direct autorisé. Sur Player, ouvrez Appareils connectés pour obtenir le code. Aucun compte ni cookie n’est transféré.","Choose an authorized direct media link. On Player, open Connected devices for the pairing code. No account or cookies are transferred."))
+   .setView(form).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Diffuser","Send"),null).create();
+  dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{
+   String url=link.getText().toString().trim();
+   if(!BrowserCast.validSource(url)){link.setError(tr("Lien HTTPS direct sans paramètres privés requis","Direct HTTPS link without private parameters required"));return;}
+   PairingCode target;
+   try{target=PairingCode.parse(pairing.getText().toString().trim());}catch(Exception e){pairing.setError(tr("Code invalide","Invalid code"));return;}
+   dialog.dismiss();startCast(target,url);
+  }));dialog.show();
+ }
+ private String receiptText(String state){switch(state){
+  case "connecting":return tr("Connexion au Player…","Connecting to Player…");
+  case "sent":case "pending":return tr("Demande envoyée · lecture non confirmée","Request sent · playback unconfirmed");
+  case "loading":return tr("Chargement sur le Player…","Player loading…");
+  case "frame":return tr("Première image confirmée","First frame confirmed");
+  case "playing":return tr("Lecture confirmée sur Player","Playback confirmed on Player");
+  case "cancelled":return tr("Suivi arrêté","Tracking stopped");
+  case "failed":return tr("Lecture refusée ou impossible","Playback rejected or failed");
+  default:return tr("Lecture non confirmée","Playback unconfirmed");
+ }}
+ private void startCast(PairingCode target,String url){
+  if(castBusy)return;castBusy=true;cancelCast=false;
+  TextView result=new TextView(this);result.setPadding(dp(24),dp(12),dp(24),dp(12));result.setText(receiptText("connecting"));
+  AlertDialog progress=dialogBuilder().setTitle("Zacte Connect").setView(result).setNegativeButton(tr("Arrêter le suivi","Stop tracking"),(d,i)->cancelCast=true).create();
+  progress.setOnCancelListener(d->cancelCast=true);progress.show();
+  castWorker.execute(()->{
+   String finalState;
+   try{finalState=BrowserCast.run(BrowserCast.receiver(target),url,()->cancelCast||Thread.currentThread().isInterrupted(),state->ui.post(()->{if(!closed)result.setText(receiptText(state));}),()->Thread.sleep(900));}
+   catch(Exception e){finalState="failed";}
+   String state=finalState;ui.post(()->{if(closed)return;castBusy=false;result.setText(receiptText(state));castState.setText(receiptText(state));if(progress.isShowing())progress.getButton(AlertDialog.BUTTON_NEGATIVE).setText(tr("Fermer","Close"));});
+  });
  }
  private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){dialogBuilder().setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
  private void menu(){
@@ -149,18 +211,19 @@ public final class GeckoBrowserActivity extends Activity {
    else if(i==1){pinned=!pinned;Toast.makeText(this,pinned?tr("Protection activée","Protection enabled"):tr("Protection désactivée","Protection disabled"),Toast.LENGTH_SHORT).show();}
    else if(i==2)startFixture();
    else if(i==3)appearanceMenu();
-   else if(i==4)dialogBuilder().setTitle("Zacte 0.1.4 · AIO").setMessage(tr("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nPréversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert direct de médias vers les récepteurs existants n'est pas encore intégré.","THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nGeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Direct media handoff to existing receivers is not yet integrated.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
+   else if(i==4)dialogBuilder().setTitle("Zacte 0.1.4 · AIO").setMessage(tr("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nPréversion physique GeckoView. Diagnostic réseau local à l'appareil, navigation HTTPS, diffusion d'écran Android. Le transfert manuel par lien direct est expérimental ; identification automatique et validation physique restent ouvertes.","THE END OF ENDLESS.\nTHE RIGHT TO ZAP.\n\nGeckoView physical preview. On-device network diagnostics, HTTPS browsing, Android screen casting. Manual direct-link handoff is experimental; automatic selection and physical validation remain open.")+"\nhttps://aio.sdev.ch").setPositiveButton(android.R.string.ok,null).show();
   }).show();
  }
  private void applyAppearance(){
   boolean light=palette==4;int accent=ACCENTS[palette],bg=light?0xfff4f9f5:palette==1?0xff000000:0xff0b1712;
-  root.setBackgroundColor(bg);toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);
+  root.setBackgroundColor(bg);toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff14291d:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(accent);castState.setTextColor(accent);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
   if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;controller.setSystemBarsAppearance(light?mask:0,mask);}}else getWindow().getDecorView().setSystemUiVisibility(light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);
   address.setTextColor(light?0xff14291d:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
   brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(16));field.setStroke(dp(1),light?0xffb8d5c2:0xff2c4838);address.setBackgroundTintList(null);address.setBackground(field);
-  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));shape.setStroke(dp(1),light?0xffb8d5c2:0xff2c4838);button.setBackground(shape);button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
+  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));shape.setStroke(dp(1),light?0xffb8d5c2:0xff2c4838);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),shape,null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
+  homeOpen.setBackgroundTintList(ColorStateList.valueOf(0xff25d366));homeOpen.setTextColor(0xff082516);
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }
  void chooseAppearance(int value,boolean diagnostics){
@@ -179,5 +242,5 @@ public final class GeckoBrowserActivity extends Activity {
     .setNegativeButton(android.R.string.cancel,null).show();
  }
  @Override public void onBackPressed(){if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
- @Override protected void onDestroy(){closed=true;ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
