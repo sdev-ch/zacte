@@ -10,7 +10,9 @@ import java.util.concurrent.*;
 /** Finite synthetic fixture; binds exclusively to loopback. Two distinct origins. */
 final class FixtureServer implements AutoCloseable {
  private final ServerSocket page,media;
- private final ExecutorService workers=Executors.newFixedThreadPool(6);
+ private final ExecutorService workers=new ThreadPoolExecutor(6,6,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(24));
+ private final java.util.Set<Socket> sockets=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ private final java.util.concurrent.atomic.AtomicInteger servedMedia=new java.util.concurrent.atomic.AtomicInteger(),servedRedirects=new java.util.concurrent.atomic.AtomicInteger(),servedErrors=new java.util.concurrent.atomic.AtomicInteger();
  private final byte[] video;
  FixtureServer(Context context)throws IOException{
   try(InputStream in=context.getAssets().open("fixture.webm");ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -21,7 +23,8 @@ final class FixtureServer implements AutoCloseable {
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
- private void accept(ServerSocket server){while(!server.isClosed())try{Socket s=server.accept();try{workers.execute(()->serve(s,server==page));}catch(RejectedExecutionException e){s.close();}}catch(IOException e){break;}}
+ int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
+ private void accept(ServerSocket server){while(!server.isClosed())try{Socket s=server.accept();sockets.add(s);try{workers.execute(()->{try{serve(s,server==page);}finally{sockets.remove(s);}});}catch(RejectedExecutionException e){sockets.remove(s);s.close();}}catch(IOException e){break;}}
  private static String line(InputStream in)throws IOException{
   ByteArrayOutputStream b=new ByteArrayOutputStream();for(int i=0;i<8192;i++){int ch=in.read();if(ch==-1)return null;if(ch==10)return b.toString("US-ASCII").trim();if(ch!=13)b.write(ch);}throw new IOException("line limit");
  }
@@ -30,20 +33,20 @@ final class FixtureServer implements AutoCloseable {
    String first=line(in);if(first==null)return;String[] parts=first.split(" ");if(parts.length!=3||!parts[0].equals("GET"))return;
    String range="";for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();}
    String path=parts[1];
-   if(top&&path.equals("/")){html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Gecko Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='http://127.0.0.1:"+media.getLocalPort()+"/frame'></iframe>");}
-   else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});</script>");
-   else if(!top&&path.equals("/redirect"))response(out,302,"Found","text/plain",new byte[0],0,0,"Location: /opaque\r\n");
+   if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
+   else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});let v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.currentTime>1&&v.videoWidth>0&&!v.paused&&!v.error)parent.postMessage('fixture-progress','http://127.0.0.1:"+page.getLocalPort()+"')});</script>");
+   else if(!top&&path.equals("/redirect")){servedRedirects.incrementAndGet();response(out,302,"Found","text/plain",new byte[0],0,0,"Location: /opaque\r\n");}
    else if(!top&&path.equals("/opaque")){
     int start=0,end=video.length-1;boolean partial=range.startsWith("bytes=");
     if(partial){try{String[] p=range.substring(6).split("-",-1);if(p.length!=2)throw new Exception();start=Integer.parseInt(p[0]);if(!p[1].isEmpty())end=Math.min(end,Integer.parseInt(p[1]));if(start<0||start>end||end>=video.length)throw new Exception();}
      catch(Exception e){response(out,416,"Range Not Satisfiable","text/plain",new byte[0],0,0,"Content-Range: bytes */"+video.length+"\r\n");return;}}
-    response(out,partial?206:200,partial?"Partial Content":"OK","video/webm",video,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+video.length+"\r\n":""));
-   }else response(out,404,"Not Found","text/plain",new byte[0],0,0,"");
+    servedMedia.incrementAndGet();response(out,partial?206:200,partial?"Partial Content":"OK","video/webm",video,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+video.length+"\r\n":""));
+   }else{if(path.equals("/missing"))servedErrors.incrementAndGet();response(out,404,"Not Found","text/plain",new byte[0],0,0,"");}
   }catch(IOException ignored){}
  }
  private static void html(OutputStream out,String html)throws IOException{byte[] data=html.getBytes(StandardCharsets.UTF_8);response(out,200,"OK","text/html; charset=utf-8",data,0,data.length,"");}
  private static void response(OutputStream out,int status,String text,String mime,byte[] data,int offset,int length,String extra)throws IOException{
   out.write(("HTTP/1.1 "+status+" "+text+"\r\nContent-Type: "+mime+"\r\nContent-Length: "+length+"\r\nCache-Control: no-store\r\nConnection: close\r\n"+extra+"\r\n").getBytes(StandardCharsets.US_ASCII));out.write(data,offset,length);out.flush();
  }
- @Override public void close(){try{page.close();}catch(IOException ignored){}try{media.close();}catch(IOException ignored){}workers.shutdownNow();}
+ @Override public void close(){try{page.close();}catch(IOException ignored){}try{media.close();}catch(IOException ignored){}for(Socket s:sockets)try{s.close();}catch(IOException ignored){}workers.shutdownNow();}
 }
