@@ -13,15 +13,18 @@ final class FixtureServer implements AutoCloseable {
  private final ExecutorService workers=new ThreadPoolExecutor(6,6,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(24));
  private final java.util.Set<Socket> sockets=java.util.concurrent.ConcurrentHashMap.newKeySet();
  private final java.util.concurrent.atomic.AtomicInteger servedMedia=new java.util.concurrent.atomic.AtomicInteger(),servedRedirects=new java.util.concurrent.atomic.AtomicInteger(),servedErrors=new java.util.concurrent.atomic.AtomicInteger();
- private final byte[] video;
- FixtureServer(Context context)throws IOException{
-  try(InputStream in=context.getAssets().open("fixture.webm");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+ private final byte[] video;private final String mime,format;
+ FixtureServer(Context context)throws IOException{this(context,"webm");}
+ FixtureServer(Context context,String requested)throws IOException{
+  format="mp4".equals(requested)?"mp4":"webm";mime="mp4".equals(format)?"video/mp4":"video/webm";
+  try(InputStream in=context.getAssets().open("fixture."+format);ByteArrayOutputStream out=new ByteArrayOutputStream()){
    byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);if(out.size()>8*1024*1024)throw new IOException("fixture too large");}video=out.toByteArray();
   }
   page=new ServerSocket(0,16,InetAddress.getByName("127.0.0.1"));
   try{media=new ServerSocket(0,16,InetAddress.getByName("127.0.0.1"));}catch(IOException e){page.close();throw e;}
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
+ String format(){return format;}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
@@ -41,7 +44,7 @@ final class FixtureServer implements AutoCloseable {
     int start=0,end=video.length-1;boolean partial=range.startsWith("bytes=");
     if(partial){try{String[] p=range.substring(6).split("-",-1);if(p.length!=2)throw new Exception();start=Integer.parseInt(p[0]);if(!p[1].isEmpty())end=Math.min(end,Integer.parseInt(p[1]));if(start<0||start>end||end>=video.length)throw new Exception();}
      catch(Exception e){response(out,416,"Range Not Satisfiable","text/plain",new byte[0],0,0,"Content-Range: bytes */"+video.length+"\r\n");return;}}
-    servedMedia.incrementAndGet();response(out,partial?206:200,partial?"Partial Content":"OK","video/webm",video,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+video.length+"\r\n":""));
+    servedMedia.incrementAndGet();response(out,partial?206:200,partial?"Partial Content":"OK",mime,video,start,end-start+1,"Accept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+video.length+"\r\n":""));
    }else{if(path.equals("/missing"))servedErrors.incrementAndGet();response(out,404,"Not Found","text/plain",new byte[0],0,0,"");}
   }catch(IOException ignored){}
  }
