@@ -22,7 +22,10 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
 browser.webRequest.onBeforeRedirect.addListener(d=>{if(local(d.url))send({kind:"redirect"});},filter);
 browser.webRequest.onErrorOccurred.addListener(d=>{if(local(d.url))send({kind:"failure"});},filter);
 browser.runtime.onMessage.addListener((message,sender)=>{
- if(!local(sender.url)||message?.kind!=="playback")return;
+ if(!local(sender.url))return;
+ if(message?.kind==="content-ready"){send({kind:"content-ready"});return;}
+ if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true});return;}
+ if(message?.kind!=="playback")return;
  const k=key(sender.tab?.id,sender.frameId),at=k===null?undefined:frames.get(k),now=Date.now();
  send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:at!==undefined&&now>=at&&now-at<=TTL});
 });
