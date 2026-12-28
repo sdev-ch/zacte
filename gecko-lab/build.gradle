@@ -23,3 +23,13 @@ dependencies {
  androidTestImplementation 'androidx.test.ext:junit:1.2.1'
  androidTestImplementation 'androidx.test:core:1.6.1'
 }
+
+ // Reuse the existing authenticated receiver protocol, not a second implementation.
+def syncReceiverProtocol = tasks.register('syncReceiverProtocol', Sync) {
+ from('../android/remote-common/src/main/java') {
+  include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java'
+ }
+ into(layout.buildDirectory.dir('generated/zacte-receiver'))
+}
+android.sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/zacte-receiver'))
+tasks.named('preBuild').configure { dependsOn(syncReceiverProtocol) }
