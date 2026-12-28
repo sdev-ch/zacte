@@ -1,5 +1,5 @@
 <div align="center">
-<h1>Zacte</h1>
+<img src="web/zacte-banner.svg" alt="Zacte — The end of endless. The right to zap." width="960">
 <p><strong>Zap And Control Time &amp; Entertainment</strong></p>
 <p><strong>THE END OF ENDLESS. · THE RIGHT TO ZAP.</strong></p>
 <p>Your time. Your attention. Your entertainment.</p>
@@ -33,7 +33,7 @@ Previous public binaries remain unchanged and retain their original filenames. T
 | Cast | [Chrome ZIP](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-preview.8/Zapnoria-0.1.4-Chrome-Extension.zip) |
 | Web Player | [Open player](https://sdev-ch.github.io/zacte/player.html) |
 
-GeckoView is the sole target browser engine, not the scope of the entire project. The newly branded GeckoView build passed [build and emulator smoke](https://github.com/sdev-ch/zacte/actions/runs/52310034133). Public branded binaries and physical device acceptance remain separate gates. Existing Player and Remote interoperability is preserved.
+GeckoView is the sole target browser engine, not the scope of the entire project. The branded GeckoView ARM64 package now measures 217.7 MB (61.3% smaller than the universal APK); [build and x86_64 emulator smoke passed](https://github.com/sdev-ch/zacte/actions/runs/52313272210). [ARM64 CI artifact (GitHub login required)](https://github.com/sdev-ch/zacte/actions/runs/52313272210/artifacts/18057946133). Public branded binaries and physical device acceptance remain separate gates. Existing Player and Remote interoperability is preserved.
 
 ## Engineering and licenses
 
@@ -41,4 +41,14 @@ GeckoView is the sole target browser engine, not the scope of the entire project
 
 The existing main baseline remains Apache-2.0. New original contributions on the Zacte development branch use GNU GPL-3.0-or-later; preserve inherited and third-party terms. [Licensing scope](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/LICENSES/README.md). All claims distinguish tested functions from planned work.
 
-[AIO](https://aio.sdev.ch/) · Human engineering · AI-assisted development · Open source.
+<div align="center">
+
+[![Continuous improvement](https://img.shields.io/badge/continuous-improvement-25D366?style=flat-square)](https://github.com/sdev-ch/zacte/pulls)
+[![Build](https://github.com/sdev-ch/zacte/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sdev-ch/zacte/actions)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20GPLv3%20transition-25D366?style=flat-square)](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/LICENSES/README.md)
+[![Status](https://img.shields.io/badge/status-0.1.4%20preview-25D366?style=flat-square)](https://github.com/sdev-ch/zacte/releases)
+
+<a href="https://aio.sdev.ch/"><img src="web/aio-green.svg" width="46" alt="AIO"></a>
+
+<sub>Human engineering · AI-assisted development · Open source</sub>
+</div>
