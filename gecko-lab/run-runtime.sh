@@ -14,7 +14,7 @@ adb logcat -c
 # Execute each method independently, preserve both receipts even if one fails.
 : > gecko-runtime.log
 failed=0
-for method in decodedCrossOriginExtensionlessVideoAndResponseEvidence referenceWebViewDecodesIdenticalFixture; do
+for method in decodedCrossOriginExtensionlessVideoAndResponseEvidence referenceWebViewDecodesIdenticalFixture geckoDecodesExtensionlessMp4WithAudio webViewDecodesIdenticalMp4WithAudio; do
   echo "RUN $method" | tee -a gecko-runtime.log
   adb shell am force-stop org.zapnoria.geckolab
   adb shell am force-stop org.zapnoria.geckolab.test
