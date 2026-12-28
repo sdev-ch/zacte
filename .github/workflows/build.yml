@@ -60,7 +60,15 @@ jobs:
       - name: Stage current tested screenshots
         run: |
           mkdir -p public-site/screenshots
-          cp "$RUNNER_TEMP/zapnoria-pulse/"*.png public-site/screenshots/
+          cp "$RUNNER_TEMP/zapnoria-pulse/"Zacte-*.png public-site/screenshots/
+          python - <<'PY'
+          import pathlib,re
+          root=pathlib.Path("public-site")
+          for src in set(re.findall(r'src="(screenshots/[^"]+)"',(root/"index.html").read_text())):
+              assert src.startswith("screenshots/Zacte-"),src
+              assert (root/src).is_file() and (root/src).stat().st_size>1000,src
+          print("PASS: current Zacte screenshot inventory")
+          PY
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
