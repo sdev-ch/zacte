@@ -51,6 +51,7 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.webm -t 2 -f null -
           node --check gecko-lab/src/main/assets/audit/background.js
           node --check gecko-lab/src/main/assets/audit/playback.js
+          bash -n gecko-lab/run-runtime.sh
       - run: gradle -p gecko-lab assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
@@ -62,6 +63,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: gecko-lab-apks
@@ -79,16 +81,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           disable-animations: true
           emulator-boot-timeout: 600
-          script: |
-            set -euo pipefail
-            adb install -r -t "$(find lab-apks -name '*debug.apk' ! -name '*androidTest*' | head -1)"
-            adb install -r -t "$(find lab-apks -name '*androidTest*.apk' | head -1)"
-            adb shell am instrument -w -r org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee gecko-runtime.log
-            grep -Fq 'OK (2 tests)' gecko-runtime.log
-            grep -q 'INSTRUMENTATION_STATUS_CODE: 0' gecko-runtime.log
-            adb logcat -d -s GeckoLabTest:I > gecko-evidence.log
-            cat gecko-evidence.log
-            ! grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|AssertionError|INSTRUMENTATION_STATUS_CODE: -2' gecko-runtime.log
+          script: bash gecko-lab/run-runtime.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -96,4 +89,7 @@ jobs:
           path: |
             gecko-runtime.log
             gecko-evidence.log
+            gecko-logcat.txt
+            gecko-apk-sha256.txt
+            gecko-install.log
           if-no-files-found: ignore
