@@ -162,6 +162,7 @@ import static org.junit.Assert.*;
   try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
    scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");android.webkit.WebViewClient original=w.getWebViewClient();w.getSettings().setMediaPlaybackRequiresUserGesture(false);
     w.setWebViewClient(new android.webkit.WebViewClient(){
+     @Override public boolean shouldOverrideUrlLoading(WebView v,android.webkit.WebResourceRequest request){return original.shouldOverrideUrlLoading(v,request);}
      @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){original.onPageStarted(v,u,f);}
      @Override public void onPageFinished(WebView v,String u){original.onPageFinished(v,u);}
      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,android.webkit.WebResourceRequest request){
@@ -179,15 +180,21 @@ import static org.junit.Assert.*;
      }
     });w.loadUrl(page);
    });
-   AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false);
+   AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false),audited=new AtomicBoolean(false);
+   boolean frameSupported=androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)&&androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT);
    long deadline=SystemClock.elapsedRealtime()+35000;
-   while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get())){
+   while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get()&&(!frameSupported||audited.get()))){
     scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
      w.evaluateJavascript("window.progress>0.6",raw->{if("true".equals(raw))decoded.set(true);});
-     try{java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("candidates");field.setAccessible(true);for(Object item:(java.util.List<?>)field.get(a)){org.json.JSONObject row=(org.json.JSONObject)item;if(movieUrl.equals(row.optString("url"))&&"network-observed".equals(row.optString("origin")))seen.set(true);}}catch(Exception e){throw new AssertionError(e);}
+     try{java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("candidates");field.setAccessible(true);for(Object item:(java.util.List<?>)field.get(a)){org.json.JSONObject row=(org.json.JSONObject)item;if(movieUrl.equals(row.optString("url"))&&("network-observed".equals(row.optString("origin"))||"frame-observed".equals(row.optString("origin"))))seen.set(true);}java.lang.reflect.Field auditField=BrowserActivity.class.getDeclaredField("frameAudit");auditField.setAccessible(true);FrameMediaAudit audit=(FrameMediaAudit)auditField.get(a);audited.set(audit!=null&&audit.playing(SystemClock.elapsedRealtime())>0);}catch(Exception e){throw new AssertionError(e);}
     });SystemClock.sleep(300);
    }
-   assertTrue("Cross-origin controlled video must actually decode",decoded.get());assertTrue("Production request observation must expose the cross-origin public media candidate",seen.get());
+   assertTrue("Cross-origin controlled video must actually decode",decoded.get());assertTrue("Production request observation must expose the cross-origin public media candidate",seen.get());if(frameSupported)assertTrue("Document-start auditor must observe actual frame playback",audited.get());
+   // Unknown advertising host is deliberately absent from Shield domain lists.
+   scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");w.evaluateJavascript("location.assign(\'https://unwanted.example.test/offer\')",null);});
+   AtomicBoolean guarded=new AtomicBoolean(false);long guardDeadline=SystemClock.elapsedRealtime()+5000;
+   while(SystemClock.elapsedRealtime()<guardDeadline&&!guarded.get()){scenario.onActivity(a->{try{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("navigationGuard");field.setAccessible(true);PlaybackNavigationGuard g=(PlaybackNavigationGuard)field.get(a);guarded.set(page.equals(w.getUrl())&&g.redirects()>0);}catch(Exception e){throw new AssertionError(e);}});SystemClock.sleep(150);}
+   assertTrue("Unsolicited cross-host redirect must not replace the playing page",guarded.get());
   }
  }
 }
