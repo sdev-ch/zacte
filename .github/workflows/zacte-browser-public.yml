@@ -1,0 +1,95 @@
+name: Publish validated Zacte ARM64 test preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/zacte-browser-public.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zacte-browser-public-preview
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: 70a48acbe2a147ac696f43114c2f778b014881c5
+      RUN_ID: '52318573847'
+      TAG: v0.1.4-zacte-browser-arm64-70a48acb
+    steps:
+      - name: Retrieve only the exact successfully tested build
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$SOURCE_SHA completed success"
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | [.name,.conclusion] | join(" ")' | tee jobs.txt
+          grep -Fx 'build success' jobs.txt
+          grep -Fx 'smoke success' jobs.txt
+          mkdir distribution
+          gh run download "$RUN_ID" --repo "$GH_REPO" --name zacte-browser-arm64 --dir distribution
+          cd distribution
+          sha256sum -c SHA256SUMS.txt
+          test -s GPL-3.0.txt
+          test -s Apache-2.0.txt
+          test -s APK-SIZE-REPORT.txt
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+          apk=Path('Zacte-0.1.4-GeckoView-Browser-arm64.apk')
+          assert apk.stat().st_size == 217687137
+          with ZipFile(apk) as z:
+              libs=[n for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')]
+              assert {n.split('/')[1] for n in libs} == {'arm64-v8a'}
+              assert 'lib/arm64-v8a/libxul.so' in libs
+              entries=[n for n in z.namelist() if n.startswith('META-INF/') and (n.lower().endswith('.version') or any(x in n.lower() for x in ('license','notice','copyright')))]
+              lines=['Packaged dependency and notice entries (as present in the APK):']
+              for n in sorted(entries):
+                  lines.append(n)
+                  if z.getinfo(n).file_size < 262144:
+                      lines.append(z.read(n).decode('utf-8',errors='replace'))
+              Path('PACKAGED-NOTICES.txt').write_text('\n'.join(lines),encoding='utf-8')
+          with ZipFile('Zacte-0.1.4-source.zip') as z:
+              assert z.comment.decode().strip()==os.environ['SOURCE_SHA'], 'source revision mismatch'
+              assert 'LICENSE' in z.namelist() and 'LICENSES/Apache-2.0.txt' in z.namelist()
+              gradle=z.read('gecko-lab/build.gradle').decode()
+              assert 'org.mozilla.geckoview:geckoview:162.0.20261218144139' in gradle
+              assert 'com.google.android.gms' not in gradle
+          PY
+          cat > THIRD-PARTY-SOURCES.txt <<'EOF'
+          Zacte Browser 0.1.4 experimental build. Original project source and build instructions:
+          https://github.com/sdev-ch/zacte/tree/70a48acbe2a147ac696f43114c2f778b014881c5
+          Source archive and inherited Apache/GPL license texts accompany this preview.
+          GeckoView 162.0.20261218144139: Mozilla Public License 2.0 and additional third-party notices.
+          Mozilla source access and license information: https://firefox-source-docs.mozilla.org/ and https://www.mozilla.org/MPL/
+          Exact GeckoView dependency: https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/162.0.20261218144139/
+          AndroidX Media3 1.6.1: Apache-2.0; https://github.com/androidx/media/tree/1.6.1
+          AndroidX transitive components: https://android.googlesource.com/platform/frameworks/support/
+          See PACKAGED-NOTICES.txt for the actual APK metadata. Third-party terms remain in force.
+          This is a debug-signed preview, not a store release or a certification of distribution compliance.
+          EOF
+          cp ../jobs.txt CI-JOBS.txt
+          sha256sum *.apk *.zip *.txt | grep -v ' SHA256SUMS.txt$' > ALL-SHA256SUMS.txt
+      - name: Publish immutable prerelease and verify assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd distribution
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; verifying existing immutable APK instead of replacing it."
+          else
+            gh release create "$TAG" --repo "$GH_REPO" --target "$SOURCE_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID. 217.7 MB; 61.3% reduction vs universal APK. GeckoView navigation, appearance and local media diagnostics; x86_64 emulator smoke passed, ARM64 physical acceptance pending. Direct receiver handoff is not yet integrated. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
+            gh release edit "$TAG" --repo "$GH_REPO" --draft=false
+          fi
+          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 217687137 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
+          url="https://github.com/$GH_REPO/releases/download/$TAG"
+          curl --fail --silent --show-error --location "$url/SHA256SUMS.txt" -o /tmp/public-sha256.txt
+          cmp SHA256SUMS.txt /tmp/public-sha256.txt
+          echo "Verified public checksum: $url/SHA256SUMS.txt"
