@@ -15,7 +15,7 @@ public final class LabActivity extends Activity {
  private TextView status;
  private boolean closed;
  int mediaResponses,rangeResponses,redirects,httpErrors,failures;
- boolean decoded,progress,ready,failed;long started,decodeMs=-1;
+ boolean decoded,progress,correlated,ready,failed;long started,decodeMs=-1;
 
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
@@ -45,11 +45,11 @@ public final class LabActivity extends Activity {
    case "response":if(msg.optBoolean("media"))mediaResponses++;if(msg.optBoolean("range"))rangeResponses++;if(msg.optBoolean("error"))httpErrors++;break;
    case "redirect":redirects++;break;
    case "failure":failures++;break;
-   case "playback":decoded|=msg.optBoolean("decoded");progress|=msg.optBoolean("progress");if(decoded&&progress&&decodeMs<0)decodeMs=android.os.SystemClock.elapsedRealtime()-started;break;
+   case "playback":decoded|=msg.optBoolean("decoded");progress|=msg.optBoolean("progress");correlated|=msg.optBoolean("correlated");if(decoded&&progress&&decodeMs<0)decodeMs=android.os.SystemClock.elapsedRealtime()-started;break;
   }refresh();
  }
  boolean serverConfirmed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0;}
- String result(){return "engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void refresh(){status.setText("GeckoView 162 | local fixture\nMedia responses: "+mediaResponses+" | range: "+rangeResponses+"\nRedirects: "+redirects+" | HTTP errors: "+httpErrors+" | failures: "+failures+"\nDecoded: "+decoded+" | progressing: "+progress);}
+ String result(){return "engine=GeckoView ready="+ready+" decoded="+decoded+" progressing="+progress+" correlated="+correlated+" decodeMs="+decodeMs+" media="+mediaResponses+" redirect="+redirects+" httpErrors="+httpErrors+" range="+rangeResponses+" failed="+failed+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
+ private void refresh(){status.setText("GeckoView 162 | local fixture\nMedia responses: "+mediaResponses+" | range: "+rangeResponses+"\nRedirects: "+redirects+" | HTTP errors: "+httpErrors+" | failures: "+failures+"\nDecoded: "+decoded+" | progressing: "+progress+" | same-frame evidence: "+correlated);}
  @Override protected void onDestroy(){closed=true;if(session!=null){view.releaseSession();session.close();session=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }
