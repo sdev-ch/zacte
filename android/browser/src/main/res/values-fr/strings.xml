@@ -156,4 +156,8 @@
 <string name="diagnostic_copied">Diagnostic copié</string>
 <string name="renderer_recovery_title">Moteur du navigateur redémarré</string>
 <string name="renderer_recovery_info">Le moteur Web s’est arrêté. Les anciens candidats médias ont été effacés. Vous pouvez rouvrir la page ou poursuivre la navigation.</string>
+<string name="compatibility_title">Ouvrir dans un onglet compatible</string>
+<string name="compatibility_info">Ouvre cette page publique dans le navigateur installé, avec sa propre session. Zapnoria ne copie pas les cookies et ne surveille pas cet onglet. Shield et le filtrage DNS de Browser ne s’y appliquent pas.</string>
+<string name="compatibility_unavailable">Cette page ne possède pas d’adresse publique stable pour ce transfert.</string>
+<string name="audit_engine">Moteur WebView actif : %1$s</string>
 </resources>
