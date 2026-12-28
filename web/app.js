@@ -229,7 +229,7 @@ function tune() { const c = playing[pi]; if (!c)
 } if (location.protocol === 'https:' && c.url.startsWith('http:')) {
     status.textContent = t("HTTP blocked on this HTTPS portal. Use Android.");
     return;
-} if(dashKind(c)){dashPlayer=createDash(c,video,msg=>{status.textContent=t(msg);});return;} if(transportKind(c)){tsPlayer=createTransport(c,video,msg=>{status.textContent=t(msg);});return;} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
+} if(dashKind(c)){dashPlayer=createDash(c,video,msg=>{status.textContent=t(msg);if(c.id==="cast-session"&&playing[pi]===c&&/unavailable/i.test(msg))reportDesktopCast(trackedDesktopCast,"failed");});return;} if(transportKind(c)){tsPlayer=createTransport(c,video,msg=>{status.textContent=t(msg);if(c.id==="cast-session"&&playing[pi]===c&&/unavailable/i.test(msg))reportDesktopCast(trackedDesktopCast,"failed");});return;} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
     status.textContent = t("HLS unavailable: install hls.js (npm run vendor) or use Android.");
     return;
 } if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
@@ -237,8 +237,7 @@ function tune() { const c = playing[pi]; if (!c)
     hls.loadSource(c.url);
     hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => { status.textContent = t("Press Play."); }));
-    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal)
-        status.textContent = t("HLS stream unavailable: network, CORS or format."); });
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal){status.textContent = t("HLS stream unavailable: network, CORS or format.");if(c.id==="cast-session"&&playing[pi]===c)reportDesktopCast(trackedDesktopCast,"failed");} });
 }
 else {
     video.src = c.url;
