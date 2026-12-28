@@ -59,8 +59,8 @@ public final class GeckoBrowserActivity extends Activity {
   root.addView(toolbar);bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setVisibility(View.GONE);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(3)));
   viewport=new FrameLayout(this);view=new GeckoView(this);view.setTag("gecko_browser_view");viewport.addView(view,new FrameLayout.LayoutParams(-1,-1));root.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));buildHome();
   status=new TextView(this);status.setTextColor(0xffb9e5db);status.setTextSize(12);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setMaxLines(2);status.setOnClickListener(v->mediaDetails());status.setContentDescription(tr("État des médias et protections","Media and protection status"));root.addView(status);
-  actions=new LinearLayout(this);back=iconButton("back",tr("Retour","Back"),()->{if(canBack)session.goBack();});forward=iconButton("forward",tr("Suivant","Forward"),()->{if(canForward)session.goForward();});back.setEnabled(false);forward.setEnabled(false);
-  add(actions,back);add(actions,forward);add(actions,iconButton("reload",tr("Actualiser","Reload"),()->{if(initialized){pinned=false;session.reload();}}));add(actions,iconButton("cast",tr("Médias et diffusion","Media and casting"),this::mediaDetails));tabButton=button("1",tr("Onglets","Tabs"),this::tabsMenu);add(actions,tabButton);add(actions,iconButton("menu",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();
+  actions=new LinearLayout(this);actions.setBaselineAligned(false);actions.setGravity(Gravity.CENTER_VERTICAL);back=iconButton("back",tr("Retour","Back"),()->{if(canBack)session.goBack();});forward=iconButton("forward",tr("Suivant","Forward"),()->{if(canForward)session.goForward();});back.setEnabled(false);forward.setEnabled(false);
+  add(actions,back);add(actions,forward);add(actions,iconButton("reload",tr("Actualiser","Reload"),()->{if(initialized){pinned=false;session.reload();}}));add(actions,iconButton("cast",tr("Médias et diffusion","Media and casting"),this::mediaDetails));tabButton=button("1",tr("Onglets","Tabs"),this::tabsMenu);tabButton.setGravity(Gravity.CENTER);tabButton.setIncludeFontPadding(false);tabButton.setPadding(0,0,0,0);add(actions,tabButton);add(actions,iconButton("menu",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();
   try{
    runtime=BrowserRuntime.get(this);
    activeTab=createTab();tabs.add(activeTab);session=activeTab.session;view.setSession(session);runtime.getWebExtensionController().setTabActive(session,true);updateTabButton();
@@ -196,7 +196,11 @@ public final class GeckoBrowserActivity extends Activity {
   if(!root.isLaidOut()||!toolbar.isLaidOut()||!actions.isLaidOut())return false;
   return toolbar.getTop()>=root.getPaddingTop()&&actions.getBottom()<=root.getHeight()-root.getPaddingBottom()
    &&toolbar.getLeft()>=root.getPaddingLeft()&&actions.getRight()<=root.getWidth()-root.getPaddingRight()
-   &&go.getHeight()>=dp(48)&&back.getHeight()>=dp(48);
+   &&go.getHeight()>=dp(48)&&allActionsVisible();
+ }
+ private boolean allActionsVisible(){
+  for(int i=0;i<actions.getChildCount();i++){View child=actions.getChildAt(i);Rect visible=new Rect();if(child.getHeight()<dp(48)||child.getWidth()<dp(48)||!child.getGlobalVisibleRect(visible)||visible.width()!=child.getWidth()||visible.height()!=child.getHeight())return false;}
+  return true;
  }
  String insetEvidence(){return "safe="+safeLeft+","+safeTop+","+safeRight+","+safeBottom+" root="+root.getWidth()+"x"+root.getHeight()+" toolbar="+toolbar.getTop()+" bottom="+actions.getBottom();}
  private static boolean https(String raw){try{URI u=new URI(raw);return "https".equalsIgnoreCase(u.getScheme())&&u.getHost()!=null&&u.getRawUserInfo()==null;}catch(Exception e){return false;}}
@@ -238,8 +242,15 @@ public final class GeckoBrowserActivity extends Activity {
    case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();if(firstPlayback==0)firstPlayback=lastLocalPlayback;proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(firstMatch==0)firstMatch=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;if(m.optBoolean("directDocument")){directProof=lastLocalPlayback;directPage=page;}}}break;
    case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();if(firstPlayback==0)firstPlayback=lastLocalPlayback;}break;
   }
+  if("playback".equals(m.optString("kind"))||"local-playback".equals(m.optString("kind"))||"navigation".equals(m.optString("kind")))updateMediaStatus();
  }
- private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());status.setVisibility(!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE);}ui.postDelayed(this,1000);}};
+ private void updateMediaStatus(){
+  String summary=mediaSummary();if(!summary.contentEquals(status.getText()))status.setText(summary);
+  int visibility=!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE;
+  if(status.getVisibility()!=visibility)status.setVisibility(visibility);
+ }
+ boolean mediaStatusCurrent(){return mediaSummary().contentEquals(status.getText());}
+ private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized)updateMediaStatus();ui.postDelayed(this,1000);}};
  private boolean directAddressReady(){return directPage!=null&&directPage.equals(page)&&directProof>0&&SystemClock.elapsedRealtime()-directProof<5000&&BrowserCast.validSource(page);}
  private boolean ownedReferenceReady(){return referenceProof>0&&SystemClock.elapsedRealtime()-referenceProof<5000&&"https://sdev-ch.github.io/zacte/test-media.html".equals(page);}
  private boolean localPlaying(){return lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000;}
@@ -347,16 +358,24 @@ public final class GeckoBrowserActivity extends Activity {
   TextView link=homeText("aio.sdev.ch",15,true);link.setTextColor(light?0xff087f3e:0xff25d366);link.setMinHeight(dp(48));link.setGravity(Gravity.CENTER);link.setOnClickListener(v->{open("https://aio.sdev.ch/");});body.addView(link);
   ScrollView scroll=new ScrollView(this);scroll.addView(body);AlertDialog d=dialogBuilder().setView(scroll).setPositiveButton(tr("Fermer","Close"),null).create();d.show();return d;
  }
+ private void applySystemBars(){
+  boolean light=lightMode();int flags=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+  if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;controller.setSystemBarsAppearance(light?mask:0,mask);}}
+  else {View decor=getWindow().getDecorView();decor.setSystemUiVisibility((decor.getSystemUiVisibility()&~flags)|(light?flags:0));}
+ }
+ @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&root!=null)applySystemBars();}
+ boolean systemBarAppearanceMatches(){if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller==null)return false;int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;return (controller.getSystemBarsAppearance()&mask)==(lightMode()?mask:0);}return true;}
  private void applyAppearance(){
   boolean light=lightMode();int accent=light?0xff087f3e:ACCENTS[palette],bg=light?0xfff6f8f7:palette==1?0xff000000:0xff111815;
   root.setBackgroundColor(bg);toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff14291d:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff14291d:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
-  if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;controller.setSystemBarsAppearance(light?mask:0,mask);}}else getWindow().getDecorView().setSystemUiVisibility(light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);
+  applySystemBars();
   address.setTextColor(light?0xff14291d:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
   brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(field);
-  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button))shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),shape,null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
+  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),shape,null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
   for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
+  if(tabButton!=null){GradientDrawable counter=new GradientDrawable();counter.setColor(Color.TRANSPARENT);counter.setCornerRadius(dp(8));counter.setStroke(dp(1),light?0xff496456:0xffa6bcaf);android.graphics.drawable.InsetDrawable inset=new android.graphics.drawable.InsetDrawable(counter,dp(10),dp(10),dp(10),dp(10));tabButton.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),inset,null));tabButton.setTextColor(light?0xff14291d:0xfff0fff5);tabButton.setTextSize(13);tabButton.setPadding(0,0,0,0);}
   homeOpen.setTextColor(light?0xff14291d:0xfff0fff5);
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }

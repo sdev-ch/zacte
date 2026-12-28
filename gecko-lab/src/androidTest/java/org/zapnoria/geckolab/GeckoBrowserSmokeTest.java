@@ -23,23 +23,23 @@ public class GeckoBrowserSmokeTest {
    assertTrue("Browser initializes",ready.get());
    s.onActivity(a->assertTrue("Native Zacte home is visible",a.homeVisible()));
    s.onActivity(a->{android.util.Log.i("ZacteBrowserSmoke",a.insetEvidence());assertTrue("Controls must remain outside Android system bars: "+a.insetEvidence(),a.controlsInSafeArea());});
-   s.onActivity(a->a.chooseAppearance(0,false));capture(s,"home-dark");
-   s.onActivity(a->a.chooseAppearance(4,false));capture(s,"home-light");
+   s.onActivity(a->a.chooseAppearance(0,false));capture(s,"home-dark");s.onActivity(a->{assertTrue("Dark system bars",a.systemBarAppearanceMatches());assertTrue("All navigation targets visible",a.controlsInSafeArea());});
+   s.onActivity(a->a.chooseAppearance(4,false));capture(s,"home-light");s.onActivity(a->{assertTrue("Light system bars",a.systemBarAppearanceMatches());assertTrue("All navigation targets visible",a.controlsInSafeArea());});
    java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> about=new java.util.concurrent.atomic.AtomicReference<>();s.onActivity(a->about.set(a.showAbout()));SystemClock.sleep(750);capture(s,"about-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{a.chooseAppearance(4,true);assertEquals(4,a.appearancePalette());assertTrue(a.lightChrome());a.chooseAppearance(2,false);assertEquals(2,a.appearancePalette());assertFalse(a.diagnosticsVisible());a.chooseAppearance(5,false);assertEquals(5,a.appearancePalette());assertEquals((a.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO,a.lightChrome());a.chooseAppearance(0,true);assertTrue(a.diagnosticsVisible());a.startFixture();assertFalse(a.homeVisible());});end=SystemClock.elapsedRealtime()+45000;
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
    assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
-   s.onActivity(a->{String row=a.fixtureTiming("redirected_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(true));});
+   s.onActivity(a->{String row=a.fixtureTiming("redirected_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(true));assertTrue(a.mediaStatusCurrent());});capture(s,"media-confirmed");
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
-   capture(s,"tabs-home");
+   capture(s,"tabs-home");s.onActivity(a->assertTrue("Tab controls visible",a.controlsInSafeArea()));
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});
    s.onActivity(a->a.startLocalOnlyFixture());end=SystemClock.elapsedRealtime()+45000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.localOnlyFixturePassed()));SystemClock.sleep(250);}
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke","local-only "+evidence.get());
    assertTrue("Local video must play without a transferable source, even with a misleading MIME response: "+evidence.get(),pass.get());
-   capture(s,"media-local-only");
+   s.onActivity(a->assertTrue("Live status reflects proof",a.mediaStatusCurrent()));capture(s,"media-local-only");
    s.onActivity(a->{String row=a.fixtureTiming("local_only_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(false));try{java.io.File dir=new java.io.File(a.getExternalFilesDir(null),"ux");dir.mkdirs();try(java.io.FileOutputStream stream=new java.io.FileOutputStream(new java.io.File(dir,"media-timing.tsv"))){stream.write(timings.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}}catch(Exception e){throw new AssertionError(e);}});
    // A second sample after sustained playback prevents an instant zero-match check
    // from hiding a delayed erroneous match.
