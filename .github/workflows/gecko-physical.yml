@@ -36,16 +36,23 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
-          gradle -p gecko-lab assembleDebug assembleDebugAndroidTest
-          mkdir -p physical
-          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser.apk
+          mkdir -p physical handset
+          gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleDebug
+          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
+          gradle -p gecko-lab -PzacteAbi=x86_64 assembleDebug assembleDebugAndroidTest
+          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
           cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk
-          cd physical
-          sha256sum Zacte-0.1.4-GeckoView-Browser.apk > SHA256SUMS.txt
-          cd ..
-          cp LICENSE physical/GPL-3.0.txt
-          cp LICENSES/Apache-2.0.txt physical/Apache-2.0.txt
-          git archive --format=zip --output=physical/Zacte-0.1.4-source.zip HEAD
+          python gecko-lab/check-apk-size.py handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk arm64-v8a physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
+          cat handset/APK-SIZE-REPORT.txt
+          (cd handset && sha256sum Zacte-0.1.4-GeckoView-Browser-arm64.apk > SHA256SUMS.txt)
+          cp LICENSE handset/GPL-3.0.txt
+          cp LICENSES/Apache-2.0.txt handset/Apache-2.0.txt
+          git archive --format=zip --output=handset/Zacte-0.1.4-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-browser-arm64
+          path: handset/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: gecko-physical-browser
@@ -72,7 +79,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           emulator-boot-timeout: 600
           script: |
-            adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser.apk
+            adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
             adb install -r -t physical/smoke-test.apk
             bash -c 'set -euo pipefail; timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log; grep -Fq "OK (1 test)" smoke.log; grep -q "INSTRUMENTATION_CODE: -1" smoke.log; ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log'
       - uses: actions/upload-artifact@v4
