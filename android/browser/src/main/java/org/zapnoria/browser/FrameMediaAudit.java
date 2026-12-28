@@ -8,7 +8,7 @@ final class FrameMediaAudit {
  private static final int LIMIT=24;
  private static final long TTL=8000;
  private static final class Frame {
-  long at;int media,playing,restricted,blob;
+  long at;int media,playing,progressing,restricted,blob,responseMedia,responseFragments,responseErrors,responseUnknown;
   final ArrayList<JSONObject> rows=new ArrayList<>();
  }
  private final LinkedHashMap<String,Frame> frames=new LinkedHashMap<>();
@@ -21,7 +21,7 @@ final class FrameMediaAudit {
   try{
    JSONObject x=new JSONObject(raw);String id=x.optString("id");if(!id.matches("[a-f0-9]{24}"))return;
    prune(now);String key=origin+"|"+id;if(!frames.containsKey(key)&&frames.size()>=LIMIT)return;
-   Frame f=new Frame();f.at=now;f.media=bounded(x,"media");f.playing=Math.min(f.media,bounded(x,"playing"));f.restricted=Math.min(f.media,bounded(x,"restricted"));f.blob=Math.min(f.media,bounded(x,"blob"));
+   Frame f=new Frame();f.at=now;f.media=bounded(x,"media");f.playing=Math.min(f.media,bounded(x,"playing"));f.restricted=Math.min(f.media,bounded(x,"restricted"));f.blob=Math.min(f.media,bounded(x,"blob"));f.progressing=Math.min(f.playing,bounded(x,"progressing"));f.responseMedia=counter(x,"responseMedia");f.responseFragments=counter(x,"responseFragments");f.responseErrors=counter(x,"responseErrors");f.responseUnknown=counter(x,"responseUnknown");
    JSONArray list=x.optJSONArray("urls");
    if(f.playing>0&&f.restricted==0&&list!=null)for(int i=0;i<Math.min(4,list.length());i++){
     JSONObject row=list.optJSONObject(i);if(row==null)continue;String u=row.optString("url"),kind=row.optString("kind");
@@ -33,6 +33,9 @@ final class FrameMediaAudit {
    frames.put(key,f);
   }catch(JSONException ignored){}
  }
+ private int counter(JSONObject x,String k){return Math.max(0,Math.min(120,x.optInt(k)));}
+ int progressing(long now){prune(now);int n=0;for(Frame f:frames.values())n+=f.progressing;return n;}
+ int[] responseStats(long now){prune(now);int[] n=new int[4];for(Frame f:frames.values()){n[0]+=f.responseMedia;n[1]+=f.responseFragments;n[2]+=f.responseErrors;n[3]+=f.responseUnknown;}return n;}
  private int bounded(JSONObject x,String k){return Math.max(0,Math.min(24,x.optInt(k)));}
  int count(long now){prune(now);return frames.size();}
  int media(long now){prune(now);int n=0;for(Frame f:frames.values())n+=f.media;return n;}
