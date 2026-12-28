@@ -29,6 +29,7 @@ final class FixtureServer implements AutoCloseable {
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
  String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
+ String localOnlyUrl(){return url()+"local-only";}
  boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
  private void accept(ServerSocket server){while(!server.isClosed())try{Socket s=server.accept();sockets.add(s);try{workers.execute(()->{try{serve(s,server==page);}finally{sockets.remove(s);}});}catch(RejectedExecutionException e){sockets.remove(s);s.close();}}catch(IOException e){break;}}
@@ -42,9 +43,11 @@ final class FixtureServer implements AutoCloseable {
    String path=parts[1];
    if(!top&&path.startsWith("/streams/")){stream(out,path,range);return;}
    if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
+   else if(top&&path.equals("/local-only")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zacte local playback test</h2><iframe title='Controlled local-only player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/local-frame'></iframe>");}
+   else if(!top&&path.equals("/local-frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/opaque?fixture=local'></video><script>fetch('/streams/decoy/entry').catch(()=>{});</script>");
    else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});let v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.currentTime>1&&v.videoWidth>0&&!v.paused&&!v.error)parent.postMessage('fixture-progress','http://127.0.0.1:"+page.getLocalPort()+"')});</script>");
    else if(!top&&path.equals("/redirect")){servedRedirects.incrementAndGet();response(out,302,"Found","text/plain",new byte[0],0,0,"Location: /opaque\r\n");}
-   else if(!top&&path.equals("/opaque")){
+   else if(!top&&(path.equals("/opaque")||path.equals("/opaque?fixture=local"))){
     int start=0,end=video.length-1;boolean partial=range.startsWith("bytes=");
     if(partial){try{String[] p=range.substring(6).split("-",-1);if(p.length!=2)throw new Exception();start=Integer.parseInt(p[0]);if(!p[1].isEmpty())end=Math.min(end,Integer.parseInt(p[1]));if(start<0||start>end||end>=video.length)throw new Exception();}
      catch(Exception e){response(out,416,"Range Not Satisfiable","text/plain",new byte[0],0,0,"Content-Range: bytes */"+video.length+"\r\n");return;}}

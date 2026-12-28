@@ -30,7 +30,7 @@ public final class GeckoBrowserActivity extends Activity {
  private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
- private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof;private int safeTop,safeBottom,safeLeft,safeRight;
+ private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private String directPage;private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
@@ -92,7 +92,7 @@ public final class GeckoBrowserActivity extends Activity {
    @Override public void onLocationChange(GeckoSession s,String url,List<GeckoSession.PermissionDelegate.ContentPermission> perms,Boolean gesture){
     if(url==null||!allowed(url))return;
     tab.page=url;if(!"about:blank".equals(url))tab.home=false;
-    if(tab==activeTab){if(!"about:blank".equals(url))home.setVisibility(View.GONE);if(library.visit(url))saveLibrary();page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
+    if(tab==activeTab){if(!url.equals(page)){directProof=0;directPage=null;}if(!"about:blank".equals(url))home.setVisibility(View.GONE);if(library.visit(url))saveLibrary();page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
    }
    @Override public void onCanGoBack(GeckoSession s,boolean value){tab.back=value;if(tab==activeTab){canBack=value;back.setEnabled(value);}}
    @Override public void onCanGoForward(GeckoSession s,boolean value){tab.forward=value;if(tab==activeTab){canForward=value;forward.setEnabled(value);}}
@@ -214,9 +214,13 @@ public final class GeckoBrowserActivity extends Activity {
   catch(Exception e){status.setText(tr("Test local indisponible","Local test unavailable"));}
  }
  boolean testReady(){return initialized;}
+ void startLocalOnlyFixture(){
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();session.loadUri(fixture.localOnlyUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}
+ }
+ boolean localOnlyFixturePassed(){return fixture!=null&&fixture.mediaCount()>0&&page.equals(fixture.localOnlyUrl())&&observed>0&&localPlaying()&&matched==0&&!ownedReferenceReady()&&!directAddressReady();}
  boolean fixturePassed(){return fixture!=null&&fixture.mediaCount()>0&&fixture.redirectCount()>0&&fixture.errorCount()>0&&matched>0&&proofs>0;}
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=0;lastPlayerState="none";}
+ private void reset(){observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;lastPlayerState="none";}
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
@@ -225,11 +229,12 @@ public final class GeckoBrowserActivity extends Activity {
    case "response":if(m.optBoolean("media"))observed++;if(m.optBoolean("error"))errors++;break;
    case "redirect":redirects++;break;
    case "failure":errors++;break;
-   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;}}break;
+   case "playback":if(m.optBoolean("progress")&&m.optBoolean("decoded")){lastLocalPlayback=SystemClock.elapsedRealtime();proofs++;lastProof=lastLocalPlayback;if(m.optBoolean("sourceMatched")){matched++;lastMatchedProof=lastLocalPlayback;if(m.optBoolean("reference"))referenceProof=lastLocalPlayback;if(m.optBoolean("directDocument")){directProof=lastLocalPlayback;directPage=page;}}}break;
    case "local-playback":if(m.optBoolean("progress")&&m.optBoolean("decoded"))lastLocalPlayback=SystemClock.elapsedRealtime();break;
   }
  }
  private final Runnable refresh=new Runnable(){public void run(){if(closed)return;if(initialized){status.setText(mediaSummary());status.setVisibility(!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE);}ui.postDelayed(this,1000);}};
+ private boolean directAddressReady(){return directPage!=null&&directPage.equals(page)&&directProof>0&&SystemClock.elapsedRealtime()-directProof<5000&&BrowserCast.validSource(page);}
  private boolean ownedReferenceReady(){return referenceProof>0&&SystemClock.elapsedRealtime()-referenceProof<5000&&"https://sdev-ch.github.io/zacte/test-media.html".equals(page);}
  private boolean localPlaying(){return lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000;}
  private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
@@ -241,9 +246,9 @@ public final class GeckoBrowserActivity extends Activity {
  private void castLinkDialog(){
   if(castBusy){Toast.makeText(this,tr("Diffusion en cours","Transfer in progress"),Toast.LENGTH_SHORT).show();return;}
   LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(10),dp(20),0);
-  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);if(ownedReferenceReady())link.setText("https://sdev-ch.github.io/zacte/demo/aurora.webm");form.addView(link);
+  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);if(ownedReferenceReady())link.setText("https://sdev-ch.github.io/zacte/demo/aurora.webm");else if(directAddressReady())link.setText(page);form.addView(link);
   // Explicitly reuse the visible navigation address; never extract an embedded URL.
-  if(BrowserCast.validSource(page)){final String visibleAddress=page;Button current=new Button(this);current.setAllCaps(false);current.setMinHeight(dp(48));current.setText(tr("Utiliser l’adresse actuelle","Use current address"));current.setOnClickListener(v->{if(visibleAddress.equals(page))link.setText(visibleAddress);});form.addView(current); }
+  if(BrowserCast.validSource(page)){final String visibleAddress=page;Button current=new Button(this);current.setAllCaps(false);current.setMinHeight(dp(48));current.setText(directAddressReady()?tr("Utiliser le média ouvert","Use open media"):tr("Adresse actuelle (non vérifiée)","Current address (unverified)"));current.setOnClickListener(v->{if(visibleAddress.equals(page))link.setText(visibleAddress);});form.addView(current); }
   EditText pairing=new EditText(this);pairing.setHint(receiver==null?tr("Code complet Player TV / PC","Full TV / PC Player code"):tr("Nouveau code (facultatif)","New pairing code (optional)"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);pairing.setSaveEnabled(false);form.addView(pairing);
   if(receiver!=null){TextView paired=homeText(tr("Récepteur mémorisé pour cette session. Laissez le code vide pour le réutiliser.","Receiver remembered for this session. Leave the code empty to reuse it."),13,false);paired.setPadding(0,dp(8),0,dp(8));form.addView(paired);Button forget=new Button(this);forget.setText(tr("Oublier le récepteur","Forget receiver"));forget.setAllCaps(false);forget.setMinHeight(dp(48));forget.setOnClickListener(v->{receiver=null;paired.setText(tr("Récepteur oublié. Saisissez un nouveau code.","Receiver forgotten. Enter a new code."));pairing.setHint(tr("Code complet Player TV / PC","Full TV / PC Player code"));forget.setEnabled(false);});form.addView(forget);}
   AlertDialog dialog=dialogBuilder().setTitle(tr("Diffuser sur Zacte Player","Send to Zacte Player"))

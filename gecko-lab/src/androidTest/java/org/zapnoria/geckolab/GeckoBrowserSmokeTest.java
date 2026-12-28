@@ -33,6 +33,14 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
    capture(s,"tabs-home");
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});
+   s.onActivity(a->a.startLocalOnlyFixture());end=SystemClock.elapsedRealtime()+45000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.localOnlyFixturePassed()));SystemClock.sleep(250);}
+   s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke","local-only "+evidence.get());
+   assertTrue("Local video must play without a transferable source, even with a misleading MIME response: "+evidence.get(),pass.get());
+   capture(s,"media-local-only");
+   // A second sample after sustained playback prevents an instant zero-match check
+   // from hiding a delayed erroneous match.
+   SystemClock.sleep(1800);s.onActivity(a->{assertTrue(a.localOnlyFixturePassed());assertEquals(0,a.currentMatched());});
   }
  }
 }
