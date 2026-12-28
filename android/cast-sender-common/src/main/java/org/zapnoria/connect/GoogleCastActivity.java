@@ -65,12 +65,12 @@ public final class GoogleCastActivity extends AppCompatActivity {
   else if(c==null)text=tr("Select a screen on the local network.","Sélectionnez un écran sur le réseau local.");
   else if(failed)text=tr("Receiver rejected the media. Try Zapnoria local Cast.","Le récepteur a refusé le média. Essayez le Cast local Zapnoria.");
   else if(loading)text=tr("Media request sent; waiting for receiver.","Demande envoyée ; attente du récepteur.");
-  else{MediaInfo info=c.getMediaInfo();boolean matching=sent!=null&&info!=null&&sent.equals(info.getContentId());
+  else{try{MediaInfo info=c.getMediaInfo();boolean matching=sent!=null&&info!=null&&sent.equals(info.getContentId());
    if(matching&&c.getPlayerState()==MediaStatus.PLAYER_STATE_PLAYING)text=tr("Receiver reports playback.","Lecture signalée par le récepteur.");
    else if(matching&&c.getPlayerState()==MediaStatus.PLAYER_STATE_BUFFERING)text=tr("Receiver buffering.","Mise en mémoire tampon sur le récepteur.");
    else if(matching&&c.getPlayerState()==MediaStatus.PLAYER_STATE_IDLE&&c.getIdleReason()==MediaStatus.IDLE_REASON_ERROR)text=tr("Receiver reports a playback error.","Le récepteur signale une erreur de lecture.");
    else text=pending!=null?tr("Connected. Ready to send media.","Connecté. Prêt à diffuser le média."):tr("Connected. Playback not confirmed.","Connecté. Lecture non confirmée.");
-  }status.setText(text);
+  }catch(Exception e){text=tr("Receiver state unavailable.","État du récepteur indisponible.");}}status.setText(text);
  }
  @Override protected void onResume(){super.onResume();resumed=true;main.removeCallbacks(tick);main.post(tick);}
  @Override protected void onPause(){resumed=false;main.removeCallbacks(tick);super.onPause();}
