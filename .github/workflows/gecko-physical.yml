@@ -43,6 +43,8 @@ jobs:
           gradle -p gecko-lab -PzacteAbi=x86_64 assembleDebug assembleDebugAndroidTest
           cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
           cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
           python gecko-lab/check-apk-size.py handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk arm64-v8a physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
           cat handset/APK-SIZE-REPORT.txt
           (cd handset && sha256sum Zacte-0.1.4-GeckoView-Browser-arm64.apk > SHA256SUMS.txt)

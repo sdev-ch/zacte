@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_STORED
 import zlib
 
 BASELINE = 562_025_653
-MAX_ARM64_BYTES = 250 * 1024 * 1024
+MAX_ARM64_BYTES = 140 * 1024 * 1024
 
 def inspect(path, expected):
     apk = Path(path)
@@ -36,8 +36,10 @@ def inspect(path, expected):
                         packed+=len(compressor.compress(block))
                 packed+=len(compressor.flush())
                 print(f"  Hypothetical deflate only: {entry.filename}: {packed:,} bytes; savings {entry.file_size-packed:,} (not a built APK)")
+        if any(i.compress_type == ZIP_STORED for i in libs):
+            raise SystemExit(f"{apk.name}: native libraries were not compressed")
         if expected == "arm64-v8a" and size > MAX_ARM64_BYTES:
-            raise SystemExit(f"ARM64 exceeds initial 250 MiB budget: {size}")
+            raise SystemExit(f"ARM64 exceeds 140 MiB download budget: {size}")
         return size
 
 if __name__ == "__main__":

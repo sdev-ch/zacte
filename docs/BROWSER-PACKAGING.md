@@ -1,0 +1,3 @@
+# Browser download packaging
+
+The previous ARM64 APK was 217,687,281 bytes. The CI audit measured hypothetical deflate savings of 90,151,458 bytes for libxul, 3,499,619 for libcrashtools and 2,804,123 for libgkcodecs (run 52372301292). The new build enables Android Gradle native-library compression via useLegacyPackaging, keeps all Gecko libraries and verifies the APK signature and ABI. The 140 MiB ceiling is a gate, not an achieved result. Native libraries are extracted at install time, so download savings do not equal installed storage savings. API 35/36 runtime tests must pass before promotion; physical ARM64 acceptance is still required. No replacement of public APK until verified.
