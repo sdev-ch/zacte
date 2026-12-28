@@ -128,4 +128,11 @@
 <string name="cast_cancelled">Demande de lecture annulée</string>
 <string name="cast_sent_unverified">Demande envoyée ; lecture non confirmée</string>
 <string name="google_cast">Chromecast / Google Cast</string>
+<string name="frame_candidate">Source du lecteur actif (non vérifiée)</string>
+<string name="playback_redirect_blocked">Redirection bloquée. Mettez Shield en pause pour ce site si nécessaire.</string>
+<string name="audit_network">Requêtes : %1$d · indices médias : %2$d · sans extension : %3$d · candidats rejetés : %4$d</string>
+<string name="audit_frames">Audit des cadres : %1$s · cadres : %2$d · lectures : %3$d · blob : %4$d · indices protection/capture : %5$d</string>
+<string name="audit_navigation">Pop-up bloqués : %1$d · redirections pendant la lecture : %2$d</string>
+<string name="audit_available">actif</string>
+<string name="audit_unavailable">indisponible</string>
 </resources>
