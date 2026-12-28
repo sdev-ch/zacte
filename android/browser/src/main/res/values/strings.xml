@@ -156,4 +156,8 @@
 <string name="diagnostic_copied">Diagnostic copied</string>
 <string name="renderer_recovery_title">Browser engine restarted</string>
 <string name="renderer_recovery_info">The web engine stopped. The old media candidates have been cleared. You can reopen the page or continue browsing.</string>
+<string name="compatibility_title">Open in compatible browser tab</string>
+<string name="compatibility_info">Open this public page in your installed browser using its own existing session. Zapnoria does not copy cookies or inspect that tab. Browser Shield and DNS filtering do not apply there.</string>
+<string name="compatibility_unavailable">This page has no stable public address for browser handoff.</string>
+<string name="audit_engine">Active WebView engine: %1$s</string>
 </resources>
