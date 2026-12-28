@@ -16,11 +16,11 @@ import java.net.URL;
 public final class NativeStreamLabActivity extends Activity {
  private FixtureServer fixture;private ExoPlayer player;private PlayerView view;
  private volatile boolean closed;
- boolean firstFrame,failed,prepared;String mode,mime="",error="";long started,firstFrameMs=-1;
+ boolean firstFrame,failed,prepared;String mode,mime="",error="",signature="";int probeManifests,probePayloads;long started,firstFrameMs=-1;
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   mode=getIntent().getStringExtra("mode");
-  if(mode==null||!mode.matches("hls|dash|ts|audio")){failed=true;error="invalid fixture";return;}
+  if(mode==null||!mode.matches("hls|dash|ts|audio|decoy")){failed=true;error="invalid fixture";return;}
   view=new PlayerView(this);setContentView(view);
   try{
    fixture=new FixtureServer(this);
@@ -33,7 +33,14 @@ public final class NativeStreamLabActivity extends Activity {
      if(c.getResponseCode()!=200)throw new Exception("fixture HTTP error");
      String detected=StreamFormat.fromMime(c.getContentType());
      if(detected==null)throw new Exception("unrecognized fixture MIME");
-     runOnUiThread(()->{if(!closed)start(url,detected);});
+     byte[] prefix=new byte[4096];int length=0;
+     try(java.io.InputStream in=c.getInputStream()){while(length<prefix.length){int n=in.read(prefix,length,prefix.length-length);if(n<0)break;if(n==0)break;length+=n;}}
+     String actual=PayloadEvidence.detect(java.util.Arrays.copyOf(prefix,length));
+     int manifestsAtProbe=fixture.manifests.get(),payloadsAtProbe=fixture.payloads.get();
+     runOnUiThread(()->{if(closed)return;signature=actual==null?"unknown":actual;
+      if(!detected.equals(actual)){failed=true;error="MIME_SIGNATURE_MISMATCH";return;}
+      probeManifests=manifestsAtProbe;probePayloads=payloadsAtProbe;start(url,detected);
+     });
     }catch(Exception e){runOnUiThread(()->{if(!closed){failed=true;error=e.getClass().getSimpleName();}});}
     finally{if(c!=null)c.disconnect();}
    },"fixture-mime").start();
@@ -59,8 +66,8 @@ public final class NativeStreamLabActivity extends Activity {
  boolean audioSelected(){return player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);}
  boolean passed(){
   return !failed&&prepared&&player!=null&&player.isPlaying()&&position()>3000&&audioSelected()&&("audio".equals(mode)||firstFrame)
-   &&fixture.payloads.get()>0&&(!("hls".equals(mode)||"dash".equals(mode))||fixture.manifests.get()>=2);
+   &&fixture.payloads.get()>probePayloads&&(!("hls".equals(mode)||"dash".equals(mode))||fixture.manifests.get()>probeManifests);
  }
- String result(){return "engine=Media3 format="+mode+" mime="+mime+" prepared="+prepared+" firstFrame="+firstFrame+" firstFrameMs="+firstFrameMs+" positionMs="+position()+" audioSelected="+audioSelected()+" manifests="+(fixture==null?0:fixture.manifests.get())+" payloads="+(fixture==null?0:fixture.payloads.get())+" error="+error;}
+ String result(){return "engine=Media3 format="+mode+" mime="+mime+" signature="+signature+" prepared="+prepared+" firstFrame="+firstFrame+" firstFrameMs="+firstFrameMs+" positionMs="+position()+" audioSelected="+audioSelected()+" manifests="+(fixture==null?0:fixture.manifests.get())+" payloads="+(fixture==null?0:fixture.payloads.get())+" error="+error;}
  @Override protected void onDestroy(){closed=true;if(player!=null){view.setPlayer(null);player.release();player=null;}if(fixture!=null)fixture.close();super.onDestroy();}
 }

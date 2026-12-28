@@ -15,6 +15,17 @@ public class NativeStreamLabTest {
  @Test public void nativeDashWithoutExtension(){run("dash");}
  @Test public void nativePacedTsWithoutContentLength(){run("ts");}
  @Test public void nativeAudioWithoutExtension(){run("audio");}
+ @Test public void rejectsHtmlWithVideoMime(){
+  AtomicBoolean rejected=new AtomicBoolean();
+  Intent intent=new Intent(ApplicationProvider.getApplicationContext(),NativeStreamLabActivity.class).putExtra("mode","decoy");
+  try(ActivityScenario<NativeStreamLabActivity> scenario=ActivityScenario.launch(intent)){
+   long end=SystemClock.elapsedRealtime()+10000;
+   while(SystemClock.elapsedRealtime()<end&&!rejected.get()){
+    scenario.onActivity(a->rejected.set(a.failed&&"MIME_SIGNATURE_MISMATCH".equals(a.error)&&!a.prepared&&!a.firstFrame&&a.position()==0));SystemClock.sleep(200);
+   }
+   assertTrue("HTML with video MIME must not start a native player",rejected.get());
+  }
+ }
  @Test public void mimeClassificationRejectsNonMedia(){
   assertEquals("application/x-mpegURL",StreamFormat.fromMime("Application/Vnd.Apple.Mpegurl; charset=utf-8"));
   assertEquals("application/dash+xml",StreamFormat.fromMime("application/dash+xml"));

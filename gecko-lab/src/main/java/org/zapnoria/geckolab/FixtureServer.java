@@ -27,7 +27,7 @@ final class FixtureServer implements AutoCloseable {
  }
  String format(){return format;}
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
- String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
+ String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  boolean ownsOrigin(String raw){try{URI u=new URI(raw);return "http".equals(u.getScheme())&&"127.0.0.1".equals(u.getHost())&&u.getRawUserInfo()==null&&(u.getPort()==page.getLocalPort()||u.getPort()==media.getLocalPort());}catch(Exception e){return false;}}
  int mediaCount(){return servedMedia.get();}int redirectCount(){return servedRedirects.get();}int errorCount(){return servedErrors.get();}
@@ -55,12 +55,13 @@ final class FixtureServer implements AutoCloseable {
  private void stream(OutputStream out,String path,String range)throws IOException{
   // Fixed fixture namespace; no arbitrary paths or outbound requests.
   String asset=null,mime=null;boolean manifest=false,unknownLength=false;
+  if(path.equals("/streams/decoy/entry")){byte[] fake="<html><body>Not video</body></html>".getBytes(StandardCharsets.UTF_8);response(out,200,"OK","video/mp4",fake,0,fake.length,"");return;}
   if(path.equals("/streams/hls/entry")){asset="streams/hls/list.m3u8";mime="application/vnd.apple.mpegurl";manifest=true;}
   else if(path.equals("/streams/dash/entry")){asset="streams/dash/list.mpd";mime="application/dash+xml";manifest=true;}
   else if(path.equals("/streams/ts/entry")){asset="streams/live.ts";mime="video/mp2t";unknownLength=true;}
   else if(path.equals("/streams/audio/entry")){asset="streams/radio.mp3";mime="audio/mpeg";}
   else if(path.matches("/streams/hls/seg[0-9]{3}\\.ts")){asset=path.substring(1);mime="video/mp2t";}
-  else if(path.matches("/streams/dash/(init|chunk)-[0-9]+(-[0-9]+)?\\.m4s")){asset=path.substring(1);mime="video/mp4";}
+  else if(path.matches("/streams/dash/(init|chunk)-stream[0-9]+(-[0-9]+)?\\.m4s")){asset=path.substring(1);mime="video/mp4";}
   if(asset==null){response(out,404,"Not Found","text/plain",new byte[0],0,0,"");return;}
   byte[] data;
   try(InputStream in=context.getAssets().open(asset);ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
