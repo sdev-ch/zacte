@@ -20,9 +20,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SOURCE_SHA: e17727fe8a24d5aa493a88086a72ac0e65669a3d
-      RUN_ID: '52487942288'
-      TAG: v0.1.4-zacte-browser-arm64-e17727fe
+      SOURCE_SHA: 1dc34c2c9cf61c00ed20cf7f0fc11100f8702b3b
+      RUN_ID: '52515765602'
+      TAG: v0.1.4-zacte-browser-arm64-1dc34c2c
     steps:
       - name: Retrieve only the exact successfully tested build
         shell: bash
@@ -45,7 +45,7 @@ jobs:
           from zipfile import ZipFile, ZIP_DEFLATED
           import os
           apk=Path('Zacte-0.1.4-GeckoView-Browser-arm64.apk')
-          assert apk.stat().st_size == 118393223
+          assert apk.stat().st_size == 120157733
           with ZipFile(apk) as z:
               libs=[n for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')]
               assert {n.split('/')[1] for n in libs} == {'arm64-v8a'}
@@ -67,7 +67,7 @@ jobs:
           PY
           cat > THIRD-PARTY-SOURCES.txt <<'EOF'
           Zacte Browser 0.1.4 experimental build. Original project source and build instructions:
-          https://github.com/sdev-ch/zacte/tree/e17727fe8a24d5aa493a88086a72ac0e65669a3d
+          https://github.com/sdev-ch/zacte/tree/1dc34c2c9cf61c00ed20cf7f0fc11100f8702b3b
           Source archive and inherited Apache/GPL license texts accompany this preview.
           GeckoView 162.0.20261218144139: Mozilla Public License 2.0 and additional third-party notices.
           Mozilla source access and license information: https://firefox-source-docs.mozilla.org/ and https://www.mozilla.org/MPL/
@@ -88,10 +88,10 @@ jobs:
           if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists; verifying existing immutable APK instead of replacing it."
           else
-            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 118.4 MB; 78.9% reduction vs universal APK. Plain Z identity, compact native search and navigation, light/dark/system appearance, French/English, animated AIO About, native tabs, local favorites and opt-in history, improved media diagnostics, confirmed direct-document handoff and experimental explicitly public anonymous HTML media selection. Public HTML candidate selection is unit-tested but has not yet been validated with a native HTTPS fixture. Android API 35/36 x86_64 emulator smoke and unit protocol tests passed. ARM64 hardware and physical TV/PC playback remain unverified; controlled receiver tests for five formats passed separately. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
+            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 120.2 MB; ARM64-only distribution. Browser-window white Z icon, compact translucent menus, seven search engines, light/dark/system appearance, French/English, animated AIO About, native tabs, favorites and opt-in history, layered protection, shared Android links, independent Media3 player and extensionless MIME/prefix routing. Native x86_64 emulator tests validated MP4, HLS, DASH, MPEG-TS, MP3, FLAC, Opus, Vorbis, WAV, AAC, Matroska and FLV controlled fixtures; additional fixtures were generated after copying the ARM64 APK. SmoothStreaming module included but its playback not yet validated. Public HTML candidate selection is unit-tested but has not yet been validated with a native HTTPS fixture. Android API 35/36 x86_64 emulator smoke and unit protocol tests passed. ARM64 hardware and physical TV/PC playback remain unverified; controlled receiver tests for eight cases passed separately, and Android TV authenticated WebM receipt passed separately; these receiver updates are not part of this handset binary. Debug-signed experimental preview. Source archive and license/notice materials included." ./*
             gh release edit "$TAG" --repo "$GH_REPO" --draft=false
           fi
-          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 118393223 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
+          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 120157733 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
           url="https://github.com/$GH_REPO/releases/download/$TAG"
           curl --fail --silent --show-error --location "$url/SHA256SUMS.txt" -o /tmp/public-sha256.txt
           cmp SHA256SUMS.txt /tmp/public-sha256.txt
