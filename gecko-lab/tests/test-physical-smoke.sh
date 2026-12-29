@@ -23,7 +23,7 @@ case "$1 $2" in
   esac ;;
  'pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux')
   mkdir -p native-ux
-  for f in home-dark.png home-light.png about-light.png menu-light.png search-engines.png isolated-player.png isolated-hls.png isolated-dash.png isolated-ts.png isolated-audio.png isolated-decoy.png tabs-home.png media-local-only.png media-confirmed.png media-timing.tsv; do
+  for f in home-dark.png home-light.png about-light.png menu-light.png search-engines.png isolated-player.png isolated-hls.png isolated-dash.png isolated-ts.png isolated-audio.png isolated-hls-generic.png isolated-dash-generic.png isolated-flac.png isolated-opus.png isolated-vorbis.png isolated-wav.png isolated-aac.png isolated-mkv.png isolated-flv.png isolated-decoy.png tabs-home.png media-local-only.png media-confirmed.png media-timing.tsv; do
    [[ "$SCENARIO" == missing-capture && "$f" == media-confirmed.png ]] && continue
    echo evidence > "native-ux/$f"
   done ;;

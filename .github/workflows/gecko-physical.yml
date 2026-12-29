@@ -1,7 +1,7 @@
 name: Zacte GeckoView Browser physical build
 on:
   push:
-    branches: [feature/gecko-streams]
+    branches: [feature/gecko-streams, feature/browser-format-coverage]
     paths: ['gecko-lab/**', '.github/workflows/gecko-physical.yml']
 permissions:
   contents: read
@@ -64,6 +64,8 @@ jobs:
           mkdir -p physical handset
           gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleDebug
           cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
+          bash -n gecko-lab/generate-extra-media.sh
+          bash gecko-lab/generate-extra-media.sh
           gradle -p gecko-lab -PzacteAbi=x86_64 assembleDebug assembleDebugAndroidTest
           cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
           cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk

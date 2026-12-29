@@ -27,7 +27,7 @@ final class FixtureServer implements AutoCloseable {
  }
  String format(){return format;}
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
- String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
+ String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|flac|opus|vorbis|wav|aac|mkv|flv|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  String localOnlyUrl(){return url()+"local-only";}
  String directMediaUrl(){return "http://127.0.0.1:"+media.getLocalPort()+"/opaque";}
@@ -70,6 +70,13 @@ final class FixtureServer implements AutoCloseable {
   else if(path.equals("/streams/audio/entry")){asset="streams/radio.mp3";mime="audio/mpeg";}
   else if(path.matches("/streams/hls/seg[0-9]{3}\\.ts")){asset=path.substring(1);mime="video/mp2t";}
   else if(path.matches("/streams/dash/(init|chunk)-stream[0-9]+(-[0-9]+)?\\.m4s")){asset=path.substring(1);mime="video/mp4";}
+  else if(path.equals("/streams/flac/entry")){asset="streams/extra/radio.flac";mime="application/octet-stream";}
+  else if(path.equals("/streams/opus/entry")){asset="streams/extra/radio.opus";mime="application/octet-stream";}
+  else if(path.equals("/streams/vorbis/entry")){asset="streams/extra/radio.ogg";mime="application/octet-stream";}
+  else if(path.equals("/streams/wav/entry")){asset="streams/extra/radio.wav";mime="application/octet-stream";}
+  else if(path.equals("/streams/aac/entry")){asset="streams/extra/radio.aac";mime="application/octet-stream";}
+  else if(path.equals("/streams/mkv/entry")){asset="streams/extra/video.mkv";mime="application/octet-stream";}
+  else if(path.equals("/streams/flv/entry")){asset="streams/extra/video.flv";mime="application/octet-stream";}
   if(asset==null){response(out,404,"Not Found","text/plain",new byte[0],0,0,"");return;}
   byte[] data;
   try(InputStream in=context.getAssets().open(asset);ByteArrayOutputStream bytes=new ByteArrayOutputStream()){

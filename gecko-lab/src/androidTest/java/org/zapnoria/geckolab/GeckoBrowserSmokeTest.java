@@ -42,14 +42,14 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->a.openIsolatedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
-   for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic"}){
+   for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic","flac","opus","vorbis","wav","aac","mkv","flv"}){
     java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
     s.onActivity(a->{manifests.set(a.streamManifests());payloads.set(a.streamPayloads());a.openIsolatedStreamFixture(mode);});
     end=SystemClock.elapsedRealtime()+20000;pass.set(false);
     while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
     assertTrue("Integrated player "+mode,pass.get());
-    s.onActivity(a->{assertTrue("Audio track "+mode,a.isolatedFixtureAudio());assertEquals(!"audio".equals(mode),a.isolatedFixtureVideo());assertTrue("Independent HTTP payload "+mode,a.streamPayloads()>payloads.get());if(mode.startsWith("hls")||mode.startsWith("dash"))assertTrue("Probe AND player requested manifest "+mode,a.streamManifests()>=manifests.get()+2);});
-    capture(s,"isolated-"+mode);s.onActivity(a->a.closeIsolatedFixture());
+    s.onActivity(a->{assertTrue("Audio track "+mode,a.isolatedFixtureAudio());assertEquals(!java.util.Arrays.asList("audio","flac","opus","vorbis","wav","aac").contains(mode),a.isolatedFixtureVideo());assertTrue("Independent HTTP payload "+mode,a.streamPayloads()>payloads.get());if(mode.startsWith("hls")||mode.startsWith("dash"))assertTrue("Probe AND player requested manifest "+mode,a.streamManifests()>=manifests.get()+2);});
+    android.util.Log.i("ZacteBrowserSmoke","PASS: isolated "+mode+" with decoded progression and selected audio track");capture(s,"isolated-"+mode);s.onActivity(a->a.closeIsolatedFixture());
    }
    s.onActivity(a->a.openIsolatedStreamFixture("decoy"));end=SystemClock.elapsedRealtime()+15000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixtureFailed()));SystemClock.sleep(250);}
