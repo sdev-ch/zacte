@@ -572,7 +572,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  int appearancePalette(){return palette;}
  boolean diagnosticsVisible(){return showDiagnostics&&status.getVisibility()==View.VISIBLE;}
- private AlertDialog.Builder dialogBuilder(){return lightMode()?new AlertDialog.Builder(this,android.R.style.Theme_Material_Light_Dialog_Alert):new AlertDialog.Builder(this);}
+ private AlertDialog.Builder dialogBuilder(){return new AlertDialog.Builder(this,lightMode()?R.style.ZacteDialogLight:R.style.ZacteDialogDark);}
  boolean lightChrome(){return lightMode()&&address.getCurrentTextColor()==0xff14291d;}
  private void appearanceMenu(){
   String[] names={tr("Clair","Light"),tr("Sombre","Dark"),tr("Système","System")};int[] values={4,0,5};int selected=palette==4?0:palette==0?1:2;

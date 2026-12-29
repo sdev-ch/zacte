@@ -81,7 +81,8 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicMedia:publicMedia(d.responseHeaders,format,d.url)});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
- send({kind:"response",media:valid,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
+ // Ordinary successful non-media responses need no native message. Keep invalidation above.
+ if(valid||d.statusCode>=400)send({kind:"response",media:valid,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
  if(!local(d.url))return;
