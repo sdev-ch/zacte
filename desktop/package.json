@@ -38,7 +38,8 @@
       "LICENSE",
       "package.json",
       "pairing-link.cjs",
-      "discovery.cjs"
+      "discovery.cjs",
+      "connect-network.cjs"
     ],
     "win": {
       "target": [

@@ -6,7 +6,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const fsSync = require('node:fs');
 const { fetchText } = require('./transport.cjs');
-const {startCompanion,privateIp}=require('./companion.cjs');const qr=require('./qrcode.cjs');let companion=null,pairing=false;
+const {startCompanion,privateIp}=require('./companion.cjs');const qr=require('./qrcode.cjs');let companion=null,pairing=false,companionEpoch=0,networkWatch=null;
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
 const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE','vendor/mpegts.js','vendor/MPEGTS-LICENSE','vendor/dash.min.js','vendor/DASH-LICENSE']);
@@ -22,14 +22,24 @@ function secureStorage(){return safeStorage.isEncryptionAvailable()&&!(process.p
 function loadPairing(){try{if(!secureStorage())return null;const key=safeStorage.decryptString(fsSync.readFileSync(pairingFile()));return /^[a-f0-9]{32}$/.test(key)?key:null;}catch{return null;}}
 function savePairing(secret){if(!secureStorage()||!(/^[a-f0-9]{32}$/.test(secret)))return;const file=pairingFile(),tmp=file+'.tmp';try{fsSync.writeFileSync(tmp,safeStorage.encryptString(secret),{mode:0o600});fsSync.renameSync(tmp,file);}finally{try{fsSync.rmSync(tmp,{force:true});}catch{}}}
 function forgetPairing(){try{fsSync.rmSync(pairingFile(),{force:true});}catch{}}
-function localTarget(){return Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;}
+const {chooseLocalAddress,receiverAction}=require('./connect-network.cjs');
+function localTarget(){return chooseLocalAddress(Object.values(os.networkInterfaces()).flat(),companion?.payload.split(':')[3],privateIp);}
 async function ensureCompanion(target,restoredSecret){
  if(companion?.live()&&companion.payload.startsWith('ZAPNORIA:PAIR:1:'+target+':'))return companion;
  companion?.close();companion=null;
- companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');},{restoredSecret,onPaired:savePairing,legacyHttp:false});
- return companion;
+ const epoch=companionEpoch;const next=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');},{restoredSecret,onPaired:key=>{if(epoch===companionEpoch)savePairing(key);},legacyHttp:false});
+ if(epoch!==companionEpoch||!win||win.isDestroyed()){next.close();throw Error('Pairing cancelled');}
+ companion=next;return companion;
 }
-async function restoreCompanion(){const secret=loadPairing(),target=localTarget();if(secret&&target&&!pairing){pairing=true;try{await ensureCompanion(target,secret);}catch{}finally{pairing=false;}}}
+async function restoreCompanion(){
+ if(pairing||!win||win.isDestroyed())return;
+ const target=localTarget(),secret=loadPairing(),action=receiverAction({target,secret,currentAddress:companion?.payload.split(':')[3],live:!!companion?.live(),paired:!!companion?.isPaired()});
+ if(action==='close'){companion?.close();companion=null;return;}
+ if(action!=='bind')return;
+ pairing=true;try{await ensureCompanion(target,secret);}catch{}finally{pairing=false;}
+}
+function closeCompanion(){companionEpoch++;companion?.close();companion=null;}
+function watchNetwork(){if(networkWatch)return;networkWatch=setInterval(()=>{void restoreCompanion();},5000);networkWatch.unref?.();}
 const trusted = event => !!win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === HOME;
 function command(value) { if (win && !win.isDestroyed()) win.webContents.send('zap:command', value); }
 function setupMenu(lang) {
@@ -56,7 +66,7 @@ async function createWindow() {
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());
-    win.on('closed', () => { companion?.close();companion=null;win = null; });
+    win.on('closed', () => { if(networkWatch){clearInterval(networkWatch);networkWatch=null;}closeCompanion();win = null; });
     win.once('ready-to-show', () => { if (!smoke && win) win.show(); });
     await win.loadURL(HOME);
     if (smoke) {
@@ -96,10 +106,10 @@ else {
         ipcMain.on('zap:link-close',event=>{if(trusted(event))companion?.closeLink();});
         ipcMain.on('zap:cast-progress',(event,id,state)=>{if(trusted(event)&&typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)&&typeof state==='string')companion?.castProgress(id,state);});
         ipcMain.on('zap:remote-catalog',(event,rows,current)=>{if(trusted(event))companion?.catalog(rows,current);});
-        ipcMain.on('zap:remote-stop',event=>{if(trusted(event)){companion?.close();companion=null;forgetPairing();}});
+        ipcMain.on('zap:remote-stop',event=>{if(trusted(event)){closeCompanion();forgetPairing();}});
         setupMenu(language);
         await createWindow();
-        if(!smoke)await restoreCompanion();
+        if(!smoke){await restoreCompanion();watchNetwork();}
     }).catch(() => app.exit(1));
     app.on('window-all-closed', () => app.quit());
 }

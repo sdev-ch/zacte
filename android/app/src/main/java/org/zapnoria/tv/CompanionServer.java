@@ -12,6 +12,7 @@ final class CompanionServer implements AutoCloseable {
  private final long expires=android.os.SystemClock.elapsedRealtime()+PAIR_WINDOW_MS;
  private volatile boolean paired;
  boolean isPaired(){return paired;}
+ boolean isLive(){return !closed&&!listener.isClosed()&&!isExpired();}
  long remainingMillis(){return Math.max(0,expires-android.os.SystemClock.elapsedRealtime());}
  boolean isExpired(){return !isPaired()&&remainingMillis()==0;}
  final String code;

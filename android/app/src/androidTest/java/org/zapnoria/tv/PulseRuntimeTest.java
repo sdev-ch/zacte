@@ -178,7 +178,7 @@ public class PulseRuntimeTest {
       try{org.zapnoria.remote.RemoteClient.addMedia(ip,CompanionServer.PORT,server.code,"ADD_TV","https://example.org/live.m3u8?token=x");fail("Temporary link accepted");}catch(java.io.IOException expected){}
 
       try{org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,"file:///private");fail("Invalid cast accepted");}catch(java.io.IOException expected){}assertNull(casts.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
-      server.close();
+      assertTrue(server.isLive());server.close();assertFalse(server.isLive());
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"OK");fail("Revoked server accepted command");}catch(java.io.IOException expected){}
     }
  }
