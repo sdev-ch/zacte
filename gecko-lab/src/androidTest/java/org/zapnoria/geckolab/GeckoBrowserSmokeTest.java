@@ -118,7 +118,13 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
    capture(s,"tabs-home");s.onActivity(a->assertTrue("Tab controls visible",a.controlsInSafeArea()));
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});
-   s.onActivity(a->{a.chooseAppearance(0,true);about.set(a.showTabs());});capture(s,"tabs-dark");s.onActivity(a->about.get().dismiss());
+   s.onActivity(a->{a.chooseAppearance(0,true);about.set(a.showTabs());});capture(s,"tabs-dark");
+   // Inject a real downward touch gesture on the menu header, not on page content.
+   java.util.concurrent.atomic.AtomicReference<int[]> swipe=new java.util.concurrent.atomic.AtomicReference<>();
+   s.onActivity(a->{android.view.View header=about.get().getWindow().getDecorView().findViewWithTag("zacte_swipe_header");assertNotNull(header);int[] xy=new int[2];header.getLocationOnScreen(xy);swipe.set(new int[]{xy[0]+header.getWidth()/2,xy[1]+header.getHeight()/2,Math.round(100*a.getResources().getDisplayMetrics().density)});});
+   int[] gesture=swipe.get();android.app.Instrumentation input=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();long down=SystemClock.uptimeMillis();
+   for(int step=0;step<=8;step++){int action=step==0?android.view.MotionEvent.ACTION_DOWN:step==8?android.view.MotionEvent.ACTION_UP:android.view.MotionEvent.ACTION_MOVE;android.view.MotionEvent event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,gesture[0],gesture[1]+gesture[2]*step/8f,0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);input.sendPointerSync(event);event.recycle();SystemClock.sleep(24);}
+   input.waitForIdleSync();s.onActivity(a->assertFalse("Swipe closes mobile tab menu",about.get().isShowing()));
    s.onActivity(a->{about.set(a.showMediaPanel());});capture(s,"media-panel-dark");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{a.chooseAppearance(4,true);about.set(a.showTabs());});capture(s,"tabs-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{about.set(a.showMediaPanel());});capture(s,"media-panel-light");s.onActivity(a->about.get().dismiss());

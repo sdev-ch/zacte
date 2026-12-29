@@ -79,6 +79,6 @@ final class NativeMediaPanel {
  boolean audioSelected(){return player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);}
  boolean videoRendered(){return frame&&player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO);}
  void pause(){paused=true;if(player!=null)player.pause();}
- void close(){if(dialog!=null&&dialog.isShowing())dialog.dismiss();else release();}
+ void close(){if(dialog!=null&&dialog.isShowing())dialog.dismiss();release();}
  private void release(){if(released)return;released=true;if(probeThread!=null)probeThread.interrupt();ui.removeCallbacksAndMessages(null);if(player!=null){view.setPlayer(null);player.release();player=null;}closed.run();}
 }
