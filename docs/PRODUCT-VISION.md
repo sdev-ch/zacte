@@ -1,0 +1,17 @@
+# Zacte — Product vision and scope
+
+THE END OF ENDLESS. / THE RIGHT TO ZAP.
+
+Zacte is a personal media ecosystem, not a browser-centric casting tool. Player TV (remote-first), Desktop (Windows keyboard/mouse), Mobile (touch-first Android) and Web (no install) are autonomous media centres. Browser discovers, Remote controls, Connect links locally.
+
+## Current 0.1.5 scope
+IPTV/M3U, XMLTV, web radio, compatible VOD, films, series, local audio/video files, compatible HTTP(S) media addresses and native RTSP where supported, system-provided network files where available. MultiView where supported. Intentional play, switch, pause, stop and exit; authenticated local pairing and compatible handoff. Physical acceptance, Windows Gecko Browser and security audit remain open. Public downloads remain 0.1.4. No native NAS discovery or cloud connector claim.
+
+## Future directions — not included in 0.1.5
+- Direct discovery and browsing of authorized NAS/LAN libraries; evaluate SMB, DLNA/UPnP and WebDAV, consent, authentication and interoperability.
+- Optional personal-cloud connectors: provider chosen by user, minimal explicit permissions, revocation, local-first indexing where practical. No compulsory Zacte cloud or account.
+- User-chosen creators and reversible feed/recommendation controls, no ideological defaults; respect access controls and rights.
+- Document Connect and explore third-party integrations and future hardware.
+
+## Engineering and funding
+Human-led, AI-assisted open-source engineering. No ads added by Zacte, no imposed infinite feed, no sale of attention or personal data. Easy exit is a success metric. Measure time-to-media, transitions, stop/exit, physical interoperability, privacy and recovery. Funding supports engineering, hardware, accessibility, security and testing; demand and funding are hypotheses, not guarantees.

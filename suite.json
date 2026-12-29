@@ -18,6 +18,12 @@
         "androidTv": "existing-port",
         "windows": "existing-port",
         "web": "existing-port"
+      },
+      "editions": {
+        "android": "Zacte Player Mobile",
+        "androidTv": "Zacte Player TV",
+        "windows": "Zacte Player Desktop",
+        "web": "Zacte Player Web"
       }
     },
     {
@@ -41,5 +47,23 @@
   "publication": {
     "lastPublicVersion": "0.1.4",
     "allowUnverifiedArtifacts": false
+  },
+  "productVision": {
+    "current": [
+      "iptv-m3u",
+      "xmltv-guide",
+      "web-radio",
+      "compatible-vod",
+      "local-files",
+      "compatible-local-media-urls",
+      "system-network-file-providers",
+      "local-connect"
+    ],
+    "future": [
+      "direct-nas-discovery",
+      "optional-personal-cloud-connectors",
+      "chosen-creator-feed-controls",
+      "open-connect-integrations"
+    ]
   }
 }

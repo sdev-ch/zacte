@@ -121,6 +121,20 @@
       "requirement": "Funding demo and cost model: no unverified promises, no attention-based revenue; distinguish hardware and emulator results",
       "evidence": "Physical demonstration, budget and validated demand evidence; funding remains uncertain",
       "state": "open"
+    },
+    {
+      "id": "UX-06",
+      "priority": "P0",
+      "requirement": "Media-first transitions across TV, radio, VOD and local files; easy pause, stop and exit, no forced continuation",
+      "evidence": "Controlled and physical cross-media transitions; one audio source, visible exit, device-appropriate controls",
+      "state": "open"
+    },
+    {
+      "id": "SITE-02",
+      "priority": "P0",
+      "requirement": "Media-centre positioning, explicit current/future NAS and cloud status; finite accessible animation",
+      "evidence": "FR/EN copy review, screenshots, reduced motion and capability check",
+      "state": "open"
     }
   ]
 }
