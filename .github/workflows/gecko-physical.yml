@@ -34,6 +34,8 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -t 12 -c:v libvpx -deadline realtime -cpu-used 4 -pix_fmt yuv420p gecko-lab/src/main/assets/fixture.webm
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -c:a aac -movflags +faststart gecko-lab/src/main/assets/fixture.mp4
           ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
+          bash -n gecko-lab/run-physical-smoke.sh
+          bash gecko-lab/tests/test-physical-smoke.sh
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs
@@ -77,6 +79,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: gecko-physical-browser
@@ -95,20 +98,7 @@ jobs:
           script: |
             adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
             adb install -r -t physical/smoke-test.apk
-            bash -c '
-              set -euo pipefail
-              adb logcat -c
-              adb logcat -v threadtime > smoke-logcat.txt &
-              logger=$!
-              trap "kill $logger 2>/dev/null || true; wait $logger 2>/dev/null || true; adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux || true; adb shell dumpsys media.codec > smoke-codecs.txt || true" EXIT
-              timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log
-              grep -Fq "OK (1 test)" smoke.log
-              grep -q "INSTRUMENTATION_CODE: -1" smoke.log
-              ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log
-            '
-            adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux
-            test -s native-ux/home-dark.png && test -s native-ux/home-light.png && test -s native-ux/about-light.png && test -s native-ux/tabs-home.png && test -s native-ux/media-local-only.png && test -s native-ux/media-timing.tsv && test -s native-ux/media-confirmed.png
-            cat native-ux/media-timing.tsv
+            bash gecko-lab/run-physical-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
