@@ -1,6 +1,6 @@
 <resources>
 <string name="app_name">Zapnoria Browser</string>
-<string name="url">Adresse Web</string>
+<string name="url">Adresse ou recherche</string>
 <string name="go">Ouvrir</string>
 <string name="back">Retour</string>
 <string name="forward">Avancer</string>
@@ -11,9 +11,9 @@
 <string name="add_radio">Ajouter radio</string>
 <string name="pair">Associer un lecteur</string>
 <string name="unpair">Oublier le lecteur</string>
-<string name="about">À propos d’AIO</string>
+<string name="about">À propos de Zapnoria</string>
 <string name="ready">Ouvrez un site ou un lien média HTTPS direct.</string>
-<string name="found">Sources directes : %1$d</string>
+<string name="found">Candidats : %1$d</string>
 <string name="none">Aucun média direct transférable. Consultez Diagnostic de lecture dans les options.</string>
 <string name="paired">Connecté à Zapnoria</string>
 <string name="sent">Demande envoyée. Confirmez sur le lecteur.</string>
@@ -28,7 +28,7 @@
 <string name="privacy">Effacer les données de navigation</string>
 <string name="privacy_done">Données de navigation effacées.</string>
 <string name="legal">Utilisez uniquement les médias auxquels vous avez droit. Les flux protégés, sessions privées et publicités intégrées peuvent être incompatibles.</string>
-<string name="about_text">Zapnoria Browser · 0.1.4\nOpen source · Ingénierie assistée par l’IA\nJava · AndroidX · Android System WebView · JavaScript · ZXing · Android Keystore · HMAC · AES-GCM · Zapnoria Cast\nAIO · aio.sdev.ch</string>
+<string name="about_text">Naviguer. Regarder. Diffuser.\n\nUn navigateur multimédia indépendant, conçu pour simplifier la lecture et la diffusion sur vos écrans.\n\nINGÉNIERIE HUMAINE · IA · OPEN SOURCE\nAIO associe la créativité humaine, les outils d’intelligence artificielle et les ressources open source.\n\nTECHNOLOGIES\nAndroid WebView · AndroidX · Java · JavaScript · Google Cast · Zapnoria Connect</string>
 <string name="no_save">Aucune référence permanente de média ou de page disponible.</string>
 <string name="confirm">Envoyer cette demande média ?</string>
 <string name="clear_confirm">Effacer les cookies, le cache et l’historique ?</string>
@@ -43,7 +43,7 @@
 <string name="shield">Zapnoria Shield</string>
 <string name="shield_on">Shield activé</string>
 <string name="shield_off">Shield désactivé ou en pause</string>
-<string name="shield_intro">Filtrage local facultatif de domaines publicitaires et de suivi connus. Certains sites peuvent mal fonctionner. Les fenêtres surgissantes restent limitées par Browser. Shield ne conserve aucun historique.</string>
+<string name="shield_intro">Shield limite les fenêtres et redirections indésirables, ainsi que les domaines de publicité et de suivi connus. Si un site fonctionne mal, vous pouvez suspendre la protection pour ce site. Aucun historique réseau permanent.</string>
 <string name="shield_enable">Activer la protection locale</string>
 <string name="shield_ads">Domaines publicitaires</string>
 <string name="shield_trackers">Domaines de suivi</string>
@@ -82,7 +82,7 @@
 <string name="diagnose">Diagnostic de lecture</string>
 <string name="diagnose_info">Médias de la page : %1$d\nEn lecture : %2$d\nCadres intégrés : %3$d\nSources internes ou protégées : %4$d\nSources transférables : %5$d\n\nCertains lecteurs intégrés fonctionnent uniquement sur leur page originale ou dans leur application officielle. Aucune source protégée ne sera reconstruite.</string>
 <string name="start_title">Trouvez. Regardez.</string>
-<string name="start_sub">Ouvrez un site, trouvez un média compatible et envoyez-le sur votre écran associé. Retrouvez vos vidéos enregistrées dans les options.</string>
+<string name="start_sub">Saisissez une adresse ou recherchez un média. Les suggestions officielles sont disponibles sans transmettre votre saisie. Retrouvez vos vidéos avec le bouton Bibliothèque.</string>
 <string name="browser_only">Lecteur Web</string>
 <string name="browser_only_info">Ce lecteur peut être consulté sur sa page originale. Aucune source directe transférable disponible pour le moment. Enregistrez la page pour plus tard.</string>
 <string name="direct_candidate">Source directe candidate</string>
@@ -100,9 +100,9 @@
 <string name="kind_live">TV en direct</string>
 <string name="transport_stream">Flux MPEG-TS</string>
 <string name="transport_stream_info">Flux de transport direct candidat. Lecture selon la compatibilité du récepteur.</string>
-<string name="no_direct_short">Lecteur Web seul</string>
+<string name="no_direct_short">Lecteur détecté</string>
 <string name="no_direct_title">Aucun flux direct détecté</string>
-<string name="no_direct_explain">Lancez la vidéo et relancez la détection. Si une authentification est nécessaire, choisissez une chaîne de votre abonnement sur le récepteur associé ou utilisez le partage d’écran Android compatible. Enregistrer la page ne transfère pas sa session.</string>
+<string name="no_direct_explain">Un lecteur peut être présent sans source transférable. Lancez la vidéo, puis consultez le diagnostic ou relancez la recherche. Le partage d’écran compatible reste une autre possibilité.</string>
 <string name="screen_cast">Partager l’écran</string>
 <string name="screen_cast_unavailable">Les réglages de partage d’écran ne sont pas disponibles sur cet appareil. Vérifiez les options de diffusion ou d’affichage sans fil du téléphone.</string>
 <string name="return_player">Revenir au lecteur</string>
@@ -128,4 +128,32 @@
 <string name="cast_cancelled">Demande de lecture annulée</string>
 <string name="cast_sent_unverified">Demande envoyée ; lecture non confirmée</string>
 <string name="google_cast">Chromecast / Google Cast</string>
+<string name="frame_candidate">Source du lecteur actif (non vérifiée)</string>
+<string name="playback_redirect_blocked">Redirection bloquée. Mettez Shield en pause pour ce site si nécessaire.</string>
+<string name="audit_network">Requêtes : %1$d · indices médias : %2$d · sans extension : %3$d · candidats rejetés : %4$d</string>
+<string name="audit_frames">Audit des cadres : %1$s · cadres : %2$d · lectures : %3$d · blob : %4$d · indices protection/capture : %5$d</string>
+<string name="audit_navigation">Pop-up bloqués : %1$d · redirections pendant la lecture : %2$d</string>
+<string name="audit_available">actif</string>
+<string name="audit_unavailable">indisponible</string>
+<string name="close_named_tab">Fermer l’onglet : %1$s</string>
+<string name="protect_page">Rester sur cette page</string>
+<string name="protect_page_info">Empêche le site de remplacer cette page. La barre d’adresse et les commandes du navigateur restent disponibles.</string>
+<string name="protect_page_on">Page actuelle protégée</string>
+<string name="protect_page_off">Protection de page désactivée</string>
+<string name="audit_response">Indices de réponse : %1$d médias · %2$d fragments · %3$d erreurs · %4$d types MIME inconnus</string>
+<string name="audit_progress">Médias dont la lecture progresse : %1$d</string>
+<string name="browser_menu_intro">Navigation, médias et confidentialité</string>
+<string name="direct_link_title">Lien multimédia direct</string>
+<string name="preview_title">Tester la lecture sur ce téléphone</string>
+<string name="preview_close">Revenir au navigateur</string>
+<string name="preview_loading">Ouverture du média indépendant…</string>
+<string name="preview_frame">Image vidéo affichée sur ce téléphone</string>
+<string name="preview_audio">Lecture audio active</string>
+<string name="preview_error">Erreur de lecture : %1$s</string>
+<string name="preview_unconfirmed">Lecture non confirmée. Vérifiez la source ou le format.</string>
+<string name="preview_unavailable">Le test natif est indisponible lorsque la protection DNS de Browser est activée.</string>
+<string name="copy_diagnostic">Copier le diagnostic</string>
+<string name="diagnostic_copied">Diagnostic copié</string>
+<string name="renderer_recovery_title">Moteur du navigateur redémarré</string>
+<string name="renderer_recovery_info">Le moteur Web s’est arrêté. Les anciens candidats médias ont été effacés. Vous pouvez rouvrir la page ou poursuivre la navigation.</string>
 </resources>

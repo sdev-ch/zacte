@@ -150,9 +150,11 @@ import static org.junit.Assert.*;
 
  // Cross-origin media fixture: retain the actual production request observer,
  // and supply a local MP4 response instead of relying on a third-party server.
- @Test public void crossOriginPlayerTrafficIsObservedAndDecoded() throws Exception {
+ @Test public void crossOriginPlayerTrafficIsObservedAndDecoded() throws Exception {crossOriginFixture("movie.mp4",false);}
+ @Test public void crossOriginExtensionlessMediaIsObservedAndDecoded() throws Exception {crossOriginFixture("resource",true);}
+ private void crossOriginFixture(String filename,boolean requireAuditor) throws Exception {
   org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=26);
-  final String page="https://publisher.example.test/watch",frame="https://cdn.example.test/player",movieUrl="https://cdn.example.test/movie.mp4";
+  final String page="https://publisher.example.test/watch",frame="https://cdn.example.test/player",movieUrl="https://cdn.example.test/"+filename;
   final byte[] movie;
   try(java.io.InputStream in=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("browser-qa.mp4")){
    java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);movie=out.toByteArray();
@@ -162,6 +164,7 @@ import static org.junit.Assert.*;
   try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
    scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");android.webkit.WebViewClient original=w.getWebViewClient();w.getSettings().setMediaPlaybackRequiresUserGesture(false);
     w.setWebViewClient(new android.webkit.WebViewClient(){
+     @Override public boolean shouldOverrideUrlLoading(WebView v,android.webkit.WebResourceRequest request){return original.shouldOverrideUrlLoading(v,request);}
      @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){original.onPageStarted(v,u,f);}
      @Override public void onPageFinished(WebView v,String u){original.onPageFinished(v,u);}
      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,android.webkit.WebResourceRequest request){
@@ -179,15 +182,120 @@ import static org.junit.Assert.*;
      }
     });w.loadUrl(page);
    });
-   AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false);
+   AtomicBoolean seen=new AtomicBoolean(false),decoded=new AtomicBoolean(false),audited=new AtomicBoolean(false);
+   boolean frameSupported=androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)&&androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT);
+   if(requireAuditor)assertTrue("Extensionless playback fixture requires document-start WebView auditing",frameSupported);
    long deadline=SystemClock.elapsedRealtime()+35000;
-   while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get())){
+   while(SystemClock.elapsedRealtime()<deadline&&!(seen.get()&&decoded.get()&&(!frameSupported||audited.get()))){
     scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
      w.evaluateJavascript("window.progress>0.6",raw->{if("true".equals(raw))decoded.set(true);});
-     try{java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("candidates");field.setAccessible(true);for(Object item:(java.util.List<?>)field.get(a)){org.json.JSONObject row=(org.json.JSONObject)item;if(movieUrl.equals(row.optString("url"))&&"network-observed".equals(row.optString("origin")))seen.set(true);}}catch(Exception e){throw new AssertionError(e);}
+     try{java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("candidates");field.setAccessible(true);for(Object item:(java.util.List<?>)field.get(a)){org.json.JSONObject row=(org.json.JSONObject)item;if(movieUrl.equals(row.optString("url"))&&("network-observed".equals(row.optString("origin"))||"frame-observed".equals(row.optString("origin"))))seen.set(true);}java.lang.reflect.Field auditField=BrowserActivity.class.getDeclaredField("frameAudit");auditField.setAccessible(true);FrameMediaAudit audit=(FrameMediaAudit)auditField.get(a);audited.set(audit!=null&&audit.playing(SystemClock.elapsedRealtime())>0);}catch(Exception e){throw new AssertionError(e);}
     });SystemClock.sleep(300);
    }
-   assertTrue("Cross-origin controlled video must actually decode",decoded.get());assertTrue("Production request observation must expose the cross-origin public media candidate",seen.get());
+   assertTrue("Cross-origin controlled video must actually decode",decoded.get());assertTrue("Production request observation must expose the cross-origin public media candidate",seen.get());if(frameSupported)assertTrue("Document-start auditor must observe actual frame playback",audited.get());
+   // Unknown advertising host is deliberately absent from Shield domain lists.
+   scenario.onActivity(a->{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");w.evaluateJavascript("location.assign(\'https://unwanted.example.test/offer\')",null);});
+   AtomicBoolean guarded=new AtomicBoolean(false);long guardDeadline=SystemClock.elapsedRealtime()+5000;
+   while(SystemClock.elapsedRealtime()<guardDeadline&&!guarded.get()){scenario.onActivity(a->{try{WebView w=a.findViewById(android.R.id.content).findViewWithTag("browser_web");java.lang.reflect.Field field=BrowserActivity.class.getDeclaredField("navigationGuard");field.setAccessible(true);PlaybackNavigationGuard g=(PlaybackNavigationGuard)field.get(a);guarded.set(page.equals(w.getUrl())&&g.redirects()>0);}catch(Exception e){throw new AssertionError(e);}});SystemClock.sleep(150);}
+   assertTrue("Unsolicited cross-host redirect must not replace the playing page",guarded.get());
+  }
+ }
+
+ @Test public void frameEvidenceCannotCreateUncorroboratedOrProtectedCastCandidates() throws Exception {
+  FrameMediaAudit audit=new FrameMediaAudit();String id="123456789012345678901234",url="https://fixture.example.test/movie.mp4";
+  org.json.JSONArray urls=new org.json.JSONArray().put(new org.json.JSONObject().put("url",url).put("kind","video")).put(new org.json.JSONObject().put("url",url+"?session=demo").put("kind","video"));
+  org.json.JSONObject report=new org.json.JSONObject().put("id",id).put("media",1).put("playing",1).put("restricted",0).put("blob",0).put("urls",urls);
+  audit.receive("https://fixture.example.test",report.toString(),100);
+  assertEquals(1,audit.playing(101));assertTrue(audit.candidates(101,java.util.Collections.emptyList()).isEmpty());
+  java.util.List<org.json.JSONObject> rows=audit.candidates(101,java.util.Arrays.asList(url,url+"?session=demo"));assertEquals(1,rows.size());assertEquals(url,rows.get(0).getString("url"));assertFalse(rows.get(0).optBoolean("selected"));
+  report.put("restricted",1);audit.receive("https://fixture.example.test",report.toString(),102);assertTrue(audit.candidates(103,java.util.Collections.singletonList(url)).isEmpty());
+  assertEquals(0,audit.count(8103));
+ }
+
+
+ @Test public void nativeMedia3DecoderRendersControlledFixture() throws Exception { nativeDecode("browser-qa.mp4"); }
+ @Test public void nativeMedia3DecoderRendersTransportStream() throws Exception { nativeDecode("browser-qa.ts"); }
+ @Test public void nativeMedia3DecoderHandlesPacedUnknownLengthTs() throws Exception { nativeDecode("browser-qa.ts",true); }
+ @Test public void nativeMedia3DecoderRendersHls() throws Exception { nativeDecode("qa-hls/stream.m3u8"); }
+ @Test public void nativeMedia3DecoderRendersDash() throws Exception { nativeDecode("qa-dash/stream.mpd"); }
+ private static void copyAsset(android.content.res.AssetManager assets,String name,java.io.File target)throws Exception{
+  String[] children=assets.list(name);
+  if(children!=null&&children.length>0){if(!target.isDirectory()&&!target.mkdirs())throw new java.io.IOException("fixture directory");for(String child:children)copyAsset(assets,name+"/"+child,new java.io.File(target,child));return;}
+  try(java.io.InputStream in=assets.open(name);java.io.OutputStream out=new java.io.FileOutputStream(target)){byte[] buf=new byte[8192];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);}
+ }
+ private static void deleteFixture(java.io.File file){java.io.File[] children=file.listFiles();if(children!=null)for(java.io.File child:children)deleteFixture(child);file.delete();}
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private void nativeDecode(String asset) throws Exception {nativeDecode(asset,false);}
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private void nativeDecode(String asset,boolean paced) throws Exception {
+  androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+  java.io.File root=java.io.File.createTempFile("zap-browser-qa-", ".fixture", androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir());
+  assertTrue(root.delete());assertTrue(root.mkdir());
+  try {
+   android.content.res.AssetManager assets=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getContext().getAssets();
+   String top=asset.split("/",2)[0];copyAsset(assets,top,new java.io.File(root,top));java.io.File file=new java.io.File(root,asset);
+   AtomicBoolean frame=new AtomicBoolean(false),advanced=new AtomicBoolean(false);
+   java.util.concurrent.atomic.AtomicReference<androidx.media3.exoplayer.ExoPlayer> decoder=new java.util.concurrent.atomic.AtomicReference<>();
+   java.util.concurrent.atomic.AtomicReference<String> error=new java.util.concurrent.atomic.AtomicReference<>("");
+   try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+    try{
+     scenario.onActivity(a->{androidx.media3.ui.PlayerView view=new androidx.media3.ui.PlayerView(a);a.addContentView(view,new android.view.ViewGroup.LayoutParams(-1,-1));
+      androidx.media3.exoplayer.ExoPlayer player=new androidx.media3.exoplayer.ExoPlayer.Builder(a).build();decoder.set(player);view.setPlayer(player);
+      player.addListener(new androidx.media3.common.Player.Listener(){@Override public void onRenderedFirstFrame(){frame.set(true);}@Override public void onPlayerError(androidx.media3.common.PlaybackException e){error.set(e.getErrorCodeName());}});
+      androidx.media3.common.MediaItem item=androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(file));
+      if(paced)player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(()->new PacedFixtureSource(file)).createMediaSource(item));else player.setMediaItem(item);
+      player.prepare();player.play();
+     });
+     long deadline=SystemClock.elapsedRealtime()+(paced?45000:30000);
+     while(!(frame.get()&&advanced.get())&&error.get().isEmpty()&&SystemClock.elapsedRealtime()<deadline){
+      scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer p=decoder.get();if(p!=null&&p.getCurrentPosition()>(paced?3000:1000)&&p.isPlaying())advanced.set(true);});SystemClock.sleep(200);
+     }
+     assertTrue("Native decoder must render video for "+asset+": "+error.get(),frame.get());
+     assertTrue("Playback must advance beyond one second for "+asset+": "+error.get(),advanced.get());
+    }finally{scenario.onActivity(a->{androidx.media3.exoplayer.ExoPlayer player=decoder.getAndSet(null);if(player!=null)player.release();});}
+   }
+  }finally{deleteFixture(root);}
+ }
+
+ /** Test-only transport simulator: finite controlled TS, unknown size, bounded read chunks. */
+ @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+ private static final class PacedFixtureSource extends androidx.media3.datasource.BaseDataSource {
+  private final java.io.File file;private java.io.RandomAccessFile stream;private android.net.Uri uri;private boolean opened;private long remaining;
+  PacedFixtureSource(java.io.File file){super(false);this.file=file;}
+  @Override public long open(androidx.media3.datasource.DataSpec spec)throws java.io.IOException{
+   transferInitializing(spec);uri=spec.uri;stream=new java.io.RandomAccessFile(file,"r");
+   if(spec.position>stream.length())throw new java.io.EOFException("Fixture range");stream.seek(spec.position);
+   remaining=spec.length;opened=true;transferStarted(spec);return spec.length;
+  }
+  @Override public int read(byte[] data,int offset,int length)throws java.io.IOException{
+   if(length==0)return 0;if(remaining==0)return androidx.media3.common.C.RESULT_END_OF_INPUT;
+   int max=Math.min(length,188*16);if(remaining>0)max=(int)Math.min(max,remaining);
+   int n=stream.read(data,offset,max);if(n<0)return androidx.media3.common.C.RESULT_END_OF_INPUT;
+   try{Thread.sleep(15);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new java.io.InterruptedIOException("Fixture cancelled");}
+   if(remaining>0)remaining-=n;bytesTransferred(n);return n;
+  }
+  @Override public android.net.Uri getUri(){return uri;}
+  @Override public void close()throws java.io.IOException{try{if(stream!=null)stream.close();}finally{stream=null;uri=null;if(opened){opened=false;transferEnded();}}}
+ }
+
+ @Test public void rendererRecoveryRecreatesWebViewAndClearsCandidateState() throws Exception {
+  org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=26);
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   scenario.onActivity(a->{
+    WebView old=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    assertNotNull(old);
+    android.webkit.WebViewClient client=old.getWebViewClient();
+    boolean handled=client.onRenderProcessGone(old,new android.webkit.RenderProcessGoneDetail(){
+     @Override public boolean didCrash(){return true;}
+     @Override public int rendererPriorityAtExit(){return 0;}
+    });
+    assertTrue(handled);
+    WebView replacement=a.findViewById(android.R.id.content).findViewWithTag("browser_web");
+    assertNotNull(replacement);assertNotSame(old,replacement);
+    Button media=a.findViewById(android.R.id.content).findViewWithTag("media_scan");
+    assertEquals(a.getString(R.string.scan),media.getText().toString());
+    View quick=a.findViewById(android.R.id.content).findViewWithTag("quick_cast");assertEquals(View.GONE,quick.getVisibility());
+   });
   }
  }
 }

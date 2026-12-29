@@ -72,3 +72,19 @@ test('ordinary MSE is not itself DRM: independent public manifest may be offered
  const performance={getEntriesByType:()=>[{name:'https://cdn.example/live.m3u8',contentType:'application/vnd.apple.mpegurl',responseStatus:200}]};
  const rows=vm.runInNewContext(script,{document,URL,performance});assert.equal(rows[0].url,'https://cdn.example/live.m3u8');assert.equal(rows[0].selected,false);assert.equal(rows.some(r=>r.url.startsWith('blob:')),false);
 });
+
+test('frame auditor measures real progress and aggregates response evidence without leaking timeline URLs',()=>{
+ const source=fs.readFileSync('android/browser/src/main/assets/frame-audit.js','utf8'),reports=[],tasks=[],events={};
+ let tick;const v={tagName:'VIDEO',currentSrc:'https://media.example/clip.mp4',currentTime:0,readyState:3,videoWidth:320,paused:false};
+ const doc={querySelectorAll:()=>[v],addEventListener:(name,fn)=>events[name]=fn};
+ const performance={getEntriesByType:()=>[
+ {contentType:'video/mp4',responseStatus:200,name:'https://media.example/private?token=secret'},
+ {contentType:'video/mp2t',responseStatus:200},{contentType:'video/mp4',responseStatus:403},{contentType:''}]};
+ vm.runInNewContext(source,{location:{protocol:'https:'},window:{ZapMediaAudit:{postMessage:x=>reports.push(JSON.parse(x))}},crypto:{getRandomValues:a=>a.fill(1)},document:doc,performance,URL,setTimeout:fn=>(tasks.push(fn),1),setInterval:fn=>(tick=fn,1)});
+ tasks.shift()();assert.equal(reports[0].playing,1);assert.equal(reports[0].progressing,0);
+ v.currentTime=1;tick();tasks.shift()();assert.equal(reports[1].progressing,1);
+ assert.equal(reports[1].responseMedia,1);assert.equal(reports[1].responseFragments,1);assert.equal(reports[1].responseErrors,1);assert.equal(reports[1].responseUnknown,1);
+ assert.equal(JSON.stringify(reports).includes('token=secret'),false);
+ v.currentSrc='https://media.example/clip.mp4?token=private';tick();tasks.shift()();assert.equal(reports[2].urls.length,0);
+ v.currentSrc='https://media.example/clip.mp4';events.encrypted({target:v});tasks.shift()();assert.equal(reports[3].restricted,1);assert.equal(reports[3].urls.length,0);
+});

@@ -1,6 +1,6 @@
 <resources>
 <string name="app_name">Zapnoria Browser</string>
-<string name="url">Web address</string>
+<string name="url">Address or search</string>
 <string name="go">Open</string>
 <string name="back">Back</string>
 <string name="forward">Forward</string>
@@ -11,9 +11,9 @@
 <string name="add_radio">Add radio</string>
 <string name="pair">Pair receiver</string>
 <string name="unpair">Forget receiver</string>
-<string name="about">About AIO</string>
+<string name="about">About Zapnoria</string>
 <string name="ready">Open a website or a direct HTTPS media link.</string>
-<string name="found">Direct sources: %1$d</string>
+<string name="found">Candidates: %1$d</string>
 <string name="none">No transferable direct media. See Playback diagnostics in Options.</string>
 <string name="paired">Connected to Zapnoria</string>
 <string name="sent">Request sent. Confirm on the receiver.</string>
@@ -28,7 +28,7 @@
 <string name="privacy">Clear browsing data</string>
 <string name="privacy_done">Browsing data cleared.</string>
 <string name="legal">Use media you are authorized to access. Protected streams, private sessions and embedded ads may not be compatible.</string>
-<string name="about_text">Zapnoria Browser · 0.1.4\nOpen source · AI-assisted software engineering\nJava · AndroidX · Android System WebView · JavaScript · ZXing · Android Keystore · HMAC · AES-GCM · Zapnoria Cast\nAIO · aio.sdev.ch</string>
+<string name="about_text">Browse. Watch. Cast.\n\nAn independent multimedia browser designed to simplify playback across your screens.\n\nHUMAN ENGINEERING · AI · OPEN SOURCE\nAIO combines human creativity, AI tools and open-source resources.\n\nTECHNOLOGIES\nAndroid WebView · AndroidX · Java · JavaScript · Google Cast · Zapnoria Connect</string>
 <string name="no_save">No durable media or page reference is available.</string>
 <string name="confirm">Send this media request?</string>
 <string name="clear_confirm">Clear cookies, cache and browsing history?</string>
@@ -43,7 +43,7 @@
 <string name="shield">Zapnoria Shield</string>
 <string name="shield_on">Shield enabled</string>
 <string name="shield_off">Shield disabled or paused</string>
-<string name="shield_intro">Optional local filtering of known advertising and tracking domains. Some sites may not work correctly. Pop-ups remain restricted by Browser. No browsing log is kept by Shield.</string>
+<string name="shield_intro">Shield limits unwanted windows and redirects, along with known advertising and tracking domains. If a site breaks, pause protection for that site. No permanent network history.</string>
 <string name="shield_enable">Enable local protection</string>
 <string name="shield_ads">Advertising domains</string>
 <string name="shield_trackers">Tracking domains</string>
@@ -82,7 +82,7 @@
 <string name="diagnose">Playback diagnostics</string>
 <string name="diagnose_info">Page media elements: %1$d\nPlaying: %2$d\nEmbedded frames: %3$d\nBrowser-only or protected sources: %4$d\nTransferable candidates: %5$d\n\nSome embedded players only work on their original page or in the official application. No protected source is reconstructed.</string>
 <string name="start_title">Find it. Watch it.</string>
-<string name="start_sub">Open a website, find compatible media and send it to your paired screen. Your saved videos are in Options.</string>
+<string name="start_sub">Enter an address or search for media. Official suggestions are available without sending your typing. Find saved videos using Library.</string>
 <string name="browser_only">Web player</string>
 <string name="browser_only_info">This player can be viewed on its original page. No transferable direct source is available yet. Save the page to watch later.</string>
 <string name="direct_candidate">Direct source candidate</string>
@@ -100,9 +100,9 @@
 <string name="kind_live">Live TV</string>
 <string name="transport_stream">MPEG-TS stream</string>
 <string name="transport_stream_info">Direct transport stream candidate. Playback depends on receiver compatibility.</string>
-<string name="no_direct_short">Web player only</string>
+<string name="no_direct_short">Player detected</string>
 <string name="no_direct_title">No direct stream detected</string>
-<string name="no_direct_explain">Start the video and rescan. If it needs authentication, choose a channel from the paired receiver subscription, or use supported Android screen sharing. Saving a page does not transfer its session.</string>
+<string name="no_direct_explain">A player may be present without a transferable source. Start the video, then open diagnostics or scan again. Supported screen sharing is another option.</string>
 <string name="screen_cast">Screen sharing</string>
 <string name="screen_cast_unavailable">Screen sharing settings are unavailable on this device. Check your phone wireless display or casting options.</string>
 <string name="return_player">Return to player</string>
@@ -128,4 +128,32 @@
 <string name="cast_cancelled">Playback request cancelled</string>
 <string name="cast_sent_unverified">Request sent; playback not confirmed</string>
 <string name="google_cast">Chromecast / Google Cast</string>
+<string name="frame_candidate">Playing frame source (unverified)</string>
+<string name="playback_redirect_blocked">Unwanted redirect blocked. Pause Shield for this site if needed.</string>
+<string name="audit_network">Requests: %1$d · media hints: %2$d · extensionless: %3$d · rejected candidates: %4$d</string>
+<string name="audit_frames">Frame audit: %1$s · frames: %2$d · playing: %3$d · blob: %4$d · protected/capture hints: %5$d</string>
+<string name="audit_navigation">Blocked popups: %1$d · playback redirects: %2$d</string>
+<string name="audit_available">active</string>
+<string name="audit_unavailable">unavailable</string>
+<string name="close_named_tab">Close tab: %1$s</string>
+<string name="protect_page">Stay on this page</string>
+<string name="protect_page_info">Prevent websites from replacing this page. Address bar and browser controls remain available.</string>
+<string name="protect_page_on">Current page protected</string>
+<string name="protect_page_off">Page protection off</string>
+<string name="audit_response">Response hints: %1$d media · %2$d fragments · %3$d errors · %4$d MIME unknown</string>
+<string name="audit_progress">Media elements with advancing playback: %1$d</string>
+<string name="browser_menu_intro">Navigation, media and privacy</string>
+<string name="direct_link_title">Direct media link</string>
+<string name="preview_title">Test playback on this phone</string>
+<string name="preview_close">Return to Browser</string>
+<string name="preview_loading">Opening the independent media…</string>
+<string name="preview_frame">Video frame rendered on this phone</string>
+<string name="preview_audio">Audio playback active</string>
+<string name="preview_error">Playback error: %1$s</string>
+<string name="preview_unconfirmed">Playback not confirmed. Check the source or format.</string>
+<string name="preview_unavailable">Native preview is unavailable while Browser DNS protection is enabled.</string>
+<string name="copy_diagnostic">Copy diagnostic</string>
+<string name="diagnostic_copied">Diagnostic copied</string>
+<string name="renderer_recovery_title">Browser engine restarted</string>
+<string name="renderer_recovery_info">The web engine stopped. The old media candidates have been cleared. You can reopen the page or continue browsing.</string>
 </resources>
