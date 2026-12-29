@@ -16,7 +16,7 @@ import androidx.media3.ui.PlayerView;
 @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
 final class NativeMediaPanel {
  private final Activity activity;private final boolean fr,test;private final String url,mime;private final Runnable closed,cast;
- private Dialog dialog;private ExoPlayer player;private PlayerView view;private TextView status;private Button send;
+ private Thread probeThread;private boolean paused;private Dialog dialog;private ExoPlayer player;private PlayerView view;private TextView status;private Button send;
  private final Handler ui=new Handler(Looper.getMainLooper());private boolean frame,failed,confirmed,released;private long position,at,advanced,lastAdvance;
  NativeMediaPanel(Activity activity,boolean fr,String url,boolean test,String mime,Runnable closed,Runnable cast){this.activity=activity;this.fr=fr;this.url=url;this.mime=mime;this.test=test;this.closed=closed;this.cast=cast;}
  private int dp(int v){return Math.round(v*activity.getResources().getDisplayMetrics().density);}
@@ -33,6 +33,16 @@ final class NativeMediaPanel {
   send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed()&&!test){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
   dialog.setContentView(root);dialog.setOnDismissListener(v->release());dialog.show();Window win=dialog.getWindow();
   if(win!=null){win.setLayout(-1,-1);win.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);win.setStatusBarColor(0xff0b100d);win.setNavigationBarColor(0xff0b100d);if(Build.VERSION.SDK_INT>=30){win.setDecorFitsSystemWindows(true);WindowInsetsController bars=win.getInsetsController();if(bars!=null)bars.setSystemBarsAppearance(0,WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}}
+  if(mime!=null){startPlayer(mime);return;}
+  status.setText(tr("Identification du flux…","Identifying stream…"));
+  probeThread=new Thread(()->{
+   try{String detected=StreamProbe.detect(url,test);ui.post(()->{if(!released){try{startPlayer(detected);}catch(RuntimeException e){fail("Player");}}});}
+   catch(java.io.IOException e){ui.post(()->{if(!released)fail(tr("Source inaccessible ou non multimédia","Unavailable or non-media source"));});}
+  },"zacte-media-probe");probeThread.start();
+ }
+ private void fail(String message){failed=true;confirmed=false;send.setEnabled(false);status.setText(tr("Lecture impossible · ","Playback failed · ")+message);}
+ private void startPlayer(String detected){
+  status.setText(tr("Chargement du média…","Loading media…"));
   DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(false).setConnectTimeoutMs(8000).setReadTimeoutMs(8000);
   player=new ExoPlayer.Builder(activity).setMediaSourceFactory(new DefaultMediaSourceFactory(http)).build();view.setPlayer(player);
   player.addListener(new Player.Listener(){
@@ -42,7 +52,10 @@ final class NativeMediaPanel {
    @Override public void onIsPlayingChanged(boolean playing){resetProof();}
   });
   if(test)player.setVolume(0f);
-  MediaItem.Builder item=new MediaItem.Builder().setUri(url);if(mime!=null)item.setMimeType(mime);player.setMediaItem(item.build());player.prepare();player.play();ui.postDelayed(sample,250);
+  MediaItem.Builder item=new MediaItem.Builder().setUri(url);if(detected!=null)item.setMimeType(detected);MediaItem media=item.build();
+  if(StreamProbe.HLS.equals(detected)||StreamProbe.DASH.equals(detected))player.setMediaItem(media);
+  else player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(http).createMediaSource(media));
+  player.prepare();if(!paused)player.play();ui.postDelayed(sample,250);
  }
  private void resetProof(){advanced=0;at=0;lastAdvance=0;confirmed=false;if(send!=null)send.setEnabled(false);}
  private final Runnable sample=new Runnable(){public void run(){
@@ -61,7 +74,7 @@ final class NativeMediaPanel {
  boolean failed(){return failed;}
  boolean audioSelected(){return player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);}
  boolean videoRendered(){return frame&&player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO);}
- void pause(){if(player!=null)player.pause();}
+ void pause(){paused=true;if(player!=null)player.pause();}
  void close(){if(dialog!=null&&dialog.isShowing())dialog.dismiss();else release();}
- private void release(){if(released)return;released=true;ui.removeCallbacksAndMessages(null);if(player!=null){view.setPlayer(null);player.release();player=null;}closed.run();}
+ private void release(){if(released)return;released=true;if(probeThread!=null)probeThread.interrupt();ui.removeCallbacksAndMessages(null);if(player!=null){view.setPlayer(null);player.release();player=null;}closed.run();}
 }

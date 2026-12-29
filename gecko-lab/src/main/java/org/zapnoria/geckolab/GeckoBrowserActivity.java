@@ -337,7 +337,7 @@ public final class GeckoBrowserActivity extends Activity {
   try{nativePanel.show();}catch(Exception e){nativePanel.close();Toast.makeText(this,tr("Lecteur indisponible","Player unavailable"),Toast.LENGTH_SHORT).show();}
  }
  void openIsolatedFixture(){if(fixture!=null)openIsolated(fixture.directMediaUrl(),true);}
- void openIsolatedStreamFixture(String mode){if(fixture==null)return;String mime;switch(mode){case "hls":mime="application/x-mpegURL";break;case "dash":mime="application/dash+xml";break;case "ts":mime="video/mp2t";break;case "audio":mime="audio/mpeg";break;case "decoy":mime="video/mp4";break;default:throw new IllegalArgumentException("fixture");}openIsolated(fixture.streamUrl(mode),true,mime);}
+ void openIsolatedStreamFixture(String mode){if(fixture!=null)openIsolated(fixture.streamUrl(mode),true,null);}
  boolean isolatedFixtureFailed(){return nativePanel!=null&&nativePanel.failed();}
  boolean isolatedFixtureAudio(){return nativePanel!=null&&nativePanel.audioSelected();}
  boolean isolatedFixtureVideo(){return nativePanel!=null&&nativePanel.videoRendered();}
