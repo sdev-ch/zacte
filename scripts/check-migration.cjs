@@ -41,3 +41,6 @@ console.log('PASS: one plain Z identity across Web and Android');
 for(const p of ["site/index.html","site/docs/index.html","Downloads-Preview.html","Zapnoria-Preview.html"]){const html=read(p);assert(!/<(?:title|h1|h2|h3)[^>]*>[^<]*zapnor(?:ia|ea)/i.test(html),p+" obsolete visible heading");}
 expect("site/index.html","v0.1.4-zacte-browser-arm64-1bdb3760");
 expect("scripts/downloads.cjs","v0.1.4-zacte-browser-arm64-1bdb3760");
+
+// The archived standalone preview must remain functional: all inline scripts match CSP hashes.
+const crypto=require('node:crypto');const archive=read('Zapnoria-Preview.html');const declared=[...archive.matchAll(/'sha256-([A-Za-z0-9+/=]+)'/g)].map(m=>m[1]);const scripts=[...archive.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>crypto.createHash('sha256').update(m[1]).digest('base64'));assert.deepEqual(scripts,declared);assert(scripts.length>0);console.log('PASS: archived standalone preview retains executable CSP-protected scripts');

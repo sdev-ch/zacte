@@ -6,7 +6,7 @@ window.ZI18n = (() => {
     try { const saved=localStorage.getItem('zapnoria-language'); lang=supported.includes(saved)?saved:'en'; } catch {}
     const t = key => {
         const value=lang==='fr'?(window.ZFrench[key]??(key==='Light'?'Clair':key)):(window.ZGlobal?.[lang]?.[key]??key);
-        return typeof value==='string'?value.replace(/zapnor(?:ia|ea)/gi,m=>m===m.toUpperCase()?'ZACTE':'Zacte').replaceAll('ZAP<span>NORIA</span>','ZAC<span>TE</span>').replaceAll('sdev-ch.github.io/zapnoria','sdev-ch.github.io/zacte'):value;
+        return typeof value==='string'?value.replaceAll('sdev-ch.github.io/zapnoria','sdev-ch.github.io/zacte').replaceAll('github.com/sdev-ch/zapnoria','github.com/sdev-ch/zacte').replace(/zapnor(?:ia|ea)/gi,m=>m===m.toUpperCase()?'ZACTE':'Zacte').replaceAll('ZAP<span>NORIA</span>','ZAC<span>TE</span>'):value;
     };
     function setLanguage(value) {
         lang = supported.includes(value) ? value : 'en';

@@ -15,4 +15,4 @@ const js = contents.map(s => s.replaceAll('src="icon.svg"', `src="${icon}"`).rep
 const newHashes = js.map(s => "'sha256-" + crypto.createHash('sha256').update(s).digest('base64') + "'").join(' ');
 html = html.replace(hashes, newHashes);
 html = html.replace('</body>', js.map(s => `<script>${s}</script>`).join('') + '</body>');
-fs.writeFileSync(process.argv[2] || path.resolve(__dirname, '../Zapnoria-Web.html'), html);
+fs.writeFileSync(process.argv[2] || path.resolve(__dirname, '../Zacte-Web.html'), html);
