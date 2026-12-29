@@ -7,7 +7,9 @@ Le divertissement devrait être un moment choisi, non une compétition pour capt
 
 Nous avons le droit de choisir ce que nous regardons et écoutons, de zapper, de filtrer, de faire une pause et de nous arrêter. La télévision peut redevenir un espace de divertissement partagé, le téléphone un outil de communication et de contrôle. Chacun garde la liberté de choisir son écran et sa navigation.
 
-Zacte rassemble télévision, radio, films et autres médias choisis. Nous ne sommes pas contre la publicité, les créateurs, les réseaux sociaux ou l'évolution technologique. Nous refusons l'exposition permanente imposée à l'attention.
+Zacte rassemble télévision, radio, films et autres médias choisis. Dans une économie de l’attention, nous proposons une alternative : donner à l’utilisateur des moyens concrets de choisir, de changer de média et de s’arrêter. Nous ne sommes opposés ni aux grandes plateformes, ni à la publicité, ni à la rémunération des créateurs de contenu. Nous respectons leurs droits et leurs conditions d’accès. Il ne s’agit pas de prescrire un emploi du temps, de culpabiliser le divertissement ou de juger les autres modèles économiques.
+
+Le temps et l’attention ont de la valeur pour la famille, le travail, la connaissance, l’apprentissage et l’adaptation aux évolutions technologiques. Le divertissement en fait pleinement partie. L’utilisateur décide de l’équilibre qu’il souhaite ; Zacte lui donne des outils pour préserver cette liberté.
 
 Nos filtres et préférences familiales doivent rester facultatifs, explicites, réversibles et sous le contrôle de chacun. Pas de fil infini imposé ni de publicité ajoutée par Zacte. Pas de monétisation de l'attention. Des interfaces calmes, des commandes d'arrêt visibles, une interopérabilité ouverte et des données traitées localement autant que possible.
 

@@ -15,3 +15,6 @@ IPTV/M3U, XMLTV, web radio, compatible VOD, films, series, local audio/video fil
 
 ## Engineering and funding
 Human-led, AI-assisted open-source engineering. No ads added by Zacte, no imposed infinite feed, no sale of attention or personal data. Easy exit is a success metric. Measure time-to-media, transitions, stop/exit, physical interoperability, privacy and recovery. Funding supports engineering, hardware, accessibility, security and testing; demand and funding are hypotheses, not guarantees.
+
+## Attention and user autonomy
+Zacte offers an alternative within the attention economy, not opposition to platforms, advertising or creator compensation. Respect rights and access conditions. Users choose their own balance between entertainment, family, work, learning and adapting to technological change. The software must not prescribe time budgets, shame entertainment or promise that saved time automatically improves outcomes. Evaluate voluntary control, ease of changing media and stopping, and absence of imposed engagement mechanisms; do not optimize time spent inside Zacte.

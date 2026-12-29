@@ -6,7 +6,9 @@
 
 Entertainment should be a choice, not a contest for our attention. Our time, attention and screens belong to us. We should be able to choose what we watch and listen to, skip what we do not want, pause, and leave. A phone can be a communication tool and remote; a television can be a shared place for intentional entertainment. People who choose another screen or scroll their own library remain free to do so.
 
-Zacte brings personally selected television, films, radio and other media together across devices. It is not against advertising, creators, social media, or technological progress. It opposes endless imposed exposure and seeks to give people understandable control.
+Zacte brings personally selected television, films, radio and other media together across devices. In an attention economy, it offers an alternative: practical control over what the user watches, listens to, changes or stops. We are not opposed to major platforms, advertising or fair compensation for content creators. We respect their rights and access conditions. Zacte does not prescribe how anyone should spend their time, stigmatize entertainment or judge other business models.
+
+Time and attention matter for family, work, knowledge, learning and adapting to rapid technological change. Entertainment belongs in that balance, too. The user decides what balance is right; Zacte provides tools to preserve that freedom.
 
 We do not substitute our worldview for someone else's. Filters, family preferences and recommendations must be user-controlled, transparent, optional and reversible.
 
