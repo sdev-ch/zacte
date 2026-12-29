@@ -40,3 +40,6 @@ This is the acceptance specification, not a final certification. The 0.1.5 previ
 
 ## Funding readiness
 The demo should show: choose a media source → open a clean player → pair once → send to TV or PC → stop and leave. Explain local-first engineering and the optional filters. Present the cost of hardware, engineering time, tests, maintenance and distribution separately. Do not claim guaranteed funding, demand, universal ad removal or complete platform support. Test the offer with real users before committing to a revenue model.
+
+### Icon revision — owner review required
+A prominent Z is mandatory in each product. Reject generic system/window icons or a tiny appended logo. Review design family together at 24, 48 and 128 px, compare actual adaptive mask, Windows installer/taskbar and TV launcher. Generated files are not proof of visual acceptance. See [design study](../branding/DESIGN.md).

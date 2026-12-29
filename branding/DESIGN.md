@@ -1,0 +1,3 @@
+# Zacte icon study — Z as visual grammar
+
+The previous utility pictograms are superseded. Each product uses a readable Z as the primary shape, not a corner badge. The common dark emerald tile and mint/ivory palette unify the family. Browser: orbital motion, Player: play/forward terminal integrated into the lower stroke, Remote: Z crossing a narrow control silhouette, Connect: two complementary diagonal ribbons. The master Zacte logo and original AIO mark remain unchanged. This is a proposed design revision, pending owner review and installed-icon acceptance at small sizes and adaptive masks. All product icons share the geometry in icons.json; SVG, Android and Windows raster assets are generated from it. TV banners use product-specific marks.
