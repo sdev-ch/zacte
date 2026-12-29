@@ -1,0 +1,37 @@
+name: Zacte ad blocker engine evaluation
+on:
+  push:
+    branches: [feature/filter-engine-lab]
+    paths: ['filter-lab/**', '.github/workflows/filter-engine-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: c5868fb0ccabd6fe225c457dd45be937597b3e8b
+          path: filter-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned engine for evaluation only
+        working-directory: filter-lab
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Verify exceptions and benchmark actual published rules
+        working-directory: filter-lab
+        run: |
+          npm test
+          node --expose-gc bench.mjs ../filter-data/snapshot
+          npm run bundle
+          node --check dist/network-engine.js
+          cp package-lock.json dist/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filter-engine-evidence
+          path: filter-lab/dist/
