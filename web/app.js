@@ -251,19 +251,34 @@ function zap(step) { if (!playing.length)
 let castPlaybackProof=null;
 function currentCast(v,id){return !!id&&id===trackedDesktopCast&&v===video&&playing[pi]?.id==='cast-session';}
 function resetCastProgress(v){const q=castPlaybackProof;if(q&&q.video===v){q.position=v.currentTime;q.at=performance.now();q.advanced=0;q.lastAdvance=q.at;}}
+function requestCastFrame(v,q){
+ if(q.frame||q.framePending||v.videoWidth<=0||typeof v.requestVideoFrameCallback!=='function')return;
+ q.framePending=true;
+ v.requestVideoFrameCallback(()=>{
+  q.framePending=false;
+  if(castPlaybackProof!==q||!currentCast(v,q.id)||v.error||v.readyState<2||v.videoWidth<=0)return;
+  if(!q.frame){q.frame=true;reportDesktopCast(q.id,'frame');}
+ });
+}
+function decodedCastAudio(v){
+ if(v.videoWidth!==0)return false;
+ // A missing video frame is not audio evidence. The desktop Chromium engine
+ // exposes decoded audio bytes; require an explicitly audio-only source or
+ // actual track inventory, not a transient zero videoWidth.
+ const url=playing[pi]?.url||'';
+ const audioOnly=/\.(mp3|aac|m4a|wav|oga|opus|flac)(?:$|[?#])/i.test(url)||(v.videoTracks?.length===0&&v.audioTracks?.length>0);
+ return audioOnly&&Number.isFinite(v.webkitAudioDecodedByteCount)&&v.webkitAudioDecodedByteCount>0;
+}
 function beginCastProof(v){
  const id=trackedDesktopCast;if(!currentCast(v,id))return;
- if(castPlaybackProof?.id===id&&castPlaybackProof.video===v){resetCastProgress(v);return;}
- const now=performance.now(),q={id,video:v,frame:false,playing:false,position:v.currentTime,at:now,lastAdvance:now,advanced:0};
- castPlaybackProof=q;
- if(v.videoWidth>0&&typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(()=>{
-  if(castPlaybackProof!==q||!currentCast(v,id)||v.error||v.readyState<2)return;
-  q.frame=true;reportDesktopCast(id,'frame');
- });
+ if(castPlaybackProof?.id===id&&castPlaybackProof.video===v){resetCastProgress(v);requestCastFrame(v,castPlaybackProof);return;}
+ const now=performance.now(),q={id,video:v,frame:false,framePending:false,playing:false,position:v.currentTime,at:now,lastAdvance:now,advanced:0};
+ castPlaybackProof=q;requestCastFrame(v,q);
 }
 function sampleCastProof(v){
  const q=castPlaybackProof;if(!q||q.video!==v||!currentCast(v,q.id)||q.playing)return;
  if(v.paused||v.seeking||v.ended||v.error||v.readyState<2){resetCastProgress(v);return;}
+ requestCastFrame(v,q);
  const now=performance.now(),pos=v.currentTime,elapsed=(now-q.at)/1000,delta=pos-q.position;
  if(!Number.isFinite(pos)||elapsed<=0||elapsed>1.5||delta<0||delta>Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1)){
   resetCastProgress(v);return;
@@ -275,7 +290,7 @@ function sampleCastProof(v){
  if(v.videoWidth>0&&!q.frame&&typeof v.requestVideoFrameCallback!=='function'&&(v.getVideoPlaybackQuality?.().totalVideoFrames||0)>0){
   q.frame=true;reportDesktopCast(q.id,'frame');
  }
- if(q.advanced>=.75&&(v.videoWidth===0||q.frame)){
+ if(q.advanced>=.75&&(q.frame||decodedCastAudio(v))){
   q.playing=true;reportDesktopCast(q.id,'playing');
  }
 }

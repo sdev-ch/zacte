@@ -1,0 +1,3 @@
+# Receiver proof follow-up
+
+A late first video frame could leave the old frame callback unscheduled or allow a premature audio-style playback receipt. Request the frame when dimensions actually become available, only once while pending. Audio-only receipt now requires explicit audio source/track evidence and positive Chromium decoded audio bytes, as well as sustained time advancement. This conservative rule does not promise confirmation for extensionless audio if track metadata is unavailable. Test production functions with a deterministic clock and callbacks; retain five real decoder tests. Native Android decoder diagnosis remains independent.

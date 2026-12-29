@@ -2,7 +2,7 @@ name: Browser to Player decoded receipt
 on:
   push:
     branches: [feature/gecko-streams, feature/browser-observation-performance]
-    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','.github/workflows/browser-receiver-decode.yml']
+    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','tests/receiver-proof.test.cjs','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','.github/workflows/browser-receiver-decode.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check web/app.js && node tests/receiver-proof.test.cjs
       - run: npm install --ignore-scripts && npm run vendor
       - name: Generate controlled adaptive media
         if: matrix.format != 'webm'
