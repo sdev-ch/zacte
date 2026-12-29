@@ -8,6 +8,15 @@ final class PublicMediaInventory {
  private final LinkedHashMap<String,Long> entries=new LinkedHashMap<>();
  private String page;
  void clear(){entries.clear();page=null;}
+ // A probe candidate is not an independently confirmed or cast-ready source.
+ static boolean probeEligible(String current,String document,String url,String format){
+  if(current==null||!current.equals(document)||!BrowserCast.validSource(current)||!BrowserCast.validSource(url))return false;
+  try{
+   URI a=new URI(current),b=new URI(url);
+   int ap=a.getPort()==-1?443:a.getPort(),bp=b.getPort()==-1?443:b.getPort();
+   return !(a.getHost().equalsIgnoreCase(b.getHost())&&ap==bp)&&Arrays.asList("video","audio","hls","dash","smooth","ogg","transport","flv").contains(format);
+  }catch(Exception e){return false;}
+ }
  static boolean eligible(String current,String document,String url,String format){
   if(current==null||!current.equals(document)||!BrowserCast.validSource(current)||!BrowserCast.validSource(url))return false;
   try{
@@ -22,6 +31,13 @@ final class PublicMediaInventory {
  }
  void observe(String current,String document,String url,String format,long now){
   if(!eligible(current,document,url,format)||now<=0)return;
+  store(current,url,now);
+ }
+ void observeProbe(String current,String document,String url,String format,long now){
+  if(!probeEligible(current,document,url,format)||now<=0)return;
+  store(current,url,now);
+ }
+ private void store(String current,String url,long now){
   if(!Objects.equals(page,current)){clear();page=current;}
   prune(now);entries.remove(url);entries.put(url,now);
   while(entries.size()>MAX)entries.remove(entries.keySet().iterator().next());

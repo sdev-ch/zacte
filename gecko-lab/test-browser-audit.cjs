@@ -183,3 +183,21 @@ const interrupted=playbackHarness();interrupted.tick(.25);
 for(let i=0;i<5;i++){interrupted.tick(.25);interrupted.tick(0,1000);}
 assert.equal(interrupted.proofs().length,0);
 console.log("PASS: unknown binary media observations, additional MIME families, session-only presence, interrupted progression");
+
+// Public extension-independent discovery is a probe candidate only, never the
+// legacy cast-ready path. Existing privacy conditions must apply to both paths.
+for(const [url,mime] of [["https://cdn.test/resource/735829","video/mp4"],["https://cdn.test/content.php","video/webm"],["https://cdn.test/movie.jpg","video/mp4"],["https://cdn.test/radio","audio/mpeg"],["https://cdn.test/manifest","application/vnd.apple.mpegurl"]]){
+ const headers=publicHeaders.map(h=>h.name==="Content-Type"?{...h,value:mime}:h);
+ candidateResponse(url,headers);const m=candidateProof({url});
+ assert.equal(m.probeSource,url);assert.equal(m.probePage,publicPage);assert.equal(m.publicSource,undefined);
+ for(const opts of [{anonymous:false},{tabId:4},{frameId:2},{page:publicPage+"?session=private"}])assert.equal(candidateProof({url,...opts}).probeSource,undefined);
+ candidateResponse(url,[...headers,{name:"Set-Cookie",value:"secret=x"}]);assert.equal(candidateProof({url}).probeSource,undefined);
+ candidateResponse(url,headers.filter(h=>h.name!=="Access-Control-Allow-Origin"));assert.equal(candidateProof({url}).probeSource,undefined);
+ candidateResponse(url,headers);handlers.request({type:"main_frame",tabId:3,frameId:0});assert.equal(candidateProof({url}).probeSource,undefined);
+}
+for(const mime of ["application/octet-stream","video/iso.segment","text/html"]){
+ const url="https://cdn.test/not-independent";candidateResponse(url,publicHeaders.map(h=>h.name==="Content-Type"?{...h,value:mime}:h));
+ assert.equal(candidateProof({url}).probeSource,undefined);
+}
+candidateResponse();assert.equal(candidateProof().publicSource,publicUrl);assert.equal(last().probeSource,undefined);
+console.log("PASS: extension-independent public probe candidates, legacy isolation, privacy and navigation gates");

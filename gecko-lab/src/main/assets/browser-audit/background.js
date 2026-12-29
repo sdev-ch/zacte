@@ -36,16 +36,21 @@ function mediaFormat(mime){
 // Conservative public-media eligibility: explicit cache/public CORS policy,
 // anonymous cross-origin element, exact declared source, no credential state.
 // This is an eligibility hint; receiver decoding remains the final gate.
-function publicMedia(headers,format,url){
+function publicPolicy(headers,format,url){
  const values=name=>(headers||[]).filter(h=>String(h.name).toLowerCase()===name).map(h=>String(h.value||"").trim());
  const cache=values("cache-control").join(",").toLowerCase().split(",").map(x=>x.trim().split("=")[0]);
  const vary=values("vary").join(",").toLowerCase().split(",").map(x=>x.trim());
  const cors=values("access-control-allow-origin");
  if(!cache.includes("public")||cache.some(x=>["private","no-store","no-cache"].includes(x))||vary.some(x=>["*","cookie","authorization"].includes(x))||cors.length!==1||cors[0]!=="*"||values("set-cookie").length||values("access-control-allow-credentials").some(x=>x.toLowerCase()==="true"))return false;
+ try{const u=new URL(url);return local(url)&&u.protocol==="https:"&&["video","audio","hls","dash","smooth","ogg","transport","flv"].includes(format);}catch{return false;}
+}
+// Legacy directly selectable candidates remain unchanged. New sources require
+// a user-initiated independent native decoder check, regardless of suffix.
+function legacyPublicMedia(format,url){
  try{const u=new URL(url);return local(url)&&u.protocol==="https:"&&((format==="video"&&/\.(mp4|webm|ogv)$/i.test(u.pathname))||(format==="audio"&&/\.(mp3|aac|m4a|wav|oga|opus|flac)$/i.test(u.pathname))||(format==="hls"&&/\.m3u8$/i.test(u.pathname))||(format==="dash"&&/\.mpd$/i.test(u.pathname)));}catch{return false;}
 }
 function publicCandidate(message,sender,row,matched){
- if(!matched||sender.frameId!==0||message.anonymousDeclared!==true||row.directDocument||row.redirected||!row.publicMedia||row.final!==message.source||!local(sender.url))return false;
+ if(!matched||sender.frameId!==0||message.anonymousDeclared!==true||row.directDocument||row.redirected||!row.publicPolicy||row.final!==message.source||!local(sender.url))return false;
  try{const page=new URL(sender.url),src=new URL(row.final);return page.protocol==="https:"&&src.protocol==="https:"&&page.origin!==src.origin;}catch{return false;}
 }
 function reset(tab,frame){
@@ -83,7 +88,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   const directDocument=d.type==="main_frame"&&d.frameId===0;
   if(d.type==="main_frame"&&!directDocument)return;
   const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicMedia:publicMedia(d.responseHeaders,format,d.url)});
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicPolicy:publicPolicy(d.responseHeaders,format,d.url),legacyPublic:legacyPublicMedia(format,d.url)});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  // Ordinary successful non-media responses need no native message. Keep invalidation above.
@@ -110,5 +115,5 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(candidate?{publicSource:row.final,publicPage:sender.url}:{}),...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(candidate?(row.legacyPublic?{publicSource:row.final,publicPage:sender.url}:{probeSource:row.final,probePage:sender.url}):{}),...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
 });

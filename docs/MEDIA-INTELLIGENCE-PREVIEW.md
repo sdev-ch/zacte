@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Media intelligence preview — 0.1.4
+## Increment 1: bridge discovery and independent decoding
+An exact top-frame anonymous public HTML media observation with an accepted MIME family may now enter a separate bounded, document-scoped probe inventory irrespective of URL suffix. Existing public CORS/cache rules, credential/query exclusion, exact frame and URL correlation, navigation reset and freshness still apply. Existing legacy selection is unchanged. A new candidate is not a cast-ready source: the user opens it in NativeMediaPanel, StreamProbe inspects a bounded prefix, and Media3 must confirm playback before its existing explicit cast action becomes enabled. Unknown MIME and known fragments remain observations only. A misleading suffix does not grant independent access.
+ 
+## Follow-up gates
+- Add owned HTTPS fixtures with extensionless and misleading paths, MIME mismatch, partial content, redirect and decoy responses; validate native playback and no transfer before proof.
+- Replace the duplicated format rules with a versioned registry and typed evidence, keeping legacy compatibility until receiver acceptance.
+- Add bounded document generations and per-player proof lifecycle, including invalidation and cache/buffer scenarios.
+- Separate identification and decoding adapters; investigate single-connection probing, native capabilities and optional formats.
+- Validate actual ARM64 hardware, TV/PC receiver playback, CPU/memory and recovery stress before stable claims.
+
+This increment does not claim arbitrary protocol support, DRM bypass, unknown-format decoding, automatic cast, or a new published APK. Keep version 0.1.4.

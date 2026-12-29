@@ -17,6 +17,19 @@ public final class PublicMediaInventoryTest {
   i.clear();check(i.sources(p,1300).isEmpty());
   for(int k=0;k<20;k++)i.observe(p,p,"https://cdn.test/"+k+".mp4","video",1000+k);
   check(i.sources(p,1300).size()==8);
+  PublicMediaInventory probes=new PublicMediaInventory();
+  String opaque="https://cdn.test/resource/735829",misleading="https://cdn.test/movie.jpg";
+  check(!PublicMediaInventory.eligible(p,p,opaque,"video"));
+  probes.observeProbe(p,p,opaque,"video",1000);probes.observeProbe(p,p,misleading,"video",1100);
+  check(probes.sources(p,1200).equals(List.of(opaque,misleading)));
+  for(String bad:new String[]{"https://cdn.test/source?token=x","https://publisher.test/media","http://cdn.test/media","https://u:p@cdn.test/media"})
+   check(!PublicMediaInventory.probeEligible(p,p,bad,"video"));
+  check(!PublicMediaInventory.probeEligible(p,p,opaque,"fragment"));
+  check(!PublicMediaInventory.probeEligible(p,p,opaque,"none"));
+  check(!PublicMediaInventory.probeEligible(p,p+"?token=x",opaque,"video"));
+  check(probes.sources(p,6200).isEmpty());
+  probes.observeProbe(p,p,opaque,"video",7000);probes.clear();check(probes.sources(p,7001).isEmpty());
+  System.out.println("PASS: extension-independent probe inventory, expiry and privacy isolation");
   System.out.println("PASS: bounded public media inventory, multiple choices, expiry, document identity and private address rejection");
  }
 }
