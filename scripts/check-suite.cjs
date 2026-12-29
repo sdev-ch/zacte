@@ -7,3 +7,5 @@ assert.equal(s.protocol,1);assert.equal(s.publication.lastPublicVersion,'0.1.4')
 const html=fs.readFileSync('site/index.html','utf8');assert(html.includes('0.1.5 is not yet available to download'));assert(!/releases\/download\/v0\.1\.5/.test(html));assert(!html.includes('data-asset-suffix="Chrome-Extension.zip"'));
 assert(fs.readFileSync('web/index.html','utf8').includes('id="radioStage"'));assert(fs.readFileSync('web/app.js','utf8').includes('updateRadioStage(c)'));
 console.log('PASS: suite version, radio UX and verified public download boundary');
+
+require('node:child_process').execFileSync(process.execPath,['scripts/brand-assets.cjs','--check'],{stdio:'inherit'});
