@@ -83,11 +83,16 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   if(d.type==="main_frame"&&!directDocument)return;
   const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
   const policy=publicPolicy(d.responseHeaders,format,d.url),legacy=legacyPublicMedia(format,d.url);
+  const same=previous=>previous&&previous.final===d.url&&previous.format===format&&previous.directDocument===directDocument&&previous.redirected===(aliases.length>1)&&previous.publicPolicy===policy&&previous.legacyPublic===legacy;
+  // Invalidate the old chain before inserting any new alias. Otherwise
+  // reclassifying the final URL deletes an alias just inserted for this response.
   for(const url of aliases){
    const previous=mediaByFrame.get(k+"\n"+url);
-   const same=previous&&previous.final===d.url&&previous.format===format&&previous.directDocument===directDocument&&previous.redirected===(aliases.length>1)&&previous.publicPolicy===policy&&previous.legacyPublic===legacy;
-   if(previous&&!same)invalidate(k,url);
-   put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicPolicy:policy,legacyPublic:legacy,exposed:!!(same&&previous.exposed)});
+   if(previous&&!same(previous))invalidate(k,url);
+  }
+  for(const url of aliases){
+   const previous=mediaByFrame.get(k+"\n"+url);
+   put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicPolicy:policy,legacyPublic:legacy,exposed:!!(same(previous)&&previous.exposed)});
   }
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
