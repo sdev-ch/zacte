@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "easylist",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "project": "https://github.com/easylist/easylist",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "profile": "core",
+      "min_rules": 10000
+    },
+    {
+      "id": "easyprivacy",
+      "url": "https://easylist.to/easylist/easyprivacy.txt",
+      "project": "https://github.com/easylist/easylist",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "profile": "core",
+      "min_rules": 5000
+    },
+    {
+      "id": "liste-fr",
+      "url": "https://raw.githubusercontent.com/easylist/listefr/master/liste_fr.txt",
+      "project": "https://github.com/easylist/listefr",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Liste FR authors (https://github.com/easylist/listefr)",
+      "profile": "french",
+      "min_rules": 1000
+    },
+    {
+      "id": "fanboy-annoyances",
+      "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt",
+      "project": "https://github.com/easylist/easylist",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "profile": "optional-annoyances",
+      "min_rules": 1000
+    },
+    {
+      "id": "ublock-ads",
+      "url": "https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt",
+      "project": "https://github.com/uBlockOrigin/uAssets",
+      "license": "GPL-3.0",
+      "license_url": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
+      "attribution": "uBlock Origin uAssets contributors",
+      "profile": "optional-engine-specific",
+      "min_rules": 1000
+    }
+  ]
+}

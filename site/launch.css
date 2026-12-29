@@ -67,3 +67,24 @@ body[data-theme=light] #siteAboutDialog{color:var(--ink);background:var(--panel)
 body[data-theme=light] .stage-label{color:var(--sub)}
 @media(max-width:750px){.nav{padding:12px 16px;gap:10px;flex-wrap:wrap}.nav nav{order:3;flex-basis:100%;gap:14px}.navright{gap:7px}.hero{padding:35px 20px 100px;min-height:0}.hero-copy h1{font-size:clamp(52px,12vw,80px)}.stage{min-height:260px}.hero-bottom{flex-wrap:wrap}.hero-bottom .scroll{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Zacte 2027 editorial identity: typography, open space and actual product evidence. */
+body[data-theme=aurora]{--bg:#09140f;--ink:#f1faf4;--sub:#a8beb0;--panel:#14221a;--line:#d7f9e11d}
+.logo{letter-spacing:0}.logo b{font-size:24px;font-weight:760;letter-spacing:-.055em;line-height:1}.logo small{margin-top:6px;font-size:8px;letter-spacing:.12em}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);padding:clamp(40px,6vw,100px) clamp(20px,5vw,78px) 100px;min-height:min(800px,88vh);overflow:hidden;gap:clamp(24px,4vw,70px)}
+.hero-copy h1{font-size:clamp(58px,7.6vw,124px);font-weight:810;letter-spacing:-.085em;line-height:.91;margin:24px 0}.hero-copy .lead{max-width:35ch}
+.hero-principle{border:0;border-inline-start:3px solid var(--a);padding:4px 0 4px 16px;margin:22px 0}.hero-principle strong{font-size:12px}.hero-principle span{letter-spacing:.025em}
+.hero-tools a{padding:10px 12px;border-radius:999px;min-height:40px}.hero-tools span{font-variant-numeric:tabular-nums}
+.stage{min-height:0;padding:70px 0 46px;align-content:center}.stage .screen{position:relative;border-radius:19px;border:1px solid color-mix(in srgb,var(--a) 48%,transparent);box-shadow:0 25px 65px #0004;aspect-ratio:1.68}
+.freedom-mark{position:absolute;color:var(--a);opacity:.17;width:72%;max-width:490px;top:0;inset-inline-end:-5%;z-index:-1;pointer-events:none}
+.freedom-trace{stroke-dasharray:600;stroke-dashoffset:0;animation:zacte-trace 1.5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes zacte-trace{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.hero .stage-label{position:relative;inset:auto;justify-self:start;margin-top:18px;display:flex;gap:8px;color:var(--sub);font-size:10px;letter-spacing:.09em}
+.primary,.ghost{min-height:48px;border-radius:14px}.cta{gap:10px}.nav a:focus-visible,.hero button:focus-visible{outline-offset:3px}
+.one-grid{gap:12px}.one-grid article{padding:24px;box-shadow:none;background:var(--panel)}.one-grid article:first-child{border-color:color-mix(in srgb,var(--a) 44%,transparent)}
+body[data-theme=light] .freedom-mark{opacity:.24}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding:42px 22px 110px}.hero-copy h1{font-size:clamp(55px,12vw,95px)}.stage{padding:30px 0 0;max-width:720px;width:100%;justify-self:center}.freedom-mark{width:58%;top:-20px}.hero-tools a{min-height:44px}.hero .stage-label{margin-top:10px}}
+@media(max-width:390px){.hero{padding-inline:16px}.hero-copy h1{font-size:clamp(48px,13vw,64px)}.cta a{width:100%}.one-grid article{padding:16px}}
+@media(prefers-reduced-motion:reduce){.freedom-trace{animation:none}}
+
+.next-release{max-width:1160px;margin:48px auto;padding:clamp(22px,5vw,56px);border:1px solid #55bc8038;border-radius:28px;background:linear-gradient(125deg,#15281d,#101612);color:#edf8ef}.next-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.next-status{font-size:11px;letter-spacing:.15em;color:#b1c8b6}.next-release h2{font-size:clamp(32px,5vw,62px);line-height:1.05;margin:18px 0;letter-spacing:-.045em}.next-release p{max-width:720px;line-height:1.6;color:#b8cbbd}.next-matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:28px 0}.next-matrix article{padding:20px;border:1px solid #ffffff16;border-radius:16px;background:#ffffff06;display:grid;gap:10px}.next-matrix article>span{font-size:12px;color:#86aa93}.next-matrix strong{font-size:20px;color:#9de3b3}.next-matrix small,.next-note{font-size:14px}.next-release .ghost{display:inline-block;margin-top:12px}@media(max-width:600px){.next-release{margin:16px;padding:22px}.next-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.next-matrix article{padding:14px}.next-matrix strong{font-size:16px}}

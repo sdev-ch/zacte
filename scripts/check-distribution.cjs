@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),repo='sdev-ch/zacte',prefix='https://github.com/'+repo+'/releases/download/';
 const sources=['README.md','site/index.html','web/downloads.html'];
-const primary='https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-70a48acb/Zacte-0.1.4-GeckoView-Browser-arm64.apk';
+const primary='https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-1bdb3760/Zacte-0.1.4-GeckoView-Browser-arm64.apk';
 const tags=new Map();
 for(const file of sources){
  const text=fs.readFileSync(path.join(root,file),'utf8');

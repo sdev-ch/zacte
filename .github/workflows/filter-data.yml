@@ -1,0 +1,53 @@
+name: Refresh Zacte public filter data
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'filter-sources.json'
+      - 'scripts/filter-sync.py'
+      - '.github/workflows/filter-data.yml'
+permissions:
+  contents: write
+concurrency:
+  group: zacte-filter-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify updater and retrieve official rule lists
+        run: |
+          python3 scripts/filter-sync.py --self-test
+          python3 scripts/filter-sync.py --output "$RUNNER_TEMP/filter-snapshot"
+      - name: Publish a single validated snapshot without rebuilding Zacte
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination="$RUNNER_TEMP/filter-publish"
+          set +e
+          git ls-remote --exit-code origin refs/heads/filter-data >/dev/null
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            git fetch --depth=1 origin refs/heads/filter-data
+            git worktree add --detach "$destination" FETCH_HEAD
+          elif [ "$status" -eq 2 ]; then
+            git worktree add --detach "$destination" HEAD
+            git -C "$destination" switch --orphan filter-data-initial
+          else
+            exit "$status"
+          fi
+          mkdir -p "$destination/snapshot"
+          cp -a "$RUNNER_TEMP/filter-snapshot/." "$destination/snapshot/"
+          git -C "$destination" add -- snapshot
+          if git -C "$destination" diff --cached --quiet; then
+            echo "No upstream changes"
+            exit 0
+          fi
+          git -C "$destination" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh validated public filter data"
+          git -C "$destination" push origin HEAD:refs/heads/filter-data
