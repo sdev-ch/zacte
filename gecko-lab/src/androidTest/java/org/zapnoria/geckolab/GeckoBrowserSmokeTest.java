@@ -36,6 +36,7 @@ public class GeckoBrowserSmokeTest {
    assertTrue("Browser initializes",ready.get());
    s.onActivity(a->assertTrue("Native Zacte home is visible",a.homeVisible()));
    s.onActivity(a->{android.util.Log.i("ZacteBrowserSmoke",a.insetEvidence());assertTrue("Controls must remain outside Android system bars: "+a.insetEvidence(),a.controlsInSafeArea());});
+   s.onActivity(a->{a.chooseProtection(false,false);assertFalse(a.protectionTracking());assertFalse(a.protectionCosmetic());a.chooseProtection(true,true);assertTrue(a.protectionTracking());assertTrue(a.protectionCosmetic());a.applyDns(BrowserNetworkPolicy.of("system","",false));assertEquals("system",a.dnsKind());});
    s.onActivity(a->a.chooseAppearance(0,false));capture(s,"home-dark");s.onActivity(a->{assertTrue("Dark system bars",a.systemBarAppearanceMatches());assertTrue("All navigation targets visible",a.controlsInSafeArea());});
    s.onActivity(a->a.chooseAppearance(4,false));capture(s,"home-light");s.onActivity(a->{assertTrue("Light system bars",a.systemBarAppearanceMatches());assertTrue("All navigation targets visible",a.controlsInSafeArea());});
    java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> about=new java.util.concurrent.atomic.AtomicReference<>();s.onActivity(a->about.set(a.showAbout()));SystemClock.sleep(750);capture(s,"about-light");s.onActivity(a->about.get().dismiss());

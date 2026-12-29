@@ -602,12 +602,62 @@ public final class GeckoBrowserActivity extends Activity {
  private void protectionMenu(){
   if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};
   heading(body,tr("Protection","Protection"),tr("Activité de cet onglet","Activity in this tab"),()->ref[0].dismiss());
+  menuRow(body,"shield",tr("Choisir ma protection","Choose my protection"),tr("Publicités, suivi et confort de lecture","Ads, tracking and reading comfort"),()->{ref[0].dismiss();protectionProfiles();});
+  BrowserNetworkPolicy dns=BrowserRuntime.policy(this);
+  menuRow(body,"globe",tr("Connexion et DNS","Connection and DNS"),dnsLabel(dns.kind),()->{ref[0].dismiss();dnsMenu();});
   for(String text:new String[]{tr("Blocages réseau : ","Network blocks: ")+blockedTrackers,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
   menuRow(body,"shield",tr("Anti-pistage réseau","Network tracking protection"),tracking?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements et annonces dynamiques","On · ad slots and dynamic ads"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"globe",tr("Limitation des redirections","Redirect limiting"),pinned?tr("Activée","On"):tr("Désactivée","Off"),()->{ref[0].dismiss();pinned=!pinned;});
   ref[0]=sheet(body,true);
  }
+ private void protectionProfiles(){
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};
+  heading(body,tr("Votre navigation, votre choix","Your browsing, your choice"),tr("Pour cet onglet","For this tab"),()->ref[0].dismiss());
+  menuRow(body,"globe",tr("Compatibilité","Compatibility"),tr("Moins de blocages. Les sites peuvent afficher davantage de publicités et vous suivre.","Fewer blocks. Sites may show more ads and track you."),()->{ref[0].dismiss();chooseProtection(false,false);});
+  menuRow(body,"shield",tr("Équilibrée","Balanced"),tr("Réduit le suivi publicitaire et masque les emplacements identifiés. Certains sites peuvent demander un ajustement.","Reduces tracking and hides known ad slots. Some sites may need adjustments."),()->{ref[0].dismiss();chooseProtection(true,true);});
+  menuRow(body,"settings",tr("Personnalisée","Custom"),tr("Choisissez séparément le filtrage, les redirections et le DNS.","Choose filtering, redirects and DNS separately."),()->{ref[0].dismiss();protectionMenu();});
+  TextView note=styled(tr("Ces réglages ne rendent pas anonyme et ne remplacent pas la prudence sur Internet. Le DNS se règle séparément pour tout le navigateur.","These settings do not make you anonymous or replace safe browsing habits. DNS is configured separately for the entire browser."),13,false,mutedInk());body.addView(note);
+  ref[0]=sheet(body,true);
+ }
+ void chooseProtection(boolean tracking,boolean cosmetic){
+  if(session==null||activeTab==null)return;
+  session.getSettings().setUseTrackingProtection(tracking);activeTab.cosmetic=cosmetic;
+  if(!"about:blank".equals(page)){reset();session.reload();}
+ }
+ boolean protectionTracking(){return session!=null&&session.getSettings().getUseTrackingProtection();}
+ boolean protectionCosmetic(){return activeTab!=null&&activeTab.cosmetic;}
+ private String dnsLabel(String kind){
+  if(BrowserNetworkPolicy.FILTERED.equals(kind))return tr("AdGuard · avec filtrage","AdGuard · filtering");
+  if(BrowserNetworkPolicy.UNFILTERED.equals(kind))return tr("AdGuard · sans filtrage","AdGuard · no filtering");
+  if(BrowserNetworkPolicy.CUSTOM.equals(kind))return tr("DNS de votre choix","Your DNS provider");
+  return tr("DNS du téléphone","Device DNS");
+ }
+ AlertDialog dnsMenu(){
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};BrowserNetworkPolicy selected=BrowserRuntime.policy(this);
+  heading(body,tr("Connexion et confidentialité","Connection and privacy"),tr("Pour tous les onglets Zacte Browser","For all Zacte Browser tabs"),()->ref[0].dismiss());
+  TextView current=styled(tr("Actuel : ","Current: ")+dnsLabel(selected.kind),15,true,ink());body.addView(current);
+  menuRow(body,"smartphone",dnsLabel("system"),tr("Utilise les réglages du téléphone. Utile sur un Wi-Fi privé ou professionnel.","Uses device settings. Useful on private or workplace Wi-Fi."),()->{ref[0].dismiss();applyDns(BrowserNetworkPolicy.of("system","",false));});
+  menuRow(body,"shield",dnsLabel("filtered"),tr("Demande à AdGuard de bloquer des adresses de publicités, de pisteurs et de sites dangereux.","Asks AdGuard to block addresses of ads, trackers and harmful sites."),()->{ref[0].dismiss();dnsOptions("filtered");});
+  menuRow(body,"lock",dnsLabel("unfiltered"),tr("Chiffre les demandes d'adresse des sites, sans filtrage publicitaire par ce service.","Encrypts website address lookups, without ad filtering by this service."),()->{ref[0].dismiss();dnsOptions("unfiltered");});
+  menuRow(body,"settings",dnsLabel("custom"),tr("Utilisez le fournisseur DNS chiffré que vous préférez.","Use your preferred encrypted DNS provider."),()->{ref[0].dismiss();dnsOptions("custom");});
+  body.addView(styled(tr("Le fournisseur choisi reçoit les noms de sites demandés. Ce n'est pas un VPN : votre adresse IP reste visible. Zacte Connect et les autres applications gardent leur réseau habituel.","The chosen provider receives requested site names. This is not a VPN: your IP address stays visible. Zacte Connect and other apps keep their usual network."),13,false,mutedInk()));
+  ref[0]=sheet(body,true);return ref[0];
+ }
+ private void dnsOptions(String kind){
+  LinearLayout form=sheetBody();BrowserNetworkPolicy old=BrowserRuntime.policy(this);
+  EditText endpoint=new EditText(this);endpoint.setSingleLine(true);endpoint.setSaveEnabled(false);endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);endpoint.setHint("https://…/dns-query");
+  if(BrowserNetworkPolicy.CUSTOM.equals(kind)){if(BrowserNetworkPolicy.CUSTOM.equals(old.kind))endpoint.setText(old.uri);form.addView(endpoint);}
+  CheckBox fallback=new CheckBox(this);fallback.setText(tr("Utiliser le DNS du téléphone en cas d'échec","Use device DNS if the chosen service fails"));fallback.setChecked(BrowserNetworkPolicy.SYSTEM.equals(old.kind)||old.fallback);form.addView(fallback);
+  form.addView(styled(tr("Activé : meilleure compatibilité, mais certaines demandes peuvent échapper au DNS choisi. Désactivé : certains sites peuvent ne plus s'ouvrir. La diffusion Zacte utilise toujours le réseau local habituel.","On: better compatibility, but some lookups may bypass the selected DNS. Off: some sites may stop opening. Zacte casting still uses the usual local network."),14,false,ink()));
+  AlertDialog d=dialogBuilder().setTitle(dnsLabel(kind)).setView(form).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Appliquer","Apply"),null).create();d.show();
+  d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{BrowserNetworkPolicy p=BrowserNetworkPolicy.of(kind,endpoint.getText().toString(),fallback.isChecked());applyDns(p);d.dismiss();}catch(IllegalArgumentException e){endpoint.setError(tr("Adresse HTTPS valide requise","Valid HTTPS address required"));}});
+ }
+ void applyDns(BrowserNetworkPolicy p){
+  BrowserRuntime.choose(this,p);
+  Toast.makeText(this,tr("DNS choisi enregistré. Les prochaines connexions utiliseront ce réglage.","DNS choice saved. Future connections use this setting."),Toast.LENGTH_LONG).show();
+ }
+ String dnsKind(){return BrowserRuntime.policy(this).kind;}
  private void languageMenu(){
   String[] options={tr("Système","System"),"Français","English"};String[] codes={"system","fr","en"};
   String current=getPreferences(MODE_PRIVATE).getString("language","system");int selected=java.util.Arrays.asList(codes).indexOf(current);

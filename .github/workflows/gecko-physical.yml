@@ -57,6 +57,8 @@ jobs:
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/SearchRouter.java gecko-lab/tests/SearchRouterTest.java
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/{StreamFormat,StreamProbe}.java gecko-lab/tests/StreamProbeTest.java
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.StreamProbeTest
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserNetworkPolicy.java gecko-lab/tests/BrowserNetworkPolicyTest.java
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserNetworkPolicyTest
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/PullRefreshGesture.java gecko-lab/tests/PullRefreshGestureTest.java
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.PullRefreshGestureTest
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.SearchRouterTest
