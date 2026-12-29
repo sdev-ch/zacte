@@ -16,3 +16,6 @@ TV Browser first adaptation: same GeckoView Android source, optional touchscreen
 
 ## Acceptance and product commitments
 See [strict acceptance specification](ACCEPTANCE-0.1.5.md) and [machine-readable gates](../quality/acceptance-015.json). Final acceptance must reference one immutable source revision and actual device evidence. Compilation is not acceptance. Never carry a pass from an older commit to a newer one without running the applicable test again.
+
+## TV Browser validation extension
+A dedicated Android TV API 36 x86_64 emulator lane now checks the Leanback launcher, deterministic D-pad movement on the native home, opening Settings, returning with Back, and decoded playback with exact source correlation on a controlled fixture. It collects screenshots and logcat, including on failure. It is separate from phone smoke tests and does not certify physical TV, arbitrary in-page navigation, IME or fullscreen behavior. Native home focus is restored when returning home. Release acceptance remains open until physical tests.

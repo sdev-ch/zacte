@@ -34,13 +34,13 @@ public final class GeckoBrowserActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr,television;
  private NativeMediaPanel nativePanel;private String pendingShared;private AlertDialog linkDialog;private EditText linkInput;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
- private FrameLayout viewport;private LinearLayout pageFailure;private TextView failureText;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
+ private FrameLayout viewport;private LinearLayout pageFailure;private TextView failureText;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private Button homeSettings;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
  private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;private BrowserReceivers screens;private AlertDialog scanDialog;private com.journeyapps.barcodescanner.BarcodeView scanView;private String scanMedia;private boolean scanPending;private org.zapnoria.remote.ConnectDiscovery screenDiscovery;
  private static int themeIndex(int n){return n==4||n==5?n:n>=0&&n<=3?0:5;}
  private String tr(String french,String english){return fr?french:english;}
  private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
- private Button button(String text,String desc,Runnable work){Button v=new Button(this);v.setText(text);v.setAllCaps(false);v.setContentDescription(desc);v.setMinWidth(0);v.setMinimumWidth(0);v.setPadding(dp(8),0,dp(8),0);v.setOnClickListener(w->work.run());buttons.add(v);return v;}
+ private Button button(String text,String desc,Runnable work){Button v=new Button(this);v.setText(text);v.setAllCaps(false);v.setContentDescription(desc);v.setMinWidth(0);v.setMinimumWidth(0);v.setPadding(dp(8),0,dp(8),0);v.setOnClickListener(w->work.run());v.setFocusable(true);buttons.add(v);return v;}
  private Button iconButton(String icon,String desc,Runnable work){Button v=button("",desc,work);iconButtons.put(v,icon);return v;}
  private boolean lightMode(){return palette==4||palette==5&&(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;}
  private void add(LinearLayout row,Button b){row.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));}
@@ -246,7 +246,9 @@ public final class GeckoBrowserActivity extends Activity {
   LinearLayout shortcuts=new LinearLayout(this);shortcuts.setPadding(0,dp(16),0,dp(12));shortcuts.setGravity(Gravity.CENTER_VERTICAL);
   Button sample=button(tr("Lecteur","Player"),tr("Ouvrir un média dans Zacte","Open media in Zacte"),this::isolatedLinkDialog);
   homeCast=button(tr("Diffuser","Cast"),tr("Diffuser un lien média choisi","Send a chosen media link"),this::castLinkDialog);
-  Button prefs=button(tr("Réglages","Settings"),tr("Réglages du navigateur","Browser settings"),this::menu);
+  Button prefs=button(tr("Réglages","Settings"),tr("Réglages du navigateur","Browser settings"),this::menu);homeSettings=prefs;
+  homeOpen.setId(View.generateViewId());sample.setId(View.generateViewId());homeCast.setId(View.generateViewId());prefs.setId(View.generateViewId());
+  homeOpen.setNextFocusDownId(sample.getId());sample.setNextFocusUpId(homeOpen.getId());sample.setNextFocusRightId(homeCast.getId());homeCast.setNextFocusLeftId(sample.getId());homeCast.setNextFocusRightId(prefs.getId());homeCast.setNextFocusUpId(homeOpen.getId());prefs.setNextFocusLeftId(homeCast.getId());prefs.setNextFocusUpId(homeOpen.getId());
   for(Button v:new Button[]{sample,homeCast,prefs}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(52),1);lp.setMargins(dp(3),0,dp(3),0);shortcuts.addView(v,lp);}
   content.addView(shortcuts);
   LinearLayout libraryRow=new LinearLayout(this);libraryRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -257,8 +259,12 @@ public final class GeckoBrowserActivity extends Activity {
   castState=homeText("",13,false);content.addView(castState);
   viewport.addView(home,new FrameLayout.LayoutParams(-1,-1));
  }
- private void showHome(){hidePageFailure();if(home!=null){home.setVisibility(View.VISIBLE);address.clearFocus();if(activeTab!=null)activeTab.home=true;}}
+ private void showHome(){hidePageFailure();if(home!=null){home.setVisibility(View.VISIBLE);address.clearFocus();if(activeTab!=null)activeTab.home=true;if(television&&homeOpen!=null)homeOpen.requestFocus();}}
  boolean homeVisible(){return home!=null&&home.getVisibility()==View.VISIBLE;}
+ boolean televisionMode(){return television;}
+ boolean tvHomeSearchFocused(){return homeOpen!=null&&homeOpen.hasFocus();}
+ boolean tvHomeSettingsFocused(){return homeSettings!=null&&homeSettings.hasFocus();}
+ void tvTestReturnHome(){showHome();}
  private void buildFailurePanel(){
   pageFailure=new LinearLayout(this);pageFailure.setOrientation(LinearLayout.VERTICAL);pageFailure.setGravity(Gravity.CENTER);pageFailure.setPadding(dp(24),dp(20),dp(24),dp(20));
   TextView failureBrand=homeText("Zacte Browser",24,true);failureBrand.setGravity(Gravity.CENTER);pageFailure.addView(failureBrand);
