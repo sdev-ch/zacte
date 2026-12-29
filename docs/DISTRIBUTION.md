@@ -26,3 +26,7 @@ The new public ARM64 APK measures 118,345,163 bytes. Source commit `1cebbf60d254
 
 ## Plain Z and native UX preview
 Public ARM64 APK 118,357,223 bytes. Source commit 581294e944fe5c3200ef684f534c80e684aebeb7; build and API 35/36 emulator smoke [52387317985](https://github.com/sdev-ch/zacte/actions/runs/52387317985). Public checksum and release verified in [52393460504](https://github.com/sdev-ch/zacte/actions/runs/52393460504). [Download](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-581294e9/Zacte-0.1.4-GeckoView-Browser-arm64.apk). Physical ARM64, general automatic discovery and hardware receiver acceptance remain open.
+
+
+## Public HTML media selection preview
+Public ARM64 APK: 118,393,223 bytes. Exact source `e17727fe8a24d5aa493a88086a72ac0e65669a3d`. Build and Android API 35/36 smoke: [52487942288](https://github.com/sdev-ch/zacte/actions/runs/52487942288). Publication and checksum: [52497691870](https://github.com/sdev-ch/zacte/actions/runs/52497691870). [APK](https://github.com/sdev-ch/zacte/releases/download/v0.1.4-zacte-browser-arm64-e17727fe/Zacte-0.1.4-GeckoView-Browser-arm64.apk). New public HTML candidate selection passed deterministic Java/JS tests, not yet a native HTTPS fixture. Physical ARM64 and TV/PC acceptance remain open.
