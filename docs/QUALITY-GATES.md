@@ -23,3 +23,9 @@
 | Physical | ARM64 Android, Android TV, Windows hardware and receiver interoperability; record device and outcome |
 
 A passing build cannot replace runtime proof. Never hide an intermittent failure: preserve logs and reproduce, then require a passing independent campaign. No new version number, no stable certification, and no removed feature without a documented decision. 
+
+## Media-only acceptance (P0)
+- Verify exact source from an advancing HTML5 player, including an extensionless address and an unchanged query.
+- Verify an actual MSE player fetching a same-frame DASH manifest and segments, then independently decode the detected manifest in Player. Manifest candidates are not proven transferable until the receiver decodes.
+- Keep whole-screen casting distinct from media-only casting; verify paired TV/PC receipt with a decoded frame and sustained position advance. Record physical-device results separately from emulator and headless-renderer evidence.
+- Run lightweight checks before promoting a prepared branch; batch Android builds and preserve in-flight evidence rather than cancelling for unrelated changes.

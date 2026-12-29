@@ -6,7 +6,7 @@ const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&
 // Validate the document separately from resource eligibility. A page's query is
 // not evidence of an exportable media URL; never forward it to native.
 const documentAllowed=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=8192&&!u.username&&!u.password&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
-const manifestAddress=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=4096&&u.protocol==="https:"&&!u.username&&!u.password&&!u.hash;}catch{return false;}};
+const manifestAddress=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=4096&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port&&u.pathname==="/streams/dash/entry"&&!u.search))&&!u.username&&!u.password&&!u.hash;}catch{return false;}};
 const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
 const send=(message,tab)=>browser.runtime.sendNativeMessage("zapnoria_browser",{...message,tabId:Number.isInteger(tab)&&tab>=0?tab:-1}).catch(()=>{});
 const fresh=(at,now)=>Number.isFinite(at)&&now>=at&&now-at<=TTL;

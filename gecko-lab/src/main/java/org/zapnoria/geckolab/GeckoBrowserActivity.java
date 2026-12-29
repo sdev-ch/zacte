@@ -179,7 +179,8 @@ public final class GeckoBrowserActivity extends Activity {
     if("manifest-candidate".equals(m.optString("kind"))){
      if(target==session&&activeTab!=null&&!activeTab.failed&&m.optBoolean("progress")){
       String source=m.optString("source","");
-      if(BrowserCast.validTransfer(source))manifestMedia.observeDetected(page,source,SystemClock.elapsedRealtime(),false);
+      boolean controlled=fixture!=null&&source.equals(fixture.streamUrl("dash"));
+      if(controlled||BrowserCast.validTransfer(source))manifestMedia.observeDetected(page,source,SystemClock.elapsedRealtime(),controlled);
      }
      return null;
     }
@@ -322,6 +323,12 @@ public final class GeckoBrowserActivity extends Activity {
  int refreshFixtureRequests(){return fixture==null?0:fixture.refreshRequests.get();}
  boolean refreshFixtureReady(){return fixture!=null&&page.startsWith(fixture.url()+"refresh")&&fixture.refreshRequests.get()>0&&canPullRefresh();}
  boolean testReady(){return initialized;}
+ void startMseFixture(){
+  if(!initialized)return;
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();navigate(fixture.mseUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}
+ }
+ boolean mseFixtureDetected(){return fixture!=null&&page.equals(fixture.mseUrl())&&manifestMedia.sources(page,SystemClock.elapsedRealtime()).contains(fixture.streamUrl("dash"))&&fixture.manifests.get()>0&&fixture.payloads.get()>0;}
+ void openMseDetectedFixture(){if(mseFixtureDetected())openIsolated(fixture.streamUrl("dash"),true);}
  void startLocalOnlyFixture(){
   try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();fixtureStarted=SystemClock.elapsedRealtime();navigate(fixture.localOnlyUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}
  }

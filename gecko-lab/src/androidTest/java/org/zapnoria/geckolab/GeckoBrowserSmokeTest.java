@@ -128,6 +128,13 @@ public class GeckoBrowserSmokeTest {
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Detected query-bearing source must decode in independent Player",pass.get());
    capture(s,"temporary-detected-player");s.onActivity(a->a.closeIsolatedFixture());
+   s.onActivity(a->a.startMseFixture());end=SystemClock.elapsedRealtime()+30000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.mseFixtureDetected()));SystemClock.sleep(250);}
+   assertTrue("Real MSE decoding must expose its same-frame DASH manifest",pass.get());
+   capture(s,"mse-detected");s.onActivity(a->a.openMseDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
+   assertTrue("Detected DASH manifest must decode independently",pass.get());
+   capture(s,"mse-independent-player");s.onActivity(a->a.closeIsolatedFixture());
   }
  }
 }

@@ -262,3 +262,12 @@ console.log("PASS: session-bound direct media candidate independent of anonymous
 assert(nativeCandidateCase("http://127.0.0.1:12345/opaque?fixture=local").some(m=>m.source==="http://127.0.0.1:12345/opaque?fixture=local"));
 assert.equal(nativeCandidateCase("http://127.0.0.1:12345/opaque?fixture=wrong").length,0);
 console.log("PASS: controlled query-bearing media candidate");
+
+(async()=>{
+ const controlled="http://127.0.0.1:12345/streams/dash/entry";
+ head(controlled,"mse-fixture",2,200,"application/dash+xml","xmlhttprequest");
+ head("http://127.0.0.1:12345/elsewhere","non-fixture",2,200,"application/dash+xml","xmlhttprequest");
+ const rows=await handlers.message({kind:"manifest-candidates",progress:true},{url:frame,tab:{id:1},frameId:2});
+ assert(rows.some(x=>x.source===controlled));assert(!rows.some(x=>x.source.endsWith("/elsewhere")));
+ console.log("PASS: controlled DASH loopback fixture candidate, no arbitrary HTTP expansion");
+})().catch(e=>{console.error(e);process.exitCode=1;});
