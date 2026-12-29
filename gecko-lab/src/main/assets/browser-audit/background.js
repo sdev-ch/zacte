@@ -108,6 +108,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  if(valid||unknownMedia||d.statusCode>=400)send({kind:"response",media:valid,unknownMedia,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
+ if(typeof ZacteNetworkFilter!=="undefined"&&ZacteNetworkFilter.consumeBlocked(d.requestId))return;
  const manifestKey=key(d.tabId,d.frameId);if(manifestKey!==null)manifests.delete(manifestKey+"\n"+d.url);
  if(!local(d.url))return;
  const k=key(d.tabId,d.frameId);invalidate(k,d.url);

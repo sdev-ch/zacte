@@ -23,7 +23,7 @@ import java.util.concurrent.*;
 
 /** Bounded Gecko tab sessions. Media evidence is never carried across tab switches. */
 public final class GeckoBrowserActivity extends Activity {
- private GeckoSession session;private WebExtension auditor;private GeckoRuntime runtime;
+ private GeckoSession session;private WebExtension auditor;private GeckoRuntime runtime;private WebExtension.Port networkPort;private boolean networkReady,networkActive;private int networkSerial,adNetworkBlocks;
  private static final int MAX_TABS=8;
  private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop,cosmetic=true,failed;String requestedPage,loadingPage;boolean pageLoaded;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
  private BrowserLibrary library;
@@ -68,6 +68,19 @@ public final class GeckoBrowserActivity extends Activity {
     if(closed)return;
     auditor=ext;bindAuditor(session);
     ext.setMessageDelegate(new WebExtension.MessageDelegate(){
+     @Override public void onConnect(WebExtension.Port port){
+      if(closed||port.sender.session!=null||!"zapnoria_browser".equals(port.name)){port.disconnect();return;}
+      if(networkPort!=null&&networkPort!=port)networkPort.disconnect();
+      networkPort=port;networkReady=false;networkActive=false;
+      port.setDelegate(new WebExtension.PortDelegate(){
+       @Override public void onPortMessage(Object message,WebExtension.Port source){
+        if(closed||source!=networkPort||!(message instanceof JSONObject))return;
+        JSONObject m=(JSONObject)message;if(!"network-status".equals(m.optString("kind"))||m.optInt("serial",-1)!=networkSerial)return;
+        networkReady=m.optBoolean("ready");networkActive=networkReady&&m.optBoolean("active");
+       }
+       @Override public void onDisconnect(WebExtension.Port source){if(source==networkPort){networkPort=null;networkReady=networkActive=false;}}
+      });sendNetworkConfig();
+     }
      @Override public GeckoResult<Object> onMessage(String name,Object message,WebExtension.MessageSender sender){
       if(!closed&&"zapnoria_browser".equals(name)&&sender.session==null&&message instanceof JSONObject){JSONObject m=(JSONObject)message;runOnUiThread(()->{if(!closed&&auditSessions.get(m.optInt("tabId",-1))==session)record(m);});}return null;
      }
@@ -341,7 +354,7 @@ public final class GeckoBrowserActivity extends Activity {
   return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
  }
  String fixtureEvidence(){return "initialized="+initialized+" pageLoaded="+(activeTab!=null&&activeTab.pageLoaded)+" failureVisible="+failureVisible()+" sessionOpen="+(session!=null&&session.isOpen())+" topRequests="+(fixture==null?0:fixture.pageRequests.get())+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" detected="+detectedSourceCount()+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){cancelPullRefresh();blockedTrackers=cosmeticHidden=0;nativeMediaPlaying=false;publicMedia.clear();probeMedia.clear();detectedMedia.clear();manifestMedia.clear();formatCounts.clear();unknownMedia=0;localPresenceAt=0;localPresenceKind="none";observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";updateShield();}
+ private void reset(){cancelPullRefresh();blockedTrackers=cosmeticHidden=adNetworkBlocks=0;nativeMediaPlaying=false;publicMedia.clear();probeMedia.clear();detectedMedia.clear();manifestMedia.clear();formatCounts.clear();unknownMedia=0;localPresenceAt=0;localPresenceKind="none";observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";updateShield();}
  private final java.util.LinkedHashMap<String,Integer> formatCounts=new java.util.LinkedHashMap<>();
  private static boolean knownFormat(String f){return java.util.Arrays.asList("video","audio","hls","dash","smooth","ogg","transport","flv","fragment").contains(f);}
  private String formatSummary(){
@@ -355,6 +368,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void record(JSONObject m){
   switch(m.optString("kind")){
+   case "network-blocked":adNetworkBlocks=Math.min(1000000,adNetworkBlocks+Math.max(0,Math.min(10000,m.optInt("count",0))));pulseShield();break;
    case "navigation":reset();break;
    case "source-revoked":publicMedia.clear();probeMedia.clear();directProof=referenceProof=lastMatchedProof=0;directPage=null;break;
    case "content-ready":contentReady++;break;
@@ -369,7 +383,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void updateMediaStatus(){
   String summary=mediaSummary();if(!summary.contentEquals(status.getText()))status.setText(summary);
-  int visibility=!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden>0||localPlaying()||localPresenceFresh()||nativeMediaPlaying)?View.VISIBLE:View.GONE;
+  int visibility=!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden+adNetworkBlocks>0||localPlaying()||localPresenceFresh()||nativeMediaPlaying)?View.VISIBLE:View.GONE;
   if(status.getVisibility()!=visibility)status.setVisibility(visibility);
  }
  boolean mediaStatusCurrent(){return mediaSummary().contentEquals(status.getText());}
@@ -384,7 +398,7 @@ public final class GeckoBrowserActivity extends Activity {
  String confirmedCastSource(){java.util.List<String> list=confirmedCastSources();return list.size()==1?list.get(0):null;}
  private boolean localPresenceFresh(){return localPresenceAt>0&&SystemClock.elapsedRealtime()-localPresenceAt<5000;}
  private boolean localPlaying(){return (lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000)||(localPresenceFresh()&&!"restricted".equals(localPresenceKind));}
- private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):localPresenceFresh()&&"restricted".equals(localPresenceKind)?tr("Lecture dans la session","Playback in session"):nativeMediaPlaying?tr("Lecteur signalé par Gecko","Player reported by Gecko"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden);}
+ private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):localPresenceFresh()&&"restricted".equals(localPresenceKind)?tr("Lecture dans la session","Playback in session"):nativeMediaPlaying?tr("Lecteur signalé par Gecko","Player reported by Gecko"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden+adNetworkBlocks);}
  private void mediaDetails(){showMediaPanel();}
  AlertDialog showMediaPanel(){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Médias et diffusion","Media and casting"),null,()->ref[0].dismiss());
@@ -602,13 +616,31 @@ public final class GeckoBrowserActivity extends Activity {
  private void protectionMenu(){
   if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};
   heading(body,tr("Protection","Protection"),tr("Activité de cet onglet","Activity in this tab"),()->ref[0].dismiss());
+  menuRow(body,"shield",tr("Filtre publicitaire avancé","Advanced ad filter"),networkFilterLabel(),()->{ref[0].dismiss();advancedNetworkMenu();});
   menuRow(body,"shield",tr("Choisir ma protection","Choose my protection"),tr("Publicités, suivi et confort de lecture","Ads, tracking and reading comfort"),()->{ref[0].dismiss();protectionProfiles();});
   BrowserNetworkPolicy dns=BrowserRuntime.policy(this);
   menuRow(body,"globe",tr("Connexion et DNS","Connection and DNS"),dnsLabel(dns.kind),()->{ref[0].dismiss();dnsMenu();});
-  for(String text:new String[]{tr("Blocages réseau : ","Network blocks: ")+blockedTrackers,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
+  for(String text:new String[]{tr("Blocages réseau Gecko : ","Gecko network blocks: ")+blockedTrackers,tr("Publicités bloquées avant chargement : ","Ads blocked before loading: ")+adNetworkBlocks,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
   menuRow(body,"shield",tr("Anti-pistage réseau","Network tracking protection"),tracking?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements et annonces dynamiques","On · ad slots and dynamic ads"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"globe",tr("Limitation des redirections","Redirect limiting"),pinned?tr("Activée","On"):tr("Désactivée","Off"),()->{ref[0].dismiss();pinned=!pinned;});
+  ref[0]=sheet(body,true);
+ }
+ private boolean networkWanted(){return getSharedPreferences("zacte-network",MODE_PRIVATE).getBoolean("advanced-filter",false);}
+ private String networkFilterLabel(){return !networkWanted()?tr("Désactivé","Off"):networkActive?tr("Actif","Active"):tr("Demandé · en attente du moteur","Requested · waiting for engine");}
+ private void sendNetworkConfig(){
+  if(networkPort==null)return;
+  try{JSONObject m=new JSONObject();m.put("kind","network-config");m.put("enabled",networkWanted());m.put("serial",++networkSerial);networkPort.postMessage(m);}catch(Exception e){networkReady=networkActive=false;}
+ }
+ void chooseAdvancedNetwork(boolean enabled){getSharedPreferences("zacte-network",MODE_PRIVATE).edit().putBoolean("advanced-filter",enabled).apply();sendNetworkConfig();}
+ boolean advancedNetworkReady(){return networkReady;}
+ boolean advancedNetworkActive(){return networkActive;}
+ private void advancedNetworkMenu(){
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};
+  heading(body,tr("Filtre publicitaire avancé","Advanced ad filter"),tr("Pour tout Zacte Browser","For all Zacte Browser tabs"),()->ref[0].dismiss());
+  body.addView(styled(tr("Empêche le téléchargement de nombreuses publicités et de leurs scripts. Certains sites peuvent avoir besoin de ces ressources. Vous pouvez revenir en arrière à tout moment.","Prevents many ads and their scripts from downloading. Some sites may need these resources. You can turn this off at any time."),14,false,ink()));
+  menuRow(body,"shield",networkWanted()?tr("Désactiver","Turn off"):tr("Activer","Turn on"),networkFilterLabel(),()->{boolean next=!networkWanted();chooseAdvancedNetwork(next);ref[0].dismiss();Toast.makeText(this,tr("Vérifiez l’état du filtre, puis rechargez les pages ouvertes.","Check the filter status, then reload open pages."),Toast.LENGTH_LONG).show();});
+  body.addView(styled(tr("Ce filtre est indépendant du DNS et des réglages par onglet. Il ne rend pas anonyme. Les adresses locales restent accessibles. Les scripts déjà chargés nécessitent un rechargement.","This filter is independent of DNS and tab settings. It does not make you anonymous. Local addresses remain accessible. Reload pages to stop previously loaded scripts."),13,false,mutedInk()));
   ref[0]=sheet(body,true);
  }
  private void protectionProfiles(){
@@ -617,7 +649,7 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"globe",tr("Compatibilité","Compatibility"),tr("Moins de blocages. Les sites peuvent afficher davantage de publicités et vous suivre.","Fewer blocks. Sites may show more ads and track you."),()->{ref[0].dismiss();chooseProtection(false,false);});
   menuRow(body,"shield",tr("Équilibrée","Balanced"),tr("Réduit le suivi publicitaire et masque les emplacements identifiés. Certains sites peuvent demander un ajustement.","Reduces tracking and hides known ad slots. Some sites may need adjustments."),()->{ref[0].dismiss();chooseProtection(true,true);});
   menuRow(body,"settings",tr("Personnalisée","Custom"),tr("Choisissez séparément le filtrage, les redirections et le DNS.","Choose filtering, redirects and DNS separately."),()->{ref[0].dismiss();protectionMenu();});
-  TextView note=styled(tr("Ces réglages ne rendent pas anonyme et ne remplacent pas la prudence sur Internet. Le DNS se règle séparément pour tout le navigateur.","These settings do not make you anonymous or replace safe browsing habits. DNS is configured separately for the entire browser."),13,false,mutedInk());body.addView(note);
+  TextView note=styled(tr("Ces réglages ne rendent pas anonyme. Le DNS et le filtre avancé se règlent séparément pour tout le navigateur.","These settings do not make you anonymous. DNS and the advanced filter are configured separately for the entire browser."),13,false,mutedInk());body.addView(note);
   ref[0]=sheet(body,true);
  }
  void chooseProtection(boolean tracking,boolean cosmetic){
@@ -734,5 +766,5 @@ public final class GeckoBrowserActivity extends Activity {
  void openDetectedFixture(){for(String source:detectedMedia.sources(page,SystemClock.elapsedRealtime()))if(fixture!=null&&fixture.ownsOrigin(source)){openIsolated(source,true);return;}}
  @Override public void onBackPressed(){if(homeVisible()&&!"about:blank".equals(page)){home.setVisibility(View.GONE);if(activeTab!=null)activeTab.home=false;}else if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
  @Override protected void onStop(){if(nativePanel!=null)nativePanel.pause();super.onStop();}
- @Override protected void onDestroy(){closed=true;pendingShared=null;if(linkDialog!=null)linkDialog.dismiss();if(nativePanel!=null)nativePanel.close();auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;if(networkPort!=null){networkPort.disconnect();networkPort=null;}pendingShared=null;if(linkDialog!=null)linkDialog.dismiss();if(nativePanel!=null)nativePanel.close();auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
 }

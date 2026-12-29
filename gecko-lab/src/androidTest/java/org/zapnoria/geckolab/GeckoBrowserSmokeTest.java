@@ -35,6 +35,13 @@ public class GeckoBrowserSmokeTest {
    while(!ready.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->ready.set(a.testReady()));SystemClock.sleep(250);}
    assertTrue("Browser initializes",ready.get());
    s.onActivity(a->assertTrue("Native Zacte home is visible",a.homeVisible()));
+   end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.advancedNetworkReady()));SystemClock.sleep(200);}
+   assertTrue("Precompiled engine must load inside Gecko",pass.get());
+   s.onActivity(a->a.chooseAdvancedNetwork(true));end=SystemClock.elapsedRealtime()+5000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.advancedNetworkActive()));SystemClock.sleep(100);}
+   assertTrue("Native choice must activate the Gecko network filter",pass.get());
+   pass.set(false);
    s.onActivity(a->{android.util.Log.i("ZacteBrowserSmoke",a.insetEvidence());assertTrue("Controls must remain outside Android system bars: "+a.insetEvidence(),a.controlsInSafeArea());});
    s.onActivity(a->{a.chooseProtection(false,false);assertFalse(a.protectionTracking());assertFalse(a.protectionCosmetic());a.chooseProtection(true,true);assertTrue(a.protectionTracking());assertTrue(a.protectionCosmetic());a.applyDns(BrowserNetworkPolicy.of("system","",false));assertEquals("system",a.dnsKind());});
    s.onActivity(a->a.chooseAppearance(0,false));capture(s,"home-dark");s.onActivity(a->{assertTrue("Dark system bars",a.systemBarAppearanceMatches());assertTrue("All navigation targets visible",a.controlsInSafeArea());});
@@ -135,7 +142,10 @@ public class GeckoBrowserSmokeTest {
    capture(s,"mse-detected");s.onActivity(a->a.openMseDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Detected DASH manifest must decode independently",pass.get());
-   capture(s,"mse-independent-player");s.onActivity(a->a.closeIsolatedFixture());
+   capture(s,"mse-independent-player");s.onActivity(a->{a.closeIsolatedFixture();a.chooseAdvancedNetwork(false);});
+   end=SystemClock.elapsedRealtime()+5000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(!a.advancedNetworkActive()));SystemClock.sleep(100);}
+   assertTrue("User can disable advanced filtering",pass.get());
   }
  }
 }

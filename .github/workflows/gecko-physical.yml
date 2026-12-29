@@ -2,7 +2,7 @@ name: Zacte GeckoView Browser physical build
 on:
   push:
     branches: [feature/gecko-streams, feature/browser-format-coverage]
-    paths: ['gecko-lab/**', '.github/workflows/gecko-physical.yml']
+    paths: ['gecko-lab/**', 'filter-lab/**', '.github/workflows/gecko-physical.yml']
 permissions:
   contents: read
 concurrency:
@@ -14,6 +14,32 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: c5868fb0ccabd6fe225c457dd45be937597b3e8b
+          path: filter-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare precompiled advertising filter assets
+        working-directory: filter-lab
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          node --expose-gc bench.mjs ../filter-data/snapshot
+          npm run bundle
+          node --check dist/network-engine.js
+          cp dist/network-engine.js dist/network-core.bin dist/network-core.json ../gecko-lab/src/main/assets/browser-audit/
+          mkdir -p ../gecko-lab/src/main/assets/filter-notices
+          cp ../filter-data/snapshot/NOTICE.txt ../filter-data/snapshot/GPL-3.0.txt package-lock.json ../gecko-lab/src/main/assets/filter-notices/
+          npm ls --all --json > ../gecko-lab/src/main/assets/filter-notices/dependency-tree.json
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          out=Path('../gecko-lab/src/main/assets/filter-notices')
+          for i,p in enumerate(sorted(Path('node_modules').rglob('LICENSE*'))):
+              if p.is_file(): shutil.copyfile(p,out / (str(i)+'-'+p.parent.name+'-'+p.name))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -51,6 +77,7 @@ jobs:
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs
           node gecko-lab/tests/test-cosmetic.cjs
+          node gecko-lab/tests/test-network-filter.cjs
           mkdir -p /tmp/zacte-cast-test
           javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java gecko-lab/tests/BrowserCastTest.java gecko-lab/tests/BrowserCastLanTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserMediaSelection.java gecko-lab/tests/BrowserMediaSelectionTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/PublicMediaInventory.java gecko-lab/tests/PublicMediaInventoryTest.java
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserLibrary.java gecko-lab/tests/BrowserLibraryTest.java
@@ -83,6 +110,9 @@ jobs:
           cp LICENSE handset/GPL-3.0.txt
           cp LICENSES/Apache-2.0.txt handset/Apache-2.0.txt
           git archive --format=zip --output=handset/Zacte-0.1.4-source.zip HEAD
+          mkdir -p handset/filter-build-evidence
+          cp filter-lab/package-lock.json filter-lab/dist/network-core.json filter-lab/dist/benchmark.json handset/filter-build-evidence/
+          cp -r gecko-lab/src/main/assets/filter-notices handset/filter-build-evidence/
       - uses: actions/upload-artifact@v4
         with:
           name: zacte-browser-arm64

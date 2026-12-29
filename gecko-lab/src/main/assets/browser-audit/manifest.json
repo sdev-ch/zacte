@@ -13,10 +13,13 @@
     "geckoViewAddons",
     "webRequest",
     "http://127.0.0.1/*",
-    "https://*/*"
+    "https://*/*",
+    "webRequestBlocking"
   ],
   "background": {
     "scripts": [
+      "network-engine.js",
+      "network-filter.js",
       "media-formats.js",
       "background.js"
     ]
