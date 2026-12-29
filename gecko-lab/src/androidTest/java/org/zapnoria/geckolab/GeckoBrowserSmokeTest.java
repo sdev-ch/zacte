@@ -82,7 +82,12 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->{a.chooseAppearance(4,true);about.set(a.showTabs());});capture(s,"tabs-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{about.set(a.showMediaPanel());});capture(s,"media-panel-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{a.chooseAppearance(0,true);a.simulateInterruptedTab();assertTrue(a.failureVisible());});capture(s,"tab-recovery");
-   s.onActivity(a->{org.mozilla.geckoview.GeckoSession old=a.currentTabSession();a.retryInterruptedTab();assertNotSame(old,a.currentTabSession());assertFalse(a.failureVisible());assertEquals(1,a.tabCount());});
+   java.util.concurrent.atomic.AtomicInteger beforeRecovery=new java.util.concurrent.atomic.AtomicInteger();
+   s.onActivity(a->{beforeRecovery.set(a.fixturePageRequests());org.mozilla.geckoview.GeckoSession old=a.currentTabSession();a.retryInterruptedTab();assertNotSame(old,a.currentTabSession());assertFalse(a.failureVisible());assertEquals(1,a.tabCount());});
+   end=SystemClock.elapsedRealtime()+45000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.recoveryPageLoaded()&&a.fixturePageRequests()>beforeRecovery.get()&&a.fixturePassed()));SystemClock.sleep(250);}
+   s.onActivity(a->evidence.set(a.fixtureEvidence()));assertTrue("Recovered tab must actually load and decode before subsequent navigation: "+evidence.get(),pass.get());
+   android.util.Log.i("ZacteBrowserSmoke","PASS: recovered page requested and decoded on replacement Gecko session");
    s.onActivity(a->a.startLocalOnlyFixture());end=SystemClock.elapsedRealtime()+45000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.localOnlyFixturePassed()));SystemClock.sleep(250);}
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke","local-only "+evidence.get());

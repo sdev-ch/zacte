@@ -26,6 +26,7 @@ final class FixtureServer implements AutoCloseable {
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
  String format(){return format;}
+ final java.util.concurrent.atomic.AtomicInteger pageRequests=new java.util.concurrent.atomic.AtomicInteger();
  final java.util.concurrent.atomic.AtomicInteger refreshRequests=new java.util.concurrent.atomic.AtomicInteger();
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
  String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|hls-mislabeled|dash-mislabeled|flac|opus|vorbis|wav|aac|mkv|flv|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+(mode.endsWith("-mislabeled")?"/entry.mp4":"/entry");}
@@ -43,6 +44,7 @@ final class FixtureServer implements AutoCloseable {
    String first=line(in);if(first==null)return;String[] parts=first.split(" ");if(parts.length!=3||!parts[0].equals("GET"))return;
    String range="";for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();}
    String path=parts[1];
+   if(top)pageRequests.incrementAndGet();
    if(!top&&path.startsWith("/streams/")){stream(out,path,range);return;}
    if(top&&(path.equals("/refresh")||path.equals("/refresh-veto"))){
     refreshRequests.incrementAndGet();
