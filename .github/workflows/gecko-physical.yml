@@ -1,5 +1,6 @@
 name: Zacte GeckoView Browser physical build
 on:
+  workflow_call:
   push:
     branches: [release/0.1.5, feature/gecko-streams, feature/browser-format-coverage]
     paths: ['gecko-lab/**', 'filter-lab/**', '.github/workflows/gecko-physical.yml']

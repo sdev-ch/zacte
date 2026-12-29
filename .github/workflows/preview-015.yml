@@ -1,0 +1,43 @@
+name: Zacte 0.1.5 — validated public test preview
+on:
+  push:
+    branches: [release/0.1.5]
+    paths: ['.github/workflows/preview-015.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zacte-015-preview-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  suite:
+    uses: ./.github/workflows/suite-015.yml
+  player:
+    uses: ./.github/workflows/zacte-tv-receiver.yml
+    secrets: inherit
+  browser:
+    uses: ./.github/workflows/gecko-physical.yml
+  receiver:
+    uses: ./.github/workflows/browser-receiver-decode.yml
+  publish:
+    needs: [suite, player, browser, receiver]
+    if: github.ref == 'refs/heads/release/0.1.5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: incoming
+      - name: Check and assemble exact-revision preview
+        shell: bash
+        run: bash scripts/assemble-preview-015.sh
+      - name: Publish immutable prerelease
+        shell: bash
+        run: bash scripts/publish-preview-015.sh

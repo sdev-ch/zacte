@@ -1,5 +1,6 @@
 name: Zacte Player TV and Mobile — distinct builds and UX
 on:
+  workflow_call:
   push:
     branches: [release/0.1.5, feature/gecko-streams]
     paths: ['android/app/**','android/remote-common/**','gecko-lab/src/main/java/org/zapnoria/geckolab/StreamProbe.java','.github/workflows/zacte-tv-receiver.yml']
