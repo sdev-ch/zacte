@@ -1,0 +1,111 @@
+{
+  "license_files": [
+    {
+      "file": "GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    }
+  ],
+  "lists": [
+    {
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "bytes": 2270189,
+      "file": "easylist.txt",
+      "id": "easylist",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "min_rules": 10000,
+      "profile": "core",
+      "project": "https://github.com/easylist/easylist",
+      "rule_lines": 86849,
+      "sha256": "17f45dc02b330227c180316974dd47a78f1d568f6953099866196120aaf22e84",
+      "upstream_headers": {
+        "commit": "87be8c6e782f696d11a0a657ce97de56011286b5",
+        "expires": "4 days (update frequency)",
+        "last_modified": "29 Dec 2026 18:22 UTC",
+        "title": "EasyList",
+        "version": "202612291822"
+      },
+      "url": "https://easylist.to/easylist/easylist.txt"
+    },
+    {
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "bytes": 1537135,
+      "file": "easyprivacy.txt",
+      "id": "easyprivacy",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "min_rules": 5000,
+      "profile": "core",
+      "project": "https://github.com/easylist/easylist",
+      "rule_lines": 57296,
+      "sha256": "189cca144cdb419dabf602fc265f90199ac82e1c1f8e069c2220caf264488975",
+      "upstream_headers": {
+        "commit": "26e04a7bf15bbccfff71a3cd45c0a48335648276",
+        "expires": "4 days (update frequency)",
+        "last_modified": "29 Dec 2026 18:23 UTC",
+        "title": "EasyPrivacy",
+        "version": "202612291823"
+      },
+      "url": "https://easylist.to/easylist/easyprivacy.txt"
+    },
+    {
+      "attribution": "Liste FR authors (https://github.com/easylist/listefr)",
+      "bytes": 447125,
+      "file": "liste-fr.txt",
+      "id": "liste-fr",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "min_rules": 1000,
+      "profile": "french",
+      "project": "https://github.com/easylist/listefr",
+      "rule_lines": 14651,
+      "sha256": "bf2d21a65b94eeadc5599731da0e287a2d9dcc5ca4ec349130b424e13dca6ae5",
+      "upstream_headers": {
+        "expires": "1 days",
+        "title": "Liste FR",
+        "version": "20261215031400"
+      },
+      "url": "https://raw.githubusercontent.com/easylist/listefr/master/liste_fr.txt"
+    },
+    {
+      "attribution": "The EasyList authors (https://easylist.to/)",
+      "bytes": 2200634,
+      "file": "fanboy-annoyances.txt",
+      "id": "fanboy-annoyances",
+      "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
+      "license_url": "https://easylist.to/pages/licence.html",
+      "min_rules": 1000,
+      "profile": "optional-annoyances",
+      "project": "https://github.com/easylist/easylist",
+      "rule_lines": 54464,
+      "sha256": "c8f56404cc40c3dddfec2a8ed69874f696e01ebcd326f47e919dd60bd7a12841",
+      "upstream_headers": {
+        "expires": "9 days (update frequency)",
+        "last_modified": "2026-12-29 14:35 UTC",
+        "title": "Fanboy's Annoyance List",
+        "version": "202612291435"
+      },
+      "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt"
+    },
+    {
+      "attribution": "uBlock Origin uAssets contributors",
+      "bytes": 1948578,
+      "file": "ublock-ads.txt",
+      "id": "ublock-ads",
+      "license": "GPL-3.0",
+      "license_url": "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE",
+      "min_rules": 1000,
+      "profile": "optional-engine-specific",
+      "project": "https://github.com/uBlockOrigin/uAssets",
+      "rule_lines": 24064,
+      "sha256": "d3b976072ee77072a7ca69e66303b10d97fb982315db78b184bcbfde5661b694",
+      "upstream_headers": {
+        "expires": "5 days",
+        "last_modified": "Tue, 29 Dec 2026 15:05:45 +0000",
+        "title": "uBlock filters"
+      },
+      "url": "https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt"
+    }
+  ],
+  "schema": 1
+}
