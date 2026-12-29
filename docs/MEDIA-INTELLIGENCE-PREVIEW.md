@@ -15,3 +15,6 @@ When an exposed source fails, redirects, or changes public-policy or format, the
 - Validate actual ARM64 hardware, TV/PC receiver playback, CPU/memory and recovery stress before stable claims.
 
 This increment does not claim arbitrary protocol support, DRM bypass, unknown-format decoding, automatic cast, or a new published APK. Keep version 0.1.4.
+
+## Increment 3: user choice and session-aware playback
+Explicit HTTPS inputs may carry query parameters and can be probed locally; this does not automatically export a temporary access link. Session-bound playback has a clearly labeled Android casting route in the browser. The native panel distinguishes local playback from the permanent-link receiver protocol; the existing receiver protocol, automatic public candidate policy and private history policy are unchanged. Device casting support and authenticated receiver playback require further integration and tests.

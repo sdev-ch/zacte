@@ -20,6 +20,8 @@ Choose, watch/listen, switch, pause, stop and leave are first-class actions. No 
 ## Media decision pipeline
 Navigation -> network and response evidence -> MIME and bounded format evidence -> independent DOM/player progress -> exact source correlation -> policy and freshness -> user selection -> authorized receiver handoff -> receiver acknowledgment and playback confirmation.
 
+Zacte is content-neutral: the user's active browser session, account choice and media choice are not grounds for excluding local playback or discovery. Public cache/CORS evidence applies only to independent automatic link handoff, not to what users may watch. Explicitly provided temporary HTTPS media links are accepted for local native playback. Session-preserving presentation/casting should use supported platform or receiver mechanisms without automatically copying account credentials. Protected playback remains subject to the platform's actual technical capabilities.
+
 Observed requests are not proof of decoded content; a manifest is not a playable video by itself; a same-frame hint is not exact source identity. Restricted or inaccessible content is not reconstructed. No credential export. Separate ordinary browser playback, candidate eligibility and receiver success.
 
 ## Shared platform

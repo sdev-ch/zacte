@@ -41,7 +41,9 @@ public class GeckoBrowserSmokeTest {
    java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> about=new java.util.concurrent.atomic.AtomicReference<>();s.onActivity(a->about.set(a.showAbout()));SystemClock.sleep(750);capture(s,"about-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->about.set(a.showMenu()));capture(s,"menu-light");s.onActivity(a->about.get().dismiss());
    s.onActivity(a->{
-    for(String bad:new String[]{"http://example.test/a","https://example.test/a?secret=x","https://example.test/a#x","https://u:p@example.test/a","file:///a","https://example.test/a https://example.test/b"})assertNull(SharedMediaInput.address(bad));
+    for(String bad:new String[]{"http://example.test/a","https://example.test/a#x","https://u:p@example.test/a","file:///a","https://example.test/a https://example.test/b"})assertNull(SharedMediaInput.address(bad));
+    assertEquals("https://example.test/a?token=fixture",SharedMediaInput.address("https://example.test/a?token=fixture"));
+    assertFalse(BrowserCast.validSource("https://example.test/a?token=fixture"));
     android.content.Intent share=new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,"https://example.test/radio");
     a.onNewIntent(share);assertTrue(a.sharedLinkVisible("https://example.test/radio"));assertTrue(a.homeVisible());
    });capture(s,"shared-media");s.onActivity(a->a.closeSharedLink());

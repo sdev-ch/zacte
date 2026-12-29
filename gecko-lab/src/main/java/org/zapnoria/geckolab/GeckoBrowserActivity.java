@@ -357,7 +357,7 @@ public final class GeckoBrowserActivity extends Activity {
  String confirmedCastSource(){java.util.List<String> list=confirmedCastSources();return list.size()==1?list.get(0):null;}
  private boolean localPresenceFresh(){return localPresenceAt>0&&SystemClock.elapsedRealtime()-localPresenceAt<5000;}
  private boolean localPlaying(){return (lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000)||(localPresenceFresh()&&!"restricted".equals(localPresenceKind));}
- private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):localPresenceFresh()&&"restricted".equals(localPresenceKind)?tr("Lecture locale uniquement","Local playback only"):nativeMediaPlaying?tr("Lecteur signalé par Gecko","Player reported by Gecko"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden);}
+ private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):localPresenceFresh()&&"restricted".equals(localPresenceKind)?tr("Lecture dans la session","Playback in session"):nativeMediaPlaying?tr("Lecteur signalé par Gecko","Player reported by Gecko"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden);}
  private void mediaDetails(){showMediaPanel();}
  AlertDialog showMediaPanel(){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Médias et diffusion","Media and casting"),null,()->ref[0].dismiss());
@@ -374,7 +374,7 @@ public final class GeckoBrowserActivity extends Activity {
    });
   }
   menuRow(body,"film",tr("Ouvrir un lien média","Open media link"),tr("Lecteur intégré","Built-in player"),()->{ref[0].dismiss();isolatedLinkDialog();});
-  menuRow(body,"cast",tr("Diffuser l’écran","Cast screen"),null,()->{ref[0].dismiss();castScreen();});
+  menuRow(body,"cast",tr("Diffuser la lecture actuelle","Cast current playback"),tr("Conserver la session · diffusion Android","Keep your session · Android casting"),()->{ref[0].dismiss();castScreen();});
   body.addView(styled(tr("Diagnostic de cet onglet","Tab diagnostics"),16,true,ink()));
   TextView metrics=styled("",13,false,mutedInk());metrics.setPadding(dp(8),dp(8),dp(8),dp(8));body.addView(metrics);
   final Tab owner=activeTab;Runnable live=new Runnable(){public void run(){if(closed||ref[0]==null||!ref[0].isShowing()||owner!=activeTab)return;metrics.setText((localPlaying()||localPresenceFresh()||nativeMediaPlaying?tr("Lecture détectée","Playback detected"):tr("Lecture non confirmée","Playback unconfirmed"))+"\n"+tr("Sources indépendantes confirmées : ","Confirmed independent sources: ")+confirmedCastSources().size()+"\n"+tr("Médias à vérifier : ","Media candidates to verify: ")+probeMedia.sources(page,SystemClock.elapsedRealtime()).size()+"\n"+tr("Réponses média : ","Media responses: ")+observed+" · "+formatSummary()+"\n"+tr("Réponses binaires à identifier : ","Unclassified binary media responses: ")+unknownMedia+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+" · "+tr("Redirections : ","Redirects: ")+redirects);ui.postDelayed(this,1000);}};
@@ -394,17 +394,17 @@ public final class GeckoBrowserActivity extends Activity {
   Spinner format=new Spinner(this);String[] labels={tr("Automatique","Automatic"),"HLS · M3U8","DASH · MPD","MPEG-TS","MP4","WebM","MP3","AAC"};
   String[] mimes={null,"application/x-mpegURL","application/dash+xml","video/mp2t","video/mp4","video/webm","audio/mpeg","audio/aac"};
   ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels);format.setAdapter(adapter);format.setContentDescription(tr("Format du média","Media format"));form.addView(format,new LinearLayout.LayoutParams(-1,dp(48)));
-  AlertDialog dialog=dialogBuilder().setTitle(tr("Lecteur Zacte","Zacte player")).setMessage(tr("Lien direct d’un média accessible indépendamment de sa page.","Direct link to media available independently of its web page.")).setView(form).setPositiveButton(tr("Lire","Play"),null).setNeutralButton(tr("Ouvrir la page","Open page"),null).setNegativeButton(android.R.string.cancel,null).create();
+  AlertDialog dialog=dialogBuilder().setTitle(tr("Lecteur Zacte","Zacte player")).setMessage(tr("Lien média HTTPS, y compris temporaire. Pour une lecture liée à votre compte, ouvrez la page dans Browser.","HTTPS media link, including temporary links. For account-bound playback, open the page in Browser.")).setView(form).setPositiveButton(tr("Lire","Play"),null).setNeutralButton(tr("Ouvrir la page","Open page"),null).setNegativeButton(android.R.string.cancel,null).create();
   linkDialog=dialog;linkInput=input;
   dialog.setOnDismissListener(v->{if(linkDialog==dialog){linkDialog=null;linkInput=null;}if(pendingShared!=null)ui.post(this::offerPendingShare);});
   dialog.setOnShowListener(v->{
-   dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{String url=input.getText().toString().trim();if(!BrowserCast.validSource(url)){input.setError(tr("Lien HTTPS direct requis","Direct HTTPS link required"));return;}String mime=mimes[format.getSelectedItemPosition()];dialog.dismiss();openIsolated(url,false,mime);});
+   dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{String url=input.getText().toString().trim();if(SharedMediaInput.address(url)==null){input.setError(tr("Lien HTTPS direct requis","Direct HTTPS link required"));return;}String mime=mimes[format.getSelectedItemPosition()];dialog.dismiss();openIsolated(url,false,mime);});
    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(x->{String url=SharedMediaInput.address(input.getText());if(url==null){input.setError(tr("Adresse HTTPS requise","HTTPS address required"));return;}dialog.dismiss();open(url);});
   });dialog.show();
  }
  private void openIsolated(String url,boolean test){openIsolated(url,test,null);}
  private void openIsolated(String url,boolean test,String mime){
-  if(nativePanel!=null||session==null||(!test&&!BrowserCast.validSource(url))||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
+  if(nativePanel!=null||session==null||(!test&&SharedMediaInput.address(url)==null)||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
   GeckoSession original=session;boolean previous=original.getSettings().getSuspendMediaWhenInactive();
   original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);
   nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->castLinkDialog(url,true));

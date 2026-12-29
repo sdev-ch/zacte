@@ -33,7 +33,8 @@ public final class StreamProbeTest {
   for(int n=0;n<4;n++)check(StreamProbe.prefix(new byte[n],n)==null);
   URI root=new URI("https://example.test/channel");
   check(StreamProbe.allowed(root,new URI("https://cdn.test/stream"),false));
-  for(String u:new String[]{"http://cdn.test/channel","https://u:p@cdn.test/channel","https://cdn.test/channel?token=x","https://cdn.test/channel#x","file:///a"})check(!StreamProbe.allowed(root,new URI(u),false));
+  check(StreamProbe.allowed(root,new URI("https://cdn.test/channel?token=fixture"),false));
+  for(String u:new String[]{"http://cdn.test/channel","https://u:p@cdn.test/channel","https://cdn.test/channel#x","file:///a"})check(!StreamProbe.allowed(root,new URI(u),false));
   URI local=new URI("http://127.0.0.1:12345/stream");check(StreamProbe.allowed(local,local,false)==false&&StreamProbe.allowed(local,local,true));
   check(!StreamProbe.allowed(local,new URI("http://127.0.0.1:12346/stream"),true));
   System.out.println("PASS: extension-independent media header/prefix routing, HTML rejection and redirect policy");
