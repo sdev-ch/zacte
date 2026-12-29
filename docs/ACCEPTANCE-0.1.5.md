@@ -43,3 +43,6 @@ The demo should show: choose a media source → open a clean player → pair onc
 
 ### Icon revision — owner review required
 The selected linked Z is the suite mark and is reused inside Browser and on Player. Remote and Connect have standalone functional symbols, without a forced Z. Reject decorative effects and generic unbranded Browser marks. Review design family together at 24, 48 and 128 px, compare actual adaptive mask, Windows installer/taskbar and TV launcher. Generated files are not proof of visual acceptance. See [design study](../branding/DESIGN.md).
+
+### Color acceptance — Mineral Jade 2027
+Reference pairs pass a calculated 4.5:1 contrast minimum. This is not a full accessibility audit. Verify actual text, focus, controls, disabled states, radio artwork and playback overlays in light/dark and optional themes, including TV viewing distance and SDR/HDR. Master Z and AIO geometry unchanged.

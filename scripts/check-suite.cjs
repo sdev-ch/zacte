@@ -11,3 +11,8 @@ console.log('PASS: suite version, radio UX and verified public download boundary
 require('node:child_process').execFileSync(process.execPath,['scripts/brand-assets.cjs','--check'],{stdio:'inherit'});
 
 const acceptance=require('../quality/acceptance-015.json');assert.equal(acceptance.version,s.version);assert.equal(new Set(acceptance.gates.map(g=>g.id)).size,acceptance.gates.length);assert(acceptance.gates.every(g=>g.requirement&&g.evidence&&['P0','P1'].includes(g.priority)&&['open','passed','failed'].includes(g.state)));assert(acceptance.gates.some(g=>g.priority==='P0'&&g.state==='open'));console.log('PASS: acceptance inventory present; release not certified');
+
+const jade=require('../branding/palette.json');
+function relativeLum(hex){const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;}
+for(const [a,b] of [["brand","onBrand"],["accentDark","darkCanvas"],["accentDark","darkSurface"],["accentLight","lightCanvas"],["accentLight","lightSurface"]]){const l=[relativeLum(jade[a]),relativeLum(jade[b])].sort((x,y)=>y-x);assert((l[0]+.05)/(l[1]+.05)>=4.5,a+' / '+b+' contrast');}
+const icons=require('../branding/icons.json');assert.equal(icons.brand.bg.toLowerCase(),jade.brand.toLowerCase());assert.equal(icons.brand.fg.toLowerCase(),jade.onBrand.toLowerCase());console.log('PASS: reference Mineral Jade contrast pairs and icon palette');

@@ -630,9 +630,9 @@ public final class GeckoBrowserActivity extends Activity {
   if(!entries.isEmpty())b.setPositiveButton(tr("Tout effacer","Clear all"),(d,i)->dialogBuilder().setMessage(tr("Effacer toutes les adresses de cette liste ?","Clear all addresses in this list?")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(x,y)->{if(history)library.clearHistory();else library.clearFavorites();saveLibrary();}).show());
   b.setNegativeButton(tr("Fermer","Close"),null).show();
  }
- private int ink(){return lightMode()?0xff14291d:0xfff0fff5;}
+ private int ink(){return lightMode()?0xff20352b:0xfff0fff5;}
  private int mutedInk(){return lightMode()?0xff496456:0xffa6bcaf;}
- private int green(){return lightMode()?0xff087f3e:0xff25d366;}
+ private int green(){return lightMode()?0xff32634f:0xffa0c8b4;}
  private GradientDrawable round(int color,int radius){GradientDrawable x=new GradientDrawable();x.setColor(color);x.setCornerRadius(dp(radius));return x;}
  private TextView styled(String text,int size,boolean bold,int color){TextView v=homeText(text,size,bold);v.setTextColor(color);return v;}
  private LinearLayout sheetBody(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(18),dp(16),dp(18),dp(16));return l;}
@@ -652,8 +652,8 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void menuRow(LinearLayout body,String icon,String title,String sub,Runnable action){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),dp(8),dp(8),dp(8));row.setMinimumHeight(dp(56));row.setFocusable(true);row.setClickable(true);
-  row.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2425d366),focusSurface(round(Color.TRANSPARENT,14)),null));
-  ImageView image=new ImageView(this);image.setImageDrawable(new ChromeIcon(icon,green(),dp(24)));image.setBackground(round(lightMode()?0x14087f3e:0x2025d366,12));image.setPadding(dp(8),dp(8),dp(8),dp(8));row.addView(image,new LinearLayout.LayoutParams(dp(40),dp(40)));
+  row.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2478ad92),focusSurface(round(Color.TRANSPARENT,14)),null));
+  ImageView image=new ImageView(this);image.setImageDrawable(new ChromeIcon(icon,green(),dp(24)));image.setBackground(round(lightMode()?0x1432634f:0x2078ad92,12));image.setPadding(dp(8),dp(8),dp(8),dp(8));row.addView(image,new LinearLayout.LayoutParams(dp(40),dp(40)));
   LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);words.setPadding(dp(12),0,dp(8),0);words.addView(styled(title,16,true,ink()));if(sub!=null)words.addView(styled(sub,12,false,mutedInk()));row.addView(words,new LinearLayout.LayoutParams(0,-2,1));
   ImageView arrow=new ImageView(this);arrow.setImageDrawable(new ChromeIcon("forward",mutedInk(),dp(18)));row.addView(arrow,new LinearLayout.LayoutParams(dp(24),dp(24)));row.setContentDescription(title+(sub==null?"":" · "+sub));row.setOnClickListener(v->action.run());body.addView(row);
  }
@@ -683,11 +683,11 @@ public final class GeckoBrowserActivity extends Activity {
  private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups+tr(" · éléments masqués : "," · elements hidden: ")+cosmeticHidden);}
  private void pulseShield(){
   updateShield();long now=SystemClock.elapsedRealtime();if(shield==null||now-lastShieldPulse<450)return;lastShieldPulse=now;
-  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",lightMode()?0xff00a653:0xffa0ffc0,dp(24)),null,null);shield.setBackground(round(lightMode()?0x24087f3e:0x4025d366,16));
+  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",lightMode()?0xff32634f:0xffc0d9ca,dp(24)),null,null);shield.setBackground(round(lightMode()?0x2432634f:0x4078ad92,16));
   ui.removeCallbacks(shieldRest);ui.postDelayed(shieldRest,350);
   if(ValueAnimator.areAnimatorsEnabled()){shield.animate().cancel();shield.setScaleX(1f);shield.setScaleY(1f);shield.animate().scaleX(1.10f).scaleY(1.10f).setDuration(120).withEndAction(()->shield.animate().scaleX(1f).scaleY(1f).setDuration(200).start()).start();}
  }
- private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",green(),dp(24)),null,null);shield.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2425d366),round(Color.TRANSPARENT,16),null));}};
+ private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",green(),dp(24)),null,null);shield.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2478ad92),round(Color.TRANSPARENT,16),null));}};
 
  private void protectionMenu(){
   if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};
@@ -801,17 +801,17 @@ public final class GeckoBrowserActivity extends Activity {
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&root!=null)applySystemBars();}
  boolean systemBarAppearanceMatches(){if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller==null)return false;int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;return (controller.getSystemBarsAppearance()&mask)==(lightMode()?mask:0);}return true;}
  private void applyAppearance(){
-  boolean light=lightMode();int accent=light?0xff087f3e:0xff25d366,bg=light?0xfff6f8f7:0xff111815;
-  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff14291d:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff14291d:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
+  boolean light=lightMode();int accent=light?0xff32634f:0xff78ad92,bg=light?0xfff6f8f7:0xff111815;
+  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff20352b:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff20352b:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
   applySystemBars();
-  address.setTextColor(light?0xff14291d:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
+  address.setTextColor(light?0xff20352b:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
   brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(focusSurface(field));
-  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),focusSurface(shape),null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
+  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x2032634f:0x3078ad92),focusSurface(shape),null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
   for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),"shield".equals(e.getValue())?accent:light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
-  if(tabButton!=null){GradientDrawable counter=new GradientDrawable();counter.setColor(Color.TRANSPARENT);counter.setCornerRadius(dp(8));counter.setStroke(dp(1),light?0xff496456:0xffa6bcaf);android.graphics.drawable.InsetDrawable inset=new android.graphics.drawable.InsetDrawable(counter,dp(10),dp(10),dp(10),dp(10));tabButton.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x20087f3e:0x3025d366),inset,null));tabButton.setTextColor(light?0xff14291d:0xfff0fff5);tabButton.setTextSize(13);tabButton.setPadding(0,0,0,0);}
-  homeOpen.setTextColor(light?0xff14291d:0xfff0fff5);
+  if(tabButton!=null){GradientDrawable counter=new GradientDrawable();counter.setColor(Color.TRANSPARENT);counter.setCornerRadius(dp(8));counter.setStroke(dp(1),light?0xff496456:0xffa6bcaf);android.graphics.drawable.InsetDrawable inset=new android.graphics.drawable.InsetDrawable(counter,dp(10),dp(10),dp(10),dp(10));tabButton.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x2032634f:0x3078ad92),inset,null));tabButton.setTextColor(light?0xff20352b:0xfff0fff5);tabButton.setTextSize(13);tabButton.setPadding(0,0,0,0);}
+  homeOpen.setTextColor(light?0xff20352b:0xfff0fff5);
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }
  void chooseAppearance(int value,boolean diagnostics){
@@ -821,7 +821,7 @@ public final class GeckoBrowserActivity extends Activity {
  int appearancePalette(){return palette;}
  boolean diagnosticsVisible(){return showDiagnostics&&status.getVisibility()==View.VISIBLE;}
  private AlertDialog.Builder dialogBuilder(){return new AlertDialog.Builder(this,lightMode()?R.style.ZacteDialogLight:R.style.ZacteDialogDark);}
- boolean lightChrome(){return lightMode()&&address.getCurrentTextColor()==0xff14291d;}
+ boolean lightChrome(){return lightMode()&&address.getCurrentTextColor()==0xff20352b;}
  private void appearanceMenu(){
   String[] names={tr("Clair","Light"),tr("Sombre","Dark"),tr("Système","System")};int[] values={4,0,5};int selected=palette==4?0:palette==0?1:2;
   dialogBuilder().setTitle(tr("Apparence","Appearance")).setSingleChoiceItems(names,selected,(dialog,i)->{chooseAppearance(values[i],showDiagnostics);dialog.dismiss();}).setNegativeButton(android.R.string.cancel,null).show();
