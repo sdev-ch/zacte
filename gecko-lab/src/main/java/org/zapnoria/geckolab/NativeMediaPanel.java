@@ -53,7 +53,7 @@ final class NativeMediaPanel {
   });
   if(test)player.setVolume(0f);
   MediaItem.Builder item=new MediaItem.Builder().setUri(url);if(detected!=null)item.setMimeType(detected);MediaItem media=item.build();
-  if(StreamProbe.HLS.equals(detected)||StreamProbe.DASH.equals(detected))player.setMediaItem(media);
+  if(StreamProbe.adaptive(detected))player.setMediaItem(media);
   else player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(http).createMediaSource(media));
   player.prepare();if(!paused)player.play();ui.postDelayed(sample,250);
  }

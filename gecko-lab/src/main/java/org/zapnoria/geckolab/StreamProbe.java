@@ -9,20 +9,38 @@ import java.util.Locale;
  * Classification selects a decoder; only playback can confirm media. */
 final class StreamProbe {
  static final int LIMIT=4096;
- static final String HLS="application/x-mpegURL",DASH="application/dash+xml";
+ static final String HLS="application/x-mpegURL",DASH="application/dash+xml",SMOOTH="application/vnd.ms-sstr+xml";
  static String mime(String raw){
   String known=StreamFormat.fromMime(raw);if(known!=null)return known;
   if(raw==null)return null;
   String m=raw.split(";",2)[0].trim().toLowerCase(Locale.ROOT);
   switch(m){
-   case "audio/x-mpeg":case "audio/mp3":return "audio/mpeg";
+   case "application/vnd.ms-sstr+xml":return SMOOTH;
+   case "audio/x-mpeg":case "audio/mp3":case "audio/x-mp3":return "audio/mpeg";
+   case "audio/x-aac":return "audio/aac";
+   case "audio/x-flac":return "audio/flac";
+   case "audio/x-ogg":case "video/ogg":return "application/ogg";
+   case "audio/x-m4a":case "audio/m4a":return "audio/mp4";
+   case "video/x-m4v":case "video/quicktime":return "video/mp4";
+   case "video/matroska":case "audio/x-matroska":return "video/x-matroska";
+   case "audio/vnd.wave":case "audio/wave":return "audio/wav";
+   case "video/flv":return "video/x-flv";
+   case "video/3gpp":case "video/3gpp2":case "audio/3gpp":case "audio/3gpp2":return "video/mp4";
+   case "audio/amr":case "audio/amr-wb":case "audio/ac3":case "audio/eac3":case "audio/ac4":case "audio/vnd.dts":case "audio/vnd.dts.hd":case "video/x-msvideo":return m;
    case "audio/aacp":return "audio/aac";
    case "video/mpegts":case "video/mpeg-ts":return "video/mp2t";
    case "audio/mp4":case "audio/flac":case "audio/ogg":case "application/ogg":case "audio/wav":case "audio/x-wav":case "video/x-matroska":case "video/x-flv":case "video/mpeg":case "audio/webm":return m;
    default:return null;
   }
  }
+ static boolean adaptive(String m){return HLS.equals(m)||DASH.equals(m)||SMOOTH.equals(m);}
  static String prefix(byte[] data,int n){
+  if(n<0||n>data.length)throw new IllegalArgumentException("prefix length");
+  if(n>=4&&data[0]=='F'&&data[1]=='L'&&data[2]=='V'&&data[3]==1)return "video/x-flv";
+  if(n>=4&&data[0]==0&&data[1]==0&&data[2]==1&&(data[3]&255)==0xba)return "video/mpeg";
+  if(n>=12&&data[0]=='R'&&data[1]=='I'&&data[2]=='F'&&data[3]=='F'&&data[8]=='A'&&data[9]=='V'&&data[10]=='I'&&data[11]==' ')return "video/x-msvideo";
+  if(n>=6&&new String(data,0,6,StandardCharsets.US_ASCII).equals("#!AMR\n"))return "audio/amr";
+  if(n>=9&&new String(data,0,9,StandardCharsets.US_ASCII).equals("#!AMR-WB\n"))return "audio/amr-wb";
   if(n>=12&&data[4]=='f'&&data[5]=='t'&&data[6]=='y'&&data[7]=='p')return "video/mp4";
   if(n>=4&&(data[0]&255)==0x1a&&(data[1]&255)==0x45&&(data[2]&255)==0xdf&&(data[3]&255)==0xa3)return "video/x-matroska";
   if(n>=4&&data[0]=='O'&&data[1]=='g'&&data[2]=='g'&&data[3]=='S')return "application/ogg";
@@ -33,6 +51,7 @@ final class StreamProbe {
   String s=new String(data,0,n,StandardCharsets.UTF_8).replaceFirst("^\\uFEFF","").trim();
   if(s.startsWith("#EXTM3U")&&s.contains("#EXT-X-"))return HLS;
   if(s.matches("(?s)^(?:<\\?xml[^>]*>\\s*)?(?:<!--[\\s\\S]*?-->\\s*)*<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?MPD(?:\\s|>).*"))return DASH;
+  if(s.matches("(?s)^(?:<\\?xml[^>]*>\\s*)?(?:<!--[\\s\\S]*?-->\\s*)*<SmoothStreamingMedia(?:\\s|>).*"))return SMOOTH;
   if(s.toLowerCase(Locale.ROOT).matches("(?s)^(?:<!doctype\\s+html|<html(?:\\s|>)|<head(?:\\s|>)|<body(?:\\s|>)).*"))return "text/html";
   return null;
  }
