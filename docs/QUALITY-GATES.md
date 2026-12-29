@@ -29,3 +29,6 @@ A passing build cannot replace runtime proof. Never hide an intermittent failure
 - Verify an actual MSE player fetching a same-frame DASH manifest and segments, then independently decode the detected manifest in Player. Manifest candidates are not proven transferable until the receiver decodes.
 - Keep whole-screen casting distinct from media-only casting; verify paired TV/PC receipt with a decoded frame and sustained position advance. Record physical-device results separately from emulator and headless-renderer evidence.
 - Run lightweight checks before promoting a prepared branch; batch Android builds and preserve in-flight evidence rather than cancelling for unrelated changes.
+
+## Intrusive advertising regression
+Physical report: Psychologies.com, 29 Dec 2026, floating recommendation player and large blank overlay despite 273 aggregate blocks. Check article legibility, scroll, no residual ad slot obstruction and intentional video playback. Use Obfusgated as a separate benchmark; a higher counter is not an acceptance criterion. Test delayed insertion, close controls in explicit ad slots, user toggle and preservation of forms/editorial media. Compare against a maintained open-source filtering engine before declaring comprehensive blocking.

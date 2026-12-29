@@ -604,7 +604,7 @@ public final class GeckoBrowserActivity extends Activity {
   heading(body,tr("Protection","Protection"),tr("Activité de cet onglet","Activity in this tab"),()->ref[0].dismiss());
   for(String text:new String[]{tr("Blocages réseau : ","Network blocks: ")+blockedTrackers,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
   menuRow(body,"shield",tr("Anti-pistage réseau","Network tracking protection"),tracking?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}});
-  menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements explicites","On · explicit ad slots"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
+  menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements et annonces dynamiques","On · ad slots and dynamic ads"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"globe",tr("Limitation des redirections","Redirect limiting"),pinned?tr("Activée","On"):tr("Désactivée","Off"),()->{ref[0].dismiss();pinned=!pinned;});
   ref[0]=sheet(body,true);
  }
