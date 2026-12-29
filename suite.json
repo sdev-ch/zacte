@@ -1,0 +1,44 @@
+{
+  "version": "0.1.5",
+  "status": "development-preview",
+  "protocol": 1,
+  "products": [
+    {
+      "id": "browser",
+      "platforms": {
+        "android": "existing-port",
+        "androidTv": "adaptation-required",
+        "windows": "gecko-port-required"
+      }
+    },
+    {
+      "id": "player",
+      "platforms": {
+        "android": "existing-port",
+        "androidTv": "existing-port",
+        "windows": "existing-port",
+        "web": "existing-port"
+      }
+    },
+    {
+      "id": "remote",
+      "platforms": {
+        "android": "existing-port"
+      }
+    },
+    {
+      "id": "connect",
+      "platforms": {
+        "lan": "shared-protocol"
+      }
+    }
+  ],
+  "retired": [
+    "public-browser-extensions",
+    "legacy-android-webview-browser"
+  ],
+  "publication": {
+    "lastPublicVersion": "0.1.4",
+    "allowUnverifiedArtifacts": false
+  }
+}

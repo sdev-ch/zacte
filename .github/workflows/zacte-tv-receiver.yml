@@ -1,7 +1,7 @@
 name: Zacte Android TV receiver preview
 on:
   push:
-    branches: [feature/gecko-streams]
+    branches: [release/0.1.5, feature/gecko-streams]
     paths: ['android/app/**','android/remote-common/**','gecko-lab/src/main/java/org/zapnoria/geckolab/StreamProbe.java','.github/workflows/zacte-tv-receiver.yml']
 permissions:
   contents: read
@@ -46,10 +46,10 @@ jobs:
           fi
           gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/*.apk dist/Zacte-0.1.4-Player-Android-TV.apk
+          cp android/app/build/outputs/apk/debug/*.apk dist/Zacte-0.1.5-Player-Android-TV.apk
           cp android/app/build/outputs/apk/androidTest/debug/*.apk dist/smoke-test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Zacte-0.1.4-Player-Android-TV.apk
-          (cd dist && sha256sum Zacte-0.1.4-Player-Android-TV.apk > SHA256SUMS.txt)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Zacte-0.1.5-Player-Android-TV.apk
+          (cd dist && sha256sum Zacte-0.1.5-Player-Android-TV.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: zacte-tv-receiver
@@ -77,7 +77,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           emulator-boot-timeout: 600
           script: |
-            adb install -r -t dist/Zacte-0.1.4-Player-Android-TV.apk
+            adb install -r -t dist/Zacte-0.1.5-Player-Android-TV.apk
             adb install -r -t dist/smoke-test.apk
             adb shell am instrument -w -e expectedTv true -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner | tee tv-smoke.log
             grep -Eq 'OK \([0-9]+ tests?\)' tv-smoke.log

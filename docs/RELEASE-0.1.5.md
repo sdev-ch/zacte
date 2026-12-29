@@ -1,0 +1,13 @@
+# Zacte 0.1.5 — One suite
+
+Development preview, not a published release. Baseline 26d3f20dc6e7fb6b2cf0932cb48ead598e5ad35c. Preserve public 0.1.4 downloads and legacy app/protocol identifiers.
+
+- Browser: standalone on phone, TV and PC. GeckoView Android; TV D-pad, leanback, input and fullscreen gates; Windows requires a distinct Gecko/Firefox-source port (not Chromium or relabelled Player).
+- Player: phone, TV, Windows and web; TV/IPTV, film, series, documentary, local media and identifiable radio stations with artwork/name. Preserve media decoding tests.
+- Remote and Connect: authenticated LAN, scan once, encrypted persistence, rediscovery and explicit revoke. Phone–TV and phone–PC physical acceptance mandatory. No media history in this milestone.
+- Retire public Chrome/Brave extensions from 0.1.5 distribution, keep historical code/protocol tests. Internal Gecko extension is not a public extension. Keep native and web player renderers distinct from Browser.
+- Improve advertising filtering and runtime rule updates without artificially restricting media formats; preserve security, privacy and user choice. Branded localized error screens, consistent AIO signature, dark/light and TV focus.
+
+Release gates: version consistency, immutable signed or clearly debug-signed build provenance, checksums, automated tests, QR restart and DHCP, authenticated rejection, actual media decoding receipt, radio identity, TV D-pad and physical phone–TV/PC testing. No invented download URLs. Funding presentation distinguishes verified results from work in progress.
+
+Upstream: https://source.firefox.dev/docs/mobile/android/geckoview/index.html and https://source.firefox.dev/docs/setup/windows_build.html

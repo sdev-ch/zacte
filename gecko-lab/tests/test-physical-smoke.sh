@@ -16,9 +16,9 @@ case "$1 $2" in
   # Ensure the independent log collector has actually started.
   for i in {1..50}; do [[ -s smoke-logcat.txt ]] && break; sleep .02; done
   case "$SCENARIO" in
-   pass|missing-capture) printf 'OK (1 test)\nINSTRUMENTATION_CODE: -1\n';;
+   pass|missing-capture) printf 'OK (2 tests)\nINSTRUMENTATION_CODE: -1\n';;
    assertion) printf 'AssertionError\nFAILURES!!!\nINSTRUMENTATION_CODE: -1\n';;
-   misleading) printf 'OK (1 test)\nINSTRUMENTATION_CODE: -1\nProcess crashed\n';;
+   misleading) printf 'OK (2 tests)\nINSTRUMENTATION_CODE: -1\nProcess crashed\n';;
    transport) exit 7;;
   esac ;;
  'pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux')

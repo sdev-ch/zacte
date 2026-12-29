@@ -25,3 +25,5 @@ for (const f of required)
 assert.equal(require('../desktop/package.json').version, version);
 assert.ok(fs.readFileSync(path.join(root, 'android/remote/build.gradle'), 'utf8').includes("versionName '"+version+"'"));
 console.log('PASS: syntax, version consistency, language switch and required repository files');
+
+assert.ok(fs.readFileSync(path.join(root,'gecko-lab/build.gradle'),'utf8').includes("versionName '"+version+"'"));

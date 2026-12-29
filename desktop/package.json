@@ -1,7 +1,7 @@
 {
   "name": "zapnoria-desktop",
   "productName": "Zacte Player",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Zacte — open-source personal multimedia player",
   "author": {
     "name": "AIO",
@@ -46,7 +46,7 @@
         "portable"
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "Zapnoria-${version}-Windows-${arch}.${ext}"
+      "artifactName": "Zacte-${version}-Windows-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -70,10 +70,10 @@
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerHeaderIcon": "assets/icon.ico",
-      "artifactName": "Zapnoria-${version}-Windows-${arch}-Setup.${ext}"
+      "artifactName": "Zacte-${version}-Windows-${arch}-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "Zapnoria-${version}-Windows-${arch}-Portable.${ext}"
+      "artifactName": "Zacte-${version}-Windows-${arch}-Portable.${ext}"
     }
   },
   "homepage": "https://github.com/sdev-ch/zacte",

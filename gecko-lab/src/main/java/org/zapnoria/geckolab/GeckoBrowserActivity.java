@@ -766,7 +766,7 @@ public final class GeckoBrowserActivity extends Activity {
   }).setNegativeButton(android.R.string.cancel,null).show();
  }
  AlertDialog showAbout(){
-  LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("À propos","About"),"Zacte Browser · 0.1.4",()->ref[0].dismiss());
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("À propos","About"),"Zacte Browser · 0.1.5",()->ref[0].dismiss());
   LinearLayout brandCard=new LinearLayout(this);brandCard.setOrientation(LinearLayout.VERTICAL);brandCard.setGravity(Gravity.CENTER);brandCard.setPadding(dp(16),dp(20),dp(16),dp(20));brandCard.setBackground(round(lightMode()?0xffeaf3ec:0xff20352a,20));
   ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.zacte_icon);brandCard.addView(logo,new LinearLayout.LayoutParams(dp(58),dp(58)));
   brandCard.addView(styled("Zacte",32,true,ink()));TextView slogan=styled("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.",14,true,green());slogan.setGravity(Gravity.CENTER);brandCard.addView(slogan);body.addView(brandCard);

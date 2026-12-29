@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 timeout 500s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log
-grep -Fq 'OK (1 test)' smoke.log
+grep -Fq 'OK (2 tests)' smoke.log
 grep -q 'INSTRUMENTATION_CODE: -1' smoke.log
 if grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed' smoke.log; then exit 1; fi
 adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux
