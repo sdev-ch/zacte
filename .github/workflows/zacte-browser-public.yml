@@ -20,9 +20,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SOURCE_SHA: 3e827b9efddace45c4cca34ea07f83e1af00e96c
-      RUN_ID: '52548088165'
-      TAG: v0.1.4-zacte-browser-arm64-3e827b9e
+      SOURCE_SHA: 1bdb3760b9deaa537f5dca3ff3e1f731848cebb9
+      RUN_ID: '52591996152'
+      TAG: v0.1.4-zacte-browser-arm64-1bdb3760
     steps:
       - name: Retrieve only the exact successfully tested build
         shell: bash
@@ -33,7 +33,8 @@ jobs:
           grep -Fx 'build success' jobs.txt
           grep -Fx 'smoke (35) success' jobs.txt
           grep -Fx 'smoke (36) success' jobs.txt
-          gh api "repos/$GH_REPO/actions/runs/52548088108" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$SOURCE_SHA completed success"
+          gh api "repos/$GH_REPO/actions/runs/52591996063" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$SOURCE_SHA completed success"
+          gh api "repos/$GH_REPO/actions/runs/52548088108" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "3e827b9efddace45c4cca34ea07f83e1af00e96c completed success"
           mkdir distribution
           gh run download "$RUN_ID" --repo "$GH_REPO" --name zacte-browser-arm64 --dir distribution
           cd distribution
@@ -46,11 +47,24 @@ jobs:
           from zipfile import ZipFile, ZIP_DEFLATED
           import os
           apk=Path('Zacte-0.1.4-GeckoView-Browser-arm64.apk')
-          assert apk.stat().st_size == 120183167
+          assert apk.stat().st_size == 122639295
           with ZipFile(apk) as z:
               libs=[n for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')]
               assert {n.split('/')[1] for n in libs} == {'arm64-v8a'}
               assert 'lib/arm64-v8a/libxul.so' in libs
+              import json, hashlib
+              meta=json.loads(z.read('assets/browser-audit/network-core.json'))
+              data=z.read('assets/browser-audit/network-core.bin')
+              assert len(data)==meta['bytes']==3720617 and hashlib.sha256(data).hexdigest()==meta['sha256']
+              assert meta['source']=='c5868fb0ccabd6fe225c457dd45be937597b3e8b'
+              assert 'assets/browser-audit/network-engine.js' in z.namelist()
+              assert 'assets/filter-notices/package-lock.json' in z.namelist()
+              evidence=Path('filter-build-evidence')
+              assert (evidence/'package-lock.json').read_bytes()==z.read('assets/filter-notices/package-lock.json')
+              assert (evidence/'network-core.json').read_bytes()==z.read('assets/browser-audit/network-core.json')
+              with ZipFile('FILTER-BUILD-EVIDENCE.zip','w',ZIP_DEFLATED) as out:
+                  for p in sorted(evidence.rglob('*')):
+                      if p.is_file(): out.write(p,p.relative_to(evidence))
               assert all(z.getinfo(n).compress_type == ZIP_DEFLATED for n in libs)
               entries=[n for n in z.namelist() if n.startswith('META-INF/') and (n.lower().endswith('.version') or any(x in n.lower() for x in ('license','notice','copyright')))]
               lines=['Packaged dependency and notice entries (as present in the APK):']
@@ -68,16 +82,19 @@ jobs:
           PY
           cat > THIRD-PARTY-SOURCES.txt <<'EOF'
           Zacte Browser 0.1.4 experimental build. Original project source and build instructions:
-          https://github.com/sdev-ch/zacte/tree/3e827b9efddace45c4cca34ea07f83e1af00e96c
+          https://github.com/sdev-ch/zacte/tree/1bdb3760b9deaa537f5dca3ff3e1f731848cebb9
           Source archive and inherited Apache/GPL license texts accompany this preview.
           GeckoView 162.0.20261218144139: Mozilla Public License 2.0 and additional third-party notices.
           Mozilla source access and license information: https://firefox-source-docs.mozilla.org/ and https://www.mozilla.org/MPL/
           Exact GeckoView dependency: https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/162.0.20261218144139/
           AndroidX Media3 1.6.1: Apache-2.0; https://github.com/androidx/media/tree/1.6.1
           AndroidX transitive components: https://android.googlesource.com/platform/frameworks/support/
+          Ghostery Adblocker 2.20.3: https://github.com/ghostery/adblocker (MPL-2.0); npm lock, dependency licenses and benchmark in FILTER-BUILD-EVIDENCE.zip.
+          Filter snapshot: https://github.com/sdev-ch/zacte/tree/c5868fb0ccabd6fe225c457dd45be937597b3e8b/snapshot (source subscriptions and notices).
           See PACKAGED-NOTICES.txt for the actual APK metadata. Third-party terms remain in force.
           This is a debug-signed preview, not a store release or a certification of distribution compliance.
           EOF
+          rm -rf filter-build-evidence
           cp ../jobs.txt CI-JOBS.txt
           printf '{"source_commit":"%s","distribution_commit":"%s","build_run":"%s"}\\n' "$SOURCE_SHA" "$GITHUB_SHA" "$RUN_ID" > DISTRIBUTION.json
           sha256sum *.apk *.zip *.txt DISTRIBUTION.json | grep -v ' SHA256SUMS.txt$' > ALL-SHA256SUMS.txt
@@ -89,10 +106,10 @@ jobs:
           if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists; verifying existing immutable APK instead of replacing it."
           else
-            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build/smoke campaign $RUN_ID, source commit $SOURCE_SHA. This distribution tag points to the publishing workflow commit $GITHUB_SHA; use the attached source archive for binary provenance. 120.2 MB; ARM64-only distribution. Shared media format registry, extension-independent discovery, stale candidate invalidation, explicit temporary HTTPS media links and encrypted direct link handoff. Android API 35/36 x86_64 emulator smoke and unit protocol tests passed. Separate controlled Browser to Player receiver campaign 52548088108 passed all nine cases including temporary query-preserving MP4 playback; this uses the production web renderer in headless Chromium, not physical Windows or TV hardware. ARM64 physical acceptance and full cookie-dependent session continuity remain unverified. Debug-signed test preview. Source archive and license/notice materials included." ./*
+            gh release create "$TAG" --repo "$GH_REPO" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Zacte Browser 0.1.4 — ARM64 test preview" --notes "Exact ARM64 APK from successful build and Android 15/16 x86_64 emulator campaign $RUN_ID, source commit $SOURCE_SHA. 122.6 MB; debug-signed test preview. GeckoView, opt-in precompiled ad filtering, native DNS selection, dynamic ad-slot cleanup, orientation/recovery and direct media detection tests. The filter database is pinned to the included snapshot; on-device automatic refresh and optional virtual network interface are not implemented. Earlier independent receiver baseline 52548088108 passed controlled cases; physical TV/PC, handset ad blocking scores, real sites and DNS traffic remain unverified. Includes source, checksums and filter build evidence. Distribution tag points to publishing workflow commit $GITHUB_SHA." ./*
             gh release edit "$TAG" --repo "$GH_REPO" --draft=false
           fi
-          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 120183167 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
+          gh release view "$TAG" --repo "$GH_REPO" --json isDraft,isPrerelease,assets,url --jq 'if (.isDraft == false and .isPrerelease == true and ([.assets[] | select(.name == "Zacte-0.1.4-GeckoView-Browser-arm64.apk" and .size == 122639295 and .state == "uploaded")] | length) == 1) then . else error("Public ARM64 APK verification failed") end'
           url="https://github.com/$GH_REPO/releases/download/$TAG"
           curl --fail --silent --show-error --location "$url/SHA256SUMS.txt" -o /tmp/public-sha256.txt
           cmp SHA256SUMS.txt /tmp/public-sha256.txt
