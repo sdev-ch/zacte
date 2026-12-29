@@ -5,6 +5,9 @@ import java.util.*;
 /** Small in-memory list of confirmed eligible sources for the current document. */
 final class PublicMediaInventory {
  private static final int MAX=8;
+ private final long ttl;
+ PublicMediaInventory(){this(5000);}
+ PublicMediaInventory(long ttl){this.ttl=ttl;}
  private final LinkedHashMap<String,Long> entries=new LinkedHashMap<>();
  private String page;
  void clear(){entries.clear();page=null;}
@@ -48,7 +51,7 @@ final class PublicMediaInventory {
   prune(now);entries.remove(url);entries.put(url,now);
   while(entries.size()>MAX)entries.remove(entries.keySet().iterator().next());
  }
- private void prune(long now){entries.entrySet().removeIf(e->!BrowserMediaSelection.fresh(e.getValue(),now));}
+ private void prune(long now){entries.entrySet().removeIf(e->e.getValue()<=0||now<e.getValue()||now-e.getValue()>=ttl);}
  List<String> sources(String current,long now){
   if(!Objects.equals(page,current))return Collections.emptyList();
   prune(now);return new ArrayList<>(entries.keySet());

@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 // Local observation. Only visible direct documents and explicitly public anonymous HTML media may carry an eligible address. Never export credentials.
 const filter={urls:["http://127.0.0.1/*","https://*/*"]};
-const mediaByFrame=new Map(),redirects=new Map(),MAX=128,TTL=60000;
+const mediaByFrame=new Map(),redirects=new Map(),manifests=new Map(),MAX=128,TTL=60000;
 const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
 // Validate the document separately from resource eligibility. A page's query is
 // not evidence of an exportable media URL; never forward it to native.
 const documentAllowed=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=8192&&!u.username&&!u.password&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
+const manifestAddress=raw=>{try{const u=new URL(raw);return typeof raw==="string"&&raw.length<=4096&&u.protocol==="https:"&&!u.username&&!u.password&&!u.hash;}catch{return false;}};
 const key=(tab,frame)=>Number.isInteger(tab)&&tab>=0&&Number.isInteger(frame)&&frame>=0?tab+":"+frame:null;
 const send=(message,tab)=>browser.runtime.sendNativeMessage("zapnoria_browser",{...message,tabId:Number.isInteger(tab)&&tab>=0?tab:-1}).catch(()=>{});
 const fresh=(at,now)=>Number.isFinite(at)&&now>=at&&now-at<=TTL;
@@ -49,11 +50,13 @@ function publicCandidate(message,sender,row,matched){
 function reset(tab,frame){
  for(const [id,row] of mediaByFrame)if(row.tab===tab&&(frame===0||row.frame===frame))mediaByFrame.delete(id);
  for(const [id,row] of redirects)if(row.tab===tab&&(frame===0||row.frame===frame))redirects.delete(id);
+ for(const [id,row] of manifests)if(row.tab===tab&&(frame===0||row.frame===frame))manifests.delete(id);
 }
 browser.webRequest.onBeforeRequest.addListener(d=>{
  if(d.type==="main_frame"||d.type==="sub_frame"){reset(d.tabId,d.frameId);if(d.type==="main_frame")send({kind:"navigation"},d.tabId);}
 },filter);
 browser.webRequest.onBeforeRedirect.addListener(d=>{
+ const manifestKey=key(d.tabId,d.frameId);if(manifestKey!==null)manifests.delete(manifestKey+"\n"+d.url);
  if(!local(d.url))return;
  const k=key(d.tabId,d.frameId),prior=redirects.get(d.requestId),now=Date.now();
  invalidate(k,d.url);
@@ -75,6 +78,11 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  // not format confirmation or exportable sources. Never retain their URL.
  const unknownMedia=!media&&d.type==="media"&&(!mime||mime==="application/octet-stream"||mime==="binary/octet-stream")&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
+ if(k!==null&&manifestAddress(d.url)&&d.statusCode>=200){
+  const id=k+"\n"+d.url;
+  if(valid&&["hls","dash","smooth"].includes(format)&&d.type!=="main_frame"&&d.type!=="sub_frame")put(manifests,id,{k,tab:d.tabId,frame:d.frameId,at:now,url:d.url,format});
+  else if(d.statusCode>=400||d.statusCode<300)manifests.delete(id);
+ }
  if((!valid||format==="fragment")&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
  if(valid&&format!=="fragment"&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
   // A direct media document can play in Gecko itself. Only exact URL evidence;
@@ -100,6 +108,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  if(valid||unknownMedia||d.statusCode>=400)send({kind:"response",media:valid,unknownMedia,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
+ const manifestKey=key(d.tabId,d.frameId);if(manifestKey!==null)manifests.delete(manifestKey+"\n"+d.url);
  if(!local(d.url))return;
  const k=key(d.tabId,d.frameId);invalidate(k,d.url);
  redirects.delete(d.requestId);send({kind:"failure"},d.tabId);
@@ -107,6 +116,13 @@ browser.webRequest.onErrorOccurred.addListener(d=>{
 browser.runtime.onMessage.addListener((message,sender)=>{
  if(!documentAllowed(sender.url))return;
  if(message?.kind==="tab-identity")return Promise.resolve({tabId:Number.isInteger(sender.tab?.id)&&sender.tab.id>=0?sender.tab.id:-1});
+ // Only return observed adaptive manifests to the playing content script in its own frame.
+ // They are candidates, not a source match. No fragments, credentials or cross-frame guesses.
+ if(message?.kind==="manifest-candidates"){
+  const k=key(sender.tab?.id,sender.frameId),now=Date.now();
+  if(k===null||message.progress!==true)return Promise.resolve([]);
+  return Promise.resolve(Array.from(manifests.values()).filter(r=>r.k===k&&fresh(r.at,now)).slice(-8).map(r=>({source:r.url,format:r.format})));
+ }
  // Aggregate playback remains useful even when Gecko omits frame identity; it is never correlation.
  if(message?.kind==="local-playback"){const sourceKind=["restricted","media-source","local"].includes(message.sourceKind)?message.sourceKind:null;send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true,...(sourceKind?{sourceKind}:{})},sender.tab?.id);return;}
  if(message?.kind==="content-ready"){send({kind:"content-ready"},sender.tab?.id);return;}

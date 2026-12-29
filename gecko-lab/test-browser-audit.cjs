@@ -240,3 +240,20 @@ for(const url of ["https://fixture.test/opaque","https://fixture.test/video.php?
 for(const url of ["blob:https://fixture.test/media","https://u:p@fixture.test/video","https://fixture.test/video#private"])assert.equal(nativeCandidateCase(url).length,0);
 assert.equal(nativeCandidateCase("https://fixture.test/opaque",true).length,0);
 console.log("PASS: session-bound direct media candidate independent of anonymous/CORS policy, no automatic transfer");
+
+(async()=>{
+ const manifest="https://fixture.test/adaptive?token=fixture";
+ head(manifest,"manifest-query",2,200,"application/vnd.apple.mpegurl","xmlhttprequest");
+ head("https://fixture.test/fragment","segment",2,200,"video/iso.segment","xmlhttprequest");
+ const query=(frameId=2,tabId=1)=>handlers.message({kind:"manifest-candidates",progress:true},{url:frame,tab:{id:tabId},frameId});
+ assert((await query()).some(x=>x.source===manifest&&x.format==="hls"));
+ assert(!(await query()).some(x=>x.source.endsWith("/fragment")));
+ assert(!(await query(3)).some(x=>x.source===manifest));
+ assert(!(await query(2,2)).some(x=>x.source===manifest));
+ handlers.error({url:manifest,tabId:1,frameId:2,requestId:"manifest-query"});
+ assert(!(await query()).some(x=>x.source===manifest));
+ head(manifest,"again",2,200,"application/vnd.apple.mpegurl","xmlhttprequest");
+ handlers.request({type:"sub_frame",tabId:1,frameId:2});
+ assert(!(await query()).some(x=>x.source===manifest));
+ console.log("PASS: adaptive manifest candidates, query preservation, frame/tab isolation and invalidation");
+})().catch(e=>{console.error(e);process.exitCode=1;});

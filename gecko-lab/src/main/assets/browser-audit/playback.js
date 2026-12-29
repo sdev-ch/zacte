@@ -49,6 +49,7 @@
    // Local playback is not a transferable source. Keep noneligible addresses
    // inside the document; do not request, reconstruct or export them.
    if(proved){
+    bind();
     if(!restricted&&typeof browser.runtime.sendNativeMessage==="function"){
      // Actual currentSrc, not arbitrary page links; a user may open this candidate in Player.
      // Keep it in the authenticated native session rather than the aggregate observer.
@@ -58,6 +59,12 @@
     // No URL, frame contents, credentials or transferable source in this signal.
     if(now-lastPresence>=1500&&typeof browser.runtime.sendNativeMessage==="function"){
      lastPresence=now;browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"local-presence",category:restricted?"restricted":v.localName,progress:true}).catch(()=>{});
+    }
+    if(!restricted&&source.startsWith("blob:")&&typeof browser.runtime.sendNativeMessage==="function"){
+     browser.runtime.sendMessage({kind:"manifest-candidates",progress:true}).then(rows=>{
+      if(!Array.isArray(rows)||v.isConnected===false||v.paused||v.ended||v.mediaKeys||v.srcObject||v.currentSrc!==source)return;
+      for(const row of rows.slice(0,8))browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"manifest-candidate",source:row.source,format:row.format,progress:true}).catch(()=>{});
+     }).catch(()=>{});
     }
     if(restricted){/* presence only; never create transferable evidence */}
     else if(local(source)){
@@ -80,10 +87,10 @@
  for(const event of ["play","playing","loadeddata","canplay"])document.addEventListener(event,e=>remember(e.target),true);
  // The native session delegate sees the actual GeckoSession. Associate the
  // extension tab identifier before using any aggregate network evidence.
- const bind=()=>browser.runtime.sendMessage({kind:"tab-identity"}).then(info=>{
-  if(Number.isInteger(info?.tabId)&&info.tabId>=0)
-   return browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"bind",tabId:info.tabId});
- }).catch(()=>{});
+ let bound=false,binding=false;
+ const bind=()=>{if(bound||binding||typeof browser.runtime.sendNativeMessage!=="function")return;binding=true;browser.runtime.sendMessage({kind:"tab-identity"}).then(info=>{
+  if(Number.isInteger(info?.tabId)&&info.tabId>=0)return browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"bind",tabId:info.tabId}).then(()=>{bound=true});
+ }).catch(()=>{}).then(()=>{binding=false});};
  if(typeof browser.runtime.sendNativeMessage==="function")bind();
  send({kind:"content-ready"});
  // Polling at a bounded cadence avoids timeupdate/event amplification.

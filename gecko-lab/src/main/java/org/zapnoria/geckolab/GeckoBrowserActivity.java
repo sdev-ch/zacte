@@ -30,7 +30,7 @@ public final class GeckoBrowserActivity extends Activity {
  private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
  private FixtureServer fixture;private boolean closed,desktop,initialized,canBack,canForward,pinned;
- private String page="about:blank";private int observed,redirects,errors,proofs,matched,unknownMedia;private long localPresenceAt;private String localPresenceKind="none";private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private final PublicMediaInventory publicMedia=new PublicMediaInventory(),probeMedia=new PublicMediaInventory(),detectedMedia=new PublicMediaInventory();private int safeTop,safeBottom,safeLeft,safeRight;
+ private String page="about:blank";private int observed,redirects,errors,proofs,matched,unknownMedia;private long localPresenceAt;private String localPresenceKind="none";private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private final PublicMediaInventory publicMedia=new PublicMediaInventory(),probeMedia=new PublicMediaInventory(),detectedMedia=new PublicMediaInventory(60000),manifestMedia=new PublicMediaInventory(60000);private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
  private NativeMediaPanel nativePanel;private String pendingShared;private AlertDialog linkDialog;private EditText linkInput;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
@@ -107,7 +107,7 @@ public final class GeckoBrowserActivity extends Activity {
    @Override public void onLocationChange(GeckoSession s,String url,List<GeckoSession.PermissionDelegate.ContentPermission> perms,Boolean gesture){
     if(url==null||!allowed(url))return;
     tab.page=url;if(!"about:blank".equals(url))tab.home=false;
-    if(tab==activeTab){if(!url.equals(page)){publicMedia.clear();probeMedia.clear();detectedMedia.clear();directProof=0;directPage=null;}if(!"about:blank".equals(url))home.setVisibility(View.GONE);if(library.visit(url))saveLibrary();page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
+    if(tab==activeTab){if(!url.equals(page)){publicMedia.clear();probeMedia.clear();detectedMedia.clear();manifestMedia.clear();directProof=0;directPage=null;}if(!"about:blank".equals(url))home.setVisibility(View.GONE);if(library.visit(url))saveLibrary();page=url;if(!address.hasFocus())address.setText(url.equals("about:blank")?"":url);}
    }
    @Override public GeckoResult<String> onLoadError(GeckoSession s,String uri,WebRequestError error){if(tab==activeTab&&java.util.Objects.equals(uri,tab.loadingPage)&&(tab.requestedPage==null||java.util.Objects.equals(tab.requestedPage,uri)))showPageFailure(uri,tr("Impossible de charger cette page","Unable to load this page"));return null;}
    @Override public void onCanGoBack(GeckoSession s,boolean value){tab.back=value;if(tab==activeTab){canBack=value;back.setEnabled(value);}}
@@ -176,6 +176,13 @@ public final class GeckoBrowserActivity extends Activity {
     JSONObject m=(JSONObject)message;int id=m.optInt("tabId",-1);
     if("cosmetic-policy".equals(m.optString("kind"))){for(Tab t:tabs)if(t.session==target)return GeckoResult.fromValue((Object)t.cosmetic);return GeckoResult.fromValue((Object)false);}
     if("cosmetic-hidden".equals(m.optString("kind"))){if(target==session){cosmeticHidden=Math.min(1000000,cosmeticHidden+Math.max(0,Math.min(2048,m.optInt("count",0))));pulseShield();}return null;}
+    if("manifest-candidate".equals(m.optString("kind"))){
+     if(target==session&&activeTab!=null&&!activeTab.failed&&m.optBoolean("progress")){
+      String source=m.optString("source","");
+      if(BrowserCast.validTransfer(source))manifestMedia.observeDetected(page,source,SystemClock.elapsedRealtime(),false);
+     }
+     return null;
+    }
     if("media-candidate".equals(m.optString("kind"))){
      // The WebExtension message is bound to this actual GeckoSession, not a global tab ID.
      // Local in-memory candidate only; opening Player is always an explicit user action.
@@ -326,8 +333,8 @@ public final class GeckoBrowserActivity extends Activity {
   long playback=fixtureDelay(firstPlayback),match=fixtureDelay(firstMatch);
   return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
  }
- String fixtureEvidence(){return "initialized="+initialized+" pageLoaded="+(activeTab!=null&&activeTab.pageLoaded)+" failureVisible="+failureVisible()+" sessionOpen="+(session!=null&&session.isOpen())+" topRequests="+(fixture==null?0:fixture.pageRequests.get())+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){cancelPullRefresh();blockedTrackers=cosmeticHidden=0;nativeMediaPlaying=false;publicMedia.clear();probeMedia.clear();detectedMedia.clear();formatCounts.clear();unknownMedia=0;localPresenceAt=0;localPresenceKind="none";observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";updateShield();}
+ String fixtureEvidence(){return "initialized="+initialized+" pageLoaded="+(activeTab!=null&&activeTab.pageLoaded)+" failureVisible="+failureVisible()+" sessionOpen="+(session!=null&&session.isOpen())+" topRequests="+(fixture==null?0:fixture.pageRequests.get())+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" detected="+detectedSourceCount()+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
+ private void reset(){cancelPullRefresh();blockedTrackers=cosmeticHidden=0;nativeMediaPlaying=false;publicMedia.clear();probeMedia.clear();detectedMedia.clear();manifestMedia.clear();formatCounts.clear();unknownMedia=0;localPresenceAt=0;localPresenceKind="none";observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";updateShield();}
  private final java.util.LinkedHashMap<String,Integer> formatCounts=new java.util.LinkedHashMap<>();
  private static boolean knownFormat(String f){return java.util.Arrays.asList("video","audio","hls","dash","smooth","ogg","transport","flv","fragment").contains(f);}
  private String formatSummary(){
@@ -342,7 +349,7 @@ public final class GeckoBrowserActivity extends Activity {
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
-   case "source-revoked":publicMedia.clear();probeMedia.clear();detectedMedia.clear();directProof=referenceProof=lastMatchedProof=0;directPage=null;break;
+   case "source-revoked":publicMedia.clear();probeMedia.clear();directProof=referenceProof=lastMatchedProof=0;directPage=null;break;
    case "content-ready":contentReady++;break;
    case "player-state":playerUpdates++;lastPlayerState="ready="+m.optInt("ready")+" network="+m.optInt("network")+" paused="+m.optBoolean("paused")+" width="+m.optInt("width")+" error="+m.optInt("error")+" position="+m.optInt("position");break;
    case "response":if(m.optBoolean("unknownMedia"))unknownMedia=Math.min(1000000,unknownMedia+1);if(m.optBoolean("media")){observed++;String format=m.optString("format");if(knownFormat(format))formatCounts.put(format,Math.min(1000000,formatCounts.getOrDefault(format,0)+1));if(firstResponse==0)firstResponse=SystemClock.elapsedRealtime();}if(m.optBoolean("error"))errors++;break;
@@ -380,23 +387,43 @@ public final class GeckoBrowserActivity extends Activity {
   LinearLayout detectedRows=new LinearLayout(this);detectedRows.setOrientation(LinearLayout.VERTICAL);body.addView(detectedRows);
   java.util.concurrent.atomic.AtomicReference<java.util.List<String>> displayed=new java.util.concurrent.atomic.AtomicReference<>(java.util.Collections.emptyList());
   Runnable refreshDetected=()->{
-   long now=SystemClock.elapsedRealtime();java.util.LinkedHashSet<String> merged=new java.util.LinkedHashSet<>(detectedMedia.sources(page,now));merged.addAll(probeMedia.sources(page,now));merged.removeAll(sources);
+   long now=SystemClock.elapsedRealtime();java.util.LinkedHashSet<String> merged=new java.util.LinkedHashSet<>(detectedMedia.sources(page,now));merged.addAll(probeMedia.sources(page,now));merged.addAll(manifestMedia.sources(page,now));merged.removeAll(sources);
    java.util.List<String> next=new java.util.ArrayList<>(merged);if(next.equals(displayed.get()))return;displayed.set(next);detectedRows.removeAllViews();
    for(String source:next){
     String label;try{label=new URI(source).getHost();}catch(Exception ex){label="HTTPS";}
-    menuRow(detectedRows,"film",label,tr("Média détecté · lire et diffuser dans Player","Media detected · play and cast in Player"),()->{
+    menuRow(detectedRows,"film",label,manifestMedia.sources(page,now).contains(source)?tr("Flux adaptatif observé · à vérifier","Adaptive stream observed · verify"):tr("Média détecté · choisir une action","Media detected · choose action"),()->{
      ref[0].dismiss();long at=SystemClock.elapsedRealtime();
-     if(!castBusy&&activeTab==probeOwner&&(detectedMedia.sources(page,at).contains(source)||probeMedia.sources(page,at).contains(source)))openIsolated(source,fixture!=null&&fixture.ownsOrigin(source));
+     if(!castBusy&&activeTab==probeOwner&&candidateCurrent(source))candidateChoice(source,probeOwner);
      else Toast.makeText(this,tr("Source expirée ou occupée","Source expired or busy"),Toast.LENGTH_SHORT).show();
     });
    }
   };refreshDetected.run();
   menuRow(body,"film",tr("Ouvrir un lien média","Open media link"),tr("Lecteur intégré","Built-in player"),()->{ref[0].dismiss();isolatedLinkDialog();});
-  menuRow(body,"cast",tr("Diffuser la lecture actuelle","Cast current playback"),tr("Conserver la session · diffusion Android","Keep your session · Android casting"),()->{ref[0].dismiss();castScreen();});
+  menuRow(body,"cast",tr("Diffuser l’écran entier","Cast entire screen"),tr("Option distincte · diffusion Android","Separate option · Android casting"),()->{ref[0].dismiss();castScreen();});
   body.addView(styled(tr("Diagnostic de cet onglet","Tab diagnostics"),16,true,ink()));
   TextView metrics=styled("",13,false,mutedInk());metrics.setPadding(dp(8),dp(8),dp(8),dp(8));body.addView(metrics);
   final Tab owner=activeTab;Runnable live=new Runnable(){public void run(){if(closed||ref[0]==null||!ref[0].isShowing()||owner!=activeTab)return;refreshDetected.run();metrics.setText((localPlaying()||localPresenceFresh()||nativeMediaPlaying?tr("Lecture détectée","Playback detected"):tr("Lecture non confirmée","Playback unconfirmed"))+"\n"+tr("Sources indépendantes confirmées : ","Confirmed independent sources: ")+confirmedCastSources().size()+"\n"+tr("Médias à vérifier : ","Media candidates to verify: ")+displayed.get().size()+"\n"+tr("Réponses média : ","Media responses: ")+observed+" · "+formatSummary()+"\n"+tr("Réponses binaires à identifier : ","Unclassified binary media responses: ")+unknownMedia+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+" · "+tr("Redirections : ","Redirects: ")+redirects);ui.postDelayed(this,1000);}};
   ref[0]=sheet(body,true);ref[0].setOnDismissListener(d->ui.removeCallbacks(live));live.run();return ref[0];
+ }
+ private boolean candidateCurrent(String source){
+  long now=SystemClock.elapsedRealtime();
+  return detectedMedia.sources(page,now).contains(source)||probeMedia.sources(page,now).contains(source)||manifestMedia.sources(page,now).contains(source);
+ }
+ private void candidateChoice(String source,Tab owner){
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};
+  heading(body,tr("Média détecté","Media detected"),tr("La lecture indépendante reste à confirmer","Independent playback not yet confirmed"),()->ref[0].dismiss());
+  menuRow(body,"film",tr("Lire le média seul","Play media only"),null,()->{ref[0].dismiss();if(activeTab==owner&&candidateCurrent(source))openIsolated(source,fixture!=null&&fixture.ownsOrigin(source));});
+  if(BrowserCast.validTransfer(source)){
+   menuRow(body,"cast",tr("Diffuser le média seul","Cast media only"),tr("TV / PC · confirmation par Player","TV / PC · Player confirms playback"),()->{ref[0].dismiss();if(activeTab==owner&&candidateCurrent(source))castLinkDialog(source,true);});
+   menuRow(body,"link",tr("Copier le lien média","Copy media link"),null,()->{
+    ref[0].dismiss();if(activeTab!=owner||!candidateCurrent(source))return;
+    android.content.ClipData clip=android.content.ClipData.newPlainText("Zacte media",source);
+    if(Build.VERSION.SDK_INT>=33){android.os.PersistableBundle flags=new android.os.PersistableBundle();flags.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE,true);clip.getDescription().setExtras(flags);}
+    ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(clip);
+    Toast.makeText(this,tr("Lien média copié","Media link copied"),Toast.LENGTH_SHORT).show();
+   });
+  }
+  ref[0]=sheet(body,true);
  }
  private void mediaChoice(String selected){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Média identifié","Media identified"),tr("Choisissez votre écran","Choose your screen"),()->ref[0].dismiss());
@@ -645,6 +672,7 @@ public final class GeckoBrowserActivity extends Activity {
   if(actions!=null)actions.setVisibility(inFullscreen?View.GONE:View.VISIBLE);
   if(status!=null)updateMediaStatus();
  }
+ boolean recoveredMediaDetected(){return fixture!=null&&(detectedMedia.sources(page,SystemClock.elapsedRealtime()).contains(fixture.directMediaUrl())||detectedMedia.sources(page,SystemClock.elapsedRealtime()).stream().anyMatch(s->fixture.ownsOrigin(s)&&s.endsWith("/redirect")));}
  int detectedSourceCount(){return detectedMedia.sources(page,SystemClock.elapsedRealtime()).size();}
  void openDetectedFixture(){for(String source:detectedMedia.sources(page,SystemClock.elapsedRealtime()))if(fixture!=null&&fixture.ownsOrigin(source)){openIsolated(source,true);return;}}
  @Override public void onBackPressed(){if(homeVisible()&&!"about:blank".equals(page)){home.setVisibility(View.GONE);if(activeTab!=null)activeTab.home=false;}else if(session!=null&&canBack)session.goBack();else super.onBackPressed();}

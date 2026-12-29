@@ -103,9 +103,15 @@ public class GeckoBrowserSmokeTest {
    java.util.concurrent.atomic.AtomicInteger beforeRecovery=new java.util.concurrent.atomic.AtomicInteger();
    s.onActivity(a->{beforeRecovery.set(a.fixturePageRequests());org.mozilla.geckoview.GeckoSession old=a.currentTabSession();a.retryInterruptedTab();assertNotSame(old,a.currentTabSession());assertFalse(a.failureVisible());assertEquals(1,a.tabCount());});
    end=SystemClock.elapsedRealtime()+45000;pass.set(false);
-   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.recoveryPageLoaded()&&a.fixturePageRequests()>beforeRecovery.get()&&a.fixturePassed()));SystemClock.sleep(250);}
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.recoveryPageLoaded()&&a.fixturePageRequests()>beforeRecovery.get()&&a.recoveredMediaDetected()));SystemClock.sleep(250);}
    s.onActivity(a->evidence.set(a.fixtureEvidence()));assertTrue("Recovered tab must actually load and decode before subsequent navigation: "+evidence.get(),pass.get());
-   android.util.Log.i("ZacteBrowserSmoke","PASS: recovered page requested and decoded on replacement Gecko session");
+   // Recovery acceptance requires exact observed fixture media plus a separate native decode.
+   // Initial navigation still independently asserts network correlation and timing.
+   s.onActivity(a->a.openDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
+   assertTrue("Recovered actual media must decode independently",pass.get());
+   s.onActivity(a->a.closeIsolatedFixture());
+   android.util.Log.i("ZacteBrowserSmoke","PASS: recovered page, exact session media candidate and independent decoded playback");
    s.onActivity(a->a.startLocalOnlyFixture());end=SystemClock.elapsedRealtime()+45000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.localOnlyFixturePassed()));SystemClock.sleep(250);}
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke","local-only "+evidence.get());

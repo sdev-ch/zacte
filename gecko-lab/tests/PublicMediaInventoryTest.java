@@ -29,6 +29,13 @@ public final class PublicMediaInventoryTest {
   check(!PublicMediaInventory.probeEligible(p,p+"?token=x",opaque,"video"));
   check(probes.sources(p,6200).isEmpty());
   probes.observeProbe(p,p,opaque,"video",7000);probes.clear();check(probes.sources(p,7001).isEmpty());
+  PublicMediaInventory detected=new PublicMediaInventory(60000);
+  String temp="https://publisher.test/opaque?token=fixture";
+  detected.observeDetected(p,temp,1000,false);
+  check(detected.sources(p,7000).equals(List.of(temp)));
+  check(detected.sources(p+"?next",7000).isEmpty());
+  check(detected.sources(p,61000).isEmpty());
+  detected.observeDetected(p,temp,62000,false);detected.clear();check(detected.sources(p,62001).isEmpty());
   System.out.println("PASS: extension-independent probe inventory, expiry and privacy isolation");
   System.out.println("PASS: bounded public media inventory, multiple choices, expiry, document identity and private address rejection");
  }
