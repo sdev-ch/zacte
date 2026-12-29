@@ -61,7 +61,23 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
    assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
    s.onActivity(a->{String row=a.fixtureTiming("redirected_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(true));assertTrue(a.mediaStatusCurrent());});capture(s,"media-confirmed");
-   s.onActivity(a->a.openIsolatedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   java.util.concurrent.atomic.AtomicReference<org.mozilla.geckoview.GeckoSession> rotationSession=new java.util.concurrent.atomic.AtomicReference<>();
+   java.util.concurrent.atomic.AtomicReference<String> rotationPage=new java.util.concurrent.atomic.AtomicReference<>();
+   s.onActivity(a->{rotationSession.set(a.currentTabSession());rotationPage.set(a.currentTabPage());a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);});
+   long rotationEnd=SystemClock.elapsedRealtime()+10000;java.util.concurrent.atomic.AtomicBoolean rotated=new java.util.concurrent.atomic.AtomicBoolean();
+   while(!rotated.get()&&SystemClock.elapsedRealtime()<rotationEnd){s.onActivity(a->rotated.set(a.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE));SystemClock.sleep(200);}
+   assertTrue("Landscape configuration reached",rotated.get());
+   s.onActivity(a->{assertSame(rotationSession.get(),a.currentTabSession());assertEquals(rotationPage.get(),a.currentTabPage());assertFalse(a.homeVisible());});
+   capture(s,"rotation-landscape");
+   s.onActivity(a->a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+   rotated.set(false);rotationEnd=SystemClock.elapsedRealtime()+10000;
+   while(!rotated.get()&&SystemClock.elapsedRealtime()<rotationEnd){s.onActivity(a->rotated.set(a.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT));SystemClock.sleep(200);}
+   assertTrue("Portrait configuration reached",rotated.get());
+   s.onActivity(a->{assertSame(rotationSession.get(),a.currentTabSession());assertEquals(rotationPage.get(),a.currentTabPage());assertFalse(a.homeVisible());a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);});
+   long detectionEnd=SystemClock.elapsedRealtime()+10000;java.util.concurrent.atomic.AtomicBoolean detected=new java.util.concurrent.atomic.AtomicBoolean();
+   while(!detected.get()&&SystemClock.elapsedRealtime()<detectionEnd){s.onActivity(a->detected.set(a.detectedSourceCount()>0));SystemClock.sleep(200);}
+   assertTrue("Actual playing iframe exposes a session-bound media candidate",detected.get());
+   s.onActivity(a->a.openDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
    for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic","hls-mislabeled","dash-mislabeled","flac","opus","vorbis","wav","aac","mkv","flv"}){

@@ -225,3 +225,18 @@ handlers.redirect({url:opaque,redirectUrl:"https://cdn.test/next",tabId:3,frameI
 assert.equal(revoked().length,rev+1);
 assert.equal(candidateProof({url:opaque}).probeSource,undefined);
 console.log("PASS: shared format families, explicit unknown and immediate address-free revocation");
+
+function nativeCandidateCase(src,protectedMedia=false){
+ let clock=0,poll,signals=[];
+ const v={localName:"video",currentTime:0,currentSrc:src,readyState:4,networkState:1,paused:false,muted:true,videoWidth:320,error:null,seeking:false,playbackRate:1,mediaKeys:protectedMedia?{}:null,srcObject:null};
+ const doc={createTreeWalker(){let done=false;return{nextNode(){if(done)return null;done=true;return v}}},addEventListener(){}};
+ new Function("document","performance","browser","setInterval",code("playback.js"))(doc,{now:()=>clock},{runtime:{sendMessage:()=>Promise.resolve(),sendNativeMessage:(_,m)=>{signals.push(m);return Promise.resolve()}}},fn=>{poll=fn});
+ for(let i=0;i<12;i++){clock+=250;v.currentTime+=.25;poll();}
+ return signals.filter(m=>m.kind==="media-candidate");
+}
+for(const url of ["https://fixture.test/opaque","https://fixture.test/video.php?token=fixture","https://cdn.test/video.mp4"]){
+ const seen=nativeCandidateCase(url);assert(seen.length>=1);assert.equal(seen[0].source,url);
+}
+for(const url of ["blob:https://fixture.test/media","https://u:p@fixture.test/video","https://fixture.test/video#private"])assert.equal(nativeCandidateCase(url).length,0);
+assert.equal(nativeCandidateCase("https://fixture.test/opaque",true).length,0);
+console.log("PASS: session-bound direct media candidate independent of anonymous/CORS policy, no automatic transfer");

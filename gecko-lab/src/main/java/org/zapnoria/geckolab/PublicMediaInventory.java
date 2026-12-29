@@ -37,6 +37,12 @@ final class PublicMediaInventory {
   if(!probeEligible(current,document,url,format)||now<=0)return;
   store(current,url,now);
  }
+ // Playback observed by the session's content script, independent of cache/CORS policy.
+ // This is a candidate, not proof that a separate decoder or receiver can open the link.
+ void observeDetected(String current,String url,long now,boolean controlledFixture){
+  if(current==null||"about:blank".equals(current)||now<=0||(!controlledFixture&&!BrowserCast.validTransfer(url)))return;
+  store(current,url,now);
+ }
  private void store(String current,String url,long now){
   if(!Objects.equals(page,current)){clear();page=current;}
   prune(now);entries.remove(url);entries.put(url,now);

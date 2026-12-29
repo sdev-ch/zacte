@@ -49,6 +49,11 @@
    // Local playback is not a transferable source. Keep noneligible addresses
    // inside the document; do not request, reconstruct or export them.
    if(proved){
+    if(!restricted&&typeof browser.runtime.sendNativeMessage==="function"){
+     // Actual currentSrc, not arbitrary page links; a user may open this candidate in Player.
+     // Keep it in the authenticated native session rather than the aggregate observer.
+     try{const u=new URL(source);if(source.length<=4096&&!u.username&&!u.password&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port&&!u.search)))browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"media-candidate",source,category:v.localName,progress:true}).catch(()=>{});}catch{}
+    }
     // Session-scoped local presence is independent of background tab mapping.
     // No URL, frame contents, credentials or transferable source in this signal.
     if(now-lastPresence>=1500&&typeof browser.runtime.sendNativeMessage==="function"){
