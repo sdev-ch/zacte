@@ -13,3 +13,6 @@ Release gates: version consistency, immutable signed or clearly debug-signed bui
 Upstream: https://source.firefox.dev/docs/mobile/android/geckoview/index.html and https://source.firefox.dev/docs/setup/windows_build.html
 
 TV Browser first adaptation: same GeckoView Android source, optional touchscreen and camera, Leanback launcher, visible remote focus and camera-less manual pairing fallback. This enables a TV-targeted build but does not establish D-pad navigation inside web content, keyboard usability, full-screen behavior or actual TV device compatibility. Windows Gecko Browser remains an implementation gate. Separate suite workflow builds Remote and Windows Player; public extension builds are not in the new branch workflow.
+
+## Acceptance and product commitments
+See [strict acceptance specification](ACCEPTANCE-0.1.5.md) and [machine-readable gates](../quality/acceptance-015.json). Final acceptance must reference one immutable source revision and actual device evidence. Compilation is not acceptance. Never carry a pass from an older commit to a newer one without running the applicable test again.

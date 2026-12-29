@@ -79,10 +79,24 @@ jobs:
           script: |
             adb install -r -t dist/Zacte-0.1.5-Player-Android-TV.apk
             adb install -r -t dist/smoke-test.apk
-            adb shell am instrument -w -e expectedTv true -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner | tee tv-smoke.log
-            grep -Eq 'OK \([0-9]+ tests?\)' tv-smoke.log
+            adb logcat -c
+            set +e
+            adb shell am instrument -w -r -e expectedTv true -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner >tv-smoke.log 2>&1
+            result=$?
+            adb logcat -d -v threadtime >tv-logcat.txt
+            cat tv-smoke.log
+            adb shell screencap -p /sdcard/zacte-tv-last.png
+            adb pull /sdcard/zacte-tv-last.png tv-last.png
+            test "$result" -eq 0 || exit 1
+            grep -Eq 'OK \([1-9][0-9]* tests?\)' tv-smoke.log || exit 1
+            grep -q 'INSTRUMENTATION_CODE: -1' tv-smoke.log || exit 1
+            if grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|AssertionError' tv-smoke.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: zacte-tv-test-evidence
-          path: tv-smoke.log
+          path: |
+            tv-smoke.log
+            tv-logcat.txt
+            tv-last.png
+          if-no-files-found: warn

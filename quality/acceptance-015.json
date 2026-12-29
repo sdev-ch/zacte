@@ -1,0 +1,126 @@
+{
+  "version": "0.1.5",
+  "status": "not-ready",
+  "policy": "Every gate needs a reviewed evidence record tied to the exact release candidate SHA; P0 failures block publication; P1 exceptions require written owner approval. No automatic release authorization.",
+  "gates": [
+    {
+      "id": "UX-01",
+      "priority": "P0",
+      "requirement": "Each product recognizable at 24/48/128 px, adaptive mask, launcher, TV banner, installer and website; AIO original signature",
+      "evidence": "Visual capture of each installed product in light/dark, 100/150/200% display scaling",
+      "state": "open"
+    },
+    {
+      "id": "UX-02",
+      "priority": "P0",
+      "requirement": "Phone touch, TV D-pad focus and back, PC keyboard/mouse; no hidden controls, clipped text or focus traps",
+      "evidence": "Device recording of play, stop, cast, settings and recovery, French/English; RTL check",
+      "state": "open"
+    },
+    {
+      "id": "UX-03",
+      "priority": "P0",
+      "requirement": "Playback intentionally started, pause/stop/exit reachable; no product-added ads, autoplay-next or imposed infinite feed",
+      "evidence": "Functional UI test and manual review of Player/Browser/Remote",
+      "state": "open"
+    },
+    {
+      "id": "UX-04",
+      "priority": "P0",
+      "requirement": "Branded Zacte errors: offline, DNS, TLS, playback, invalid QR, rejected connection; no bypass",
+      "evidence": "Induced failures with screenshots, successful retry and certificate rejection",
+      "state": "open"
+    },
+    {
+      "id": "UX-05",
+      "priority": "P0",
+      "requirement": "Radio station name, provided artwork or initials, type, play/pause/volume; no anonymous black view",
+      "evidence": "Real audio decode plus visible artwork/name on Android, TV, Windows, web; switch back to video",
+      "state": "open"
+    },
+    {
+      "id": "MEDIA-01",
+      "priority": "P0",
+      "requirement": "IPTV, VOD, films, series, documentaries, live, audio and user media; exact URL/query and supported format preserved",
+      "evidence": "Fixtures and lawful real sources; HLS/DASH/TS/MP4/audio, extensionless and temporary URLs",
+      "state": "open"
+    },
+    {
+      "id": "MEDIA-02",
+      "priority": "P0",
+      "requirement": "Independent decoding and receiver proof; distinguish detected candidate, requested, loading, rendered, audio playing, failed",
+      "evidence": "Phone→TV and phone→PC with video and audio; receiver frame/position evidence, wrong/expired link failure",
+      "state": "open"
+    },
+    {
+      "id": "CONNECT-01",
+      "priority": "P0",
+      "requirement": "One-time authenticated QR, persisted encrypted association, multiple receivers, rename and forget",
+      "evidence": "Actual phone/TV/PC restart, no repeated scan; verify encryption and revoked credentials",
+      "state": "open"
+    },
+    {
+      "id": "CONNECT-02",
+      "priority": "P0",
+      "requirement": "LAN discovery, address change and offline receiver; no unauthenticated media delivery or duplicate send",
+      "evidence": "DHCP change, wrong key, replay, duplicate request, isolated Wi-Fi, dual stack where supported",
+      "state": "open"
+    },
+    {
+      "id": "CONNECT-03",
+      "priority": "P0",
+      "requirement": "Communication protocol and threat model: bounded messages, authenticated encryption, nonce uniqueness, replay protection, authorization, cancellation and timeouts",
+      "evidence": "Code review, negative fixtures and local packet capture without secrets in logs",
+      "state": "open"
+    },
+    {
+      "id": "SEC-01",
+      "priority": "P0",
+      "requirement": "No secret or signed URL leakage in logs/history; no TLS interception, no silent DNS override; local privacy by default",
+      "evidence": "Inspect packet/log evidence, permissions, storage, dependency and license inventory",
+      "state": "open"
+    },
+    {
+      "id": "ADS-01",
+      "priority": "P1",
+      "requirement": "User-selectable reversible filtering, useful media and pages preserved, public filter snapshots verified and updated locally",
+      "evidence": "A/B with same URLs/device; block counts plus visible nuisance, network, CPU and memory; no guaranteed universal removal",
+      "state": "open"
+    },
+    {
+      "id": "PERF-01",
+      "priority": "P1",
+      "requirement": "Measure cold/warm start, peak and retained RAM, CPU, battery/network, playback stability and cast latency",
+      "evidence": "Repeat same controlled scenarios, record median/p95 and device specs; investigate regressions before release",
+      "state": "open"
+    },
+    {
+      "id": "BUILD-01",
+      "priority": "P0",
+      "requirement": "All planned APK/EXE built from same immutable revision; version 0.1.5, hashes, signatures, SBOM/notices, reproducible inputs",
+      "evidence": "Clean installation and update tests; no links to absent assets",
+      "state": "open"
+    },
+    {
+      "id": "BUILD-02",
+      "priority": "P0",
+      "requirement": "Standalone Browser Windows uses Gecko; TV Browser works without touch; no public Chromium extension distribution",
+      "evidence": "Actual Windows Gecko build and smoke, actual Android TV Browser D-pad/IME/fullscreen test",
+      "state": "open"
+    },
+    {
+      "id": "SITE-01",
+      "priority": "P0",
+      "requirement": "Responsive landing, correct identity, verified downloads and truthful platform status; no obsolete branding/extension",
+      "evidence": "Real browser captures at 390/768/1440 px; link integrity and release provenance",
+      "state": "open"
+    },
+    {
+      "id": "FUND-01",
+      "priority": "P1",
+      "requirement": "Funding demo and cost model: no unverified promises, no attention-based revenue; distinguish hardware and emulator results",
+      "evidence": "Physical demonstration, budget and validated demand evidence; funding remains uncertain",
+      "state": "open"
+    }
+  ]
+}

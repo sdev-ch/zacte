@@ -14,3 +14,8 @@ Nos filtres et préférences familiales doivent rester facultatifs, explicites, 
 Un projet AIO : ingénierie humaine, assistée par l'intelligence artificielle, fondée sur l'open source.
 
 [Manifeste canonique anglais](MANIFESTO.md).
+
+## Un média choisi, pas une attention captive
+Ouvrir un film, regarder ce film, sortir. Écouter la radio choisie, sans bruit visuel. Dans une étape ultérieure, suivre les créateurs choisis, sans fil de recommandations infini imposé. Filtrer la présentation technique et les sources choisies, non l'identité ou les opinions des personnes représentées. Chaque filtre facultatif est réversible. Respecter l'authentification, les droits et les contrôles d'accès ; ne pas promettre l'élimination de toutes les publicités de tous les fournisseurs.
+
+Le financement ne doit pas reposer sur la vente de l'attention ou des données personnelles. Explorer les soutiens volontaires, les subventions, les services facultatifs, l'intégration et le matériel ; tester la volonté de payer avant de prévoir des recettes. La démonstration pour les financeurs présente les capacités réellement observées et leurs limites.

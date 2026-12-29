@@ -9,3 +9,5 @@ assert(fs.readFileSync('web/index.html','utf8').includes('id="radioStage"'));ass
 console.log('PASS: suite version, radio UX and verified public download boundary');
 
 require('node:child_process').execFileSync(process.execPath,['scripts/brand-assets.cjs','--check'],{stdio:'inherit'});
+
+const acceptance=require('../quality/acceptance-015.json');assert.equal(acceptance.version,s.version);assert.equal(new Set(acceptance.gates.map(g=>g.id)).size,acceptance.gates.length);assert(acceptance.gates.every(g=>g.requirement&&g.evidence&&['P0','P1'].includes(g.priority)&&['open','passed','failed'].includes(g.state)));assert(acceptance.gates.some(g=>g.priority==='P0'&&g.state==='open'));console.log('PASS: acceptance inventory present; release not certified');
