@@ -1,7 +1,7 @@
 name: Zacte GeckoView Browser physical build
 on:
   push:
-    branches: [feature/gecko-streams, feature/browser-format-coverage]
+    branches: [feature/gecko-streams, feature/browser-format-coverage, feature/tv-receiver-compatibility]
     paths: ['gecko-lab/**', '.github/workflows/gecko-physical.yml']
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
           javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java gecko-lab/tests/BrowserCastTest.java gecko-lab/tests/BrowserCastLanTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserMediaSelection.java gecko-lab/tests/BrowserMediaSelectionTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/PublicMediaInventory.java gecko-lab/tests/PublicMediaInventoryTest.java
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserLibrary.java gecko-lab/tests/BrowserLibraryTest.java
           javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/SearchRouter.java gecko-lab/tests/SearchRouterTest.java
-          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/{StreamFormat,StreamProbe}.java gecko-lab/tests/StreamProbeTest.java
+          javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/DirectStreamProbe.java gecko-lab/src/main/java/org/zapnoria/geckolab/{StreamFormat,StreamProbe}.java gecko-lab/tests/StreamProbeTest.java
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.StreamProbeTest
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.SearchRouterTest
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserLibraryTest
