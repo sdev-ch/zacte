@@ -18,3 +18,6 @@ This increment does not claim arbitrary protocol support, DRM bypass, unknown-fo
 
 ## Increment 3: user choice and session-aware playback
 Explicit HTTPS inputs may carry query parameters and can be probed locally; this does not automatically export a temporary access link. Session-bound playback has a clearly labeled Android casting route in the browser. The native panel distinguishes local playback from the permanent-link receiver protocol; the existing receiver protocol, automatic public candidate policy and private history policy are unchanged. Device casting support and authenticated receiver playback require further integration and tests.
+
+## Increment 4: explicit temporary-link handoff
+The encrypted authenticated receiver protocol already accepts URL parameters. BrowserCast now separates permanent automatic source evidence from explicit HTTPS handoff. User-selected signed/temporary links can be sent without stripping parameters after the user chooses the receiver; the receiver reports its own playback result. Native Player no longer hides casting for temporary links. No protocol migration, no automatic cookie export. Real Java-to-desktop TCP fixture verifies exact temporary URL and controlled receipt; physical playback and session-bound cookie-dependent casting remain separate validation work.

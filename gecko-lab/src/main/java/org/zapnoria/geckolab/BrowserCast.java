@@ -5,7 +5,7 @@ import org.zapnoria.remote.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/** Explicit user-selected direct media handoff. Never accepts browser session secrets. */
+/** Explicit user-selected media handoff over authenticated encrypted receiver transport. */
 final class BrowserCast {
  interface Transport {
   void pair() throws Exception;
@@ -20,9 +20,11 @@ final class BrowserCast {
    public void send(String id,String url)throws Exception{RemoteClient.castTracked(p.address,PairingCode.PORT,p.secret,id,url);}
   };
  }
+ // Automatic source evidence and explicit user input are different contracts.
  static boolean validSource(String url){return CastLink.permanent(url);}
+ static boolean validTransfer(String url){return CastLink.valid(url)&&url.regionMatches(true,0,"https://",0,8);}
  static String run(Transport t,String url,BooleanSupplier cancelled,Consumer<String> progress,Delay delay)throws Exception{
-  if(!validSource(url))throw new IllegalArgumentException("Direct HTTPS address required");
+  if(!validTransfer(url))throw new IllegalArgumentException("Direct HTTPS address required");
   if(cancelled.getAsBoolean())return "cancelled";
   progress.accept("connecting");t.pair();
   String id=RemoteProtocol.randomHex();

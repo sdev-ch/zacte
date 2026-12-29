@@ -30,8 +30,7 @@ final class NativeMediaPanel {
   ImageButton close=new ImageButton(activity);close.setImageDrawable(new ChromeIcon("close",0xffe2f0e6,dp(24)));close.setContentDescription(tr("Fermer","Close"));close.setBackgroundColor(Color.TRANSPARENT);close.setOnClickListener(v->close());header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));root.addView(header);
   view=new PlayerView(activity);view.setKeepScreenOn(true);view.setControllerShowTimeoutMs(3500);view.setControllerHideOnTouch(true);view.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(activity);status.setTextColor(0xffb4c8ba);status.setTextSize(13);status.setPadding(dp(4),dp(12),dp(4),dp(12));status.setText(tr("Chargement du média…","Loading media…"));root.addView(status);
-  send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed()&&!test&&BrowserCast.validSource(url)){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
-  if(!test&&!BrowserCast.validSource(url)){send.setVisibility(View.GONE);TextView note=new TextView(activity);note.setTextColor(0xffb4c8ba);note.setText(tr("Lien temporaire : lecture locale. Pour diffuser sans transmettre le lien, utilisez la diffusion Android.","Temporary link: local playback. To cast without sharing the link, use Android casting."));root.addView(note);Button screen=control(tr("Diffuser l’écran","Cast screen"),()->{try{activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS));}catch(Exception e){android.widget.Toast.makeText(activity,tr("Ouvrez la diffusion dans les réglages Android.","Open casting in Android settings."),android.widget.Toast.LENGTH_SHORT).show();}});root.addView(screen,new LinearLayout.LayoutParams(-1,dp(48)));}
+  send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed()&&!test&&BrowserCast.validTransfer(url)){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
   dialog.setContentView(root);dialog.setOnDismissListener(v->release());dialog.show();Window win=dialog.getWindow();
   if(win!=null){win.setLayout(-1,-1);win.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);win.setStatusBarColor(0xff0b100d);win.setNavigationBarColor(0xff0b100d);if(Build.VERSION.SDK_INT>=30){win.setDecorFitsSystemWindows(true);WindowInsetsController bars=win.getInsetsController();if(bars!=null)bars.setSystemBarsAppearance(0,WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}}
   if(mime!=null){startPlayer(mime);return;}
@@ -69,7 +68,7 @@ final class NativeMediaPanel {
   }else{advanced=0;confirmed=false;send.setEnabled(false);}
   position=pos;at=now;
   boolean hasVideo=player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO),hasAudio=player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);
-  if(!failed&&advanced>=750&&(hasVideo?frame:hasAudio)){confirmed=true;status.setText(tr("Lecture confirmée · ","Playback confirmed · ")+(hasVideo?tr("Vidéo","Video"):"Audio"));send.setEnabled(!test&&BrowserCast.validSource(url));}
+  if(!failed&&advanced>=750&&(hasVideo?frame:hasAudio)){confirmed=true;status.setText(tr("Lecture confirmée · ","Playback confirmed · ")+(hasVideo?tr("Vidéo","Video"):"Audio"));send.setEnabled(!test&&BrowserCast.validTransfer(url));}
   ui.postDelayed(this,250);
  }};
  boolean confirmed(){return confirmed&&!failed&&player!=null&&player.isPlaying();}
