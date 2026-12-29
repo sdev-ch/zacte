@@ -15,10 +15,10 @@ import androidx.media3.ui.PlayerView;
 /** Independent media playback; not an embedded web page. No browser credentials. */
 @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
 final class NativeMediaPanel {
- private final Activity activity;private final boolean fr,test;private final String url;private final Runnable closed,cast;
+ private final Activity activity;private final boolean fr,test;private final String url,mime;private final Runnable closed,cast;
  private Dialog dialog;private ExoPlayer player;private PlayerView view;private TextView status;private Button send;
- private final Handler ui=new Handler(Looper.getMainLooper());private boolean frame,failed,confirmed,released;private long position,at,advanced;
- NativeMediaPanel(Activity activity,boolean fr,String url,boolean test,Runnable closed,Runnable cast){this.activity=activity;this.fr=fr;this.url=url;this.test=test;this.closed=closed;this.cast=cast;}
+ private final Handler ui=new Handler(Looper.getMainLooper());private boolean frame,failed,confirmed,released;private long position,at,advanced,lastAdvance;
+ NativeMediaPanel(Activity activity,boolean fr,String url,boolean test,String mime,Runnable closed,Runnable cast){this.activity=activity;this.fr=fr;this.url=url;this.mime=mime;this.test=test;this.closed=closed;this.cast=cast;}
  private int dp(int v){return Math.round(v*activity.getResources().getDisplayMetrics().density);}
  private String tr(String a,String b){return fr?a:b;}
  private Button control(String label,Runnable action){Button b=new Button(activity);b.setAllCaps(false);b.setText(label);b.setTextColor(Color.WHITE);b.setMinHeight(dp(48));GradientDrawable bg=new GradientDrawable();bg.setColor(0xff20352a);bg.setCornerRadius(dp(16));b.setBackground(bg);b.setOnClickListener(v->action.run());return b;}
@@ -30,7 +30,7 @@ final class NativeMediaPanel {
   Button close=control(tr("Fermer","Close"),this::close);header.addView(close,new LinearLayout.LayoutParams(dp(84),dp(48)));root.addView(header);
   view=new PlayerView(activity);view.setKeepScreenOn(true);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(activity);status.setTextColor(0xffb4c8ba);status.setTextSize(13);status.setPadding(dp(4),dp(12),dp(4),dp(12));status.setText(tr("Chargement du média…","Loading media…"));root.addView(status);
-  send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed&&!failed&&!test){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
+  send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed()&&!test){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
   dialog.setContentView(root);dialog.setOnDismissListener(v->release());dialog.show();Window win=dialog.getWindow();
   if(win!=null){win.setLayout(-1,-1);win.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);win.setStatusBarColor(0xff0b100d);win.setNavigationBarColor(0xff0b100d);if(Build.VERSION.SDK_INT>=30){win.setDecorFitsSystemWindows(true);WindowInsetsController bars=win.getInsetsController();if(bars!=null)bars.setSystemBarsAppearance(0,WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}}
   DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(false).setConnectTimeoutMs(8000).setReadTimeoutMs(8000);
@@ -38,22 +38,29 @@ final class NativeMediaPanel {
   player.addListener(new Player.Listener(){
    @Override public void onRenderedFirstFrame(){frame=true;}
    @Override public void onPlayerError(PlaybackException e){failed=true;confirmed=false;send.setEnabled(false);status.setText(tr("Lecture impossible · ","Playback failed · ")+e.getErrorCodeName());}
-   @Override public void onPositionDiscontinuity(Player.PositionInfo old,Player.PositionInfo next,int reason){advanced=0;at=0;}
-   @Override public void onIsPlayingChanged(boolean playing){advanced=0;at=0;}
+   @Override public void onPositionDiscontinuity(Player.PositionInfo old,Player.PositionInfo next,int reason){resetProof();}
+   @Override public void onIsPlayingChanged(boolean playing){resetProof();}
   });
   if(test)player.setVolume(0f);
-  player.setMediaItem(MediaItem.fromUri(url));player.prepare();player.play();ui.postDelayed(sample,250);
+  MediaItem.Builder item=new MediaItem.Builder().setUri(url);if(mime!=null)item.setMimeType(mime);player.setMediaItem(item.build());player.prepare();player.play();ui.postDelayed(sample,250);
  }
+ private void resetProof(){advanced=0;at=0;lastAdvance=0;confirmed=false;if(send!=null)send.setEnabled(false);}
  private final Runnable sample=new Runnable(){public void run(){
   if(released||player==null)return;
   long now=SystemClock.elapsedRealtime(),pos=player.getCurrentPosition(),delta=pos-position,elapsed=now-at;
-  if(!failed&&player.isPlaying()&&at>0&&elapsed>0&&elapsed<1500&&delta>=0&&delta<=elapsed*2+150)advanced+=delta;else advanced=0;
+  if(!failed&&player.isPlaying()&&at>0&&elapsed>0&&elapsed<1500&&delta>=0&&delta<=elapsed*2+150){
+   if(delta>0)lastAdvance=now;
+   if(lastAdvance>0&&now-lastAdvance<=750)advanced+=delta;else{advanced=0;confirmed=false;send.setEnabled(false);}
+  }else{advanced=0;confirmed=false;send.setEnabled(false);}
   position=pos;at=now;
   boolean hasVideo=player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO),hasAudio=player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);
   if(!failed&&advanced>=750&&(hasVideo?frame:hasAudio)){confirmed=true;status.setText(tr("Lecture confirmée · ","Playback confirmed · ")+(hasVideo?tr("Vidéo","Video"):"Audio"));send.setEnabled(!test);}
   ui.postDelayed(this,250);
  }};
- boolean confirmed(){return confirmed&&!failed;}
+ boolean confirmed(){return confirmed&&!failed&&player!=null&&player.isPlaying();}
+ boolean failed(){return failed;}
+ boolean audioSelected(){return player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);}
+ boolean videoRendered(){return frame&&player!=null&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO);}
  void pause(){if(player!=null)player.pause();}
  void close(){if(dialog!=null&&dialog.isShowing())dialog.dismiss();else release();}
  private void release(){if(released)return;released=true;ui.removeCallbacksAndMessages(null);if(player!=null){view.setPlayer(null);player.release();player=null;}closed.run();}

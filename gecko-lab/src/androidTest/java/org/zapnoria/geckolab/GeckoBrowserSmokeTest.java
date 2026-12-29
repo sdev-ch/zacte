@@ -37,6 +37,18 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->a.openIsolatedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
+   for(String mode:new String[]{"hls","dash","ts","audio"}){
+    java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
+    s.onActivity(a->{manifests.set(a.streamManifests());payloads.set(a.streamPayloads());a.openIsolatedStreamFixture(mode);});
+    end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
+    assertTrue("Integrated player "+mode,pass.get());
+    s.onActivity(a->{assertTrue("Audio track "+mode,a.isolatedFixtureAudio());assertEquals(!"audio".equals(mode),a.isolatedFixtureVideo());assertTrue("Independent HTTP payload "+mode,a.streamPayloads()>payloads.get());if("hls".equals(mode)||"dash".equals(mode))assertTrue("Manifest requested "+mode,a.streamManifests()>manifests.get());});
+    capture(s,"isolated-"+mode);s.onActivity(a->a.closeIsolatedFixture());
+   }
+   s.onActivity(a->a.openIsolatedStreamFixture("decoy"));end=SystemClock.elapsedRealtime()+15000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixtureFailed()));SystemClock.sleep(250);}
+   assertTrue("HTML decoy must fail",pass.get());s.onActivity(a->assertFalse(a.isolatedFixturePassed()));capture(s,"isolated-decoy");s.onActivity(a->a.closeIsolatedFixture());
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
    capture(s,"tabs-home");s.onActivity(a->assertTrue("Tab controls visible",a.controlsInSafeArea()));
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});

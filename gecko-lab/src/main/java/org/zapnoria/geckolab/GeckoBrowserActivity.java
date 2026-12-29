@@ -299,17 +299,28 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void isolatedLinkDialog(){
   EditText input=new EditText(this);input.setSingleLine(true);input.setSaveEnabled(false);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);input.setHint("https://…");String selected=confirmedCastSource();if(selected!=null)input.setText(selected);
-  AlertDialog dialog=dialogBuilder().setTitle(tr("Lecteur Zacte","Zacte player")).setMessage(tr("Lien direct d’un média accessible indépendamment de sa page.","Direct link to media available independently of its web page.")).setView(input).setPositiveButton(tr("Lire","Play"),null).setNegativeButton(android.R.string.cancel,null).create();
-  dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{String url=input.getText().toString().trim();if(!BrowserCast.validSource(url)){input.setError(tr("Lien HTTPS direct requis","Direct HTTPS link required"));return;}dialog.dismiss();openIsolated(url,false);}));dialog.show();
+  LinearLayout form=sheetBody();form.addView(input);
+  Spinner format=new Spinner(this);String[] labels={tr("Automatique","Automatic"),"HLS · M3U8","DASH · MPD","MPEG-TS","MP4","WebM","MP3","AAC"};
+  String[] mimes={null,"application/x-mpegURL","application/dash+xml","video/mp2t","video/mp4","video/webm","audio/mpeg","audio/aac"};
+  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels);format.setAdapter(adapter);format.setContentDescription(tr("Format du média","Media format"));form.addView(format,new LinearLayout.LayoutParams(-1,dp(48)));
+  AlertDialog dialog=dialogBuilder().setTitle(tr("Lecteur Zacte","Zacte player")).setMessage(tr("Lien direct d’un média accessible indépendamment de sa page.","Direct link to media available independently of its web page.")).setView(form).setPositiveButton(tr("Lire","Play"),null).setNegativeButton(android.R.string.cancel,null).create();
+  dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{String url=input.getText().toString().trim();if(!BrowserCast.validSource(url)){input.setError(tr("Lien HTTPS direct requis","Direct HTTPS link required"));return;}String mime=mimes[format.getSelectedItemPosition()];dialog.dismiss();openIsolated(url,false,mime);}));dialog.show();
  }
- private void openIsolated(String url,boolean test){
+ private void openIsolated(String url,boolean test){openIsolated(url,test,null);}
+ private void openIsolated(String url,boolean test,String mime){
   if(nativePanel!=null||session==null||(!test&&!BrowserCast.validSource(url))||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
   GeckoSession original=session;boolean previous=original.getSettings().getSuspendMediaWhenInactive();
   original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);
-  nativePanel=new NativeMediaPanel(this,fr,url,test,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->castLinkDialog(url,true));
+  nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->castLinkDialog(url,true));
   try{nativePanel.show();}catch(Exception e){nativePanel.close();Toast.makeText(this,tr("Lecteur indisponible","Player unavailable"),Toast.LENGTH_SHORT).show();}
  }
  void openIsolatedFixture(){if(fixture!=null)openIsolated(fixture.directMediaUrl(),true);}
+ void openIsolatedStreamFixture(String mode){if(fixture==null)return;String mime;switch(mode){case "hls":mime="application/x-mpegURL";break;case "dash":mime="application/dash+xml";break;case "ts":mime="video/mp2t";break;case "audio":mime="audio/mpeg";break;case "decoy":mime="video/mp4";break;default:throw new IllegalArgumentException("fixture");}openIsolated(fixture.streamUrl(mode),true,mime);}
+ boolean isolatedFixtureFailed(){return nativePanel!=null&&nativePanel.failed();}
+ boolean isolatedFixtureAudio(){return nativePanel!=null&&nativePanel.audioSelected();}
+ boolean isolatedFixtureVideo(){return nativePanel!=null&&nativePanel.videoRendered();}
+ int streamManifests(){return fixture==null?0:fixture.manifests.get();}
+ int streamPayloads(){return fixture==null?0:fixture.payloads.get();}
  boolean isolatedFixturePassed(){return nativePanel!=null&&nativePanel.confirmed();}
  void closeIsolatedFixture(){if(nativePanel!=null)nativePanel.close();}
  private void quickCastDialog(String selected){
