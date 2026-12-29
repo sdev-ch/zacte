@@ -24,6 +24,18 @@
         "androidTv": "Zacte Player TV",
         "windows": "Zacte Player Desktop",
         "web": "Zacte Player Web"
+      },
+      "androidEditions": {
+        "tv": {
+          "applicationId": "org.zapnoria.tv",
+          "artifact": "Zacte-0.1.5-Player-Android-TV.apk",
+          "input": "dpad-first"
+        },
+        "mobile": {
+          "applicationId": "ch.sdev.zacte.player.mobile",
+          "artifact": "Zacte-0.1.5-Player-Android-Mobile.apk",
+          "input": "touch-first"
+        }
       }
     },
     {

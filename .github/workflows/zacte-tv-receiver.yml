@@ -1,4 +1,4 @@
-name: Zacte Android TV receiver preview
+name: Zacte Player TV and Mobile — distinct builds and UX
 on:
   push:
     branches: [release/0.1.5, feature/gecko-streams]
@@ -44,16 +44,27 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
+          gradle -p android :app:assembleTvDebug :app:assembleMobileDebug :app:lintTvDebug :app:lintMobileDebug :app:testTvDebugUnitTest :app:testMobileDebugUnitTest :app:assembleTvDebugAndroidTest :app:assembleMobileDebugAndroidTest
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/*.apk dist/Zacte-0.1.5-Player-Android-TV.apk
-          cp android/app/build/outputs/apk/androidTest/debug/*.apk dist/smoke-test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Zacte-0.1.5-Player-Android-TV.apk
-          (cd dist && sha256sum Zacte-0.1.5-Player-Android-TV.apk > SHA256SUMS.txt)
+          mkdir -p dist/tv dist/mobile
+          cp android/app/build/outputs/apk/tv/debug/*.apk dist/tv/Zacte-0.1.5-Player-Android-TV.apk
+          cp android/app/build/outputs/apk/mobile/debug/*.apk dist/mobile/Zacte-0.1.5-Player-Android-Mobile.apk
+          cp android/app/build/outputs/apk/androidTest/tv/debug/*.apk dist/tv/smoke-test.apk
+          cp android/app/build/outputs/apk/androidTest/mobile/debug/*.apk dist/mobile/smoke-test.apk
+          for edition in tv mobile; do
+            for apk in dist/$edition/Zacte-*.apk; do
+              "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+            done
+            (cd dist/$edition && sha256sum Zacte-*.apk > SHA256SUMS.txt)
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: zacte-tv-receiver
-          path: dist/
+          name: zacte-player-tv-build
+          path: dist/tv/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-player-mobile-build
+          path: dist/mobile/
   runtime:
     name: Player ${{ matrix.target }}
     needs: build
@@ -65,17 +76,19 @@ jobs:
             api: 34
             arch: x86
             expectedTv: 'true'
+            edition: tv
           - target: default
             api: 35
             arch: x86_64
             expectedTv: 'false'
+            edition: mobile
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: zacte-tv-receiver
+          name: zacte-player-${{ matrix.edition }}-build
           path: dist
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

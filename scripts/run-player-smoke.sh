@@ -10,11 +10,18 @@ collect() {
   if [[ -s tv-smoke.log ]]; then cat tv-smoke.log; fi
 }
 trap collect EXIT
-adb install -r -t dist/Zacte-0.1.5-Player-Android-TV.apk
+if [[ "$expected_tv" == true ]]; then
+  package=org.zapnoria.tv
+  apk=dist/Zacte-0.1.5-Player-Android-TV.apk
+else
+  package=ch.sdev.zacte.player.mobile
+  apk=dist/Zacte-0.1.5-Player-Android-Mobile.apk
+fi
+adb install -r -t "$apk"
 adb install -r -t dist/smoke-test.apk
 adb logcat -c
 result=0
-adb shell am instrument -w -r -e expectedTv "$expected_tv" -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner >tv-smoke.log 2>&1 || result=$?
+adb shell am instrument -w -r -e expectedTv "$expected_tv" -e class org.zapnoria.tv.PulseRuntimeTest "$package.test"/androidx.test.runner.AndroidJUnitRunner >tv-smoke.log 2>&1 || result=$?
 printf '\nInstrumentation shell exit: %s\n' "$result"
 test "$result" -eq 0
 grep -Eq 'OK \([1-9][0-9]* tests?\)' tv-smoke.log

@@ -59,7 +59,7 @@ public class PulseRuntimeTest {
        AtomicBoolean ready=new AtomicBoolean(false);
        sc.onActivity(a->{
           String mode=InstrumentationRegistry.getArguments().getString("expectedTv");
-          if(mode!=null)assertEquals(Boolean.parseBoolean(mode),(boolean)field(a,"television"));
+          if(mode!=null)assertEquals(Boolean.parseBoolean(mode),(boolean)field(a,"television"));assertEquals(BuildConfig.PLAYER_TV,(boolean)field(a,"television"));assertEquals(BuildConfig.PLAYER_TV?"org.zapnoria.tv":"ch.sdev.zacte.player.mobile",a.getPackageName());
           try{
              Uri fixture=Uri.parse("asset:///demo/aurora.webm");JSONArray list=new JSONArray();
              for(int i=0;i<4;i++){JSONObject c=new JSONObject();c.put("name","Fixture "+(i+1));c.put("url",fixture.toString());c.put("group","Tests");list.put(c);}
@@ -89,10 +89,10 @@ public class PulseRuntimeTest {
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
           key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());View banner=(View)field(a,"zapBanner");assertTrue(banner.getLayoutParams().height<=Math.round(38*a.getResources().getDisplayMetrics().density));key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
-          key(a,KeyEvent.KEYCODE_DPAD_LEFT);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
+          key(a,KeyEvent.KEYCODE_DPAD_LEFT);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());android.widget.FrameLayout.LayoutParams drawerParams=(android.widget.FrameLayout.LayoutParams)((View)field(a,"drawer")).getLayoutParams();if(BuildConfig.PLAYER_TV){assertEquals(-1,drawerParams.height);assertEquals(android.view.Gravity.START,drawerParams.gravity);}else{assertEquals(-1,drawerParams.width);assertEquals(android.view.Gravity.BOTTOM,drawerParams.gravity);}
           ListView list=(ListView)field(a,"channelList");assertEquals(4,list.getCount());
           assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);
-          key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
+          if(BuildConfig.PLAYER_TV)key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
           key(a,KeyEvent.KEYCODE_LAST_CHANNEL);assertEquals(0,((int[])field(a,"paneChannels"))[0]);
           View primary=(View)field(a,"playerView");android.view.ViewParent stableParent=primary.getParent();key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);assertSame(stableParent,primary.getParent());
           key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));assertEquals(0f,((ExoPlayer)field(a,"player")).getVolume(),0.001f);assertEquals(1f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),0.001f);

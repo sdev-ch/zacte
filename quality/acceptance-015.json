@@ -142,6 +142,13 @@
       "requirement": "Natural stopping points in user-selected collections; visible exit; no imposed feed replenishment or next-item autoplay; user can choose to continue or leave",
       "evidence": "Audit each Player edition, Browser independent playback and Remote on controlled end-of-list and stop/back scenarios; verify no forced redirection or coercive time limits",
       "state": "open"
+    },
+    {
+      "id": "UX-08",
+      "priority": "P0",
+      "requirement": "Separate TV and Mobile Android packages, fixed edition at build time, distinct home and player controls; TV D-pad/keyboard navigation, mobile touch and gestures",
+      "evidence": "Verify both manifests, package IDs, signed APKs, independent emulator runs, actual touch gestures and focus paths; capture home and playback on physical mobile and TV",
+      "state": "open"
     }
   ]
 }

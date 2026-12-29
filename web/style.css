@@ -191,3 +191,20 @@ video.awaiting-frame{visibility:hidden!important}dialog:not(#player){border:1px 
 /* Mineral Jade: restrained default; preserve optional themes. */
 :root[data-theme=aurora]{--accent:#a0c8b4;--glow:#78ad921a;--bg:#111a17;--panel:#1c2924;--hero1:#20352b;--hero2:#2a4035;--text:#f0faf3;--muted:#aec0b6}
 :root[data-theme=light]{--accent:#32634f;--glow:#78ad921a;--bg:#f3f6f3;--panel:#fff;--hero1:#e4eee7;--hero2:#d4e4da;--text:#20352b}
+
+/* Native Mobile: touch-first start screen and finite navigation, never the TV rail. */
+html[data-device=mobile] .mobile-start{padding:14px 0 24px}
+html[data-device=mobile] .mobile-start-head{padding:8px 4px 20px}
+html[data-device=mobile] .mobile-start-head h1{font-size:clamp(27px,7vw,40px);letter-spacing:-.045em;margin-top:7px}
+html[data-device=mobile] .mobile-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-device=mobile] .mobile-destination{min-height:108px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-align:start;color:var(--text);touch-action:manipulation}
+html[data-device=mobile] .mobile-destination svg{color:var(--accent);width:28px;height:28px}
+html[data-device=mobile] .mobile-destination strong{font-size:15px}
+html[data-device=mobile] .mobile-source-action{margin-top:20px}
+html[data-device=mobile] .mobile-source-action button{min-height:48px;width:100%}
+html[data-device=mobile] .mobile-start .section{margin-top:24px}
+html[data-device=tv] .navbtn{min-height:48px;font-size:15px}
+html[data-device=tv] .tiletitle{font-size:16px}
+html[data-device=tv] .tilemeta{font-size:13px}
+html[data-device=tv] .rail :focus-visible,html[data-device=tv] .tile:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--panel),var(--accent) 17%)}
+@media(orientation:landscape) and (max-height:540px){html[data-device=mobile] .mobile-destinations{grid-template-columns:repeat(3,minmax(0,1fr))}}

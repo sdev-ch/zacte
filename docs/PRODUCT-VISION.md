@@ -21,3 +21,6 @@ Zacte offers an alternative within the attention economy, not opposition to plat
 
 ## Engineering for natural stopping points
 Use finite user-selected collections, visible end states, deliberate next actions and reachable stop/exit; do not auto-replenish recommendations to retain attention. Keep phone-to-TV/PC control optional, with independent mobile use intact. A future focused reading experience and personal cloud access must be clearly distinguished from current features. Measure task completion and the ability to leave, not session length. No medical or behavioural efficacy claim; no coercive limits, demographic profiling or collection of private media history for engagement metrics.
+
+## Separate Android editions
+TV and Mobile have separate APKs, application IDs and launcher manifests. TV retains the historical package ID for upgrades; Mobile is a new package and does not automatically migrate old private configuration. TV is D-pad/keyboard-first, landscape, left channel rail; Mobile is touch-first, dedicated media start screen, bottom navigation in portrait, swipe/seek/volume/brightness and bottom channel sheet. Common playback, catalog, Connect protocol and identity remain shared. The separation must pass independent emulator and physical tests before publication.
