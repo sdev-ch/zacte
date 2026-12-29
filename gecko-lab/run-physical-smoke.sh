@@ -22,7 +22,7 @@ grep -Fq 'OK (1 test)' smoke.log
 grep -q 'INSTRUMENTATION_CODE: -1' smoke.log
 if grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed' smoke.log; then exit 1; fi
 adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux
-for file in home-dark.png home-light.png about-light.png menu-light.png search-engines.png isolated-player.png isolated-hls.png isolated-dash.png isolated-ts.png isolated-audio.png isolated-hls-generic.png isolated-dash-generic.png isolated-flac.png isolated-opus.png isolated-vorbis.png isolated-wav.png isolated-aac.png isolated-mkv.png isolated-flv.png isolated-decoy.png tabs-home.png media-local-only.png media-confirmed.png media-timing.tsv; do
+for file in home-dark.png home-light.png about-light.png menu-light.png search-engines.png isolated-player.png isolated-hls.png isolated-dash.png isolated-ts.png isolated-audio.png isolated-hls-generic.png isolated-dash-generic.png isolated-flac.png isolated-opus.png isolated-vorbis.png isolated-wav.png isolated-aac.png isolated-mkv.png isolated-flv.png isolated-decoy.png tabs-home.png tabs-dark.png tabs-light.png media-panel-dark.png media-panel-light.png tab-recovery.png media-local-only.png media-confirmed.png media-timing.tsv; do
   test -s "native-ux/$file"
 done
 cat native-ux/media-timing.tsv

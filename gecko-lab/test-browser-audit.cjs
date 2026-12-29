@@ -150,3 +150,9 @@ assert(blobSignals.some(m=>m.kind==="local-playback"&&m.sourceKind==="media-sour
 assert(!blobSignals.some(m=>m.source||m.publicSource));
 assert(!contentCase(source,true).some(m=>["playback","local-playback"].includes(m.kind)));
 console.log("PASS: MSE playback presence without source export; restricted proof remains excluded");
+
+const beforeNoise=out.length;
+for(let i=0;i<5000;i++)head("https://fixture.test/assets/"+i,"noise"+i,2,200,"text/css","stylesheet");
+assert.equal(out.length,beforeNoise);
+head(source,"real-media",2,200,"video/mp4");assert.equal(out.length,beforeNoise+1);assert.equal(last().media,true);
+console.log("PASS: 5000 ordinary successful responses produce no native diagnostic traffic; media response retained");
