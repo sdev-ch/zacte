@@ -64,7 +64,7 @@
   <string name="remote_revoke">Gardez ce code privé. La session se termine lorsque Zacte quitte le premier plan.</string>
   <string name="remote_connected">Télécommande connectée. Pilotez Zacte depuis votre téléphone.</string>
   <string name="remote_new_qr">Nouveau QR code</string>
-  <string name="remote_qr_hint">Ouvrez Zacte Remote sur votre téléphone et scannez ce code. Même réseau privé.</string>
+  <string name="remote_qr_hint">Sur votre téléphone, ouvrez Zacte Browser, touchez Diffuser et scannez ce QR une seule fois. Les deux appareils doivent être sur le même réseau local.</string>
   <string name="remote_qr_label">QR code temporaire d’appairage Zacte</string>
   <string name="remote_qr_timer">Expire dans</string>
   <string name="remote_expired">QR expiré. Ouvrez à nouveau Appairer la télécommande.</string>
@@ -93,10 +93,10 @@
   <string name="signal_resync">Resynchroniser la lecture</string>
   <string name="signal_resource_guard">Lecture ou ressources insuffisantes pour cet effet. Original conservé.</string>
   <string name="cast_title">Zacte Cast</string>
-  <string name="cast_confirm">Lire ce lien envoyé par l’appareil associé ? Source :</string>
+  <string name="cast_confirm">Lire le média envoyé par votre téléphone ? Source :</string>
 <string name="browser_add">Ajouter le média de Zacte Browser ?</string>
 <string name="pair_show_code">Afficher QR / code de connexion</string>
-<string name="pair_code_help">Scannez avec Browser ou Remote. Sur Chrome, saisissez le code complet ci-dessus puis Connexion. Gardez ce code privé.</string>
-<string name="pair_title">Connecter Browser · Cast · Remote</string>
+<string name="pair_code_help">Votre téléphone mémorise cet écran après association. Code manuel pour les autres clients compatibles : gardez-le privé.</string>
+<string name="pair_title">Associer un téléphone</string>
 <string name="link_hint">Chrome Cast : saisissez le code écran de cinq caractères. Comparez les six chiffres avant de confirmer.</string><string name="link_approve">Confirmer le numéro identique</string>
 </resources>

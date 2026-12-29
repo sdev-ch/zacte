@@ -42,7 +42,7 @@ final class NativeMediaPanel {
   },"zacte-media-probe");probeThread.start();
  }
  private void setCastEnabled(boolean enabled){if(send!=null)send.setEnabled(enabled);if(headerCast!=null){headerCast.setEnabled(enabled);headerCast.setAlpha(enabled?1f:.45f);}}
- private void sendMedia(){if(confirmed()&&!test&&BrowserCast.validTransfer(url)){close();cast.run();}}
+ private void sendMedia(){if(confirmed()&&!test&&BrowserCast.validTransfer(url)){cast.run();}}
  private void fail(String message){failed=true;confirmed=false;setCastEnabled(false);status.setText(tr("Lecture impossible · ","Playback failed · ")+message);}
  private void startPlayer(String detected){
   status.setText(tr("Chargement du média…","Loading media…"));
@@ -50,7 +50,7 @@ final class NativeMediaPanel {
   player=new ExoPlayer.Builder(activity).setMediaSourceFactory(new DefaultMediaSourceFactory(http)).build();view.setPlayer(player);
   player.addListener(new Player.Listener(){
    @Override public void onRenderedFirstFrame(){frame=true;}
-   @Override public void onPlayerError(PlaybackException e){failed=true;confirmed=false;setCastEnabled(false);status.setText(tr("Lecture impossible · ","Playback failed · ")+e.getErrorCodeName());}
+   @Override public void onPlayerError(PlaybackException e){failed=true;confirmed=false;setCastEnabled(false);status.setText(tr("Ce média ne peut pas être lu. Vérifiez la connexion ou choisissez un autre média.","This media cannot be played. Check the connection or choose another media."));}
    @Override public void onPositionDiscontinuity(Player.PositionInfo old,Player.PositionInfo next,int reason){resetProof();}
    @Override public void onIsPlayingChanged(boolean playing){resetProof();}
   });

@@ -20,6 +20,8 @@ public final class PairingStore {
  private static final String ALIAS="zapnoria.remote.pairing.v1";
  private final AtomicFile file;
  public PairingStore(Context context){file=new AtomicFile(new File(context.getNoBackupFilesDir(),"remote-pairing.enc"));}
+ /** Independent encrypted slot, used only by the multi-screen Browser. */
+ public PairingStore(Context context,int slot){if(slot<0||slot>=8)throw new IllegalArgumentException("slot");file=new AtomicFile(new File(context.getNoBackupFilesDir(),"browser-screen-"+slot+".enc"));}
  private SecretKey key(boolean create)throws Exception{
   KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
   if(ks.containsAlias(ALIAS))return (SecretKey)ks.getKey(ALIAS,null);
