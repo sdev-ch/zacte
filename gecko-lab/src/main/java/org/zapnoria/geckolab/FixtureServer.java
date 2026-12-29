@@ -26,6 +26,7 @@ final class FixtureServer implements AutoCloseable {
   workers.execute(()->accept(page));workers.execute(()->accept(media));
  }
  String format(){return format;}
+ final java.util.concurrent.atomic.AtomicInteger refreshRequests=new java.util.concurrent.atomic.AtomicInteger();
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
  String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|hls-mislabeled|dash-mislabeled|flac|opus|vorbis|wav|aac|mkv|flv|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+(mode.endsWith("-mislabeled")?"/entry.mp4":"/entry");}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
@@ -43,7 +44,11 @@ final class FixtureServer implements AutoCloseable {
    String range="";for(int i=0;i<64;i++){String h=line(in);if(h==null||h.isEmpty())break;if(h.regionMatches(true,0,"Range:",0,6))range=h.substring(6).trim();}
    String path=parts[1];
    if(!top&&path.startsWith("/streams/")){stream(out,path,range);return;}
-   if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
+   if(top&&(path.equals("/refresh")||path.equals("/refresh-veto"))){
+    refreshRequests.incrementAndGet();
+    html(out,"<meta name='viewport' content='width=device-width'><style>body{margin:0;height:400vh;background:linear-gradient(#fafafa,#80cfa1)}h2{padding:24px}</style><h2>Controlled scroll page</h2>"+(path.endsWith("veto")?"<script>document.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})</script>":""));
+   }
+   else if(top&&path.equals("/")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zapnoria Engine Lab</h2><iframe title='Controlled player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/frame'></iframe><script>window.labDecoded=false;addEventListener('message',e=>{if(e.origin==='"+origin+"'&&e.source===document.querySelector('iframe').contentWindow&&e.data==='fixture-progress')window.labDecoded=true;})</script>");}
    else if(top&&path.equals("/local-only")){String origin="http://127.0.0.1:"+media.getLocalPort();html(out,"<meta name='viewport' content='width=device-width'><h2>Zacte local playback test</h2><iframe title='Controlled local-only player' allow='autoplay' style='width:100%;height:320px;border:0' src='"+origin+"/local-frame'></iframe>");}
    else if(!top&&path.equals("/local-frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/opaque?fixture=local'></video><script>fetch('/streams/decoy/entry').catch(()=>{});</script>");
    else if(!top&&path.equals("/frame"))html(out,"<meta name='viewport' content='width=device-width'><video controls muted autoplay playsinline style='width:100%' src='/redirect'></video><script>fetch('/missing').catch(()=>{});let v=document.querySelector('video');v.addEventListener('timeupdate',()=>{if(v.currentTime>1&&v.videoWidth>0&&!v.paused&&!v.error)parent.postMessage('fixture-progress','http://127.0.0.1:"+page.getLocalPort()+"')});</script>");

@@ -276,6 +276,12 @@ public final class GeckoBrowserActivity extends Activity {
   try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();fixtureStarted=SystemClock.elapsedRealtime();session.loadUri(fixture.url());}
   catch(Exception e){status.setText(tr("Test local indisponible","Local test unavailable"));}
  }
+ void startRefreshFixture(boolean veto){
+  try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();session.loadUri(fixture.url()+(veto?"refresh-veto":"refresh"));}
+  catch(java.io.IOException e){throw new IllegalStateException(e);}
+ }
+ int refreshFixtureRequests(){return fixture==null?0:fixture.refreshRequests.get();}
+ boolean refreshFixtureReady(){return fixture!=null&&page.startsWith(fixture.url()+"refresh")&&fixture.refreshRequests.get()>0&&canPullRefresh();}
  boolean testReady(){return initialized;}
  void startLocalOnlyFixture(){
   try{if(fixture!=null)fixture.close();fixture=new FixtureServer(this,"mp4");home.setVisibility(View.GONE);pinned=false;reset();fixtureStarted=SystemClock.elapsedRealtime();session.loadUri(fixture.localOnlyUrl());}catch(java.io.IOException e){throw new IllegalStateException(e);}

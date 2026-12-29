@@ -14,6 +14,19 @@ public class GeckoBrowserSmokeTest {
   assertNotNull("Native screenshot",bitmap);
   s.onActivity(a->{try{java.io.File dir=new java.io.File(a.getExternalFilesDir(null),"ux");dir.mkdirs();try(java.io.FileOutputStream stream=new java.io.FileOutputStream(new java.io.File(dir,name+".png"))){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,stream));}}catch(Exception e){throw new AssertionError(e);}});bitmap.recycle();
  }
+ private void waitForRefreshPage(ActivityScenario<GeckoBrowserActivity> s,int expected){
+  AtomicBoolean done=new AtomicBoolean();long end=SystemClock.elapsedRealtime()+12000;
+  while(!done.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->done.set(a.refreshFixtureReady()&&a.refreshFixtureRequests()>=expected));SystemClock.sleep(100);}
+  assertTrue("Controlled scroll page loaded",done.get());SystemClock.sleep(400);
+ }
+ private void pull(ActivityScenario<GeckoBrowserActivity> s){
+  final float[] xy=new float[3];
+  s.onActivity(a->{android.view.View v=a.getWindow().getDecorView().findViewWithTag("gecko_browser_view");int[] p=new int[2];v.getLocationOnScreen(p);xy[0]=p[0]+v.getWidth()/2f;xy[1]=p[1]+v.getHeight()*.24f;xy[2]=Math.min(v.getHeight()*.40f,160*a.getResources().getDisplayMetrics().density);});
+  android.app.Instrumentation inst=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();long down=SystemClock.uptimeMillis();
+  android.view.MotionEvent event=android.view.MotionEvent.obtain(down,down,android.view.MotionEvent.ACTION_DOWN,xy[0],xy[1],0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();SystemClock.sleep(250);
+  for(int i=1;i<=8;i++){event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),android.view.MotionEvent.ACTION_MOVE,xy[0],xy[1]+xy[2]*i/8,0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();SystemClock.sleep(45);}
+  event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),android.view.MotionEvent.ACTION_UP,xy[0],xy[1]+xy[2],0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();
+ }
  @Test public void realBrowserLaunchAndPlayback(){
   AtomicBoolean ready=new AtomicBoolean(),pass=new AtomicBoolean();
   StringBuilder timings=new StringBuilder("scenario\tfirst_media_response_ms\tfirst_playback_proof_ms\tfirst_exact_match_ms\n");
@@ -33,6 +46,13 @@ public class GeckoBrowserSmokeTest {
     a.onNewIntent(share);assertTrue(a.sharedLinkVisible("https://example.test/radio"));assertTrue(a.homeVisible());
    });capture(s,"shared-media");s.onActivity(a->a.closeSharedLink());
    s.onActivity(a->{a.chooseSearchEngine(0);assertEquals(0,a.currentSearchEngine());about.set(a.searchMenu());});capture(s,"search-engines");s.onActivity(a->{about.get().dismiss();a.chooseSearchEngine(1);});
+   s.onActivity(a->a.startRefreshFixture(false));waitForRefreshPage(s,1);
+   pull(s);waitForRefreshPage(s,2);s.onActivity(a->assertEquals("Exactly one reload",2,a.refreshFixtureRequests()));
+   s.onActivity(a->a.currentTabSession().getPanZoomController().scrollToBottom());SystemClock.sleep(1200);
+   pull(s);SystemClock.sleep(1200);s.onActivity(a->assertEquals("No reload while scrolling content",2,a.refreshFixtureRequests()));
+   s.onActivity(a->a.startRefreshFixture(true));waitForRefreshPage(s,1);pull(s);SystemClock.sleep(1200);
+   s.onActivity(a->assertEquals("No reload when page consumes touch",1,a.refreshFixtureRequests()));
+   android.util.Log.i("ZacteBrowserSmoke","PASS: real pull refresh at top, no reload from scrollable content or touch veto");
    s.onActivity(a->{a.chooseAppearance(4,true);assertEquals(4,a.appearancePalette());assertTrue(a.lightChrome());a.chooseAppearance(2,false);assertEquals(0,a.appearancePalette());assertFalse(a.diagnosticsVisible());a.chooseAppearance(5,false);assertEquals(5,a.appearancePalette());assertEquals((a.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO,a.lightChrome());a.chooseAppearance(0,true);assertTrue(a.diagnosticsVisible());a.startFixture();assertFalse(a.homeVisible());});end=SystemClock.elapsedRealtime()+45000;
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.fixturePassed()));SystemClock.sleep(250);}
    java.util.concurrent.atomic.AtomicReference<String> evidence=new java.util.concurrent.atomic.AtomicReference<>("unavailable");
