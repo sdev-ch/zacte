@@ -24,9 +24,11 @@ function invalidate(k,url){
 function mediaFormat(mime){
  if(["application/vnd.apple.mpegurl","application/x-mpegurl","audio/mpegurl","audio/x-mpegurl"].includes(mime))return "hls";
  if(mime==="application/dash+xml")return "dash";
- if(mime==="video/mp2t")return "transport";
+ if(mime==="application/vnd.ms-sstr+xml")return "smooth";
+ if(mime==="application/ogg")return "ogg";
+ if(["video/mp2t","video/mpegts","video/mpeg-ts"].includes(mime))return "transport";
  if(["video/iso.segment","audio/iso.segment","application/mp4"].includes(mime))return "fragment";
- if(mime==="video/x-flv")return "flv";
+ if(["video/x-flv","video/flv"].includes(mime))return "flv";
  if(mime.startsWith("video/"))return "video";
  if(mime.startsWith("audio/"))return "audio";
  return "none";
@@ -70,6 +72,9 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  const mime=String(type?.value||"").split(";")[0].trim().toLowerCase();
  const format=mediaFormat(mime),media=format!=="none";
  const valid=media&&d.statusCode>=200&&d.statusCode<300;
+ // Unknown binary responses explicitly requested as media are observations,
+ // not format confirmation or exportable sources. Never retain their URL.
+ const unknownMedia=!media&&d.type==="media"&&(!mime||mime==="application/octet-stream"||mime==="binary/octet-stream")&&d.statusCode>=200&&d.statusCode<300;
  const k=key(d.tabId,d.frameId),now=Date.now(),redirect=redirects.get(d.requestId);
  if((!valid||format==="fragment")&&(d.statusCode>=400||(d.statusCode>=200&&d.statusCode<300)))invalidate(k,d.url);
  if(valid&&format!=="fragment"&&local(d.url)&&k!==null&&d.type!=="sub_frame"){
@@ -82,7 +87,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  // Ordinary successful non-media responses need no native message. Keep invalidation above.
- if(valid||d.statusCode>=400)send({kind:"response",media:valid,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
+ if(valid||unknownMedia||d.statusCode>=400)send({kind:"response",media:valid,unknownMedia,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
 },filter,["responseHeaders"]);
 browser.webRequest.onErrorOccurred.addListener(d=>{
  if(!local(d.url))return;

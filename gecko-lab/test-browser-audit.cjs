@@ -156,3 +156,30 @@ for(let i=0;i<5000;i++)head("https://fixture.test/assets/"+i,"noise"+i,2,200,"te
 assert.equal(out.length,beforeNoise);
 head(source,"real-media",2,200,"video/mp4");assert.equal(out.length,beforeNoise+1);assert.equal(last().media,true);
 console.log("PASS: 5000 ordinary successful responses produce no native diagnostic traffic; media response retained");
+
+// Unknown request observations do not become correlated or transferable sources.
+const mystery="https://fixture.test/unknown";
+head(mystery,"unknown",2,200,"application/octet-stream","media");
+assert.equal(last().unknownMedia,true);assert.equal(last().media,false);
+proof(mystery);assert.equal(last().sourceMatched,false);assert.equal(last().publicSource,undefined);
+const beforeGeneric=out.length;head(mystery,"generic-xhr",2,200,"application/octet-stream","xmlhttprequest");assert.equal(out.length,beforeGeneric);
+for(const [mime,format] of [["application/vnd.ms-sstr+xml","smooth"],["application/ogg","ogg"],["video/mpegts","transport"],["video/flv","flv"]]){
+ head("https://fixture.test/known/"+format,"known",2,200,mime);assert.equal(last().format,format);
+}
+// The direct session presence path exposes only a category and progress.
+function presenceCase(restricted){
+ let clock=0,poll,signals=[];
+ const v={localName:"video",currentTime:0,currentSrc:"blob:private",readyState:4,networkState:1,paused:false,muted:true,videoWidth:320,error:null,seeking:false,playbackRate:1,mediaKeys:restricted?{}:null,srcObject:null};
+ const doc={createTreeWalker(){let done=false;return{nextNode(){if(done)return null;done=true;return v}}},addEventListener(){}};
+ new Function("document","performance","browser","setInterval",code("playback.js"))(doc,{now:()=>clock},{runtime:{sendMessage:()=>Promise.resolve(),sendNativeMessage:(_,m)=>{signals.push(m);return Promise.resolve()}}},fn=>{poll=fn});
+ for(let i=0;i<12;i++){clock+=250;v.currentTime+=.25;poll();}
+ return signals.filter(m=>m.kind==="local-presence");
+}
+for(const restricted of [false,true]){
+ const signals=presenceCase(restricted);assert(signals.length>=1&&signals.length<=2);
+ assert.deepEqual(signals[0],{kind:"local-presence",category:restricted?"restricted":"video",progress:true});
+}
+const interrupted=playbackHarness();interrupted.tick(.25);
+for(let i=0;i<5;i++){interrupted.tick(.25);interrupted.tick(0,1000);}
+assert.equal(interrupted.proofs().length,0);
+console.log("PASS: unknown binary media observations, additional MIME families, session-only presence, interrupted progression");

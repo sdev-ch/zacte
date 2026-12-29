@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 (() => {
  const states=new WeakMap(),tracked=new Set();
- const MAX_PLAYERS=32,SCAN_MS=2000;let lastScan=-Infinity;
+ const MAX_PLAYERS=32,SCAN_MS=2000;let lastScan=-Infinity,lastPresence=-Infinity;
  function remember(v){
   if(!v||(v.localName!=="video"&&v.localName!=="audio")||v.isConnected===false||tracked.has(v))return;
   if(tracked.size>=MAX_PLAYERS){
@@ -32,14 +32,14 @@
    const t=Number(v.currentTime),source=v.currentSrc||"",prior=states.get(v);
    const restricted=!!(v.mediaKeys||v.srcObject);
    const state={kind:"player-state",ready:v.readyState,network:v.networkState,paused:v.paused,muted:v.muted,width:v.videoWidth||0,error:v.error?.code||0,position:Number.isFinite(t)?Math.floor(t*10):0,restricted};
-   const active=!restricted&&!state.error&&!v.paused&&!v.seeking&&state.ready>=2&&(v.localName==="audio"||state.width>0)&&Number.isFinite(t);
+   const active=!state.error&&!v.paused&&!v.seeking&&state.ready>=2&&(v.localName==="audio"||state.width>0)&&Number.isFinite(t);
    const same=prior&&prior.source===source;
    const elapsed=same?(now-prior.now)/1000:0,delta=same?t-prior.t:0;
    // Do not infer playback from a seek or jump. Count sustained plausible progression.
    // A long stall breaks accumulation: sparse isolated jumps must not add up
    // to evidence of sustained playback.
    const lastAdvance=same&&delta>.001?now:same?prior.lastAdvance:now;
-   const step=active&&same&&prior.active&&elapsed>0&&elapsed<=2&&delta>=0&&now-lastAdvance<=750&&delta<=Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1);
+   const step=active&&same&&prior.active&&elapsed>0&&elapsed<=2&&delta>=0&&now-prior.lastAdvance<=750&&now-lastAdvance<=750&&delta<=Math.max(.15,elapsed*Math.max(1,Math.abs(v.playbackRate||1))*2+.1);
    const advanced=step?prior.advanced+delta:0;
    const encoded=JSON.stringify({...state,position:0});
    const diagnosticDue=!same||encoded!==prior.diagnostic||now-prior.lastDiagnostic>=1000;
@@ -48,7 +48,14 @@
    const proved=active&&advanced>=.7&&now-lastProof>=1500;
    // Local playback is not a transferable source. Keep noneligible addresses
    // inside the document; do not request, reconstruct or export them.
-   if(proved){if(!restricted&&local(source)){
+   if(proved){
+    // Session-scoped local presence is independent of background tab mapping.
+    // No URL, frame contents, credentials or transferable source in this signal.
+    if(now-lastPresence>=1500&&typeof browser.runtime.sendNativeMessage==="function"){
+     lastPresence=now;browser.runtime.sendNativeMessage("zapnoria_tab",{kind:"local-presence",category:restricted?"restricted":v.localName,progress:true}).catch(()=>{});
+    }
+    if(restricted){/* presence only; never create transferable evidence */}
+    else if(local(source)){
     // Only standard HTML media source declarations; no script inspection or
     // reconstruction of session-dependent URLs.
     let declared=false;
