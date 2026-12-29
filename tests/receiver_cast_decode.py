@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
 mode=sys.argv[2] if len(sys.argv)>2 else "webm"
-paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd","mp4":"/fixture/video.mp4","audio":"/fixture/radio.mp3"}
+paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd","mp4":"/fixture/video.mp4","audio":"/fixture/radio.mp3","hls-opaque":"/fixture/hls/live","dash-opaque":"/fixture/dash/live","audio-opaque":"/fixture/radio"}
 target="https://receiver.test"+paths[mode]
 requests=[]
 evidence=root/"receiver-evidence"
@@ -28,14 +28,16 @@ try:
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         def route(r):
             u=urlparse(r.request.url)
-            f=(root/"web"/(u.path.lstrip("/") or "index.html")).resolve()
+            aliases={"/fixture/hls/live":"fixture/hls/list.m3u8","/fixture/dash/live":"fixture/dash/list.mpd","/fixture/radio":"fixture/radio.mp3"}
+            f=(root/"web"/aliases.get(u.path,u.path.lstrip("/") or "index.html")).resolve()
             if not f.is_relative_to(root/"web"):
                 r.abort();return
             if u.hostname!="receiver.test" or not f.is_file():
                 r.abort();return
             types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm",".mp4":"video/mp4",".mp3":"audio/mpeg",".m3u8":"application/vnd.apple.mpegurl",".mpd":"application/dash+xml",".ts":"video/mp2t",".m4s":"video/iso.segment"}
             requests.append(u.path)
-            r.fulfill(path=str(f),content_type=types.get(f.suffix,"application/octet-stream"))
+            content_type="application/octet-stream" if u.path in ("/fixture/hls/live","/fixture/dash/live") else types.get(f.suffix,"application/octet-stream")
+            r.fulfill(path=str(f),content_type=content_type)
         page.route("**/*",route)
         page.expose_function("testReceipt",lambda id,state:send({"kind":"receipt","id":id,"state":state}))
         page.add_init_script("""window.ZapnoriaDesktop={onCast(fn){window.testCast=fn},castProgress(id,state){window.testReceipt(id,state).catch(()=>{})}};""")
@@ -49,7 +51,7 @@ try:
             if m["kind"]=="cast":
                 page.evaluate("m=>window.testCast(m.url,m.id)",m)
                 page.locator("#castConfirmDialog").get_by_role("button",name="Play",exact=True).click()
-                page.wait_for_function("""audio=>{const v=document.querySelector('#video');return v.readyState>=2&&v.currentTime>.35&&!v.paused&&!v.error&&(audio?v.videoWidth===0&&v.webkitAudioDecodedByteCount>0:v.videoWidth>0)}""",arg=mode=="audio",timeout=12000)
+                page.wait_for_function("""audio=>{const v=document.querySelector('#video');return v.readyState>=2&&v.currentTime>.35&&!v.paused&&!v.error&&(audio?v.videoWidth===0&&v.webkitAudioDecodedByteCount>0:v.videoWidth>0)}""",arg=mode.startswith("audio"),timeout=12000)
                 decoded=True
                 print("PASS: production Player decoded actual reference video and advanced")
             elif m["kind"]=="receipt":
@@ -58,7 +60,7 @@ try:
             elif m["kind"]=="failure":raise AssertionError(m)
         assert decoded and result and result["code"]==0,result
         assert "loading" in receipts and "playing" in receipts,receipts
-        if mode=="audio":
+        if mode.startswith("audio"):
             assert "frame" not in receipts,receipts
             assert receipts.index("loading")<receipts.index("playing"),receipts
         else:
@@ -68,8 +70,9 @@ try:
         print("RECEIPT_TIMING_MS "+mode+" "+json.dumps(receipt_times,sort_keys=True))
         assert not errors,errors
         assert paths[mode] in requests,requests
-        if mode=="hls":assert any(x.endswith(".ts") and x.startswith("/fixture/hls/") for x in requests),requests
-        if mode=="dash":assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
+        if mode.endswith("-opaque"):assert requests.count(paths[mode])>=2,requests
+        if mode.startswith("hls"):assert any(x.endswith(".ts") and x.startswith("/fixture/hls/") for x in requests),requests
+        if mode.startswith("dash"):assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
         print("PASS: "+mode+" receiver requested the source and decoded playback; resource requests="+str(len(requests)))
         print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame and sustained playback receipt")
         page.screenshot(path=str(evidence/(mode+".png")))
