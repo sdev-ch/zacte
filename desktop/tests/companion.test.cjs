@@ -5,7 +5,7 @@ test('encrypted cast, challenge binding, URL policy',()=>{const key='1234567890a
  const frame=seal(key,nonce,'CAST_URL',url);assert.equal(unseal(key,nonce,'CAST_URL',frame),url);assert.throws(()=>unseal(key,nonce,'LIST_0',frame));assert.throws(()=>unseal(key,'0'.repeat(32),'CAST_URL',frame));assert.equal(verify(key,nonce,'CAST_URL',sign(key,nonce,'CAST_URL','cmd')),true);
  for(const value of ['file:///private','javascript:alert(1)','https://user:pass@example.com/a'])assert.equal(validLink(value),false);assert.equal(validLink(url),true);assert.equal(privateIp('8.8.8.8'),false);});
 test('authenticated LAN command and browser cast',async t=>{const ip=Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;if(!ip){t.skip('No private IPv4');return;}
- const cmds=[],casts=[],s=await startCompanion(ip,c=>cmds.push(c),v=>casts.push(v));t.after(()=>s.close());const key=s.payload.split(':').at(-1);
+ const cmds=[],casts=[],s=await startCompanion(ip,c=>cmds.push(c),v=>casts.push(v),{legacyHttp:true});t.after(()=>s.close());const key=s.payload.split(':').at(-1);
  const call=cmd=>new Promise((resolve,reject)=>{const sock=net.connect(38741,ip),timeout=setTimeout(()=>{sock.destroy();reject(Error('timeout'));},4000);let phase=0,buffer='';sock.on('error',e=>{clearTimeout(timeout);reject(e);});sock.on('data',b=>{buffer+=b.toString('ascii');let n;while((n=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,n);buffer=buffer.slice(n+1);if(!phase){phase=1;sock.write(cmd+' '+sign(key,line,cmd,'cmd')+'\n');}else{clearTimeout(timeout);sock.end();resolve(line);}}});});
  const origin='chrome-extension://'+'a'.repeat(32),addr='http://'+ip+':38742';const pre=await fetch(addr+'/pair',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Private-Network':'true'}});assert.equal(pre.status,200);assert.equal(pre.headers.get('access-control-allow-origin'),origin);assert.equal(pre.headers.get('access-control-allow-private-network'),'true');assert.equal((await fetch(addr+'/challenge',{headers:{Origin:'https://untrusted.example'}})).status,403);const pn=await(await fetch(addr+'/challenge')).text(),pb=pn+' '+sign(key,pn,'PING','cmd');const pr=await fetch(addr+'/pair',{method:'POST',headers:{Origin:origin},body:pb});assert.equal(pr.status,200);assert.equal(pr.headers.get('access-control-allow-origin'),origin);assert.equal(await pr.text(),sign(key,pn,'PING','ack'));assert.equal((await fetch(addr+'/pair',{method:'POST',body:pb})).status,403);
  await call('NAV_TV');assert.deepEqual(cmds,['NAV_TV']);
@@ -36,4 +36,15 @@ test('restored pairing survives receiver restart without a new QR',async t=>{
  t.after(()=>server.close());assert.equal(server.payload.split(':').at(-1),secret);
  await new Promise((resolve,reject)=>{const s=net.connect(38741,ip);let buf='',nonce=null;const timer=setTimeout(()=>{s.destroy();reject(Error('timeout'));},4000);s.on('error',e=>{clearTimeout(timer);reject(e)});s.on('data',b=>{buf+=b.toString('ascii');let i;while((i=buf.indexOf('\n'))>=0){const row=buf.slice(0,i);buf=buf.slice(i+1);if(!nonce){nonce=row;s.write('NAV_TV '+sign(secret,nonce,'NAV_TV','cmd')+'\n');}else{clearTimeout(timer);s.end();try{assert.equal(row,sign(secret,nonce,'NAV_TV','ack'));resolve();}catch(e){reject(e)};}}});});
  assert.deepEqual(commands,['NAV_TV']);
+});
+
+test('default suite transport has no legacy HTTP listener and still authenticates native clients',async t=>{
+ const ip=Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;
+ if(!ip){t.skip('No private IPv4');return;}
+ const commands=[],server=await startCompanion(ip,c=>commands.push(c),()=>{});
+ t.after(()=>server.close());const key=server.payload.split(':').at(-1);
+ assert.equal(server.isPaired(),false);
+ await assert.rejects(new Promise((resolve,reject)=>{const socket=net.connect(38742,ip);socket.setTimeout(1500);socket.on('connect',()=>{socket.destroy();resolve();});socket.on('error',reject);socket.on('timeout',()=>{socket.destroy();reject(Error('timeout'));});}));
+ const call=cmd=>new Promise((resolve,reject)=>{const sock=net.connect(38741,ip);let buffer='',nonce='';sock.setTimeout(3000);sock.on('timeout',()=>sock.destroy(Error('timeout')));sock.on('error',reject);sock.on('data',b=>{buffer+=b.toString('ascii');let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i);buffer=buffer.slice(i+1);if(!nonce){nonce=line;sock.write(cmd+' '+sign(key,nonce,cmd,'cmd')+'\n');}else{sock.end();resolve(line);}}});});
+ await call('PING');assert.equal(server.isPaired(),true);await call('NAV_TV');assert.deepEqual(commands,['NAV_TV']);
 });

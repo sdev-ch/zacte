@@ -42,7 +42,8 @@ final class CompanionServer implements AutoCloseable {
   this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();link=new org.zapnoria.remote.PairingLink(code);
   if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
   address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);listener.setSoTimeout(1000);
-  try{browserCast=new CastHttpServer(ip,code,()->!isExpired()&&!closed,value->castReceiver.command(value),this::markPaired,link);}catch(IOException e){listener.close();throw e;}
+  // The public Chrome/Brave extension transport is retired in 0.1.5.
+  // Native Connect uses only the authenticated TCP listener.
   thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
  }
  boolean approveLink(String id,String code)throws Exception{if(closed||isExpired()||!link.approve(id,code))return false;markPaired();return true;}

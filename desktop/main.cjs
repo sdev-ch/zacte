@@ -26,7 +26,7 @@ function localTarget(){return Object.values(os.networkInterfaces()).flat().find(
 async function ensureCompanion(target,restoredSecret){
  if(companion?.live()&&companion.payload.startsWith('ZAPNORIA:PAIR:1:'+target+':'))return companion;
  companion?.close();companion=null;
- companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');},{restoredSecret,onPaired:savePairing});
+ companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');},{restoredSecret,onPaired:savePairing,legacyHttp:false});
  return companion;
 }
 async function restoreCompanion(){const secret=loadPairing(),target=localTarget();if(secret&&target&&!pairing){pairing=true;try{await ensureCompanion(target,secret);}catch{}finally{pairing=false;}}}
@@ -89,7 +89,8 @@ else {
             finally { fetching--; }
         });
         ipcMain.on('zap:language', (event, value) => { if (trusted(event) && ['en','fr'].includes(value) && value !== language) { language = value; setupMenu(language); } });
-        ipcMain.handle('zap:remote-pair',async event=>{if(!trusted(event)||pairing)return null;pairing=true;try{const target=localTarget();if(!target)return null;await ensureCompanion(target,loadPairing());const code=qr(0,'M');code.addData(companion.payload);code.make();const size=code.getModuleCount(),matrix=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>code.isDark(r,c)));companion.openLink();return {payload:companion.payload,matrix,locator:companion.locator};}catch{return null;}finally{pairing=false;}});
+        ipcMain.handle('zap:remote-pair',async event=>{if(!trusted(event)||pairing)return null;pairing=true;try{const target=localTarget();if(!target)return null;await ensureCompanion(target,loadPairing());const code=qr(0,'M');code.addData(companion.payload);code.make();const size=code.getModuleCount(),matrix=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>code.isDark(r,c)));return {payload:companion.payload,matrix,paired:companion.isPaired()};}catch{return null;}finally{pairing=false;}});
+        ipcMain.handle('zap:pair-state',event=>trusted(event)?(companion?.live()?companion.isPaired()?'paired':'waiting':'offline'):'offline');
         ipcMain.handle('zap:link-info',event=>trusted(event)?companion?.linkInfo()||null:null);
         ipcMain.handle('zap:link-approve',(event,id,code)=>trusted(event)&&typeof id==='string'&&typeof code==='string'&&!!companion?.approveLink(id,code));
         ipcMain.on('zap:link-close',event=>{if(trusted(event))companion?.closeLink();});

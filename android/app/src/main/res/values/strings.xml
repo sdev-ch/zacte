@@ -99,4 +99,5 @@
 <string name="pair_code_help">Your phone remembers this screen after pairing. Manual code for other compatible clients: keep private.</string>
 <string name="pair_title">Connect a phone</string>
 <string name="link_hint">Chrome Cast: enter the five-character screen code. Compare the six-digit number before approving.</string><string name="link_approve">Approve matching number</string>
+  <string name="pair_manual">Show manual code</string>
 </resources>

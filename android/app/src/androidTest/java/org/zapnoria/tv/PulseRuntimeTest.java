@@ -142,14 +142,12 @@ public class PulseRuntimeTest {
     assertNotNull("Private IPv4 required for LAN test",ip);
     java.util.concurrent.LinkedBlockingQueue<String> commands=new java.util.concurrent.LinkedBlockingQueue<>();
     try(CompanionServer server=new CompanionServer(ip,commands::offer)){
-      assertEquals("",httpBody(ip,"OPTIONS","/pair",""));
-      String challenge=httpBody(ip,"GET","/challenge","");
-      assertTrue(org.zapnoria.remote.RemoteProtocol.validSecret(challenge));
-      String frame=challenge+" "+org.zapnoria.remote.RemoteProtocol.sign(server.code,challenge,"PING","cmd");
-      assertEquals(org.zapnoria.remote.RemoteProtocol.sign(server.code,challenge,"PING","ack"),httpBody(ip,"POST","/pair",frame));
-      assertTrue(server.isPaired());
-      assertNull(httpBody(ip,"POST","/pair",frame));
+      try(java.net.Socket legacy=new java.net.Socket()){
+        try{legacy.connect(new java.net.InetSocketAddress(ip,38742),1500);fail("Retired extension HTTP port is listening");}catch(java.io.IOException expected){}
+      }
+      assertFalse(server.isPaired());
       org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"PING");
+      assertTrue(server.isPaired());
       assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,org.zapnoria.remote.RemoteProtocol.randomHex(),"OK");fail("Wrong pairing code accepted");}catch(java.io.IOException expected){}
       assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));

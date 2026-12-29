@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('ZapnoriaDesktop', Object.freeze({
     linkApprove:(id,code)=>ipcRenderer.invoke('zap:link-approve',id,code),
     linkClose:()=>ipcRenderer.send('zap:link-close'),
     pairRemote:()=>ipcRenderer.invoke('zap:remote-pair'),
+    pairState:()=>ipcRenderer.invoke('zap:pair-state'),
     remoteCatalog:(rows,current)=>ipcRenderer.send('zap:remote-catalog',rows,current),
     stopRemote:()=>ipcRenderer.send('zap:remote-stop'),
     onRemote:fn=>{if(typeof fn==='function')ipcRenderer.on('zap:remote-command',(_,value)=>fn(value));},

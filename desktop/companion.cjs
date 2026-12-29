@@ -14,7 +14,7 @@ const aesKey=key=>crypto.createHmac('sha256',Buffer.from(key,'hex')).update('ZAP
 function seal(key,nonce,cmd,value){const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-128-gcm',aesKey(key),iv);cipher.setAAD(Buffer.from(nonce+':'+cmd,'ascii'));const bytes=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return Buffer.concat([iv,bytes,cipher.getAuthTag()]).toString('hex');}
 function unseal(key,nonce,cmd,value){if(typeof value!=='string'||value.length<56||value.length>90056||value.length%2||!/^[a-f0-9]+$/.test(value))throw Error('frame');const b=Buffer.from(value,'hex'),d=crypto.createDecipheriv('aes-128-gcm',aesKey(key),b.subarray(0,12));d.setAAD(Buffer.from(nonce+':'+cmd,'ascii'));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString('utf8');}
 function validLink(value){try{const u=new URL(value);return typeof value==='string'&&value.length<=4096&&value.trim()===value&&['http:','https:'].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password&&!u.hash;}catch{return false;}}
-function startCompanion(ip,onCommand,onCast,{tcpOnly=false,restoredSecret=null,onPaired=()=>{}}={}){
+function startCompanion(ip,onCommand,onCast,{tcpOnly=false,legacyHttp=false,restoredSecret=null,onPaired=()=>{}}={}){
  if(!privateIp(ip))throw Error('Private IPv4 required');const secret=validKey(restoredSecret)?restoredSecret.toLowerCase():random(),expiry=Date.now()+120000;let paired=validKey(restoredSecret),closed=false,revision=random(),rows=[],active='',windowAt=0,hits=0;
  function markPaired(){if(!paired){paired=true;try{onPaired(secret);}catch{}}}
  const link=createLink(secret),receipts=new Map();
@@ -33,6 +33,6 @@ function startCompanion(ip,onCommand,onCast,{tcpOnly=false,restoredSecret=null,o
  web.maxConnections=8;web.setTimeout(2500,s=>s.destroy());tcp.maxConnections=8;
  const close=()=>{closed=true;stopAdvertising();link.close();for(const s of sockets)s.destroy();tcp.close();web.closeAllConnections?.();web.close();};
  const listen=(server,port)=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,ip,()=>{server.removeListener('error',reject);server.on('error',()=>close());resolve();});});
- return Promise.all(tcpOnly?[listen(tcp,PORT)]:[listen(tcp,PORT),listen(web,CAST_PORT)]).then(()=>{if(!tcpOnly)stopAdvertising=advertise(ip);return {payload:'ZAPNORIA:PAIR:1:'+ip+':'+PORT+':'+secret,catalog,castProgress,close,live,locator:locator(ip),openLink:()=>link.open(),closeLink:()=>link.close(),linkInfo:()=>link.info(),approveLink:(id,code)=>{if(!live()||!link.approve(id,code))return false;markPaired();return true;}};}).catch(e=>{close();throw e;});
+ return Promise.all(legacyHttp&&!tcpOnly?[listen(tcp,PORT),listen(web,CAST_PORT)]:[listen(tcp,PORT)]).then(()=>{if(!tcpOnly)stopAdvertising=advertise(ip);return {payload:'ZAPNORIA:PAIR:1:'+ip+':'+PORT+':'+secret,catalog,castProgress,close,live,isPaired:()=>paired,locator:locator(ip),openLink:()=>{if(legacyHttp&&!tcpOnly)link.open();},closeLink:()=>link.close(),linkInfo:()=>link.info(),approveLink:(id,code)=>{if(!legacyHttp||tcpOnly||!live()||!link.approve(id,code))return false;markPaired();return true;}};}).catch(e=>{close();throw e;});
 }
 module.exports={startCompanion,privateIp,validLink,sign,verify,seal,unseal};

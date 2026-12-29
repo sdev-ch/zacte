@@ -7,7 +7,7 @@
       "id": "browser",
       "platforms": {
         "android": "existing-port",
-        "androidTv": "adaptation-required",
+        "androidTv": "emulator-smoke-passed-physical-pending",
         "windows": "gecko-port-required"
       }
     },
@@ -35,7 +35,8 @@
   ],
   "retired": [
     "public-browser-extensions",
-    "legacy-android-webview-browser"
+    "legacy-android-webview-browser",
+    "legacy-extension-http-listener"
   ],
   "publication": {
     "lastPublicVersion": "0.1.4",

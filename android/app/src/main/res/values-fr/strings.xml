@@ -99,4 +99,5 @@
 <string name="pair_code_help">Votre téléphone mémorise cet écran après association. Code manuel pour les autres clients compatibles : gardez-le privé.</string>
 <string name="pair_title">Associer un téléphone</string>
 <string name="link_hint">Chrome Cast : saisissez le code écran de cinq caractères. Comparez les six chiffres avant de confirmer.</string><string name="link_approve">Confirmer le numéro identique</string>
+  <string name="pair_manual">Afficher le code manuel</string>
 </resources>
