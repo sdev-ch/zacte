@@ -1,0 +1,52 @@
+name: Browser to Player decoded receipt
+on:
+  push:
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/receiver-extensionless]
+    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','tests/receiver-proof.test.cjs','tests/receiver-format.test.cjs','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','gecko-lab/src/main/java/org/zapnoria/geckolab/NativeMediaPanel.java','android/app/src/main/java/org/zapnoria/tv/MainActivity.java','.github/workflows/browser-receiver-decode.yml']
+permissions:
+  contents: read
+jobs:
+  receiver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Prepare dependencies and fixtures once instead of eight separate runners.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check web/app.js && node --check desktop/main.cjs && node --check desktop/companion.cjs && node tests/receiver-proof.test.cjs && node tests/receiver-format.test.cjs
+      - run: node --test desktop/tests/companion.test.cjs
+      - run: npm install --ignore-scripts && npm run vendor
+      - name: Generate controlled adaptive media
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p web/fixture/hls web/fixture/dash
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 96k /tmp/zacte-source.mp4
+          cp /tmp/zacte-source.mp4 web/fixture/video.mp4
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i /tmp/zacte-source.mp4 -vn -c:a libmp3lame -b:a 96k web/fixture/radio.mp3
+          ffmpeg -nostdin -hide_banner -loglevel error -i web/fixture/video.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
+          ffmpeg -nostdin -hide_banner -loglevel error -i web/fixture/radio.mp3 -map 0:a:0 -t 2 -f null -
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i /tmp/zacte-source.mp4 -c copy -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename 'web/fixture/hls/seg%03d.ts' web/fixture/hls/list.m3u8
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i /tmp/zacte-source.mp4 -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 web/fixture/dash/list.mpd
+      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/zacte-cast-test
+          javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java tests/BrowserCastDecodeTest.java
+          status=0
+          for format in webm mp4 audio hls dash hls-opaque dash-opaque audio-opaque mp4-temporary; do
+            echo "::group::Receiver $format"
+            python tests/receiver_cast_decode.py /tmp/zacte-cast-test "$format" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receiver-decoding-evidence
+          path: receiver-evidence/
+          if-no-files-found: ignore

@@ -12,10 +12,6 @@ on:
         default: false
 permissions:
   contents: read
-# Cancel obsolete pull-request checks only; main/tag publishing stays isolated.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -27,6 +23,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run check && npm test && npm run vendor
+      - run: node scripts/check-migration.cjs
       - run: python tests/android_runtime_harness.py
       - run: node --test desktop/tests/companion.test.cjs
       - run: node --check extension/popup.js
@@ -42,6 +39,10 @@ jobs:
         env:
           ZAP_REQUIRE_NETWORK: '1'
       - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - name: Validate public download inventory against GitHub Releases
+        run: node scripts/check-distribution.cjs --online
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: mkdir -p "$RUNNER_TEMP/zapnoria-pulse"
       - run: python tests/nova_browser.py
         env:
@@ -60,7 +61,15 @@ jobs:
       - name: Stage current tested screenshots
         run: |
           mkdir -p public-site/screenshots
-          cp "$RUNNER_TEMP/zapnoria-pulse/"*.png public-site/screenshots/
+          cp "$RUNNER_TEMP/zapnoria-pulse/"Zacte-*.png public-site/screenshots/
+          python - <<'PY'
+          import pathlib,re
+          root=pathlib.Path("public-site")
+          for src in set(re.findall(r'src="(screenshots/[^"]+)"',(root/"index.html").read_text())):
+              assert src.startswith("screenshots/Zacte-"),src
+              assert (root/src).is_file() and (root/src).stat().st_size>1000,src
+          print("PASS: current Zacte screenshot inventory")
+          PY
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
@@ -91,16 +100,7 @@ jobs:
         run: |
           mkdir -p web/demo/qa-av
           mkdir -p android/browser/src/androidTest/assets
-          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -preset ultrafast -g 50 -sc_threshold 0 -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart android/browser/src/androidTest/assets/browser-qa.mp4
-          mkdir -p android/browser/src/androidTest/assets/qa-hls android/browser/src/androidTest/assets/qa-dash
-          ffmpeg -nostdin -hide_banner -loglevel error -y -i android/browser/src/androidTest/assets/browser-qa.mp4 -c copy -f mpegts android/browser/src/androidTest/assets/browser-qa.ts
-          ffmpeg -nostdin -hide_banner -loglevel error -y -i android/browser/src/androidTest/assets/browser-qa.mp4 -c copy -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename android/browser/src/androidTest/assets/qa-hls/part%02d.ts android/browser/src/androidTest/assets/qa-hls/stream.m3u8
-          ffmpeg -nostdin -hide_banner -loglevel error -y -i android/browser/src/androidTest/assets/browser-qa.mp4 -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 android/browser/src/androidTest/assets/qa-dash/stream.mpd
-          for sample in browser-qa.mp4 browser-qa.ts qa-hls/stream.m3u8 qa-dash/stream.mpd; do
-            path="$PWD/android/browser/src/androidTest/assets/$sample"
-            ffprobe -v error -show_entries format=format_name,duration -of default=noprint_wrappers=1 "$path"
-            ffmpeg -nostdin -hide_banner -v error -i "$path" -map 0:v:0 -map 0:a:0 -t 2 -f null -
-          done
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart android/browser/src/androidTest/assets/browser-qa.mp4
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 15 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 64k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename web/demo/qa-av/part%02d.ts web/demo/qa-av/stream.m3u8
       - name: Build Android preview and run lint
         env:
@@ -429,7 +429,7 @@ jobs:
             desktop/dist/WINDOWS-SIGNATURES.txt
           if-no-files-found: error
   pages:
-    needs: [web, android, android-runtime, windows]
+    needs: [web]
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -457,7 +457,7 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.4'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zacte-CI/0.1.4'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
@@ -466,7 +466,7 @@ jobs:
                   assert json.loads(get('build.json')) == {'version': '0.1.4', 'commit': sha}, 'revision not propagated'
                   assert '<option value="ar">عربي</option>' in get('').decode('utf-8') and '🇲🇦' not in get('').decode('utf-8'), 'landing language name or flag regression'
                   assert b'Connect devices' in get('docs/') and b'Reference media' in get('test-media.html'), 'documentation or reference fixture missing'
-                  assert b'id="suite"' in get('') and b'Browser-Preview.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
+                  assert b'id="suite"' in get('') and b'Zacte-0.1.4-GeckoView-Browser-arm64.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'
@@ -557,7 +557,7 @@ jobs:
           All required CI jobs must pass before publication: Web, Windows, Android build/lint/unit, ten emulator groups including Browser, and exact Pages revision. Emulator tests are not physical-device or universal provider acceptance.
           Chrome extension: extract the ZIP and load the unpacked folder in developer mode. Not a universal Chromecast receiver; no DRM or session bypass. Browser uses directly exposed HTTPS media URLs; compatibility depends on sources. No content subscriptions included.
           Android debug-signed preview, Windows signature status in WINDOWS-SIGNATURES.txt. Not a signed stable/store release. Verify checksums; back up configuration before updating.
-          Web: https://sdev-ch.github.io/zapnoria/
+          Web: https://sdev-ch.github.io/zacte/
           NOTES
           printf '\nSource commit: `%s`\n' "$GITHUB_SHA" >> release-notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

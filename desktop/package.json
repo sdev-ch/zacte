@@ -1,8 +1,8 @@
 {
   "name": "zapnoria-desktop",
-  "productName": "Zapnoria",
+  "productName": "Zacte Player",
   "version": "0.1.4",
-  "description": "Open-source personal television player",
+  "description": "Zacte — open-source personal multimedia player",
   "author": {
     "name": "AIO",
     "url": "https://aio.sdev.ch"
@@ -56,8 +56,8 @@
       "allowElevation": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Zapnoria",
-      "uninstallDisplayName": "Zapnoria",
+      "shortcutName": "Zacte Player",
+      "uninstallDisplayName": "Zacte Player",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "installerLanguages": [
@@ -76,10 +76,10 @@
       "artifactName": "Zapnoria-${version}-Windows-${arch}-Portable.${ext}"
     }
   },
-  "homepage": "https://github.com/sdev-ch/zapnoria",
+  "homepage": "https://github.com/sdev-ch/zacte",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sdev-ch/zapnoria.git"
+    "url": "https://github.com/sdev-ch/zacte.git"
   },
   "dependencies": {
     "bonjour-service": "1.4.4"

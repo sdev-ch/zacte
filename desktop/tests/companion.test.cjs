@@ -27,3 +27,13 @@ test('tracked Cast receipt is authenticated, correlated and not implied by the A
  await call('PING');const status=async x=>{const cmd='CAST_STATUS_'+x,{line,nonce}=await call(cmd);return unseal(key,nonce,cmd,line);};
  assert.equal(await status(id),'unknown');await call('CAST_START_'+id,url);assert.deepEqual(seen,[{url,id}]);assert.equal(await status(id),'pending');s.castProgress(id,'loading');assert.equal(await status(id),'loading');s.castProgress(id,'frame');assert.equal(await status(id),'frame');assert.equal(await status(other),'unknown');
 });
+
+test('restored pairing survives receiver restart without a new QR',async t=>{
+ const ip=Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;
+ if(!ip){t.skip('No private IPv4');return;}
+ const secret='1234567890abcdef1234567890abcdef',commands=[];
+ const server=await startCompanion(ip,value=>commands.push(value),()=>{},{tcpOnly:true,restoredSecret:secret});
+ t.after(()=>server.close());assert.equal(server.payload.split(':').at(-1),secret);
+ await new Promise((resolve,reject)=>{const s=net.connect(38741,ip);let buf='',nonce=null;const timer=setTimeout(()=>{s.destroy();reject(Error('timeout'));},4000);s.on('error',e=>{clearTimeout(timer);reject(e)});s.on('data',b=>{buf+=b.toString('ascii');let i;while((i=buf.indexOf('\n'))>=0){const row=buf.slice(0,i);buf=buf.slice(i+1);if(!nonce){nonce=row;s.write('NAV_TV '+sign(secret,nonce,'NAV_TV','cmd')+'\n');}else{clearTimeout(timer);s.end();try{assert.equal(row,sign(secret,nonce,'NAV_TV','ack'));resolve();}catch(e){reject(e)};}}});});
+ assert.deepEqual(commands,['NAV_TV']);
+});

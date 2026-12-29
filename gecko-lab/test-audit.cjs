@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const code=name=>fs.readFileSync(path.join(__dirname,"src/main/assets/audit",name),"utf8");
+let now=100000,handlers={},out=[],tick,events={},players=[];
+const evt=name=>({addListener:fn=>handlers[name]=fn});
+const frame="http://127.0.0.1:1234/frame",url="http://127.0.0.1:1234/opaque",alias="http://127.0.0.1:1234/redirect",other="http://127.0.0.1:1234/other";
+const browser={webRequest:{onBeforeRequest:evt("request"),onBeforeRedirect:evt("redirect"),onHeadersReceived:evt("headers"),onErrorOccurred:evt("error")},runtime:{onMessage:evt("message"),sendNativeMessage:(_,v)=>{out.push(v);return Promise.resolve()},sendMessage:v=>{handlers.message(v,{url:frame,tab:{id:1},frameId:2});return Promise.resolve()}}};
+new Function("browser","Date",code("background.js"))(browser,{now:()=>now});
+const header=(u,frameId=2,status=200,requestId="r",mime="video/webm")=>handlers.headers({url:u,tabId:1,frameId,statusCode:status,requestId,type:"media",responseHeaders:[{name:"Content-Type",value:mime},{name:"Set-Cookie",value:"private"}]});
+const proof=(source,frameId=2)=>handlers.message({kind:"playback",decoded:true,progress:true,source},{url:frame,tab:{id:1},frameId});
+const count=()=>out.filter(x=>x.kind==="playback"&&x.sourceMatched).length;
+let tests=0;function check(name,fn){fn();tests++;console.log("PASS "+name);}
+header(url);
+check("same frame unrelated resource never matches",()=>{proof(other);assert.equal(out.at(-1).correlated,true);assert.equal(out.at(-1).sourceMatched,false);});
+check("exact resource matches",()=>{proof(url);assert.equal(out.at(-1).sourceMatched,true);});
+check("other frame excluded",()=>{proof(url,3);assert.equal(out.at(-1).sourceMatched,false);});
+check("redirect identity follows same request",()=>{handlers.redirect({url:alias,redirectUrl:url,tabId:1,frameId:2,requestId:"chain"});header(url,2,206,"chain");proof(alias);assert.equal(out.at(-1).sourceMatched,true);});
+check("unrelated redirect request not linked",()=>{handlers.redirect({url:other,redirectUrl:url,tabId:1,frameId:2,requestId:"other"});header(url,2,200,"different");proof(other);assert.equal(out.at(-1).sourceMatched,false);});
+check("query URL and external source excluded",()=>{header(url+"?private=secret");proof(url+"?private=secret");assert.equal(out.at(-1).sourceMatched,false);proof("https://example.test/video");assert.equal(out.at(-1).sourceMatched,false);});
+check("HTTP error invalidates resource",()=>{header(url,2,404);proof(url);assert.equal(out.at(-1).sourceMatched,false);});
+check("navigation invalidates old frame evidence",()=>{header(url);handlers.request({type:"sub_frame",tabId:1,frameId:2});proof(url);assert.equal(out.at(-1).sourceMatched,false);});
+check("expiry",()=>{header(url);now+=60001;proof(url);assert.equal(out.at(-1).sourceMatched,false);});
+check("bounded entries",()=>{for(let i=0;i<129;i++)header(url+i);proof(url+"0");assert.equal(out.at(-1).sourceMatched,false);proof(url+"128");assert.equal(out.at(-1).sourceMatched,true);});
+const doc={createTreeWalker(root){let i=0;const list=root===doc?players:root.nodes;return {nextNode:()=>list[i++]||null};},addEventListener:(name,fn)=>events[name]=fn};
+new Function("document","browser","setInterval","performance",code("playback.js"))(doc,browser,fn=>tick=fn,{now:()=>now});
+const video=source=>({localName:"video",currentSrc:source,currentTime:0,readyState:4,networkState:1,paused:false,seeking:false,muted:true,videoWidth:320,error:null,playbackRate:1});
+const v=video(url),decoy=video(other);decoy.paused=true;players=[decoy,v];header(url);header(other);
+const steps=(v,n)=>{for(let i=0;i<n;i++){now+=250;v.currentTime+=.25;tick();}};
+check("multiple players independent; actual progress",()=>{let n=count();tick();steps(v,4);assert.equal(count(),n+1);});
+check("seek alone not evidence",()=>{let n=count();v.currentTime=50;events.seeking({target:v});now+=250;tick();assert.equal(count(),n);});
+check("changed source requires new sustained proof",()=>{let n=count();v.currentSrc=other;v.currentTime=0;tick();assert.equal(count(),n);steps(v,4);assert.equal(count(),n+1);});
+check("open shadow player discovered",()=>{let n=count();const s=video(url);players=[{localName:"div",shadowRoot:{nodes:[s]}}];tick();steps(s,4);assert.equal(count(),n+1);});
+check("paused, seeking and protected player not confirmed",()=>{let n=count();const s=video(url);players=[s];s.paused=true;tick();steps(s,4);s.paused=false;s.seeking=true;steps(s,4);s.seeking=false;s.mediaKeys={};steps(s,4);assert.equal(count(),n);});
+check("native payload contains no resource addresses or secrets",()=>{assert(!JSON.stringify(out).includes("127.0.0.1"));assert(!JSON.stringify(out).includes("private"));});
+console.log("PASS "+tests+" audit cases");

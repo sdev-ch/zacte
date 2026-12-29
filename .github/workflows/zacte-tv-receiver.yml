@@ -1,0 +1,88 @@
+name: Zacte Android TV receiver preview
+on:
+  push:
+    branches: [feature/gecko-streams]
+    paths: ['android/app/**','android/remote-common/**','gecko-lab/src/main/java/org/zapnoria/geckolab/StreamProbe.java','.github/workflows/zacte-tv-receiver.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run vendor
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Generate controlled HLS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p web/demo/qa-av
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 15 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 64k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename web/demo/qa-av/part%02d.ts web/demo/qa-av/stream.m3u8
+      - name: Build and lint Player
+        env:
+          PREVIEW_KEYSTORE_B64: ${{ secrets.ZAP_PREVIEW_KEYSTORE_BASE64 }}
+          ZAP_PREVIEW_STORE_PASSWORD: ${{ secrets.ZAP_PREVIEW_STORE_PASSWORD }}
+          ZAP_PREVIEW_KEY_ALIAS: ${{ secrets.ZAP_PREVIEW_KEY_ALIAS }}
+          ZAP_PREVIEW_KEY_PASSWORD: ${{ secrets.ZAP_PREVIEW_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PREVIEW_KEYSTORE_B64" ]; then
+            export ZAP_PREVIEW_KEYSTORE="$RUNNER_TEMP/zacte-preview.jks"
+            trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
+            printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
+          fi
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/*.apk dist/Zacte-0.1.4-Player-Android-TV.apk
+          cp android/app/build/outputs/apk/androidTest/debug/*.apk dist/smoke-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Zacte-0.1.4-Player-Android-TV.apk
+          (cd dist && sha256sum Zacte-0.1.4-Player-Android-TV.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-tv-receiver
+          path: dist/
+  tv:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zacte-tv-receiver
+          path: dist
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          emulator-build: '14472402'
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
+          emulator-boot-timeout: 600
+          script: |
+            adb install -r -t dist/Zacte-0.1.4-Player-Android-TV.apk
+            adb install -r -t dist/smoke-test.apk
+            adb shell am instrument -w -e expectedTv true -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner | tee tv-smoke.log
+            grep -Eq 'OK \([0-9]+ tests?\)' tv-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zacte-tv-test-evidence
+          path: tv-smoke.log

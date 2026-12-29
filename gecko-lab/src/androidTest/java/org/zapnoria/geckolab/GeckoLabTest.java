@@ -22,7 +22,7 @@ public class GeckoLabTest {
     scenario.onActivity(a->{
      failed.set(a.failed);
      evidence.set(a.result());
-     pass.set(a.ready&&a.decoded&&a.progress&&a.correlated&&a.mediaResponses>0&&a.redirects>0&&a.httpErrors>0&&a.serverConfirmed()&&a.decodeMs>=0);
+     pass.set(a.ready&&a.decoded&&a.progress&&a.correlated&&a.sourceMatched&&a.mediaResponses>0&&a.redirects>0&&a.httpErrors>0&&a.serverConfirmed()&&a.decodeMs>=0);
     });SystemClock.sleep(250);
    }
    android.util.Log.i("GeckoLabTest",evidence.get());

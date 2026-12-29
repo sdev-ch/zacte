@@ -1,0 +1,4 @@
+<resources>
+ <style name="ZacteDialogDark" parent="android:style/Theme.Material.Dialog.Alert"><item name="android:colorAccent">#25D366</item><item name="android:windowBackground">@drawable/zacte_dialog_dark</item><item name="android:textColorPrimary">#F0FFF5</item><item name="android:textColorSecondary">#A6BCAF</item></style>
+ <style name="ZacteDialogLight" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#087F3E</item><item name="android:windowBackground">@drawable/zacte_dialog_light</item><item name="android:textColorPrimary">#14291D</item><item name="android:textColorSecondary">#496456</item></style>
+</resources>

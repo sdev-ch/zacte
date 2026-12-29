@@ -1,0 +1,164 @@
+name: Zacte GeckoView Browser physical build
+on:
+  push:
+    branches: [feature/gecko-streams, feature/browser-format-coverage]
+    paths: ['gecko-lab/**', 'filter-lab/**', '.github/workflows/gecko-physical.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gecko-physical-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: c5868fb0ccabd6fe225c457dd45be937597b3e8b
+          path: filter-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare precompiled advertising filter assets
+        working-directory: filter-lab
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          node --expose-gc bench.mjs ../filter-data/snapshot
+          npm run bundle
+          node --check dist/network-engine.js
+          cp dist/network-engine.js dist/network-core.bin dist/network-core.json ../gecko-lab/src/main/assets/browser-audit/
+          mkdir -p ../gecko-lab/src/main/assets/filter-notices
+          cp ../filter-data/snapshot/NOTICE.txt ../filter-data/snapshot/GPL-3.0.txt package-lock.json ../gecko-lab/src/main/assets/filter-notices/
+          npm ls --all --json > ../gecko-lab/src/main/assets/filter-notices/dependency-tree.json
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          out=Path('../gecko-lab/src/main/assets/filter-notices')
+          for i,p in enumerate(sorted(Path('node_modules').rglob('LICENSE*'))):
+              if p.is_file(): shutil.copyfile(p,out / (str(i)+'-'+p.parent.name+'-'+p.name))
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: |
+          sdkmanager --install 'cmdline-tools;latest'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 'platforms;android-37.2' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Prepare browser smoke media independently of unfinished stream fixtures
+        run: |
+          mkdir -p gecko-lab/src/main/assets
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -t 12 -c:v libvpx -deadline realtime -cpu-used 4 -pix_fmt yuv420p gecko-lab/src/main/assets/fixture.webm
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 50 -c:a aac -movflags +faststart gecko-lab/src/main/assets/fixture.mp4
+          ffmpeg -nostdin -hide_banner -loglevel error -i gecko-lab/src/main/assets/fixture.mp4 -map 0:v:0 -map 0:a:0 -t 2 -f null -
+          mkdir -p gecko-lab/src/main/assets/streams/{hls,dash}
+          root="$(realpath gecko-lab/src/main/assets)"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename "$root/streams/hls/seg%03d.ts" "$root/streams/hls/list.m3u8"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f dash -seg_duration 2 -use_template 1 -use_timeline 1 "$root/streams/dash/list.mpd"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -c copy -f mpegts "$root/streams/live.ts"
+          ffmpeg -nostdin -hide_banner -loglevel error -y -i "$root/fixture.mp4" -vn -c:a libmp3lame -b:a 96k "$root/streams/radio.mp3"
+          for f in "$root/streams/hls/list.m3u8" "$root/streams/live.ts"; do ffmpeg -nostdin -hide_banner -loglevel error -i "$f" -map 0:v:0 -map 0:a:0 -t 2 -f null -; done
+          (cd "$root/streams/dash" && ffmpeg -nostdin -hide_banner -loglevel error -i list.mpd -map 0:v:0 -map 0:a:0 -t 2 -f null -)
+          ffmpeg -nostdin -hide_banner -loglevel error -i "$root/streams/radio.mp3" -map 0:a:0 -t 2 -f null -
+          bash -n gecko-lab/run-physical-smoke.sh
+          bash gecko-lab/tests/test-physical-smoke.sh
+          node gecko-lab/generate-media-registry.cjs --check
+          node --check gecko-lab/src/main/assets/browser-audit/media-formats.js
+          node --check gecko-lab/src/main/assets/browser-audit/background.js
+          node --check gecko-lab/src/main/assets/browser-audit/playback.js
+          node gecko-lab/test-browser-audit.cjs
+          node gecko-lab/tests/test-cosmetic.cjs
+          node gecko-lab/tests/test-network-filter.cjs
+          mkdir -p /tmp/zacte-cast-test
+          javac -d /tmp/zacte-cast-test android/remote-common/src/main/java/org/zapnoria/remote/{PairingCode,RemoteProtocol,RemoteClient,CastLink,CastProgress}.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java gecko-lab/tests/BrowserCastTest.java gecko-lab/tests/BrowserCastLanTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserMediaSelection.java gecko-lab/tests/BrowserMediaSelectionTest.java gecko-lab/src/main/java/org/zapnoria/geckolab/PublicMediaInventory.java gecko-lab/tests/PublicMediaInventoryTest.java
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserLibrary.java gecko-lab/tests/BrowserLibraryTest.java
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/SearchRouter.java gecko-lab/tests/SearchRouterTest.java
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/{StreamFormat,StreamProbe}.java gecko-lab/tests/StreamProbeTest.java
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.StreamProbeTest
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserNetworkPolicy.java gecko-lab/tests/BrowserNetworkPolicyTest.java
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserNetworkPolicyTest
+          javac -d /tmp/zacte-cast-test gecko-lab/src/main/java/org/zapnoria/geckolab/PullRefreshGesture.java gecko-lab/tests/PullRefreshGestureTest.java
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.PullRefreshGestureTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.SearchRouterTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserLibraryTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.PublicMediaInventoryTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserMediaSelectionTest
+          java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserCastTest
+          node gecko-lab/tests/browser-cast-lan.cjs /tmp/zacte-cast-test
+          mkdir -p physical handset
+          gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleDebug
+          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
+          bash -n gecko-lab/generate-extra-media.sh
+          bash gecko-lab/generate-extra-media.sh
+          gradle -p gecko-lab -PzacteAbi=x86_64 assembleDebug assembleDebugAndroidTest
+          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
+          cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
+          python gecko-lab/check-apk-size.py handset/Zacte-0.1.4-GeckoView-Browser-arm64.apk arm64-v8a physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
+          cat handset/APK-SIZE-REPORT.txt
+          (cd handset && sha256sum Zacte-0.1.4-GeckoView-Browser-arm64.apk > SHA256SUMS.txt)
+          cp LICENSE handset/GPL-3.0.txt
+          cp LICENSES/Apache-2.0.txt handset/Apache-2.0.txt
+          git archive --format=zip --output=handset/Zacte-0.1.4-source.zip HEAD
+          mkdir -p handset/filter-build-evidence
+          cp filter-lab/package-lock.json filter-lab/dist/network-core.json filter-lab/dist/benchmark.json handset/filter-build-evidence/
+          cp -r gecko-lab/src/main/assets/filter-notices handset/filter-build-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-browser-arm64
+          path: handset/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gecko-physical-browser
+          path: physical/
+          if-no-files-found: error
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gecko-physical-browser
+          path: physical
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
+          emulator-boot-timeout: 600
+          script: |
+            adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
+            adb install -r -t physical/smoke-test.apk
+            bash gecko-lab/run-physical-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gecko-physical-smoke-api-${{ matrix.api }}
+          path: |
+            smoke.log
+            smoke-logcat.txt
+            smoke-codecs.txt
+            native-ux/
+          if-no-files-found: ignore

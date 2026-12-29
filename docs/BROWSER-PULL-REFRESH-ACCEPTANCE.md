@@ -1,0 +1,2 @@
+# Native pull-to-refresh acceptance
+Actual touchscreen MotionEvents on a controlled tall loopback page. Require exactly one additional server request for a downward pull at page top, no request when starting away from the top, and no request on a page consuming touchstart. Test uses Gecko's real input metadata; the previous deterministic gesture unit test alone is insufficient. This is an emulator acceptance test, not physical phone verification. No external site used.

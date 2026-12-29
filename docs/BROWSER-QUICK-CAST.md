@@ -1,0 +1,7 @@
+# Quick cast — visible direct media and original reference
+
+Receiver matrix 52410590100 passed sustained playback for WebM/HLS/DASH (Java client, real desktop companion and production renderer in controlled routing). Confirmation observed at 1700/1843/1828 ms respectively, including harness polling. No hardware claim.
+
+When a receiver is remembered and a fresh confirmed eligible source exists, the Cast action opens a concise source/receiver confirmation. A second tap checks current evidence and receiver identity and sends. The source is limited to an already visible direct HTTPS media document with exact playback evidence or the project's original reference. Background messages carry the visible top-level document address only for that direct HTTPS case; native checks equality to the current address. No embedded URLs, query parameters, cookies, or tokens are forwarded. A stale prefilled source is rejected rather than silently reused. The local-only native fixture must never expose a quick source.
+
+This is a practical two-action path for those supported cases, not general automatic discovery, not a bypass and not physical hardware validation. Tests cover page mismatch, expiry, invalid schemes and private parameters. Android compilation and runtime checks remain required.

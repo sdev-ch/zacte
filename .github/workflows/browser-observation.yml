@@ -1,0 +1,40 @@
+name: Browser observation fast checks
+on:
+  push:
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/browser-layered-protection, feature/media-query-acceptance]
+    paths:
+      - 'gecko-lab/src/main/assets/browser-audit/**'
+      - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/media-formats.json'
+      - 'gecko-lab/generate-media-registry.cjs'
+      - 'gecko-lab/src/main/java/org/zapnoria/geckolab/StreamFormat.java'
+      - 'gecko-lab/tests/test-cosmetic.cjs'
+      - '.github/workflows/browser-observation.yml'
+  pull_request:
+    paths:
+      - 'gecko-lab/src/main/assets/browser-audit/**'
+      - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/media-formats.json'
+      - 'gecko-lab/generate-media-registry.cjs'
+      - 'gecko-lab/src/main/java/org/zapnoria/geckolab/StreamFormat.java'
+      - 'gecko-lab/tests/test-cosmetic.cjs'
+      - '.github/workflows/browser-observation.yml'
+permissions:
+  contents: read
+jobs:
+  observation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node gecko-lab/generate-media-registry.cjs --check
+          node --check gecko-lab/src/main/assets/browser-audit/media-formats.js
+          node --check gecko-lab/src/main/assets/browser-audit/background.js
+          node --check gecko-lab/src/main/assets/browser-audit/playback.js
+          node gecko-lab/test-browser-audit.cjs
+          node --check gecko-lab/src/main/assets/browser-audit/cosmetic.js
+          node gecko-lab/tests/test-cosmetic.cjs

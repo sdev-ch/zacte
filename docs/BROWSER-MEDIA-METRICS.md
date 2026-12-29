@@ -1,0 +1,5 @@
+# Media acceptance metrics
+
+Report elapsed monotonic milliseconds from controlled fixture navigation to first observed media response, first sustained playback proof and first exact source match. Missing evidence is -1. The native smoke exports media-timing.tsv separately for Android 15 and 16. A generous 30-second emulator gate is an initial regression ceiling, not a consumer speed target; measure actual values before tightening it. The redirected synthetic MP4 must produce exact proof; the local-only synthetic MP4 must never produce exact proof. The existing decoded playback and server evidence gates remain mandatory.
+
+The JS suite separately exercises simulated time: first proof within 1250 ms for an advancing decoded video or audio; no proof for paused, stalled, seeking, errored or dimensionless video; reset on seek and source change. Simulated clock results are not benchmark results on physical devices. No new embedded URL export, provider-specific extraction, or claim of universal cast support.

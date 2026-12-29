@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 'use strict';
-const { app, BrowserWindow, Menu, protocol, session, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, protocol, session, ipcMain, shell, safeStorage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -12,15 +12,30 @@ const WEB = path.join(__dirname, 'web');
 const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+// Keep the established application profile during the visual migration.
 if (smoke) app.setPath('userData', fsSync.mkdtempSync(path.join(os.tmpdir(), 'zapnoria-smoke-')));
+else app.setPath('userData', path.join(app.getPath('appData'),'Zapnoria'));
 app.setAppUserModelId('org.zapnoria.player');
 let win, fetching = 0, language = 'en';
+const pairingFile=()=>path.join(app.getPath('userData'),'zacte-connect.enc');
+function secureStorage(){return safeStorage.isEncryptionAvailable()&&!(process.platform==='linux'&&safeStorage.getSelectedStorageBackend?.()==='basic_text');}
+function loadPairing(){try{if(!secureStorage())return null;const key=safeStorage.decryptString(fsSync.readFileSync(pairingFile()));return /^[a-f0-9]{32}$/.test(key)?key:null;}catch{return null;}}
+function savePairing(secret){if(!secureStorage()||!(/^[a-f0-9]{32}$/.test(secret)))return;const file=pairingFile(),tmp=file+'.tmp';try{fsSync.writeFileSync(tmp,safeStorage.encryptString(secret),{mode:0o600});fsSync.renameSync(tmp,file);}finally{try{fsSync.rmSync(tmp,{force:true});}catch{}}}
+function forgetPairing(){try{fsSync.rmSync(pairingFile(),{force:true});}catch{}}
+function localTarget(){return Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;}
+async function ensureCompanion(target,restoredSecret){
+ if(companion?.live()&&companion.payload.startsWith('ZAPNORIA:PAIR:1:'+target+':'))return companion;
+ companion?.close();companion=null;
+ companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');},{restoredSecret,onPaired:savePairing});
+ return companion;
+}
+async function restoreCompanion(){const secret=loadPairing(),target=localTarget();if(secret&&target&&!pairing){pairing=true;try{await ensureCompanion(target,secret);}catch{}finally{pairing=false;}}}
 const trusted = event => !!win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === HOME;
 function command(value) { if (win && !win.isDestroyed()) win.webContents.send('zap:command', value); }
 function setupMenu(lang) {
     const fr = lang === 'fr';
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-        { label: 'Zapnoria', submenu: [
+        { label: 'Zacte', submenu: [
             { label: fr ? 'Ajouter une source' : 'Add a source', accelerator: 'Ctrl+O', click: () => command('settings') },
             { label: fr ? 'Accueil' : 'Home', accelerator: 'Ctrl+H', click: () => command('home') },
             { label: fr ? 'Rechercher' : 'Search', accelerator: 'Ctrl+F', click: () => command('search') },
@@ -35,9 +50,9 @@ function setupMenu(lang) {
     ]));
 }
 async function createWindow() {
-    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#080d18', title: 'Zapnoria', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
+    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#0b1711', title: 'Zacte Player', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged } });
-    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zapnoria','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
+    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zacte','https://sdev-ch.github.io/zacte/','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());
@@ -74,15 +89,16 @@ else {
             finally { fetching--; }
         });
         ipcMain.on('zap:language', (event, value) => { if (trusted(event) && ['en','fr'].includes(value) && value !== language) { language = value; setupMenu(language); } });
-        ipcMain.handle('zap:remote-pair',async event=>{if(!trusted(event)||pairing)return null;pairing=true;try{const addresses=Object.values(os.networkInterfaces()).flat().filter(x=>x&&!x.internal&&privateIp(x.address)).map(x=>x.address);if(!addresses.length)return null;const target=addresses[0];if(!companion?.live()||!companion.payload.startsWith('ZAPNORIA:PAIR:1:'+target+':')){companion?.close();companion=null;companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},(url,id)=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url,id);else if(id)companion?.castProgress(id,'failed');});}const code=qr(0,'M');code.addData(companion.payload);code.make();const size=code.getModuleCount(),matrix=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>code.isDark(r,c)));companion.openLink();return {payload:companion.payload,matrix,locator:companion.locator};}catch{return null;}finally{pairing=false;}});
+        ipcMain.handle('zap:remote-pair',async event=>{if(!trusted(event)||pairing)return null;pairing=true;try{const target=localTarget();if(!target)return null;await ensureCompanion(target,loadPairing());const code=qr(0,'M');code.addData(companion.payload);code.make();const size=code.getModuleCount(),matrix=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>code.isDark(r,c)));companion.openLink();return {payload:companion.payload,matrix,locator:companion.locator};}catch{return null;}finally{pairing=false;}});
         ipcMain.handle('zap:link-info',event=>trusted(event)?companion?.linkInfo()||null:null);
         ipcMain.handle('zap:link-approve',(event,id,code)=>trusted(event)&&typeof id==='string'&&typeof code==='string'&&!!companion?.approveLink(id,code));
         ipcMain.on('zap:link-close',event=>{if(trusted(event))companion?.closeLink();});
         ipcMain.on('zap:cast-progress',(event,id,state)=>{if(trusted(event)&&typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)&&typeof state==='string')companion?.castProgress(id,state);});
         ipcMain.on('zap:remote-catalog',(event,rows,current)=>{if(trusted(event))companion?.catalog(rows,current);});
-        ipcMain.on('zap:remote-stop',event=>{if(trusted(event)){companion?.close();companion=null;}});
+        ipcMain.on('zap:remote-stop',event=>{if(trusted(event)){companion?.close();companion=null;forgetPairing();}});
         setupMenu(language);
         await createWindow();
+        if(!smoke)await restoreCompanion();
     }).catch(() => app.exit(1));
     app.on('window-all-closed', () => app.quit());
 }

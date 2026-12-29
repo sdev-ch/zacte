@@ -2,7 +2,7 @@
 'use strict';
 // Only complete, published releases. Offline fallback links stay on the last known public version.
 (async()=>{
- const current='0.1.4',owner='sdev-ch/zapnoria',root='https://github.com/'+owner+'/releases/download/';
+ const current='0.1.4',owner='sdev-ch/zacte',root='https://github.com/'+owner+'/releases/download/';
  const tagPattern=/^v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+)(?:\.(\d+))?)?$/;
  const suffixes=['Android-Preview.apk','Windows-x64-Setup.exe','Windows-x64-Portable.exe','Remote-Preview.apk','Browser-Preview.apk','Chrome-Extension.zip'];
  const fixed=['SHA256SUMS-ANDROID.txt','SHA256SUMS-WINDOWS.txt','WINDOWS-SIGNATURES.txt','SHA256SUMS-REMOTE.txt','SHA256SUMS-BROWSER.txt','SHA256SUMS-EXTENSION.txt'];

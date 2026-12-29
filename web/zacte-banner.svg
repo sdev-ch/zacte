@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+<title id="title">Zacte — The end of endless.</title><desc id="desc">Zacte, a plain letter Z on a green square.</desc>
+<style>
+.bg{fill:#f5faf6}.ink{fill:#10261b}.muted{fill:#496456}.accent{fill:#087f3e}.orbit{stroke:#159c50;fill:none;stroke-width:1.5;opacity:.52}.pulse{fill:#25d366;animation:travel 2.8s ease-out 1;transform-origin:775px 150px}@keyframes travel{to{transform:rotate(360deg)}}@media(prefers-color-scheme:dark){.bg{fill:#0b1711}.ink{fill:#f0fff5}.muted{fill:#9db9a8}.accent{fill:#25d366}.orbit{stroke:#25d366}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+<rect class="bg" x="1" y="1" width="958" height="298" rx="26" stroke="#25d366" stroke-opacity=".35"/>
+<text class="accent" x="43" y="46" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="3">Zacte / 0.1.4</text>
+<text class="ink" x="40" y="110" font-family="system-ui,sans-serif" font-size="62" font-weight="800" letter-spacing="-3">The end of</text>
+<text class="ink" x="40" y="177" font-family="system-ui,sans-serif" font-size="72" font-weight="800" letter-spacing="-4">endless.</text>
+<text class="accent" x="44" y="218" font-family="system-ui,sans-serif" font-size="20" font-weight="700">THE RIGHT TO ZAP.</text>
+<text class="muted" x="44" y="259" font-family="system-ui,sans-serif" font-size="14">Your time. Your attention. Your entertainment.</text>
+<g transform="translate(711 86)"><rect x="3" y="3" width="122" height="122" rx="25" fill="#25D366"/><path d="M37 30H91V40L51 88H91V98H37V88L77 40H37Z" fill="#082516"/></g>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "zacte-filter-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs",
+    "bench": "node bench.mjs",
+    "bundle": "esbuild adapter.mjs --bundle --platform=browser --format=iife --global-name=ZacteFilterEngine --minify --outfile=dist/network-engine.js"
+  },
+  "dependencies": {
+    "@ghostery/adblocker": "2.20.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

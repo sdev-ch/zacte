@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Zapnoria Cast",
+  "name": "Zacte Cast",
   "version": "0.1.4.3",
-  "description": "Send directly available, authorized media links to your paired Zapnoria player.",
+  "description": "Send compatible direct media links to your paired Zacte player.",
   "permissions": [
     "activeTab",
     "scripting",

@@ -1,0 +1,3 @@
+# Browser media format evidence
+
+Network response MIME classification now distinguishes HLS, DASH, MPEG-TS, FLV, ordinary audio/video and ISO media fragments, with bounded aggregate counts in the active tab's media details. Explicit fragment MIME responses cannot establish a playable source. Generic video/mp4 and MPEG-TS can still describe segments: MIME alone is not a manifest or independent playback proof. Exact correlation still requires actual local playback and frame identity. No embedded addresses or credentials are exported; explicit authorized direct links remain the transfer route. Test fixtures exercise extensionless MIME, audio playlist aliases and fragment rejection. Next gate: real HLS/DASH receiver playback on synthetic media. Native tests pending.

@@ -154,6 +154,14 @@ public class PulseRuntimeTest {
       server.setCastReceiver(casts::offer);String link="https://example.com/fixture.m3u8";
       org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,link);
       assertEquals(link,casts.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      String tracked="https://media.example/manifest?fixture=temporary&expires=123",id=org.zapnoria.remote.RemoteProtocol.randomHex();
+      server.setTrackedReceiver((rid,url)->{if(id.equals(rid))casts.offer(url);});
+      assertEquals("unknown",org.zapnoria.remote.RemoteClient.castStatus(ip,CompanionServer.PORT,server.code,id));
+      org.zapnoria.remote.RemoteClient.castTracked(ip,CompanionServer.PORT,server.code,id,tracked);
+      assertEquals(tracked,casts.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals("pending",org.zapnoria.remote.RemoteClient.castStatus(ip,CompanionServer.PORT,server.code,id));
+      server.castProgress(id,"loading");server.castProgress(id,"frame");server.castProgress(id,"playing");
+      assertEquals("playing",org.zapnoria.remote.RemoteClient.castStatus(ip,CompanionServer.PORT,server.code,id));
       java.util.concurrent.LinkedBlockingQueue<String> additions=new java.util.concurrent.LinkedBlockingQueue<>();
       server.setLibraryReceiver((cmd,url)->additions.offer(cmd+" "+url));
       org.zapnoria.remote.RemoteClient.addMedia(ip,CompanionServer.PORT,server.code,"ADD_RADIO","https://example.org/radio.mp3");

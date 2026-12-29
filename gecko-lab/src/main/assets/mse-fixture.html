@@ -1,0 +1,18 @@
+<!doctype html><meta name="viewport" content="width=device-width"><video muted autoplay playsinline controls style="width:100%"></video><script>
+(async()=>{
+ const v=document.querySelector('video'),ms=new MediaSource();
+ const opened=new Promise(resolve=>ms.addEventListener('sourceopen',resolve,{once:true}));
+ v.src=URL.createObjectURL(ms);await opened;
+ const manifest='/streams/dash/entry',res=await fetch(manifest);if(!res.ok)throw Error('manifest');
+ const xml=new DOMParser().parseFromString(await res.text(),'application/xml');
+ const r=[...xml.getElementsByTagName('Representation')].find(x=>(x.getAttribute('mimeType')||x.parentElement.getAttribute('mimeType')||'').startsWith('video/'));
+ if(!r)throw Error('video representation');
+ const mime=(r.getAttribute('mimeType')||r.parentElement.getAttribute('mimeType'))+'; codecs="'+r.getAttribute('codecs')+'"';
+ const tpl=r.getElementsByTagName('SegmentTemplate')[0]||r.parentElement.getElementsByTagName('SegmentTemplate')[0];
+ if(!tpl)throw Error('template');
+ const sb=ms.addSourceBuffer(mime),id=r.getAttribute('id'),start=Number(tpl.getAttribute('startNumber')||'1');
+ function address(pattern,n){return new URL(pattern.replaceAll('$RepresentationID$',id).replace(/\$Number(?:%0(\d+)d)?\$/g,(_,width)=>String(n).padStart(Number(width||0),'0')),new URL(manifest,location.href)).href;}
+ async function append(url){const response=await fetch(url);if(!response.ok)throw Error('segment');const data=await response.arrayBuffer();await new Promise((resolve,reject)=>{sb.addEventListener('updateend',resolve,{once:true});sb.addEventListener('error',reject,{once:true});sb.appendBuffer(data);});}
+ await append(address(tpl.getAttribute('initialization'),start));for(let n=start;n<start+3;n++)await append(address(tpl.getAttribute('media'),n));ms.endOfStream();await v.play();
+})().catch(e=>{document.body.append(String(e));});
+</script>
