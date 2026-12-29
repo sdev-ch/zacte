@@ -1,7 +1,7 @@
 name: Browser observation fast checks
 on:
   push:
-    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/browser-layered-protection]
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/browser-layered-protection, feature/media-query-acceptance]
     paths:
       - 'gecko-lab/src/main/assets/browser-audit/**'
       - 'gecko-lab/test-browser-audit.cjs'
