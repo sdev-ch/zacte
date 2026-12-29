@@ -36,7 +36,7 @@ abstract class ReceiverSources extends DefaultTask {
  @TaskAction void copySources() {
   fileOps.sync {
    from(protocolSources)
-   include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java', 'org/zapnoria/remote/PairingStore.java'
+   include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java', 'org/zapnoria/remote/PairingStore.java', 'org/zapnoria/remote/ConnectDiscovery.java'
    into(outputDirectory)
   }
  }

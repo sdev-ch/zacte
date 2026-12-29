@@ -27,6 +27,21 @@ public class GeckoBrowserSmokeTest {
   for(int i=1;i<=8;i++){event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),android.view.MotionEvent.ACTION_MOVE,xy[0],xy[1]+xy[2]*i/8,0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();SystemClock.sleep(45);}
   event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),android.view.MotionEvent.ACTION_UP,xy[0],xy[1]+xy[2],0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();
  }
+ @Test public void savedScreensSurviveNewStoreAndForget(){
+  android.content.Context ctx=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
+  BrowserReceivers store=new BrowserReceivers(ctx);
+  assertTrue("Clean emulator pairing state",store.all().isEmpty());
+  org.zapnoria.remote.PairingCode tv=org.zapnoria.remote.PairingCode.parse(org.zapnoria.remote.PairingCode.encode("192.168.1.31","11111111111111111111111111111111"));
+  org.zapnoria.remote.PairingCode pc=org.zapnoria.remote.PairingCode.parse(org.zapnoria.remote.PairingCode.encode("192.168.1.32","22222222222222222222222222222222"));
+  try{
+   assertTrue(store.remember(tv));assertTrue(store.remember(pc));
+   BrowserReceivers fresh=new BrowserReceivers(ctx);assertEquals(2,fresh.all().size());assertEquals(pc.secret,fresh.all().get(0).code.secret);
+   fresh.rename(fresh.all().get(0).slot,"PC");assertEquals("PC",new BrowserReceivers(ctx).all().get(0).name);
+   org.zapnoria.remote.PairingCode moved=org.zapnoria.remote.PairingCode.parse(org.zapnoria.remote.PairingCode.encode("192.168.1.45",tv.secret));
+   assertTrue(fresh.remember(moved));assertEquals(2,fresh.all().size());assertEquals(moved.address,fresh.all().get(0).code.address);
+   fresh.forget(fresh.all().get(0).slot);assertEquals(1,new BrowserReceivers(ctx).all().size());assertEquals(pc.secret,new BrowserReceivers(ctx).all().get(0).code.secret);
+  }finally{for(BrowserReceivers.Screen screen:store.all())store.forget(screen.slot);}
+ }
  @Test public void realBrowserLaunchAndPlayback(){
   AtomicBoolean ready=new AtomicBoolean(),pass=new AtomicBoolean();
   StringBuilder timings=new StringBuilder("scenario\tfirst_media_response_ms\tfirst_playback_proof_ms\tfirst_exact_match_ms\n");

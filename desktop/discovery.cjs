@@ -9,7 +9,7 @@ function advertise(ip,create){
  try{
   instance=create?create(ip):new (require('bonjour-service').Bonjour)({interface:ip},()=>{});
   const label=os.hostname().replace(/[^a-zA-Z0-9-]/g,'-').slice(0,32)||'PC';
-  const service=instance.publish({name:'Zapnoria Windows '+label,type:'zapnoria',protocol:'tcp',port:PORT,txt:{version:'1',platform:'windows'}});
+  const service=instance.publish({name:'Zacte Windows '+label,type:'zapnoria',protocol:'tcp',port:PORT,txt:{version:'1',platform:'windows'}});
   service.on?.('error',()=>close());
  }catch{close();}
  return close;

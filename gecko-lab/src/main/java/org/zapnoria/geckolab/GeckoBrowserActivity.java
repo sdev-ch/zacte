@@ -36,7 +36,7 @@ public final class GeckoBrowserActivity extends Activity {
  private NativeMediaPanel nativePanel;private String pendingShared;private AlertDialog linkDialog;private EditText linkInput;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
  private FrameLayout viewport;private LinearLayout pageFailure;private TextView failureText;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
- private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;private BrowserReceivers screens;private AlertDialog scanDialog;private com.journeyapps.barcodescanner.BarcodeView scanView;private String scanMedia;private boolean scanPending;
+ private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;private BrowserReceivers screens;private AlertDialog scanDialog;private com.journeyapps.barcodescanner.BarcodeView scanView;private String scanMedia;private boolean scanPending;private org.zapnoria.remote.ConnectDiscovery screenDiscovery;
  private static int themeIndex(int n){return n==4||n==5?n:n>=0&&n<=3?0:5;}
  private String tr(String french,String english){return fr?french:english;}
  private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
@@ -167,7 +167,7 @@ public final class GeckoBrowserActivity extends Activity {
   GeckoSession previous=view.releaseSession();if(previous!=null){runtime.getWebExtensionController().setTabActive(previous,false);previous.setActive(false);}
   activeTab=next;session=next.session;reset();page=next.page;canBack=next.back;canForward=next.forward;pinned=next.pinned;desktop=next.desktop;
   hidePageFailure();view.setSession(session);session.setActive(true);runtime.getWebExtensionController().setTabActive(session,true);
-  address.clearFocus();address.setText("about:blank".equals(page)?"":page);home.setVisibility(next.home?View.VISIBLE:View.GONE);back.setEnabled(canBack);forward.setEnabled(canForward);bar.setVisibility(View.GONE);status.setText(mediaSummary());updateTabButton();if(next.failed)showPageFailure(page,tr("Le moteur de cet onglet a été interrompu","This tab’s engine stopped"));
+  address.clearFocus();address.setText("about:blank".equals(page)?"":page);home.setVisibility(next.home?View.VISIBLE:View.GONE);back.setEnabled(canBack);forward.setEnabled(canForward);bar.setVisibility(View.GONE);status.setText(mediaSummary());updateTabButton();if(next.failed)showPageFailure(page,tr("L’onglet a été interrompu. Réessayez.","The tab stopped. Try again."));else if(!next.home&&next.errorMessage!=null)showPageFailure(next.errorAddress,next.errorMessage);
  }
  void closeCurrentTab(){
   if(!initialized||inFullscreen||activeTab==null)return;
@@ -566,16 +566,39 @@ public final class GeckoBrowserActivity extends Activity {
   case "failed":return tr("Lecture refusée ou impossible","Playback rejected or failed");
   default:return tr("Lecture non confirmée","Playback unconfirmed");
  }}
- private void startCast(PairingCode target,String url){
+ private void startCast(PairingCode target,String url){startCast(target,url,true);}
+ private void startCast(PairingCode target,String url,boolean rediscover){
   if(castBusy)return;castBusy=true;cancelCast=false;
   TextView result=new TextView(this);result.setPadding(dp(24),dp(12),dp(24),dp(12));result.setText(receiptText("connecting"));
   AlertDialog progress=dialogBuilder().setTitle("Zacte Connect").setView(result).setNegativeButton(tr("Arrêter le suivi","Stop tracking"),(d,i)->cancelCast=true).create();
   progress.setOnCancelListener(d->cancelCast=true);progress.show();
+  final boolean remembered=screens.all().stream().anyMatch(s->s.code.secret.equals(target.secret));
   castWorker.execute(()->{
-   String finalState;
-   try{BrowserCast.Transport transport=BrowserCast.receiver(target);finalState=BrowserCast.run(new BrowserCast.Transport(){public void pair()throws Exception{transport.pair();ui.post(()->{if(!closed){receiver=target;if(!screens.remember(target))Toast.makeText(GeckoBrowserActivity.this,tr("Écran non mémorisé","Screen not saved"),Toast.LENGTH_LONG).show();}});}public String status(String id)throws Exception{return transport.status(id);}public void send(String id,String value)throws Exception{transport.send(id,value);}},url,()->cancelCast||Thread.currentThread().isInterrupted(),state->ui.post(()->{if(!closed)result.setText(receiptText(state));}),()->Thread.sleep(900));}
-   catch(Exception e){finalState="failed";}
+   String finalState;final boolean[] authenticated={false};
+   try{BrowserCast.Transport transport=BrowserCast.receiver(target);finalState=BrowserCast.run(new BrowserCast.Transport(){public void pair()throws Exception{transport.pair();authenticated[0]=true;ui.post(()->{if(!closed){receiver=target;if(!screens.remember(target))Toast.makeText(GeckoBrowserActivity.this,tr("Écran non mémorisé","Screen not saved"),Toast.LENGTH_LONG).show();}});}public String status(String id)throws Exception{return transport.status(id);}public void send(String id,String value)throws Exception{transport.send(id,value);}},url,()->cancelCast||Thread.currentThread().isInterrupted(),state->ui.post(()->{if(!closed)result.setText(receiptText(state));}),()->Thread.sleep(900));}
+   catch(Exception e){
+    if(rediscover&&remembered&&!authenticated[0]&&!cancelCast){ui.post(()->{if(!closed)rediscoverScreen(target,url,progress,result);});return;}
+    finalState="failed";
+   }
    String state=finalState;ui.post(()->{if(closed)return;castBusy=false;if("playing".equals(state)||"frame".equals(state)){receiver=target;if(nativePanel!=null)nativePanel.pause();}result.setText(receiptText(state));castState.setText(receiptText(state));if(progress.isShowing())progress.getButton(AlertDialog.BUTTON_NEGATIVE).setText(tr("Fermer","Close"));});
+  });
+ }
+ private void rediscoverScreen(PairingCode original,String url,AlertDialog progress,TextView result){
+  if(cancelCast||!progress.isShowing()){castBusy=false;return;}
+  result.setText(tr("Recherche de votre écran sur le réseau local…","Finding your screen on the local network…"));
+  if(screenDiscovery==null)screenDiscovery=new org.zapnoria.remote.ConnectDiscovery(this);
+  screenDiscovery.discover(found->{
+   if(closed||cancelCast){castBusy=false;return;}
+   castWorker.execute(()->{
+    PairingCode match=null;java.util.HashSet<java.net.InetAddress> seen=new java.util.HashSet<>();int attempts=0;
+    for(org.zapnoria.remote.ConnectDiscovery.Device device:found){
+     if(cancelCast||Thread.currentThread().isInterrupted()||attempts>=8)break;
+     if(device.address.equals(original.address)||!seen.add(device.address))continue;attempts++;
+     try{PairingCode candidate=PairingCode.parse(PairingCode.encode(device.address.getHostAddress(),original.secret));BrowserCast.receiver(candidate).pair();match=candidate;break;}catch(Exception ignored){}
+    }
+    final PairingCode target=match;
+    ui.post(()->{if(closed)return;castBusy=false;if(cancelCast||!progress.isShowing())return;if(target!=null){progress.dismiss();startCast(target,url,false);}else{result.setText(tr("Écran introuvable. Ouvrez Zacte Player et vérifiez que les appareils sont sur le même réseau. Votre association est conservée.","Screen not found. Open Zacte Player and check both devices are on the same network. Your pairing is kept."));progress.getButton(AlertDialog.BUTTON_NEGATIVE).setText(tr("Fermer","Close"));}});
+   });
   });
  }
  private void castScreen(){try{startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));}catch(Exception e){dialogBuilder().setMessage(tr("Ouvre la diffusion d'écran dans les réglages Android.","Open screen casting in Android settings.")).setPositiveButton(android.R.string.ok,null).show();}}
@@ -812,5 +835,5 @@ public final class GeckoBrowserActivity extends Activity {
  @Override protected void onPause(){if(scanView!=null)scanView.pause();super.onPause();}
  @Override protected void onResume(){super.onResume();if(scanView!=null)scanView.resume();}
  @Override protected void onStop(){if(nativePanel!=null)nativePanel.pause();super.onStop();}
- @Override protected void onDestroy(){closed=true;if(scanDialog!=null)scanDialog.dismiss();if(networkPort!=null){networkPort.disconnect();networkPort=null;}pendingShared=null;if(linkDialog!=null)linkDialog.dismiss();if(nativePanel!=null)nativePanel.close();auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;if(screenDiscovery!=null)screenDiscovery.close();if(scanDialog!=null)scanDialog.dismiss();if(networkPort!=null){networkPort.disconnect();networkPort=null;}pendingShared=null;if(linkDialog!=null)linkDialog.dismiss();if(nativePanel!=null)nativePanel.close();auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
 }
