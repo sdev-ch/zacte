@@ -128,3 +128,19 @@ sparse.tick(.1);
 for(let i=0;i<8;i++){sparse.tick(.2);for(let j=0;j<5;j++)sparse.tick(0)}
 assert.equal(sparse.proofs().length,0);
 console.log("PASS: bounded media inventory, event hints without proof, detached-player cleanup, diagnostic throttling and stall reset");
+
+// Public candidate eligibility is independent of generic format correlation.
+const publicPage="https://publisher.test/watch",publicUrl="https://cdn.test/clip.mp4";
+const publicHeaders=[{name:"Content-Type",value:"video/mp4"},{name:"Cache-Control",value:"public, max-age=120"},{name:"Access-Control-Allow-Origin",value:"*"}];
+function candidateResponse(url=publicUrl,headers=publicHeaders,tabId=3,frameId=0){handlers.headers({url,tabId,frameId,statusCode:200,requestId:"pub",type:"media",responseHeaders:headers});}
+function candidateProof({url=publicUrl,page=publicPage,tabId=3,frameId=0,anonymous=true}={}){handlers.message({kind:"playback",source:url,decoded:true,progress:true,anonymousDeclared:anonymous},{url:page,tab:{id:tabId},frameId});return last();}
+candidateResponse();assert.equal(candidateProof().publicSource,publicUrl);assert.equal(last().publicPage,publicPage);
+for(const options of [{anonymous:false},{tabId:4},{frameId:2},{page:"https://cdn.test/watch"},{page:publicPage+"?session=private"}])assert.equal(candidateProof(options).publicSource,undefined);
+for(const extra of [{name:"Cache-Control",value:"private"},{name:"Vary",value:"Cookie"},{name:"Set-Cookie",value:"private=x"},{name:"Access-Control-Allow-Credentials",value:"true"}]){
+ candidateResponse(publicUrl,[...publicHeaders,extra]);assert.equal(candidateProof().publicSource,undefined);
+}
+candidateResponse(publicUrl,publicHeaders.filter(x=>x.name!=="Access-Control-Allow-Origin"));assert.equal(candidateProof().publicSource,undefined);
+candidateResponse(publicUrl+"?secret=x");assert.equal(candidateProof({url:publicUrl+"?secret=x"}).publicSource,undefined);
+candidateResponse("https://cdn.test/seg.m4s");assert.equal(candidateProof({url:"https://cdn.test/seg.m4s"}).publicSource,undefined);
+candidateResponse();handlers.request({type:"main_frame",tabId:3,frameId:0});assert.equal(candidateProof().publicSource,undefined);
+console.log("PASS: explicit anonymous public media eligibility, private/cache/CORS exclusion, tab and document scope");

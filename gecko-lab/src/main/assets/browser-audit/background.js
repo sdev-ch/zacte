@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// Local observation. Only an already visible top-level HTTPS media document may carry its own address; never embedded resource addresses or credentials.
+// Local observation. Only visible direct documents and explicitly public anonymous HTML media may carry an eligible address. Never export credentials.
 const filter={urls:["http://127.0.0.1/*","https://*/*"]};
 const mediaByFrame=new Map(),redirects=new Map(),MAX=128,TTL=60000;
 const local=raw=>{try{const u=new URL(raw);return raw.length<=2048&&!u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==="https:"||(u.protocol==="http:"&&u.hostname==="127.0.0.1"&&!!u.port));}catch{return false;}};
@@ -30,6 +30,21 @@ function mediaFormat(mime){
  if(mime.startsWith("video/"))return "video";
  if(mime.startsWith("audio/"))return "audio";
  return "none";
+}
+// Conservative public-media eligibility: explicit cache/public CORS policy,
+// anonymous cross-origin element, exact declared source, no credential state.
+// This is an eligibility hint; receiver decoding remains the final gate.
+function publicMedia(headers,format,url){
+ const values=name=>(headers||[]).filter(h=>String(h.name).toLowerCase()===name).map(h=>String(h.value||"").trim());
+ const cache=values("cache-control").join(",").toLowerCase().split(",").map(x=>x.trim().split("=")[0]);
+ const vary=values("vary").join(",").toLowerCase().split(",").map(x=>x.trim());
+ const cors=values("access-control-allow-origin");
+ if(!cache.includes("public")||cache.some(x=>["private","no-store","no-cache"].includes(x))||vary.some(x=>["*","cookie","authorization"].includes(x))||cors.length!==1||cors[0]!=="*"||values("set-cookie").length||values("access-control-allow-credentials").some(x=>x.toLowerCase()==="true"))return false;
+ try{const u=new URL(url);return local(url)&&u.protocol==="https:"&&((format==="video"&&/\.(mp4|webm|ogv)$/i.test(u.pathname))||(format==="audio"&&/\.(mp3|aac|m4a|wav|oga|opus|flac)$/i.test(u.pathname))||(format==="hls"&&/\.m3u8$/i.test(u.pathname))||(format==="dash"&&/\.mpd$/i.test(u.pathname)));}catch{return false;}
+}
+function publicCandidate(message,sender,row,matched){
+ if(!matched||sender.frameId!==0||message.anonymousDeclared!==true||row.directDocument||row.redirected||!row.publicMedia||row.final!==message.source||!local(sender.url))return false;
+ try{const page=new URL(sender.url),src=new URL(row.final);return page.protocol==="https:"&&src.protocol==="https:"&&page.origin!==src.origin;}catch{return false;}
 }
 function reset(tab,frame){
  for(const [id,row] of mediaByFrame)if(row.tab===tab&&(frame===0||row.frame===frame))mediaByFrame.delete(id);
@@ -63,7 +78,7 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   const directDocument=d.type==="main_frame"&&d.frameId===0;
   if(d.type==="main_frame"&&!directDocument)return;
   const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format});
+  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicMedia:publicMedia(d.responseHeaders,format,d.url)});
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  send({kind:"response",media:valid,format:valid?format:"none",range:valid&&d.statusCode===206,error:d.statusCode>=400},d.tabId);
@@ -85,8 +100,9 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const row=k!==null&&local(message.source)?mediaByFrame.get(k+"\n"+message.source):null;
  const matched=!!row&&fresh(row.at,now)&&message.decoded===true&&message.progress===true;
  const directDocument=matched&&row.directDocument===true&&sender.frameId===0&&sender.url===message.source&&row.final===message.source;
+ const candidate=publicCandidate(message,sender,row,matched);
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
- send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
+ send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(candidate?{publicSource:row.final,publicPage:sender.url}:{}),...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
 });

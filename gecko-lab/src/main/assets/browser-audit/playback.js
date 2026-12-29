@@ -48,7 +48,16 @@
    const proved=active&&advanced>=.7&&now-lastProof>=1500;
    // Local playback is not a transferable source. Keep noneligible addresses
    // inside the document; do not request, reconstruct or export them.
-   if(proved){if(local(source))send({kind:"playback",decoded:true,progress:true,source});else send({kind:"local-playback",decoded:true,progress:true});}
+   if(proved){if(local(source)){
+    // Only standard HTML media source declarations; no script inspection or
+    // reconstruction of session-dependent URLs.
+    let declared=false;
+    if(v.crossOrigin==="anonymous"){
+     if(v.src===source)declared=true;
+     else if(v.querySelectorAll){for(const item of Array.from(v.querySelectorAll("source")).slice(0,32))if(item.src===source){declared=true;break;}}
+    }
+    send({kind:"playback",decoded:true,progress:true,source,...(declared?{anonymousDeclared:true}:{})});
+   }else send({kind:"local-playback",decoded:true,progress:true});}
    states.set(v,{source,t,now,active,advanced,lastAdvance,lastProof:proved?now:lastProof,diagnostic:encoded,lastDiagnostic:diagnosticDue?now:prior.lastDiagnostic});
   }
  }

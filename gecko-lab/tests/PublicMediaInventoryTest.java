@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.zapnoria.geckolab;
+import java.util.*;
+public final class PublicMediaInventoryTest {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ public static void main(String[]args){
+  String p="https://publisher.test/watch",a="https://cdn.test/a.mp4",b="https://cdn.test/b.webm";
+  PublicMediaInventory i=new PublicMediaInventory();
+  i.observe(p,p,a,"video",1000);i.observe(p,p,b,"video",1200);
+  check(i.sources(p,1300).equals(Arrays.asList(a,b)));
+  check(i.sources("https://publisher.test/next",1300).isEmpty());
+  i.observe(p,p,a,"video",3000);check(i.sources(p,6300).equals(List.of(a)));
+  for(String bad:new String[]{"https://cdn.test/a.mp4?token=x","https://cdn.test/segment.m4s","https://publisher.test/a.mp4","http://cdn.test/a.mp4","https://u:p@cdn.test/a.mp4"})
+   check(!PublicMediaInventory.eligible(p,p,bad,"video"));
+  check(!PublicMediaInventory.eligible(p,p+"?token=x",a,"video"));
+  check(!PublicMediaInventory.eligible(p,p,a,"fragment"));
+  i.clear();check(i.sources(p,1300).isEmpty());
+  for(int k=0;k<20;k++)i.observe(p,p,"https://cdn.test/"+k+".mp4","video",1000+k);
+  check(i.sources(p,1300).size()==8);
+  System.out.println("PASS: bounded public media inventory, multiple choices, expiry, document identity and private address rejection");
+ }
+}
