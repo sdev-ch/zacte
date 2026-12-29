@@ -1,8 +1,8 @@
 name: Browser to Player decoded receipt
 on:
   push:
-    branches: [feature/gecko-streams, feature/browser-observation-performance]
-    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','tests/receiver-proof.test.cjs','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','.github/workflows/browser-receiver-decode.yml']
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/receiver-extensionless]
+    paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','tests/receiver-proof.test.cjs','tests/receiver-format.test.cjs','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','.github/workflows/browser-receiver-decode.yml']
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        format: [webm, mp4, audio, hls, dash]
+        format: [webm, mp4, audio, hls, dash, hls-opaque, dash-opaque, audio-opaque]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check web/app.js && node tests/receiver-proof.test.cjs
+      - run: node --check web/app.js && node tests/receiver-proof.test.cjs && node tests/receiver-format.test.cjs
       - run: npm install --ignore-scripts && npm run vendor
       - name: Generate controlled adaptive media
         if: matrix.format != 'webm'

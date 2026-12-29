@@ -206,7 +206,7 @@ $('#channelDrawerBtn').onclick=()=>openWebChannels();
 $('#lastChannelBtn').onclick=()=>{const prev=wallActive?wallSlots[wallActive-1]?.previous:previousWebChannel;if(prev>=0)changeWebChannel(prev);};
 function dashKind(c){return c?.kind==='dash'||/\.mpd(?:$|[?#])/i.test(c?.url||'');}
 function createDash(c,v,status){if(!window.dashjs?.MediaPlayer){status('DASH unavailable on this device.');return null;}let engine=null;try{engine=window.dashjs.MediaPlayer().create();engine.on(window.dashjs.MediaPlayer.events.ERROR,()=>status('DASH stream unavailable: network, CORS or format.'));engine.initialize(v,c.url,true);return engine;}catch(e){if(engine)try{engine.reset();}catch{}status('DASH stream unavailable: network, CORS or format.');return null;}}
-function transportKind(c){const u=c?.url||'';return /\.flv(?:$|[?#])/i.test(u)?'flv':/\.(ts|m2ts|mts)(?:$|[?#])/i.test(u)?'mpegts':'';}
+function transportKind(c){if(c?.kind==='mpegts'||c?.kind==='flv')return c.kind;const u=c?.url||'';return /\.flv(?:$|[?#])/i.test(u)?'flv':/\.(ts|m2ts|mts)(?:$|[?#])/i.test(u)?'mpegts':'';}
 function createTransport(c,v,status){const kind=transportKind(c);if(!kind||!window.mpegts?.isSupported()){status('MPEG-TS / FLV unavailable on this device.');return null;}let engine=null;try{engine=window.mpegts.createPlayer({type:kind,url:c.url,isLive:!(/\.(m2ts|mts)(?:$|[?#])/i.test(c.url)||c.media==='movie')},{enableWorker:false,enableStashBuffer:true});engine.on(window.mpegts.Events.ERROR,()=>status('MPEG-TS / FLV unavailable: network, CORS or codec.'));engine.attachMediaElement(v);engine.load();Promise.resolve(engine.play()).catch(()=>status('Press Play.'));return engine;}catch(e){if(engine)try{engine.destroy();}catch{}status('MPEG-TS / FLV unavailable: network, CORS or codec.');return null;}}
 function stop() { castPlaybackProof=null;video.classList.add('awaiting-frame');if(dashPlayer){const old=dashPlayer;dashPlayer=null;try{old.reset();}catch{}}if(tsPlayer){const old=tsPlayer;tsPlayer=null;old.destroy();}if (hls) {
     hls.destroy();
@@ -266,7 +266,7 @@ function decodedCastAudio(v){
  // exposes decoded audio bytes; require an explicitly audio-only source or
  // actual track inventory, not a transient zero videoWidth.
  const url=playing[pi]?.url||'';
- const audioOnly=/\.(mp3|aac|m4a|wav|oga|opus|flac)(?:$|[?#])/i.test(url)||(v.videoTracks?.length===0&&v.audioTracks?.length>0);
+ const audioOnly=playing[pi]?.kind==='audio'||/\.(mp3|aac|m4a|wav|oga|opus|flac)(?:$|[?#])/i.test(url)||(v.videoTracks?.length===0&&v.audioTracks?.length>0);
  return audioOnly&&Number.isFinite(v.webkitAudioDecodedByteCount)&&v.webkitAudioDecodedByteCount>0;
 }
 function beginCastProof(v){
@@ -815,13 +815,48 @@ function receiveDesktopRemote(cmd){if(demoMode)return;if(cmd&&typeof cmd==='obje
  switch(cmd){case 'CHANNEL_UP':zap(1);break;case 'CHANNEL_DOWN':zap(-1);break;case 'PLAY_PAUSE':if(v.paused)v.play().catch(()=>{});else v.pause();break;case 'MENU':openWebChannels();break;case 'INFO':openSignal();break;case 'SINGLE':setWall(1);break;case 'DUAL':setWall(2);break;case 'QUAD':setWall(4);break;case 'VOL_UP':v.volume=Math.min(1,v.volume+.05);break;case 'VOL_DOWN':v.volume=Math.max(0,v.volume-.05);break;case 'MUTE':$('#mute').click();break;case 'LAST':$('#lastChannelBtn').click();break;case 'LIVE':if(v.seekable.length){try{v.currentTime=Math.max(v.seekable.start(v.seekable.length-1),v.seekable.end(v.seekable.length-1)-2);}catch{}}break;}
 }
 function reportDesktopCast(id,state){if(typeof id==='string'&&/^[a-f0-9]{32}$/.test(id))desktop?.castProgress?.(id,state);}
+ // Inspect only the explicitly accepted direct source, never an embedded page.
+ function castMime(raw){
+  const m=(raw||'').split(';')[0].trim().toLowerCase();
+  if(['application/vnd.apple.mpegurl','application/x-mpegurl','audio/mpegurl','audio/x-mpegurl'].includes(m))return 'hls';
+  if(m==='application/dash+xml')return 'dash';
+  if(['video/mp2t','video/mpegts','video/mpeg-ts'].includes(m))return 'mpegts';
+  if(['video/x-flv','video/flv'].includes(m))return 'flv';
+  if(['audio/mpeg','audio/mp3','audio/aac','audio/aacp','audio/flac','audio/x-flac','audio/wav','audio/x-wav','audio/mp4'].includes(m))return 'audio';
+  if(['video/mp4','video/webm','audio/webm','application/ogg','audio/ogg','video/ogg'].includes(m))return 'auto';
+  return null;
+ }
+ function castPrefix(bytes){
+  if(bytes.length>=377&&bytes[0]===71&&bytes[188]===71&&bytes[376]===71)return 'mpegts';
+  if(bytes.length>=4&&bytes[0]===70&&bytes[1]===76&&bytes[2]===86&&bytes[3]===1)return 'flv';
+  const s=new TextDecoder().decode(bytes).trim();
+  if(s.startsWith('#EXTM3U')&&s.includes('#EXT-X-'))return 'hls';
+  if(/^(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<(?:[A-Za-z_][\w.-]*:)?MPD(?:\s|>)/.test(s))return 'dash';
+  if(/^(?:<!doctype\s+html|<html(?:\s|>)|<head(?:\s|>)|<body(?:\s|>))/i.test(s))return 'invalid';
+  return null;
+ }
+ async function probeCastSource(url){
+  const u=new URL(url);
+  if(u.protocol!=='https:'||u.search||u.username||u.password||u.hash)return 'auto';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
+  let reader;
+  try{
+   const response=await fetch(url,{signal:controller.signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!response.ok)return 'auto';
+   const type=castMime(response.headers.get('content-type'));if(type)return type;
+   if(!response.body)return 'auto';
+   reader=response.body.getReader();const bytes=new Uint8Array(4096);let used=0;
+   while(used<bytes.length){const {done,value}=await reader.read();if(done)break;const n=Math.min(value.length,bytes.length-used);bytes.set(value.subarray(0,n),used);used+=n;const hint=castPrefix(bytes.subarray(0,used));if(hint)return hint;}
+   return 'auto';
+  }catch{return 'auto';}finally{clearTimeout(timer);controller.abort();if(reader)reader.cancel().catch(()=>{});}
+ }
  function receiveDesktopCast(value,id){
   if(demoMode||[...document.querySelectorAll('dialog[open]')].some(d=>d!==dialog)){reportDesktopCast(id,'failed');return;}
   let u;try{u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.hash)throw Error('url');}catch{reportDesktopCast(id,'failed');return;}
   const d=ensureDialog('castConfirmDialog');d.replaceChildren();const h=document.createElement('h2'),p=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
   let accepted=false;h.textContent='Zacte Cast';p.textContent=t('Play authorized media link from')+' '+u.hostname+'?';yes.textContent=t('Play');no.textContent=t('Close');
   d.addEventListener('close',()=>{if(!accepted)reportDesktopCast(id,'cancelled');},{once:true});
-  yes.onclick=()=>{accepted=true;d.close();try{if(dialog.open)closeWebPlayer();if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;}resetWall();playing=[{id:'cast-session',name:'Zacte Cast',url:value,group:'Cast',kind:/\.m3u8$/i.test(u.pathname)?'hls':/\.mpd$/i.test(u.pathname)?'dash':'auto'}];pi=0;trackedDesktopCast=id||null;reportDesktopCast(id,'loading');dialog.showModal();tune();}catch{reportDesktopCast(id,'failed');}};
+  yes.onclick=async()=>{accepted=true;d.close();try{if(dialog.open)closeWebPlayer();if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;}resetWall();playing=[{id:'cast-session',name:'Zacte Cast',url:value,group:'Cast',kind:/\.m3u8$/i.test(u.pathname)?'hls':/\.mpd$/i.test(u.pathname)?'dash':'auto'}];pi=0;trackedDesktopCast=id||null;reportDesktopCast(id,'loading');dialog.showModal();const selected=playing[pi];if(selected.kind==='auto'&&!/\.(mp4|webm|mp3|aac|m4a|wav|oga|opus|flac|ts|m2ts|mts|flv)$/i.test(u.pathname)){const hint=await probeCastSource(value);if(playing[pi]!==selected||trackedDesktopCast!==(id||null)||!dialog.open)return;if(hint==='invalid'){reportDesktopCast(id,'failed');$('#playerStatus').textContent=t('Stream unavailable or format incompatible with this browser.');return;}selected.kind=hint;}tune();}catch{reportDesktopCast(id,'failed');}};
   no.onclick=()=>d.close();d.append(h,p,yes,no);d.showModal();
  }
 desktop?.onRemote?.(receiveDesktopRemote);desktop?.onCast?.(receiveDesktopCast);
