@@ -27,6 +27,7 @@ final class ChromeIcon extends Drawable {
    case "palette":c.drawCircle(12,12,9,p);c.drawCircle(8,9,1,p);c.drawCircle(13,7,1,p);c.drawCircle(17,11,1,p);c.drawCircle(9,15,1,p);break;
    case "globe":c.drawCircle(12,12,9,p);c.drawOval(8,3,16,21,p);x.moveTo(3,12);x.lineTo(21,12);break;
    case "info":c.drawCircle(12,12,9,p);c.drawCircle(12,7.5f,.6f,p);x.moveTo(12,11);x.lineTo(12,16);break;
+   case "settings":c.drawCircle(12,12,3,p);for(int i=0;i<8;i++){double a=Math.PI*i/4;x.moveTo(12+(float)Math.cos(a)*7,12+(float)Math.sin(a)*7);x.lineTo(12+(float)Math.cos(a)*10,12+(float)Math.sin(a)*10);}c.drawCircle(12,12,7,p);break;
    case "menu":p.setStyle(Paint.Style.FILL);for(int i=0;i<3;i++)c.drawCircle(5+7*i,12,1.45f,p);break;
   }c.drawPath(x,p);c.restore();
  }

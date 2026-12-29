@@ -27,8 +27,8 @@ final class NativeMediaPanel {
   LinearLayout header=new LinearLayout(activity);header.setGravity(Gravity.CENTER_VERTICAL);
   ImageView brand=new ImageView(activity);brand.setImageResource(R.drawable.zacte_icon);header.addView(brand,new LinearLayout.LayoutParams(dp(40),dp(40)));
   TextView name=new TextView(activity);name.setText("Zacte Player");name.setTextSize(20);name.setTextColor(Color.WHITE);name.setPadding(dp(12),0,0,0);header.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-  Button close=control(tr("Fermer","Close"),this::close);header.addView(close,new LinearLayout.LayoutParams(dp(84),dp(48)));root.addView(header);
-  view=new PlayerView(activity);view.setKeepScreenOn(true);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
+  ImageButton close=new ImageButton(activity);close.setImageDrawable(new ChromeIcon("close",0xffe2f0e6,dp(24)));close.setContentDescription(tr("Fermer","Close"));close.setBackgroundColor(Color.TRANSPARENT);close.setOnClickListener(v->close());header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));root.addView(header);
+  view=new PlayerView(activity);view.setKeepScreenOn(true);view.setControllerShowTimeoutMs(3500);view.setControllerHideOnTouch(true);view.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(activity);status.setTextColor(0xffb4c8ba);status.setTextSize(13);status.setPadding(dp(4),dp(12),dp(4),dp(12));status.setText(tr("Chargement du média…","Loading media…"));root.addView(status);
   send=control(tr("Diffuser sur TV / PC","Cast to TV / PC"),()->{if(confirmed()&&!test){close();cast.run();}});send.setEnabled(false);root.addView(send,new LinearLayout.LayoutParams(-1,dp(48)));
   dialog.setContentView(root);dialog.setOnDismissListener(v->release());dialog.show();Window win=dialog.getWindow();
