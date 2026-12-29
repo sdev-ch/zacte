@@ -17,6 +17,7 @@
   ],
   "background": {
     "scripts": [
+      "media-formats.js",
       "background.js"
     ]
   },

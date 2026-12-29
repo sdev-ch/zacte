@@ -10,6 +10,11 @@ public final class StreamProbeTest {
   check("audio/mpeg".equals(StreamProbe.mime("audio/mp3")));
   check("video/mp2t".equals(StreamProbe.mime("video/mpegts")));
   check(StreamProbe.mime("application/octet-stream")==null);
+  check(StreamProbe.mime("video/future-codec")==null);
+  check(StreamProbe.mime("video/iso.segment")==null);
+  check(StreamFormat.fromMime("audio/x-flac")==null);
+  check("audio/flac".equals(StreamFormat.decoderMime("Audio/X-Flac; charset=x")));
+  check("audio/ac3".equals(StreamFormat.decoderMime("audio/ac3")));
   check(StreamProbe.HLS.equals(detect("\uFEFF#EXTM3U\n#EXT-X-VERSION:3\n")));
   check(StreamProbe.DASH.equals(detect("<?xml version=\"1.0\"?><MPD type=\"dynamic\">")));
   check("text/html".equals(detect("<!DOCTYPE html><html>")));

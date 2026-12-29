@@ -329,6 +329,7 @@ public final class GeckoBrowserActivity extends Activity {
  private void record(JSONObject m){
   switch(m.optString("kind")){
    case "navigation":reset();break;
+   case "source-revoked":publicMedia.clear();probeMedia.clear();directProof=referenceProof=lastMatchedProof=0;directPage=null;break;
    case "content-ready":contentReady++;break;
    case "player-state":playerUpdates++;lastPlayerState="ready="+m.optInt("ready")+" network="+m.optInt("network")+" paused="+m.optBoolean("paused")+" width="+m.optInt("width")+" error="+m.optInt("error")+" position="+m.optInt("position");break;
    case "response":if(m.optBoolean("unknownMedia"))unknownMedia=Math.min(1000000,unknownMedia+1);if(m.optBoolean("media")){observed++;String format=m.optString("format");if(knownFormat(format))formatCounts.put(format,Math.min(1000000,formatCounts.getOrDefault(format,0)+1));if(firstResponse==0)firstResponse=SystemClock.elapsedRealtime();}if(m.optBoolean("error"))errors++;break;

@@ -5,12 +5,18 @@ on:
     paths:
       - 'gecko-lab/src/main/assets/browser-audit/**'
       - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/media-formats.json'
+      - 'gecko-lab/generate-media-registry.cjs'
+      - 'gecko-lab/src/main/java/org/zapnoria/geckolab/StreamFormat.java'
       - 'gecko-lab/tests/test-cosmetic.cjs'
       - '.github/workflows/browser-observation.yml'
   pull_request:
     paths:
       - 'gecko-lab/src/main/assets/browser-audit/**'
       - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/media-formats.json'
+      - 'gecko-lab/generate-media-registry.cjs'
+      - 'gecko-lab/src/main/java/org/zapnoria/geckolab/StreamFormat.java'
       - 'gecko-lab/tests/test-cosmetic.cjs'
       - '.github/workflows/browser-observation.yml'
 permissions:
@@ -25,6 +31,8 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node gecko-lab/generate-media-registry.cjs --check
+          node --check gecko-lab/src/main/assets/browser-audit/media-formats.js
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs

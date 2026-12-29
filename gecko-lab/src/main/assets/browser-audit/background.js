@@ -18,21 +18,14 @@ function put(map,k,value){
 function invalidate(k,url){
  if(k===null)return;
  const row=mediaByFrame.get(k+"\n"+url),target=row?.final||url;
- for(const [id,value] of mediaByFrame)if(value.k===k&&(value.final===target||id===k+"\n"+url))mediaByFrame.delete(id);
+ let revokeTab=null;
+ for(const [id,value] of mediaByFrame)if(value.k===k&&(value.final===target||id===k+"\n"+url)){
+  if(value.exposed)revokeTab=value.tab;
+  mediaByFrame.delete(id);
+ }
+ if(revokeTab!==null)send({kind:"source-revoked"},revokeTab);
 }
 // MIME is a format hint, not proof of an independently playable resource.
-function mediaFormat(mime){
- if(["application/vnd.apple.mpegurl","application/x-mpegurl","audio/mpegurl","audio/x-mpegurl"].includes(mime))return "hls";
- if(mime==="application/dash+xml")return "dash";
- if(mime==="application/vnd.ms-sstr+xml")return "smooth";
- if(mime==="application/ogg")return "ogg";
- if(["video/mp2t","video/mpegts","video/mpeg-ts"].includes(mime))return "transport";
- if(["video/iso.segment","audio/iso.segment","application/mp4"].includes(mime))return "fragment";
- if(["video/x-flv","video/flv"].includes(mime))return "flv";
- if(mime.startsWith("video/"))return "video";
- if(mime.startsWith("audio/"))return "audio";
- return "none";
-}
 // Conservative public-media eligibility: explicit cache/public CORS policy,
 // anonymous cross-origin element, exact declared source, no credential state.
 // This is an eligibility hint; receiver decoding remains the final gate.
@@ -63,6 +56,7 @@ browser.webRequest.onBeforeRequest.addListener(d=>{
 browser.webRequest.onBeforeRedirect.addListener(d=>{
  if(!local(d.url))return;
  const k=key(d.tabId,d.frameId),prior=redirects.get(d.requestId),now=Date.now();
+ invalidate(k,d.url);
  if(k!==null&&local(d.redirectUrl)&&typeof d.requestId==="string"){
   const chain=prior&&prior.k===k&&prior.next===d.url&&fresh(prior.at,now)?prior.chain:[d.url];
   if(chain.length<8)put(redirects,d.requestId,{k,tab:d.tabId,frame:d.frameId,chain:[...chain,d.redirectUrl],next:d.redirectUrl,at:now});
@@ -88,7 +82,13 @@ browser.webRequest.onHeadersReceived.addListener(d=>{
   const directDocument=d.type==="main_frame"&&d.frameId===0;
   if(d.type==="main_frame"&&!directDocument)return;
   const aliases=!directDocument&&redirect&&redirect.k===k&&redirect.next===d.url&&fresh(redirect.at,now)?redirect.chain:[d.url];
-  for(const url of aliases)put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicPolicy:publicPolicy(d.responseHeaders,format,d.url),legacyPublic:legacyPublicMedia(format,d.url)});
+  const policy=publicPolicy(d.responseHeaders,format,d.url),legacy=legacyPublicMedia(format,d.url);
+  for(const url of aliases){
+   const previous=mediaByFrame.get(k+"\n"+url);
+   const same=previous&&previous.final===d.url&&previous.format===format&&previous.directDocument===directDocument&&previous.redirected===(aliases.length>1)&&previous.publicPolicy===policy&&previous.legacyPublic===legacy;
+   if(previous&&!same)invalidate(k,url);
+   put(mediaByFrame,k+"\n"+url,{k,tab:d.tabId,frame:d.frameId,at:now,final:d.url,directDocument,format,redirected:aliases.length>1,publicPolicy:policy,legacyPublic:legacy,exposed:!!(same&&previous.exposed)});
+  }
  }
  if(d.statusCode>=200&&!(d.statusCode>=300&&d.statusCode<400))redirects.delete(d.requestId);
  // Ordinary successful non-media responses need no native message. Keep invalidation above.
@@ -115,5 +115,6 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  const sameFrame=k!==null&&Array.from(mediaByFrame.values()).some(r=>r.k===k&&fresh(r.at,now));
  const ownedReference="https://sdev-ch.github.io/zacte/demo/aurora.webm";
  const reference=matched&&message.source===ownedReference&&row.final===ownedReference&&sender.url==="https://sdev-ch.github.io/zacte/test-media.html";
+ if(candidate||directDocument||reference)row.exposed=true;
  send({kind:"playback",decoded:message.decoded===true,progress:message.progress===true,correlated:sameFrame,sourceMatched:matched,format:matched?row.format:"none",...(candidate?(row.legacyPublic?{publicSource:row.final,publicPage:sender.url}:{probeSource:row.final,probePage:sender.url}):{}),...(reference?{reference:true}:{}),...(directDocument?{directDocument:true,...(sender.url.startsWith("https://")?{visibleDocument:sender.url}:{})}:{})},sender.tab?.id);
 });

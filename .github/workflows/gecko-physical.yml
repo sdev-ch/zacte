@@ -45,6 +45,8 @@ jobs:
           ffmpeg -nostdin -hide_banner -loglevel error -i "$root/streams/radio.mp3" -map 0:a:0 -t 2 -f null -
           bash -n gecko-lab/run-physical-smoke.sh
           bash gecko-lab/tests/test-physical-smoke.sh
+          node gecko-lab/generate-media-registry.cjs --check
+          node --check gecko-lab/src/main/assets/browser-audit/media-formats.js
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs

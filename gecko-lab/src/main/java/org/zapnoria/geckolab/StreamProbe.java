@@ -10,29 +10,7 @@ import java.util.Locale;
 final class StreamProbe {
  static final int LIMIT=4096;
  static final String HLS="application/x-mpegURL",DASH="application/dash+xml",SMOOTH="application/vnd.ms-sstr+xml";
- static String mime(String raw){
-  String known=StreamFormat.fromMime(raw);if(known!=null)return known;
-  if(raw==null)return null;
-  String m=raw.split(";",2)[0].trim().toLowerCase(Locale.ROOT);
-  switch(m){
-   case "application/vnd.ms-sstr+xml":return SMOOTH;
-   case "audio/x-mpeg":case "audio/mp3":case "audio/x-mp3":return "audio/mpeg";
-   case "audio/x-aac":return "audio/aac";
-   case "audio/x-flac":return "audio/flac";
-   case "audio/x-ogg":case "video/ogg":return "application/ogg";
-   case "audio/x-m4a":case "audio/m4a":return "audio/mp4";
-   case "video/x-m4v":case "video/quicktime":return "video/mp4";
-   case "video/matroska":case "audio/x-matroska":return "video/x-matroska";
-   case "audio/vnd.wave":case "audio/wave":return "audio/wav";
-   case "video/flv":return "video/x-flv";
-   case "video/3gpp":case "video/3gpp2":case "audio/3gpp":case "audio/3gpp2":return "video/mp4";
-   case "audio/amr":case "audio/amr-wb":case "audio/ac3":case "audio/eac3":case "audio/ac4":case "audio/vnd.dts":case "audio/vnd.dts.hd":case "video/x-msvideo":return m;
-   case "audio/aacp":return "audio/aac";
-   case "video/mpegts":case "video/mpeg-ts":return "video/mp2t";
-   case "audio/mp4":case "audio/flac":case "audio/ogg":case "application/ogg":case "audio/wav":case "audio/x-wav":case "video/x-matroska":case "video/x-flv":case "video/mpeg":case "audio/webm":return m;
-   default:return null;
-  }
- }
+ static String mime(String raw){return StreamFormat.decoderMime(raw);}
  static boolean adaptive(String m){return HLS.equals(m)||DASH.equals(m)||SMOOTH.equals(m);}
  static String prefix(byte[] data,int n){
   if(n<0||n>data.length)throw new IllegalArgumentException("prefix length");

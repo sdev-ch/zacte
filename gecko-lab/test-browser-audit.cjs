@@ -5,7 +5,7 @@ let now=100000,handlers={},out=[],tick,events={},players=[];
 const evt=n=>({addListener:fn=>handlers[n]=fn});
 const frame="https://fixture.test/frame",source="https://fixture.test/media",alias="https://fixture.test/redirect";
 const browser={webRequest:{onBeforeRequest:evt("request"),onBeforeRedirect:evt("redirect"),onHeadersReceived:evt("headers"),onErrorOccurred:evt("error")},runtime:{onMessage:evt("message"),sendNativeMessage:(_,m)=>{out.push(m);return Promise.resolve()},sendMessage:m=>{handlers.message(m,{url:frame,tab:{id:1},frameId:2});return Promise.resolve()}}};
-new Function("browser","Date",code("background.js"))(browser,{now:()=>now});
+new Function("browser","Date",code("media-formats.js")+"\n"+code("background.js"))(browser,{now:()=>now});
 const head=(url,id="r",frameId=2,statusCode=200,mime="video/mp4",type="media")=>handlers.headers({url,tabId:1,frameId,statusCode,requestId:id,type,responseHeaders:[{name:"Content-Type",value:mime}]});
 const proof=(url,frameId=2)=>handlers.message({kind:"playback",source:url,decoded:true,progress:true},{url:frame,tab:{id:1},frameId});
 const last=()=>out.at(-1);
@@ -201,3 +201,27 @@ for(const mime of ["application/octet-stream","video/iso.segment","text/html"]){
 }
 candidateResponse();assert.equal(candidateProof().publicSource,publicUrl);assert.equal(last().probeSource,undefined);
 console.log("PASS: extension-independent public probe candidates, legacy isolation, privacy and navigation gates");
+
+const registry=JSON.parse(fs.readFileSync(path.join(__dirname,"media-formats.json"),"utf8"));
+const classify=new Function(code("media-formats.js")+"\nreturn mediaFormat;")();
+for(const [family,, ,aliases] of registry.rows)for(const mime of aliases)assert.equal(classify(mime),family);
+assert.equal(classify("application/octet-stream"),"none");
+assert.equal(classify("video/future-codec"),"video");
+assert.equal(classify("audio/future-codec"),"audio");
+assert.equal(classify("constructor"),"none");
+const revoked=()=>out.filter(m=>m.kind==="source-revoked");
+const opaque="https://cdn.test/opaque";
+candidateResponse(opaque);assert.equal(candidateProof({url:opaque}).probeSource,opaque);
+let rev=revoked().length;
+candidateResponse(opaque);assert.equal(revoked().length,rev);
+candidateResponse(opaque,[...publicHeaders,{name:"Cache-Control",value:"private"}]);
+assert.equal(revoked().length,rev+1);assert.deepEqual(revoked().at(-1),{kind:"source-revoked",tabId:3});
+assert.equal(candidateProof({url:opaque}).probeSource,undefined);
+candidateResponse(opaque);candidateProof({url:opaque});rev=revoked().length;
+handlers.error({url:opaque,tabId:3,frameId:0,requestId:"pub"});
+assert.equal(revoked().length,rev+1);
+candidateResponse(opaque);candidateProof({url:opaque});rev=revoked().length;
+handlers.redirect({url:opaque,redirectUrl:"https://cdn.test/next",tabId:3,frameId:0,requestId:"pub"});
+assert.equal(revoked().length,rev+1);
+assert.equal(candidateProof({url:opaque}).probeSource,undefined);
+console.log("PASS: shared format families, explicit unknown and immediate address-free revocation");

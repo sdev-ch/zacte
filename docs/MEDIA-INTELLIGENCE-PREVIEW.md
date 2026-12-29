@@ -3,6 +3,10 @@
 ## Increment 1: bridge discovery and independent decoding
 An exact top-frame anonymous public HTML media observation with an accepted MIME family may now enter a separate bounded, document-scoped probe inventory irrespective of URL suffix. Existing public CORS/cache rules, credential/query exclusion, exact frame and URL correlation, navigation reset and freshness still apply. Existing legacy selection is unchanged. A new candidate is not a cast-ready source: the user opens it in NativeMediaPanel, StreamProbe inspects a bounded prefix, and Media3 must confirm playback before its existing explicit cast action becomes enabled. Unknown MIME and known fragments remain observations only. A misleading suffix does not grant independent access.
  
+## Increment 2: shared MIME registry and immediate revocation
+The versioned media-formats.json is the canonical MIME-family and decoder-routing table. The generator produces GeckoView JavaScript and Java StreamFormat sources; CI fails on stale outputs. Unknown audio/video families remain observation hints, not new decoder claims. Existing StreamFormat.fromMime compatibility is preserved, while StreamProbe uses decoderMime. No new dependency or runtime plugin loading.
+When an exposed source fails, redirects, or changes public-policy or format, the observer sends a tab-scoped address-free revocation. Native clears both candidate inventories and direct/reference proofs immediately. This deliberately invalidates all choices for that tab; fresh observation can re-establish eligible candidates. It does not terminate active independent playback or prove receiver support.
+
 ## Follow-up gates
 - Add owned HTTPS fixtures with extensionless and misleading paths, MIME mismatch, partial content, redirect and decoy responses; validate native playback and no transfer before proof.
 - Replace the duplicated format rules with a versioned registry and typed evidence, keeping legacy compatibility until receiver acceptance.
