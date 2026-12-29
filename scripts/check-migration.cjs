@@ -36,3 +36,8 @@ for(const file of ['web/icon.svg','web/zacte-banner.svg','web/index.html','andro
 assert(!read('site/index.html').includes('class="freedom-mark"'));
 assert.equal((read('web/icon.svg').match(/<path /g)||[]).length,1);
 console.log('PASS: one plain Z identity across Web and Android');
+
+// Public browser revision and legacy download links are audited separately.
+for(const p of ["site/index.html","site/docs/index.html","Downloads-Preview.html","Zapnoria-Preview.html"]){const html=read(p);assert(!/<(?:title|h1|h2|h3)[^>]*>[^<]*zapnor(?:ia|ea)/i.test(html),p+" obsolete visible heading");}
+expect("site/index.html","v0.1.4-zacte-browser-arm64-1bdb3760");
+expect("scripts/downloads.cjs","v0.1.4-zacte-browser-arm64-1bdb3760");

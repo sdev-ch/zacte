@@ -188,10 +188,10 @@ function download() { if (demoMode) {
     toast(t("Exit the demo before exporting."));
     return;
 } if (!confirm(t("Export remembered sources? URLs may contain passwords. Private sources are excluded.")))
-    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.saveConfigFile){native.saveConfigFile(txt,'zapnoria-config.json');return;}if (native?.shareText) {
+    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.saveConfigFile){native.saveConfigFile(txt,'zacte-config.json');return;}if (native?.shareText) {
     native.shareText(txt);
     return;
-} const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'zapnoria-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+} const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'zacte-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
 function saveRecent(c) { if (c.url?.startsWith('blob:')||c.id==='cast-session') return; cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); if(!demoMode){clearTimeout(recentSaveTimer);recentSaveTimer=setTimeout(()=>persist(),600);} }
 let video = $('#video');const dialog = $('#player');
 let signalGraph=null,signalAudioEpoch=0,signalPicture=0,signalAudio=0,syncTimer=null,syncFrame=null;
@@ -673,7 +673,7 @@ function vaultPanel() { let has = false; try {
 catch { } return section('PRIVACY / VAULT', t("Private vault"), `<div class="panel vaultpanel"><h2>${I('layers')}${t(" Your credentials, under lock</h2><p>Save private subscriptions and transfer them to another installation using an AES-GCM encrypted vault. The passphrase is never stored. Backups are manual.</p><label for=\"vaultPass\">Passphrase (at least 12 characters)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Your passphrase\"><div class=\"actions\">")}${btn(t("Save vault"), 'vaultSave', 'star', 'primary')}${btn(t("Export encrypted"), 'vaultExport', 'download')}${has ? btn(t("Unlock"), 'vaultUnlock', 'play') : ''}${has ? btn(t("Delete vault"), 'vaultDelete', '', 'danger') : ''}${t("</div><label for=\"vaultFile\">Restore an encrypted vault (JSON file)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Warning: losing the passphrase means losing access to the vault. Do not reuse your IPTV password.</p></div>")}`); }
 async function saveVault(exportFile) { if (demoMode)
     throw Error(t("Exit demo before saving")); const pass = $('#vaultPass').value; const vault = await C.sealVault({ cfg, privateSources: [...privateSources], privateEpg, xtream: [...xtreamSessions], basic: [...basicAuth] }, pass); const txt = JSON.stringify(vault); if (exportFile) {
-    if (native?.saveConfigFile){native.saveConfigFile(txt,'zapnoria-vault.json');return;}if (native?.shareText) {
+    if (native?.saveConfigFile){native.saveConfigFile(txt,'zacte-vault.json');return;}if (native?.shareText) {
         native.shareText(txt);
         toast(t("Encrypted vault share requested"));
         return;
@@ -681,7 +681,7 @@ async function saveVault(exportFile) { if (demoMode)
     const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'zapnoria-vault.json';
+    a.download = 'zacte-vault.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
