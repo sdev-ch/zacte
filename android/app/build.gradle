@@ -4,7 +4,7 @@ android {
     compileSdk 36
     defaultConfig { applicationId 'org.zapnoria.tv'; minSdk 23; targetSdk 36; versionCode 18; versionName '0.1.4'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    sourceSets { main { assets.srcDirs = ['../../web']; java.srcDirs += ['../remote-common/src/main/java'] } }
+    sourceSets { main { assets.srcDirs = ['../../web']; java.srcDirs += ['../remote-common/src/main/java', layout.buildDirectory.dir('generated/castProbe').get().asFile] } }
     // Optional persistent preview certificate; never commit its private key.
     if (System.getenv('ZAP_PREVIEW_KEYSTORE')) {
         signingConfigs { preview { storeFile file(System.getenv('ZAP_PREVIEW_KEYSTORE')); storePassword System.getenv('ZAP_PREVIEW_STORE_PASSWORD'); keyAlias System.getenv('ZAP_PREVIEW_KEY_ALIAS'); keyPassword System.getenv('ZAP_PREVIEW_KEY_PASSWORD') } }
@@ -29,3 +29,10 @@ dependencies {
     implementation 'androidx.media3:media3-ui:1.6.1'
     implementation 'androidx.media3:media3-effect:1.6.1'
 }
+
+// Reuse the Browser's bounded format probe; never fork its classification.
+tasks.register('syncCastProbe', Sync) {
+    from('../../gecko-lab/src/main/java') { include 'org/zapnoria/geckolab/StreamProbe.java', 'org/zapnoria/geckolab/StreamFormat.java' }
+    into(layout.buildDirectory.dir('generated/castProbe'))
+}
+tasks.named('preBuild').configure { dependsOn(tasks.named('syncCastProbe')) }

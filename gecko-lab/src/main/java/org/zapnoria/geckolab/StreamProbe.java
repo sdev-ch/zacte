@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /** Inspect a user-selected direct source. No page scraping, cookies or credentials supplied.
  * Classification selects a decoder; only playback can confirm media. */
-final class StreamProbe {
+public final class StreamProbe {
  static final int LIMIT=4096;
  static final String HLS="application/x-mpegURL",DASH="application/dash+xml",SMOOTH="application/vnd.ms-sstr+xml";
  static String mime(String raw){return StreamFormat.decoderMime(raw);}
@@ -40,7 +40,7 @@ final class StreamProbe {
  }
  // At most four requests; redirect destinations must remain eligible. Stop
  // reading after 4096 bytes or a short time budget, never download a stream.
- static String detect(String url,boolean test)throws IOException{
+ public static String detect(String url,boolean test)throws IOException{
   try{
    URI initial=new URI(url),current=initial;long deadline=System.nanoTime()+8_000_000_000L;
    for(int redirects=0;redirects<=3;redirects++){

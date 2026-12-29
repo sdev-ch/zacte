@@ -471,7 +471,7 @@ public final class GeckoBrowserActivity extends Activity {
   if(nativePanel!=null||session==null||(!test&&SharedMediaInput.address(url)==null)||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
   GeckoSession original=session;boolean previous=original.getSettings().getSuspendMediaWhenInactive();
   original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);
-  nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->castLinkDialog(url,true));
+  nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->sendVerifiedMedia(url));
   try{nativePanel.show();}catch(Exception e){nativePanel.close();Toast.makeText(this,tr("Lecteur indisponible","Player unavailable"),Toast.LENGTH_SHORT).show();}
  }
  void openIsolatedFixture(){if(fixture!=null)openIsolated(fixture.directMediaUrl(),true);}
@@ -483,6 +483,16 @@ public final class GeckoBrowserActivity extends Activity {
  int streamPayloads(){return fixture==null?0:fixture.payloads.get();}
  boolean isolatedFixturePassed(){return nativePanel!=null&&nativePanel.confirmed();}
  void closeIsolatedFixture(){if(nativePanel!=null)nativePanel.close();}
+ private void sendVerifiedMedia(String url){
+  if(!BrowserCast.validTransfer(url)||castBusy)return;
+  if(receiver!=null){startCast(receiver,url);return;}
+  // The media has already been selected and decoded locally. Only the
+  // receiver needs choosing; do not ask the user to edit a temporary URL.
+  EditText code=new EditText(this);code.setSingleLine(true);code.setSaveEnabled(false);code.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);code.setHint(tr("Code complet de la TV / du PC","Full TV / PC code"));
+  LinearLayout body=sheetBody();body.addView(styled(tr("Sur la TV, ouvrez Réglages → Appareils connectés. Entrez le code complet affiché. Confirmez ensuite la lecture sur la TV.","On TV, open Settings → Connected devices. Enter the full code shown. Then approve playback on TV."),14,false,ink()));body.addView(code);
+  AlertDialog d=dialogBuilder().setTitle(tr("Connecter un Player","Connect a Player")).setView(body).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Connecter et diffuser","Connect and cast"),null).create();
+  d.show();d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{PairingCode target=PairingCode.parse(code.getText().toString().trim());d.dismiss();startCast(target,url);}catch(Exception e){code.setError(tr("Code complet requis","Full code required"));}});
+ }
  private void quickCastDialog(String selected){
   final PairingCode target=receiver;
   dialogBuilder().setTitle(tr("Diffuser ce média","Cast this media"))
@@ -640,6 +650,7 @@ public final class GeckoBrowserActivity extends Activity {
   heading(body,tr("Filtre publicitaire avancé","Advanced ad filter"),tr("Pour tout Zacte Browser","For all Zacte Browser tabs"),()->ref[0].dismiss());
   body.addView(styled(tr("Empêche le téléchargement de nombreuses publicités et de leurs scripts. Certains sites peuvent avoir besoin de ces ressources. Vous pouvez revenir en arrière à tout moment.","Prevents many ads and their scripts from downloading. Some sites may need these resources. You can turn this off at any time."),14,false,ink()));
   menuRow(body,"shield",networkWanted()?tr("Désactiver","Turn off"):tr("Activer","Turn on"),networkFilterLabel(),()->{boolean next=!networkWanted();chooseAdvancedNetwork(next);ref[0].dismiss();Toast.makeText(this,tr("Vérifiez l’état du filtre, puis rechargez les pages ouvertes.","Check the filter status, then reload open pages."),Toast.LENGTH_LONG).show();});
+  if(networkWanted()&&networkActive&&!"about:blank".equals(page))menuRow(body,"globe",tr("Recharger avec le filtre","Reload with filter"),tr("Arrête les scripts précédemment chargés","Stops previously loaded scripts"),()->{ref[0].dismiss();reset();session.reload();});
   body.addView(styled(tr("Ce filtre est indépendant du DNS et des réglages par onglet. Il ne rend pas anonyme. Les adresses locales restent accessibles. Les scripts déjà chargés nécessitent un rechargement.","This filter is independent of DNS and tab settings. It does not make you anonymous. Local addresses remain accessible. Reload pages to stop previously loaded scripts."),13,false,mutedInk()));
   ref[0]=sheet(body,true);
  }
