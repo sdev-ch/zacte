@@ -31,6 +31,17 @@ public class PulseRuntimeTest {
  static void set(Object o,String key,Object v){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);f.set(o,v);}catch(Exception e){throw new AssertionError(e);}}
  static void call(MainActivity a,String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
  static void key(MainActivity a,int code){assertTrue(a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));}
+ @Test public void radioPresentationHasStationIdentity() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+      sc.onActivity(a->{try{
+        Uri fixture=Uri.parse("asset:///demo/aurora.webm");
+        set(a,"lineup",new JSONArray().put(new JSONObject().put("name","Radio Fixture").put("url",fixture.toString()).put("media","radio").put("group","Local test")));
+        set(a,"selectedLocalMedia",fixture);set(a,"channelIndex",0);call(a,"openPlayer");
+        android.widget.LinearLayout stage=(android.widget.LinearLayout)field(a,"radioStage");assertNotNull(stage);assertEquals("Radio Fixture",((android.widget.TextView)stage.getChildAt(2)).getText().toString());
+        call(a,"closePlayer");assertNull(field(a,"radioStage"));
+      }catch(Exception e){throw new AssertionError(e);}});
+    }
+ }
  @Test public void deviceKeystoreRoundTripAndCiphertext() throws Exception {
     Context ctx=InstrumentationRegistry.getInstrumentation().getTargetContext();
     File f=new File(ctx.getNoBackupFilesDir(),"library.enc");

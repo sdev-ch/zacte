@@ -9,7 +9,7 @@ const { fetchText } = require('./transport.cjs');
 const {startCompanion,privateIp}=require('./companion.cjs');const qr=require('./qrcode.cjs');let companion=null,pairing=false;
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
-const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
+const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE','vendor/mpegts.js','vendor/MPEGTS-LICENSE','vendor/dash.min.js','vendor/DASH-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 // Keep the established application profile during the visual migration.

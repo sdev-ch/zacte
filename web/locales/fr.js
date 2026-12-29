@@ -311,3 +311,5 @@ Object.assign(window.ZFrench,{"Connected devices":"Appareils connectés","Connec
 Object.assign(window.ZFrench,{"Scan with Browser or Remote. For Chrome Cast, enter the five-character screen code and compare the verification number.":"Scannez avec Browser ou Remote. Pour Chrome Cast, saisissez le code écran de cinq caractères et comparez les six chiffres.","Approve matching number":"Confirmer le numéro identique","Connected":"Connecté"});
 
 Object.assign(window.ZFrench,{"Connect a phone":"Associer un téléphone","On your phone, open Zacte Browser, tap Cast and scan this QR once. Both devices must be on the same local network.":"Sur votre téléphone, ouvrez Zacte Browser, touchez Diffuser et scannez ce QR une seule fois. Les deux appareils doivent être sur le même réseau local."});
+
+Object.assign(window.ZFrench,{"WEB RADIO":"WEB RADIO","Show manual code":"Afficher le code manuel"});
