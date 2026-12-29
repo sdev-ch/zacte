@@ -21,6 +21,10 @@ jobs:
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
+      - run: python tests/nova_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
       - run: python tests/pulse_browser.py
         env:
           ZAP_OUT: ${{ runner.temp }}/zacte-pulse
@@ -47,3 +51,27 @@ jobs:
         with:
           name: zacte-015-windows-player-development
           path: desktop/dist/*.exe
+  android-remote:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: gradle -p android :remote:assembleDebug :remote:testDebugUnitTest :remote:lintDebug
+      - run: |
+          mkdir -p dist
+          cp android/remote/build/outputs/apk/debug/*.apk dist/Zacte-0.1.5-Remote-Android.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-015-remote-development
+          path: dist/

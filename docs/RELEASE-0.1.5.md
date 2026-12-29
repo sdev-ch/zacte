@@ -11,3 +11,5 @@ Development preview, not a published release. Baseline 26d3f20dc6e7fb6b2cf0932cb
 Release gates: version consistency, immutable signed or clearly debug-signed build provenance, checksums, automated tests, QR restart and DHCP, authenticated rejection, actual media decoding receipt, radio identity, TV D-pad and physical phone–TV/PC testing. No invented download URLs. Funding presentation distinguishes verified results from work in progress.
 
 Upstream: https://source.firefox.dev/docs/mobile/android/geckoview/index.html and https://source.firefox.dev/docs/setup/windows_build.html
+
+TV Browser first adaptation: same GeckoView Android source, optional touchscreen and camera, Leanback launcher, visible remote focus and camera-less manual pairing fallback. This enables a TV-targeted build but does not establish D-pad navigation inside web content, keyboard usability, full-screen behavior or actual TV device compatibility. Windows Gecko Browser remains an implementation gate. Separate suite workflow builds Remote and Windows Player; public extension builds are not in the new branch workflow.
