@@ -25,7 +25,7 @@ import java.util.concurrent.*;
 public final class GeckoBrowserActivity extends Activity {
  private GeckoSession session;private WebExtension auditor;private GeckoRuntime runtime;
  private static final int MAX_TABS=8;
- private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
+ private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop,cosmetic=true;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
  private BrowserLibrary library;
  private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
@@ -33,7 +33,7 @@ public final class GeckoBrowserActivity extends Activity {
  private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private final PublicMediaInventory publicMedia=new PublicMediaInventory();private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
- private NativeMediaPanel nativePanel;private int searchEngine=1,blockedTrackers;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
+ private NativeMediaPanel nativePanel;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
  private FrameLayout viewport;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
  private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;
@@ -98,6 +98,10 @@ public final class GeckoBrowserActivity extends Activity {
    @Override public void onCanGoForward(GeckoSession s,boolean value){tab.forward=value;if(tab==activeTab){canForward=value;forward.setEnabled(value);}}
   });
   target.setContentBlockingDelegate(new ContentBlocking.Delegate(){@Override public void onContentBlocked(GeckoSession s,ContentBlocking.BlockEvent e){if(tab==activeTab){blockedTrackers++;pulseShield();}}});
+  target.setMediaSessionDelegate(new MediaSession.Delegate(){
+   @Override public void onPlay(GeckoSession s,MediaSession media){if(tab==activeTab){nativeMediaPlaying=true;updateMediaStatus();}}
+   @Override public void onPause(GeckoSession s,MediaSession media){if(tab==activeTab){nativeMediaPlaying=false;updateMediaStatus();}}
+  });
   target.setProgressDelegate(new GeckoSession.ProgressDelegate(){
    @Override public void onProgressChange(GeckoSession s,int progress){if(tab==activeTab){bar.setProgress(progress);bar.setVisibility(progress<100?View.VISIBLE:View.GONE);}}
   });
@@ -146,6 +150,8 @@ public final class GeckoBrowserActivity extends Activity {
    @Override public GeckoResult<Object> onMessage(String name,Object message,WebExtension.MessageSender sender){
     if(closed||sender.session!=target||!"zapnoria_tab".equals(name)||!(message instanceof JSONObject))return null;
     JSONObject m=(JSONObject)message;int id=m.optInt("tabId",-1);
+    if("cosmetic-policy".equals(m.optString("kind"))){for(Tab t:tabs)if(t.session==target)return GeckoResult.fromValue((Object)t.cosmetic);return GeckoResult.fromValue((Object)false);}
+    if("cosmetic-hidden".equals(m.optString("kind"))){if(target==session){cosmeticHidden=Math.min(1000000,cosmeticHidden+Math.max(0,Math.min(2048,m.optInt("count",0))));pulseShield();}return null;}
     if("bind".equals(m.optString("kind"))&&id>=0){
      // Bind only from a native-authenticated content-script session.
      auditSessions.entrySet().removeIf(e->e.getValue()==target&&e.getKey()!=id);
@@ -229,7 +235,7 @@ public final class GeckoBrowserActivity extends Activity {
   return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
  }
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){blockedTrackers=0;publicMedia.clear();formatCounts.clear();observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
+ private void reset(){blockedTrackers=cosmeticHidden=0;nativeMediaPlaying=false;publicMedia.clear();formatCounts.clear();observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";updateShield();}
  private final java.util.LinkedHashMap<String,Integer> formatCounts=new java.util.LinkedHashMap<>();
  private static boolean knownFormat(String f){return java.util.Arrays.asList("video","audio","hls","dash","transport","flv","fragment").contains(f);}
  private String formatSummary(){
@@ -256,7 +262,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void updateMediaStatus(){
   String summary=mediaSummary();if(!summary.contentEquals(status.getText()))status.setText(summary);
-  int visibility=!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups>0||localPlaying())?View.VISIBLE:View.GONE;
+  int visibility=!inFullscreen&&(showDiagnostics||blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden>0||localPlaying()||nativeMediaPlaying)?View.VISIBLE:View.GONE;
   if(status.getVisibility()!=visibility)status.setVisibility(visibility);
  }
  boolean mediaStatusCurrent(){return mediaSummary().contentEquals(status.getText());}
@@ -270,7 +276,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  String confirmedCastSource(){java.util.List<String> list=confirmedCastSources();return list.size()==1?list.get(0):null;}
  private boolean localPlaying(){return lastLocalPlayback>0&&SystemClock.elapsedRealtime()-lastLocalPlayback<5000;}
- private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups);}
+ private String mediaSummary(){return (localPlaying()?tr("Lecture active","Playing"):nativeMediaPlaying?tr("Lecteur signalé par Gecko","Player reported by Gecko"):tr("Lecture non confirmée","Playback unconfirmed"))+" · "+(lastMatchedProof>0&&SystemClock.elapsedRealtime()-lastMatchedProof<5000?tr("Source corrélée","Source correlated"):tr("Source non confirmée","Source unconfirmed"))+" · "+tr("Blocages ","Blocks ")+(blockedNavigations+blockedPopups+blockedTrackers+cosmeticHidden);}
  private void mediaDetails(){
   java.util.List<String> sources=confirmedCastSources();
   if(sources.size()>1&&!castBusy){
@@ -422,12 +428,16 @@ public final class GeckoBrowserActivity extends Activity {
  AlertDialog searchMenu(){return dialogBuilder().setTitle(tr("Moteur de recherche par défaut","Default search engine")).setSingleChoiceItems(SearchRouter.NAMES,searchEngine,(dialog,index)->{chooseSearchEngine(index);dialog.dismiss();}).setNegativeButton(android.R.string.cancel,null).show();}
  void chooseSearchEngine(int index){searchEngine=SearchRouter.safeIndex(index);getPreferences(MODE_PRIVATE).edit().putInt("searchEngine",searchEngine).apply();address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);}
  int currentSearchEngine(){return searchEngine;}
- private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups);}
+ private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups+tr(" · éléments masqués : "," · elements hidden: ")+cosmeticHidden);}
  private void pulseShield(){updateShield();long now=SystemClock.elapsedRealtime();if(shield==null||!ValueAnimator.areAnimatorsEnabled()||now-lastShieldPulse<450)return;lastShieldPulse=now;shield.animate().cancel();shield.setScaleX(1f);shield.setScaleY(1f);shield.animate().scaleX(1.14f).scaleY(1.14f).setDuration(130).withEndAction(()->shield.animate().scaleX(1f).scaleY(1f).setDuration(230).start()).start();}
  private void protectionMenu(){
-  if(session==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();
-  String[] labels={tracking?tr("Désactiver l’anti-pistage pour cet onglet","Disable tracking protection for this tab"):tr("Activer l’anti-pistage pour cet onglet","Enable tracking protection for this tab"),pinned?tr("Autoriser les redirections","Allow redirects"):tr("Limiter les redirections","Limit redirects")};
-  dialogBuilder().setTitle(tr("Protection du site","Site protection")).setMessage(tr("Pisteurs bloqués : ","Blocked trackers: ")+blockedTrackers+"\n"+tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations).setItems(labels,(d,i)->{if(i==0){session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}}else pinned=!pinned;}).setNegativeButton(android.R.string.cancel,null).show();
+  if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};
+  heading(body,tr("Protection","Protection"),tr("Activité de cet onglet","Activity in this tab"),()->ref[0].dismiss());
+  for(String text:new String[]{tr("Blocages réseau : ","Network blocks: ")+blockedTrackers,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
+  menuRow(body,"shield",tr("Anti-pistage réseau","Network tracking protection"),tracking?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}});
+  menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements explicites","On · explicit ad slots"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
+  menuRow(body,"globe",tr("Limitation des redirections","Redirect limiting"),pinned?tr("Activée","On"):tr("Désactivée","Off"),()->{ref[0].dismiss();pinned=!pinned;});
+  ref[0]=sheet(body,true);
  }
  private void languageMenu(){
   String[] options={tr("Système","System"),"Français","English"};String[] codes={"system","fr","en"};

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zacte Browser signal diagnostics",
-  "version": "1.1",
+  "version": "1.2",
   "browser_specific_settings": {
     "gecko": {
       "id": "gecko-browser@zapnoria.org"
@@ -29,7 +29,8 @@
       "all_frames": true,
       "run_at": "document_start",
       "js": [
-        "playback.js"
+        "playback.js",
+        "cosmetic.js"
       ]
     }
   ]

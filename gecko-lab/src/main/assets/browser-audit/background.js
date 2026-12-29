@@ -92,7 +92,7 @@ browser.runtime.onMessage.addListener((message,sender)=>{
  if(!documentAllowed(sender.url))return;
  if(message?.kind==="tab-identity")return Promise.resolve({tabId:Number.isInteger(sender.tab?.id)&&sender.tab.id>=0?sender.tab.id:-1});
  // Aggregate playback remains useful even when Gecko omits frame identity; it is never correlation.
- if(message?.kind==="local-playback"){send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true},sender.tab?.id);return;}
+ if(message?.kind==="local-playback"){const sourceKind=["restricted","media-source","local"].includes(message.sourceKind)?message.sourceKind:null;send({kind:"local-playback",decoded:message.decoded===true,progress:message.progress===true,...(sourceKind?{sourceKind}:{})},sender.tab?.id);return;}
  if(message?.kind==="content-ready"){send({kind:"content-ready"},sender.tab?.id);return;}
  if(message?.kind==="player-state"){const n=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;send({kind:"player-state",ready:n(message.ready,4),network:n(message.network,3),paused:message.paused===true,muted:message.muted===true,width:n(message.width,8192),error:n(message.error,4),position:n(message.position,1000000),restricted:message.restricted===true},sender.tab?.id);return;}
  if(message?.kind!=="playback")return;

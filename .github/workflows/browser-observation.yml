@@ -1,15 +1,17 @@
 name: Browser observation fast checks
 on:
   push:
-    branches: [feature/gecko-streams, feature/browser-observation-performance]
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/browser-layered-protection]
     paths:
       - 'gecko-lab/src/main/assets/browser-audit/**'
       - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/tests/test-cosmetic.cjs'
       - '.github/workflows/browser-observation.yml'
   pull_request:
     paths:
       - 'gecko-lab/src/main/assets/browser-audit/**'
       - 'gecko-lab/test-browser-audit.cjs'
+      - 'gecko-lab/tests/test-cosmetic.cjs'
       - '.github/workflows/browser-observation.yml'
 permissions:
   contents: read
@@ -26,3 +28,5 @@ jobs:
           node --check gecko-lab/src/main/assets/browser-audit/background.js
           node --check gecko-lab/src/main/assets/browser-audit/playback.js
           node gecko-lab/test-browser-audit.cjs
+          node --check gecko-lab/src/main/assets/browser-audit/cosmetic.js
+          node gecko-lab/tests/test-cosmetic.cjs
