@@ -144,3 +144,9 @@ candidateResponse(publicUrl+"?secret=x");assert.equal(candidateProof({url:public
 candidateResponse("https://cdn.test/seg.m4s");assert.equal(candidateProof({url:"https://cdn.test/seg.m4s"}).publicSource,undefined);
 candidateResponse();handlers.request({type:"main_frame",tabId:3,frameId:0});assert.equal(candidateProof().publicSource,undefined);
 console.log("PASS: explicit anonymous public media eligibility, private/cache/CORS exclusion, tab and document scope");
+
+const blobSignals=contentCase("blob:https://fixture.test/test",false);
+assert(blobSignals.some(m=>m.kind==="local-playback"&&m.sourceKind==="media-source"));
+assert(!blobSignals.some(m=>m.source||m.publicSource));
+assert(!contentCase(source,true).some(m=>["playback","local-playback"].includes(m.kind)));
+console.log("PASS: MSE playback presence without source export; restricted proof remains excluded");

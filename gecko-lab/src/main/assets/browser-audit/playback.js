@@ -32,7 +32,7 @@
    const t=Number(v.currentTime),source=v.currentSrc||"",prior=states.get(v);
    const restricted=!!(v.mediaKeys||v.srcObject);
    const state={kind:"player-state",ready:v.readyState,network:v.networkState,paused:v.paused,muted:v.muted,width:v.videoWidth||0,error:v.error?.code||0,position:Number.isFinite(t)?Math.floor(t*10):0,restricted};
-   const active=!state.error&&!v.paused&&!v.seeking&&state.ready>=2&&(v.localName==="audio"||state.width>0)&&Number.isFinite(t);
+   const active=!restricted&&!state.error&&!v.paused&&!v.seeking&&state.ready>=2&&(v.localName==="audio"||state.width>0)&&Number.isFinite(t);
    const same=prior&&prior.source===source;
    const elapsed=same?(now-prior.now)/1000:0,delta=same?t-prior.t:0;
    // Do not infer playback from a seek or jump. Count sustained plausible progression.
@@ -57,7 +57,7 @@
      else if(v.querySelectorAll){for(const item of Array.from(v.querySelectorAll("source")).slice(0,32))if(item.src===source){declared=true;break;}}
     }
     send({kind:"playback",decoded:true,progress:true,source,...(declared?{anonymousDeclared:true}:{})});
-   }else send({kind:"local-playback",decoded:true,progress:true,sourceKind:restricted?"restricted":source.startsWith("blob:")?"media-source":"local"});}
+   }else send({kind:"local-playback",decoded:true,progress:true,sourceKind:source.startsWith("blob:")?"media-source":"local"});}
    states.set(v,{source,t,now,active,advanced,lastAdvance,lastProof:proved?now:lastProof,diagnostic:encoded,lastDiagnostic:diagnosticDue?now:prior.lastDiagnostic});
   }
  }
