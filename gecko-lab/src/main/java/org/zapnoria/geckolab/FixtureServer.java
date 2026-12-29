@@ -27,7 +27,7 @@ final class FixtureServer implements AutoCloseable {
  }
  String format(){return format;}
  final java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
- String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|flac|opus|vorbis|wav|aac|mkv|flv|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+"/entry";}
+ String streamUrl(String mode){if(!mode.matches("hls|dash|ts|audio|hls-generic|dash-generic|hls-mislabeled|dash-mislabeled|flac|opus|vorbis|wav|aac|mkv|flv|decoy"))throw new IllegalArgumentException("fixture mode");return "http://127.0.0.1:"+media.getLocalPort()+"/streams/"+mode+(mode.endsWith("-mislabeled")?"/entry.mp4":"/entry");}
  String url(){return "http://127.0.0.1:"+page.getLocalPort()+"/";}
  String localOnlyUrl(){return url()+"local-only";}
  String directMediaUrl(){return "http://127.0.0.1:"+media.getLocalPort()+"/opaque";}
@@ -60,7 +60,11 @@ final class FixtureServer implements AutoCloseable {
   // Fixed fixture namespace; no arbitrary paths or outbound requests.
   String asset=null,mime=null;boolean manifest=false,unknownLength=false;
   if(path.equals("/streams/decoy/entry")){byte[] fake="<html><body>Not video</body></html>".getBytes(StandardCharsets.UTF_8);response(out,200,"OK","video/mp4",fake,0,fake.length,"");return;}
-  if(path.equals("/streams/hls-generic/entry")){asset="streams/hls/list.m3u8";mime="application/octet-stream";manifest=true;}
+  if(path.equals("/streams/hls-mislabeled/entry.mp4")){asset="streams/hls/list.m3u8";mime="video/mp4";manifest=true;}
+  else if(path.equals("/streams/dash-mislabeled/entry.mp4")){asset="streams/dash/list.mpd";mime="audio/mpeg";manifest=true;}
+  else if(path.matches("/streams/hls-mislabeled/seg[0-9]{3}\\.ts")){asset=path.replace("/hls-mislabeled/","/hls/").substring(1);mime="video/mp2t";}
+  else if(path.matches("/streams/dash-mislabeled/(init|chunk)-stream[0-9]+(-[0-9]+)?\\.m4s")){asset=path.replace("/dash-mislabeled/","/dash/").substring(1);mime="video/mp4";}
+  else if(path.equals("/streams/hls-generic/entry")){asset="streams/hls/list.m3u8";mime="application/octet-stream";manifest=true;}
   else if(path.equals("/streams/dash-generic/entry")){asset="streams/dash/list.mpd";mime="application/octet-stream";manifest=true;}
   else if(path.matches("/streams/hls-generic/seg[0-9]{3}\\.ts")){asset=path.replace("/hls-generic/","/hls/").substring(1);mime="video/mp2t";}
   else if(path.matches("/streams/dash-generic/(init|chunk)-stream[0-9]+(-[0-9]+)?\\.m4s")){asset=path.replace("/dash-generic/","/dash/").substring(1);mime="video/mp4";}

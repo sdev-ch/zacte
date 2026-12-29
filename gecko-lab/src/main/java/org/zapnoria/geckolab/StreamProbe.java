@@ -75,9 +75,8 @@ final class StreamProbe {
      if(status==301||status==302||status==303||status==307||status==308){String loc=c.getHeaderField("Location");if(loc==null)throw new IOException("Missing redirect");current=current.resolve(loc);continue;}
      if(status<200||status>=300)throw new IOException("HTTP "+status);
      String type=mime(c.getContentType());
-     // A known media MIME selects the decoder immediately, including endless
-     // low-bitrate radio; a false header still has to survive real decoding.
-     if(type!=null)return type;
+     // Header and URL are hints. A recognizable payload overrides a misleading MIME.
+     // Read only a bounded prefix; slow sources fall back to their declared type or demuxer.
      byte[] buf=new byte[LIMIT];int used=0;
      try(InputStream in=c.getInputStream()){
       while(used<LIMIT&&System.nanoTime()<deadline&&!Thread.currentThread().isInterrupted()){
@@ -87,7 +86,7 @@ final class StreamProbe {
      }catch(SocketTimeoutException timeout){/* progressive extractor may still succeed */}
      String content=c.getContentType();
      if(content!=null&&(content.toLowerCase(Locale.ROOT).startsWith("text/html")||content.toLowerCase(Locale.ROOT).startsWith("application/json")))throw new IOException("Not a media response");
-     return null; // let progressive extractors inspect unknown binary content
+     return type; // unknown binary: let progressive extractors try actual demuxing
     }finally{c.disconnect();}
    }
    throw new IOException("Redirect limit");

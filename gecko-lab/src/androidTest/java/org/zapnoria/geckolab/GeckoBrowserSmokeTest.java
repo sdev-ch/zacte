@@ -42,7 +42,7 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->a.openIsolatedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
-   for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic","flac","opus","vorbis","wav","aac","mkv","flv"}){
+   for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic","hls-mislabeled","dash-mislabeled","flac","opus","vorbis","wav","aac","mkv","flv"}){
     java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
     s.onActivity(a->{manifests.set(a.streamManifests());payloads.set(a.streamPayloads());a.openIsolatedStreamFixture(mode);});
     end=SystemClock.elapsedRealtime()+20000;pass.set(false);

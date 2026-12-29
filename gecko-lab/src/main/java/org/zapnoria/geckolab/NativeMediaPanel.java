@@ -62,6 +62,7 @@ final class NativeMediaPanel {
   if(released||player==null)return;
   long now=SystemClock.elapsedRealtime(),pos=player.getCurrentPosition(),delta=pos-position,elapsed=now-at;
   if(!failed&&player.isPlaying()&&at>0&&elapsed>0&&elapsed<1500&&delta>=0&&delta<=elapsed*2+150){
+   if(lastAdvance>0&&now-lastAdvance>750)advanced=0;
    if(delta>0)lastAdvance=now;
    if(lastAdvance>0&&now-lastAdvance<=750)advanced+=delta;else{advanced=0;confirmed=false;send.setEnabled(false);}
   }else{advanced=0;confirmed=false;send.setEnabled(false);}
