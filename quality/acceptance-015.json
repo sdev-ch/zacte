@@ -135,6 +135,13 @@
       "requirement": "Media-centre positioning, explicit current/future NAS and cloud status; finite accessible animation",
       "evidence": "FR/EN copy review, screenshots, reduced motion and capability check",
       "state": "open"
+    },
+    {
+      "id": "UX-07",
+      "priority": "P0",
+      "requirement": "Natural stopping points in user-selected collections; visible exit; no imposed feed replenishment or next-item autoplay; user can choose to continue or leave",
+      "evidence": "Audit each Player edition, Browser independent playback and Remote on controlled end-of-list and stop/back scenarios; verify no forced redirection or coercive time limits",
+      "state": "open"
     }
   ]
 }

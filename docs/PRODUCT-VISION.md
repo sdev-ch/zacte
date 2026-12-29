@@ -18,3 +18,6 @@ Human-led, AI-assisted open-source engineering. No ads added by Zacte, no impose
 
 ## Attention and user autonomy
 Zacte offers an alternative within the attention economy, not opposition to platforms, advertising or creator compensation. Respect rights and access conditions. Users choose their own balance between entertainment, family, work, learning and adapting to technological change. The software must not prescribe time budgets, shame entertainment or promise that saved time automatically improves outcomes. Evaluate voluntary control, ease of changing media and stopping, and absence of imposed engagement mechanisms; do not optimize time spent inside Zacte.
+
+## Engineering for natural stopping points
+Use finite user-selected collections, visible end states, deliberate next actions and reachable stop/exit; do not auto-replenish recommendations to retain attention. Keep phone-to-TV/PC control optional, with independent mobile use intact. A future focused reading experience and personal cloud access must be clearly distinguished from current features. Measure task completion and the ability to leave, not session length. No medical or behavioural efficacy claim; no coercive limits, demographic profiling or collection of private media history for engagement metrics.
