@@ -102,7 +102,7 @@ public class GeckoBrowserSmokeTest {
    assertTrue("Actual playing iframe exposes a session-bound media candidate",detected.get());
    s.onActivity(a->a.openDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
-   assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
+   assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->{org.mozilla.geckoview.GeckoSession original=a.currentTabSession();String url=a.currentTabPage();int count=a.tabCount();a.closeIsolatedFixture();assertSame("Closing healthy Player preserves original tab",original,a.currentTabSession());assertEquals(url,a.currentTabPage());assertEquals(count,a.tabCount());assertFalse(a.failureVisible());});
    for(String mode:new String[]{"hls","dash","ts","audio","hls-generic","dash-generic","hls-mislabeled","dash-mislabeled","flac","opus","vorbis","wav","aac","mkv","flv"}){
     java.util.concurrent.atomic.AtomicInteger manifests=new java.util.concurrent.atomic.AtomicInteger(),payloads=new java.util.concurrent.atomic.AtomicInteger();
     s.onActivity(a->{manifests.set(a.streamManifests());payloads.set(a.streamPayloads());a.openIsolatedStreamFixture(mode);});
@@ -158,6 +158,11 @@ public class GeckoBrowserSmokeTest {
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
    assertTrue("Detected DASH manifest must decode independently",pass.get());
    capture(s,"mse-independent-player");s.onActivity(a->{a.closeIsolatedFixture();a.chooseAdvancedNetwork(false);});
+   // Inject interruption while the independent Player owns playback. Closing must restore the source tab automatically.
+   s.onActivity(a->a.startFixture());end=SystemClock.elapsedRealtime()+45000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.recoveryPageLoaded()));SystemClock.sleep(250);}assertTrue("Source page loaded before handoff",pass.get());
+   s.onActivity(a->{a.openIsolatedFixture();a.simulateInterruptedTab();assertTrue(a.failureVisible());a.closeIsolatedFixture();});
+   end=SystemClock.elapsedRealtime()+45000;pass.set(false);while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.recoveryPageLoaded()));SystemClock.sleep(250);}assertTrue("Closing Player restores interrupted source automatically",pass.get());capture(s,"player-return-recovered");
    end=SystemClock.elapsedRealtime()+5000;pass.set(false);
    while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(!a.advancedNetworkActive()));SystemClock.sleep(100);}
    assertTrue("User can disable advanced filtering",pass.get());

@@ -25,7 +25,7 @@ import java.util.concurrent.*;
 public final class GeckoBrowserActivity extends Activity {
  private GeckoSession session;private WebExtension auditor;private GeckoRuntime runtime;private WebExtension.Port networkPort;private boolean networkReady,networkActive;private int networkSerial,adNetworkBlocks;
  private static final int MAX_TABS=8;
- private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop,cosmetic=true,failed;String requestedPage,loadingPage;boolean pageLoaded;String errorAddress,errorMessage;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
+ private static final class Tab {final GeckoSession session;String page="about:blank";boolean back,forward,pinned,home=true,desktop,cosmetic=true,failed;String requestedPage,loadingPage;boolean pageLoaded;GeckoSession.SessionState savedState;String savedPage;MediaSession mediaSession;String errorAddress,errorMessage;Tab(GeckoSession s,boolean d){session=s;desktop=d;}}
  private BrowserLibrary library;
  private final java.util.ArrayList<Tab> tabs=new java.util.ArrayList<>();private Tab activeTab;private Button tabButton;private final java.util.Map<Integer,GeckoSession> auditSessions=new java.util.HashMap<>();private GeckoView view;private EditText address;private TextView status;
  private LinearLayout root,toolbar,actions;private ProgressBar bar;private Button back,forward;
@@ -33,8 +33,8 @@ public final class GeckoBrowserActivity extends Activity {
  private String page="about:blank";private int observed,redirects,errors,proofs,matched,unknownMedia;private long localPresenceAt;private String localPresenceKind="none";private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private final PublicMediaInventory publicMedia=new PublicMediaInventory(),probeMedia=new PublicMediaInventory(),detectedMedia=new PublicMediaInventory(60000),manifestMedia=new PublicMediaInventory(60000);private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr,television;
- private NativeMediaPanel nativePanel;private String pendingShared;private AlertDialog linkDialog;private EditText linkInput;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
- private FrameLayout viewport;private LinearLayout pageFailure;private TextView failureText;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private Button homeSettings;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
+ private NativeMediaPanel nativePanel;private String pendingShared;private AlertDialog linkDialog;private EditText linkInput;private int searchEngine=1,blockedTrackers,cosmeticHidden;private boolean nativeMediaPlaying;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private ImageButton brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
+ private FrameLayout viewport;private ScrollView pageFailure;private TextView failureText,failureBrand,failureHelp;private ImageView failureIcon;private Button failureRetry;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private Button homeSettings;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
  private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;private BrowserReceivers screens;private AlertDialog scanDialog;private com.journeyapps.barcodescanner.BarcodeView scanView;private String scanMedia;private boolean scanPending;private org.zapnoria.remote.ConnectDiscovery screenDiscovery;
  private static int themeIndex(int n){return n==4||n==5?n:n>=0&&n<=3?0:5;}
@@ -52,7 +52,7 @@ public final class GeckoBrowserActivity extends Activity {
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101b26);
   toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(8),dp(6),dp(8),dp(6));
-  brand=new TextView(this);brand.setText("Z");brand.setTextSize(23);brand.setTypeface(null,android.graphics.Typeface.BOLD);brand.setGravity(Gravity.CENTER);brand.setContentDescription(tr("Accueil Zacte","Zacte home"));brand.setOnClickListener(v->showHome());toolbar.addView(brand,new LinearLayout.LayoutParams(dp(48),dp(48)));
+  brand=new ImageButton(this);brand.setImageResource(R.drawable.zacte_icon);brand.setScaleType(ImageView.ScaleType.FIT_CENTER);brand.setPadding(dp(8),dp(8),dp(8),dp(8));brand.setBackgroundColor(Color.TRANSPARENT);brand.setContentDescription(tr("Accueil Zacte","Zacte home"));brand.setOnClickListener(v->showHome());toolbar.addView(brand,new LinearLayout.LayoutParams(dp(48),dp(48)));
   address=new EditText(this);address.setSingleLine(true);address.setTextColor(Color.WHITE);address.setHintTextColor(0xffb9c8d2);address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);address.setTextSize(15);address.setPadding(dp(12),0,dp(12),0);address.setSelectAllOnFocus(true);address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);address.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
   toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(50),1));go=iconButton("arrow",tr("Ouvrir","Go"),()->open(address.getText().toString()));toolbar.addView(go,new LinearLayout.LayoutParams(dp(48),dp(50)));shield=iconButton("shield",tr("Protections du site","Site protections"),this::protectionMenu);toolbar.addView(shield,new LinearLayout.LayoutParams(dp(48),dp(50)));
   address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO||id==EditorInfo.IME_ACTION_SEARCH||(event!=null&&event.getKeyCode()==KeyEvent.KEYCODE_ENTER&&event.getAction()==KeyEvent.ACTION_UP)){open(address.getText().toString());return true;}return false;});
@@ -134,10 +134,13 @@ public final class GeckoBrowserActivity extends Activity {
   });
   target.setContentBlockingDelegate(new ContentBlocking.Delegate(){@Override public void onContentBlocked(GeckoSession s,ContentBlocking.BlockEvent e){if(tab==activeTab){blockedTrackers++;pulseShield();}}});
   target.setMediaSessionDelegate(new MediaSession.Delegate(){
+   @Override public void onActivated(GeckoSession s,MediaSession media){tab.mediaSession=media;}
+   @Override public void onDeactivated(GeckoSession s,MediaSession media){if(tab.mediaSession==media)tab.mediaSession=null;}
    @Override public void onPlay(GeckoSession s,MediaSession media){if(tab==activeTab){nativeMediaPlaying=true;updateMediaStatus();}}
    @Override public void onPause(GeckoSession s,MediaSession media){if(tab==activeTab){nativeMediaPlaying=false;updateMediaStatus();}}
   });
   target.setProgressDelegate(new GeckoSession.ProgressDelegate(){
+   @Override public void onSessionStateChange(GeckoSession s,GeckoSession.SessionState state){if(!tab.failed&&tab.pageLoaded){tab.savedState=state;tab.savedPage=tab.page;}}
    @Override public void onPageStart(GeckoSession s,String url){tab.loadingPage=url;tab.pageLoaded=false;tab.errorAddress=null;tab.errorMessage=null;if(tab==activeTab){hidePageFailure();bar.setVisibility(View.VISIBLE);}}
    @Override public void onPageStop(GeckoSession s,boolean success){tab.pageLoaded=success;if(success){tab.requestedPage=null;tab.errorAddress=null;tab.errorMessage=null;}else if(tab.errorMessage==null){tab.errorAddress=tab.loadingPage;tab.errorMessage=tr("La page ne répond pas. Vérifiez votre connexion, puis réessayez.","The page is not responding. Check your connection and try again.");}if(tab==activeTab){bar.setVisibility(View.GONE);if(!success&&!homeVisible())showPageFailure(tab.errorAddress,tab.errorMessage);}}
    @Override public void onProgressChange(GeckoSession s,int progress){if(tab==activeTab){bar.setProgress(progress);bar.setVisibility(progress<100?View.VISIBLE:View.GONE);}}
@@ -157,12 +160,12 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void updateTabButton(){if(tabButton!=null){tabButton.setText(Integer.toString(tabs.size()));tabButton.setContentDescription(tr("Onglets ouverts : ","Open tabs: ")+tabs.size());}}
  boolean newTab(){
-  if(!initialized||inFullscreen)return false;
+  if(!initialized||inFullscreen||nativePanel!=null)return false;
   if(tabs.size()>=MAX_TABS){Toast.makeText(this,tr("Limite de huit onglets","Eight-tab limit"),Toast.LENGTH_SHORT).show();return false;}
   try{Tab next=createTab();tabs.add(next);selectTab(tabs.size()-1);return true;}catch(Exception e){Toast.makeText(this,tr("Impossible d’ouvrir un onglet","Could not open tab"),Toast.LENGTH_SHORT).show();return false;}
  }
  void selectTab(int index){
-  if(index<0||index>=tabs.size()||inFullscreen)return;Tab next=tabs.get(index);if(next==activeTab)return;
+  if(index<0||index>=tabs.size()||inFullscreen||nativePanel!=null)return;Tab next=tabs.get(index);if(next==activeTab)return;
   if(activeTab!=null){activeTab.page=page;activeTab.back=canBack;activeTab.forward=canForward;activeTab.pinned=pinned;activeTab.desktop=desktop;activeTab.home=homeVisible();}
   GeckoSession previous=view.releaseSession();if(previous!=null){runtime.getWebExtensionController().setTabActive(previous,false);previous.setActive(false);}
   activeTab=next;session=next.session;reset();page=next.page;canBack=next.back;canForward=next.forward;pinned=next.pinned;desktop=next.desktop;
@@ -170,7 +173,7 @@ public final class GeckoBrowserActivity extends Activity {
   address.clearFocus();address.setText("about:blank".equals(page)?"":page);home.setVisibility(next.home?View.VISIBLE:View.GONE);back.setEnabled(canBack);forward.setEnabled(canForward);bar.setVisibility(View.GONE);status.setText(mediaSummary());updateTabButton();if(next.failed)showPageFailure(page,tr("L’onglet a été interrompu. Réessayez.","The tab stopped. Try again."));else if(!next.home&&next.errorMessage!=null)showPageFailure(next.errorAddress,next.errorMessage);
  }
  void closeCurrentTab(){
-  if(!initialized||inFullscreen||activeTab==null)return;
+  if(!initialized||inFullscreen||activeTab==null||nativePanel!=null)return;
   Tab old=activeTab;int index=tabs.indexOf(old);
   if(tabs.size()==1){if(!newTab())return;}else selectTab(index==0?1:index-1);
   if(activeTab==old)return;
@@ -266,11 +269,15 @@ public final class GeckoBrowserActivity extends Activity {
  boolean tvHomeSettingsFocused(){return homeSettings!=null&&homeSettings.hasFocus();}
  void tvTestReturnHome(){showHome();}
  private void buildFailurePanel(){
-  pageFailure=new LinearLayout(this);pageFailure.setOrientation(LinearLayout.VERTICAL);pageFailure.setGravity(Gravity.CENTER);pageFailure.setPadding(dp(24),dp(20),dp(24),dp(20));
-  TextView failureBrand=homeText("Zacte Browser",24,true);failureBrand.setGravity(Gravity.CENTER);pageFailure.addView(failureBrand);
-  failureText=homeText("",18,true);failureText.setGravity(Gravity.CENTER);pageFailure.addView(failureText);
-  Button retry=button(tr("Réessayer","Try again"),tr("Recharger la page","Reload page"),this::reloadCurrent);pageFailure.addView(retry,new LinearLayout.LayoutParams(-2,dp(48)));
-  Button start=button(tr("Accueil","Home"),tr("Retour à l’accueil","Return home"),this::showHome);pageFailure.addView(start,new LinearLayout.LayoutParams(-2,dp(48)));
+  pageFailure=new ScrollView(this);pageFailure.setFillViewport(true);
+  LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setGravity(Gravity.CENTER);content.setPadding(dp(28),dp(24),dp(28),dp(24));pageFailure.addView(content,new ScrollView.LayoutParams(-1,-2));
+  ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.zacte_icon);logo.setContentDescription("Zacte");content.addView(logo,new LinearLayout.LayoutParams(dp(48),dp(48)));
+  failureBrand=homeText("Zacte Browser",16,true);failureBrand.setGravity(Gravity.CENTER);failureBrand.setPadding(0,dp(8),0,dp(16));content.addView(failureBrand);
+  failureIcon=new ImageView(this);failureIcon.setImageDrawable(new ChromeIcon("refresh",green(),dp(40)));failureIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);content.addView(failureIcon,new LinearLayout.LayoutParams(dp(44),dp(44)));
+  failureText=homeText("",22,true);failureText.setGravity(Gravity.CENTER);failureText.setPadding(0,dp(12),0,dp(8));content.addView(failureText,new LinearLayout.LayoutParams(-1,-2));
+  failureHelp=homeText("",14,false);failureHelp.setGravity(Gravity.CENTER);failureHelp.setPadding(0,0,0,dp(20));content.addView(failureHelp,new LinearLayout.LayoutParams(-1,-2));
+  failureRetry=button(tr("Recharger la page","Reload page"),tr("Recharger la page","Reload page"),this::reloadCurrent);content.addView(failureRetry,new LinearLayout.LayoutParams(-2,dp(48)));
+  Button start=button(tr("Retour à l’accueil","Back to home"),tr("Retour à l’accueil","Back to home"),this::showHome);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48));lp.topMargin=dp(8);content.addView(start,lp);
   viewport.addView(pageFailure,new FrameLayout.LayoutParams(-1,-1));pageFailure.setVisibility(View.GONE);
  }
  private String loadErrorMessage(WebRequestError e){
@@ -281,13 +288,14 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void hidePageFailure(){if(pageFailure!=null)pageFailure.setVisibility(View.GONE);failedAddress=null;}
  private void showPageFailure(String url,String message){
-  if(closed||pageFailure==null)return;failedAddress=url!=null&&allowed(url)?url:page;failureText.setText(message);bar.setVisibility(View.GONE);pageFailure.setVisibility(View.VISIBLE);pageFailure.bringToFront();
+  if(closed||pageFailure==null)return;failedAddress=url!=null&&allowed(url)?url:page;boolean interrupted=activeTab!=null&&activeTab.failed;failureText.setText(interrupted?tr("Votre onglet a été interrompu","Your tab was interrupted"):message);failureHelp.setText(interrupted?tr("Votre adresse est conservée. Vous pouvez restaurer la page sans fermer vos autres onglets.","Your address is kept. You can restore the page without closing your other tabs."):tr("Vous pouvez réessayer ou revenir à l’accueil. Vos autres onglets restent ouverts.","You can retry or return home. Your other tabs remain open."));failureRetry.setText(interrupted?tr("Restaurer la page","Restore page"):tr("Recharger la page","Reload page"));bar.setVisibility(View.GONE);pageFailure.setVisibility(View.VISIBLE);pageFailure.bringToFront();if(television)failureRetry.requestFocus();
  }
  private void contentLost(Tab tab){
-  if(closed||!tabs.contains(tab))return;tab.failed=true;
+  if(closed||!tabs.contains(tab))return;tab.failed=true;tab.mediaSession=null;
   if(tab==activeTab){reset();inFullscreen=false;toolbar.setVisibility(View.VISIBLE);actions.setVisibility(View.VISIBLE);showPageFailure(page,tr("L’onglet a été interrompu. Réessayez.","The tab stopped. Try again."));}
  }
- private void recoverTab(String retry){
+ private void recoverTab(String retry){recoverTab(retry,false);}
+ private void recoverTab(String retry,boolean fromPlayer){
   Tab old=activeTab;int index=tabs.indexOf(old);if(index<0)return;
   Tab replacement;
   try{replacement=createTab();replacement.cosmetic=old.cosmetic;replacement.desktop=old.desktop;
@@ -302,7 +310,7 @@ public final class GeckoBrowserActivity extends Activity {
    if(old.session.isOpen()){try{runtime.getWebExtensionController().setTabActive(old.session,false);old.session.setActive(false);}catch(RuntimeException ignored){}try{old.session.close();}catch(RuntimeException ignored){}}
    reset();page="about:blank";canBack=canForward=pinned=false;desktop=replacement.desktop;back.setEnabled(false);forward.setEnabled(false);
    view.setSession(session);session.setActive(true);runtime.getWebExtensionController().setTabActive(session,true);updateTabButton();
-   hidePageFailure();if(allowed(retry)&&!"about:blank".equals(retry)){home.setVisibility(View.GONE);address.clearFocus();address.setText(retry);navigate(retry);}else showHome();
+   hidePageFailure();if(allowed(retry)&&!"about:blank".equals(retry)){home.setVisibility(View.GONE);address.clearFocus();address.setText(retry);if(fromPlayer&&old.savedState!=null&&retry.equals(old.savedPage)){replacement.requestedPage=retry;replacement.session.restoreState(old.savedState);}else navigate(retry);}else showHome();
   }catch(RuntimeException ex){replacement.failed=true;showPageFailure(retry,tr("Moteur indisponible","Engine unavailable"));}
  }
  private void navigate(String url){if(activeTab==null||session==null)return;activeTab.requestedPage=url;activeTab.pageLoaded=false;session.loadUri(url);}
@@ -488,10 +496,24 @@ public final class GeckoBrowserActivity extends Activity {
  private void openIsolated(String url,boolean test){openIsolated(url,test,null);}
  private void openIsolated(String url,boolean test,String mime){
   if(nativePanel!=null||session==null||(!test&&SharedMediaInput.address(url)==null)||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
-  GeckoSession original=session;boolean previous=original.getSettings().getSuspendMediaWhenInactive();
-  original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);
-  nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->sendVerifiedMedia(url));
+  final Tab origin=activeTab;final GeckoSession original=session;final String returnPage=page;
+  if(origin==null||origin.failed||!original.isOpen())return;
+  final boolean previous=original.getSettings().getSuspendMediaWhenInactive();
+  // Keep this exact tab and its browsing state alive while Media3 owns playback.
+  // No extra Gecko session is allocated. Suspend page media, not the page itself.
+  try{original.setPriorityHint(GeckoSession.PRIORITY_HIGH);if(origin.mediaSession!=null&&origin.mediaSession.isActive())origin.mediaSession.pause();original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);}
+  catch(RuntimeException e){try{original.getSettings().setSuspendMediaWhenInactive(previous);original.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);original.setActive(true);}catch(RuntimeException ignored){}Toast.makeText(this,tr("Impossible de suspendre la page","Could not suspend page"),Toast.LENGTH_SHORT).show();return;}
+  nativePanel=new NativeMediaPanel(this,fr,url,test,mime,()->{
+   nativePanel=null;if(closed||!tabs.contains(origin)||activeTab!=origin)return;
+   if(origin.failed||!original.isOpen()){
+    if(allowed(returnPage)&&!"about:blank".equals(returnPage)){recoverTab(returnPage,true);return;}
+    showHome();return;
+   }
+   try{original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);original.setPriorityHint(GeckoSession.PRIORITY_DEFAULT);}
+   catch(RuntimeException e){contentLost(origin);if(allowed(returnPage))recoverTab(returnPage,true);}
+  },()->sendVerifiedMedia(url));
   try{nativePanel.show();}catch(Exception e){nativePanel.close();Toast.makeText(this,tr("Lecteur indisponible","Player unavailable"),Toast.LENGTH_SHORT).show();}
+
  }
  void openIsolatedFixture(){if(fixture!=null)openIsolated(fixture.directMediaUrl(),true);}
  void openIsolatedStreamFixture(String mode){if(fixture!=null)openIsolated(fixture.streamUrl(mode),true,null);}
@@ -649,7 +671,8 @@ public final class GeckoBrowserActivity extends Activity {
  private void heading(LinearLayout body,String title,String subtitle,Runnable close){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
   words.addView(styled(title,24,true,ink()));if(subtitle!=null)words.addView(styled(subtitle,13,false,mutedInk()));row.addView(words,new LinearLayout.LayoutParams(0,-2,1));
-  ImageButton x=new ImageButton(this);x.setImageDrawable(new ChromeIcon("close",mutedInk(),dp(24)));x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(tr("Fermer","Close"));x.setOnClickListener(v->close.run());row.addView(x,new LinearLayout.LayoutParams(dp(48),dp(48)));body.addView(row);
+  if(!television){words.setOnTouchListener(new View.OnTouchListener(){float x,y;public boolean onTouch(View v,MotionEvent e){switch(e.getActionMasked()){case MotionEvent.ACTION_DOWN:x=e.getRawX();y=e.getRawY();v.getParent().requestDisallowInterceptTouchEvent(true);return true;case MotionEvent.ACTION_UP:v.getParent().requestDisallowInterceptTouchEvent(false);if(e.getRawY()-y>dp(64)&&Math.abs(e.getRawX()-x)<dp(56))close.run();else v.performClick();return true;case MotionEvent.ACTION_CANCEL:v.getParent().requestDisallowInterceptTouchEvent(false);return true;default:return true;}}});}
+  ImageButton x=new ImageButton(this);x.setImageDrawable(new ChromeIcon("close",mutedInk(),dp(24)));x.setBackground(focusSurface(round(Color.TRANSPARENT,12)));x.setContentDescription(tr("Fermer","Close"));x.setOnClickListener(v->close.run());row.addView(x,new LinearLayout.LayoutParams(dp(48),dp(48)));body.addView(row);
  }
  private Drawable focusSurface(Drawable normal){
   if(!television)return normal;
@@ -808,11 +831,11 @@ public final class GeckoBrowserActivity extends Activity {
  boolean systemBarAppearanceMatches(){if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller==null)return false;int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;return (controller.getSystemBarsAppearance()&mask)==(lightMode()?mask:0);}return true;}
  private void applyAppearance(){
   boolean light=lightMode();int accent=light?0xff32634f:0xff78ad92,bg=light?0xfff6f8f7:0xff111815;
-  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff20352b:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff20352b:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
+  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());failureBrand.setTextColor(ink());failureHelp.setTextColor(mutedInk());failureIcon.setImageDrawable(new ChromeIcon("refresh",accent,dp(40)));}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff20352b:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff20352b:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
   applySystemBars();
   address.setTextColor(light?0xff20352b:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
-  brand.setTextColor(accent);status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
+  status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
   GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(focusSurface(field));
   for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x2032634f:0x3078ad92),focusSurface(shape),null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
   for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),"shield".equals(e.getValue())?accent:light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
