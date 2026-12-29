@@ -1,5 +1,5 @@
 """Real Java TCP client -> desktop companion -> production Player renderer.
-Controlled original WebM is delivered by Playwright route; no external provider.
+Controlled original media are delivered by Playwright route; no external provider.
 The native Windows shell and physical devices are not exercised here.
 """
 import json, pathlib, queue, subprocess, sys, threading, time
@@ -7,9 +7,11 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
 mode=sys.argv[2] if len(sys.argv)>2 else "webm"
-paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd"}
+paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd","mp4":"/fixture/video.mp4","audio":"/fixture/radio.mp3"}
 target="https://receiver.test"+paths[mode]
 requests=[]
+evidence=root/"receiver-evidence"
+evidence.mkdir(exist_ok=True)
 proc=subprocess.Popen(["node",str(root/"tests/receiver-cast-bridge.cjs"),sys.argv[1],target],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
 events=queue.Queue()
 def read():
@@ -31,7 +33,7 @@ try:
                 r.abort();return
             if u.hostname!="receiver.test" or not f.is_file():
                 r.abort();return
-            types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm",".m3u8":"application/vnd.apple.mpegurl",".mpd":"application/dash+xml",".ts":"video/mp2t",".m4s":"video/iso.segment"}
+            types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm",".mp4":"video/mp4",".mp3":"audio/mpeg",".m3u8":"application/vnd.apple.mpegurl",".mpd":"application/dash+xml",".ts":"video/mp2t",".m4s":"video/iso.segment"}
             requests.append(u.path)
             r.fulfill(path=str(f),content_type=types.get(f.suffix,"application/octet-stream"))
         page.route("**/*",route)
@@ -47,7 +49,7 @@ try:
             if m["kind"]=="cast":
                 page.evaluate("m=>window.testCast(m.url,m.id)",m)
                 page.locator("#castConfirmDialog").get_by_role("button",name="Play",exact=True).click()
-                page.wait_for_function("()=>{const v=document.querySelector('#video');return v.videoWidth>0&&v.readyState>=2&&v.currentTime>.35&&!v.paused}",timeout=12000)
+                page.wait_for_function("""audio=>{const v=document.querySelector('#video');return v.readyState>=2&&v.currentTime>.35&&!v.paused&&!v.error&&(audio?v.videoWidth===0&&v.webkitAudioDecodedByteCount>0:v.videoWidth>0)}""",arg=mode=="audio",timeout=12000)
                 decoded=True
                 print("PASS: production Player decoded actual reference video and advanced")
             elif m["kind"]=="receipt":
@@ -55,8 +57,13 @@ try:
             elif m["kind"]=="result":result=m
             elif m["kind"]=="failure":raise AssertionError(m)
         assert decoded and result and result["code"]==0,result
-        assert all(x in receipts for x in ("loading","frame","playing")),receipts
-        assert receipts.index("loading")<receipts.index("frame")<receipts.index("playing"),receipts
+        assert "loading" in receipts and "playing" in receipts,receipts
+        if mode=="audio":
+            assert "frame" not in receipts,receipts
+            assert receipts.index("loading")<receipts.index("playing"),receipts
+        else:
+            assert "frame" in receipts,receipts
+            assert receipts.index("loading")<receipts.index("frame")<receipts.index("playing"),receipts
         assert "FINAL playing" in result["output"],result
         print("RECEIPT_TIMING_MS "+mode+" "+json.dumps(receipt_times,sort_keys=True))
         assert not errors,errors
@@ -65,6 +72,8 @@ try:
         if mode=="dash":assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
         print("PASS: "+mode+" receiver requested the source and decoded playback; resource requests="+str(len(requests)))
         print(result["output"]);print("PASS: authenticated Java to desktop receiver, explicit receiver consent, actual decoded frame and sustained playback receipt")
+        page.screenshot(path=str(evidence/(mode+".png")))
+        (evidence/(mode+".json")).write_text(json.dumps({"format":mode,"receipts":receipts,"timings_ms":receipt_times,"requests":requests,"final":"playing"},indent=2))
         browser.close()
 finally:
     if proc.poll() is None:

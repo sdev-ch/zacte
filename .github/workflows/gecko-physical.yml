@@ -95,7 +95,17 @@ jobs:
           script: |
             adb install -r -t physical/Zacte-0.1.4-GeckoView-Browser-x86_64.apk
             adb install -r -t physical/smoke-test.apk
-            bash -c 'set -euo pipefail; adb logcat -c; trap "adb logcat -d -t 3000 > smoke-logcat.txt || true" EXIT; timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log; grep -Fq "OK (1 test)" smoke.log; grep -q "INSTRUMENTATION_CODE: -1" smoke.log; ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log'
+            bash -c '
+              set -euo pipefail
+              adb logcat -c
+              adb logcat -v threadtime > smoke-logcat.txt &
+              logger=$!
+              trap "kill $logger 2>/dev/null || true; wait $logger 2>/dev/null || true; adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux || true; adb shell dumpsys media.codec > smoke-codecs.txt || true" EXIT
+              timeout 150s adb shell am instrument -w -r -e class org.zapnoria.geckolab.GeckoBrowserSmokeTest org.zapnoria.geckolab.test/androidx.test.runner.AndroidJUnitRunner | tee smoke.log
+              grep -Fq "OK (1 test)" smoke.log
+              grep -q "INSTRUMENTATION_CODE: -1" smoke.log
+              ! grep -Eiq "FAILURES!!!|INSTRUMENTATION_FAILED|AssertionError|Process crashed" smoke.log
+            '
             adb pull /sdcard/Android/data/org.zapnoria.geckolab/files/ux native-ux
             test -s native-ux/home-dark.png && test -s native-ux/home-light.png && test -s native-ux/about-light.png && test -s native-ux/tabs-home.png && test -s native-ux/media-local-only.png && test -s native-ux/media-timing.tsv && test -s native-ux/media-confirmed.png
             cat native-ux/media-timing.tsv
@@ -106,5 +116,6 @@ jobs:
           path: |
             smoke.log
             smoke-logcat.txt
+            smoke-codecs.txt
             native-ux/
           if-no-files-found: ignore
