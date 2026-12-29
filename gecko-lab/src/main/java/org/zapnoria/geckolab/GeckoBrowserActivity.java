@@ -188,7 +188,7 @@ public final class GeckoBrowserActivity extends Activity {
      // Local in-memory candidate only; opening Player is always an explicit user action.
      if(target==session&&activeTab!=null&&!activeTab.failed&&m.optBoolean("progress")){
       String source=m.optString("source","");
-      boolean controlled=fixture!=null&&fixture.ownsOrigin(source)&&source.indexOf('?')<0;
+      boolean controlled=fixture!=null&&fixture.ownsOrigin(source)&&(source.indexOf('?')<0||source.equals(fixture.temporaryMediaUrl()));
       if(controlled||BrowserCast.validTransfer(source)){
        detectedMedia.observeDetected(page,source,SystemClock.elapsedRealtime(),controlled);
        localPresenceAt=SystemClock.elapsedRealtime();localPresenceKind=m.optString("category","video");updateMediaStatus();
@@ -381,13 +381,11 @@ public final class GeckoBrowserActivity extends Activity {
  private void mediaDetails(){showMediaPanel();}
  AlertDialog showMediaPanel(){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Médias et diffusion","Media and casting"),null,()->ref[0].dismiss());
-  java.util.List<String> sources=confirmedCastSources();
-  for(String source:sources){String label;try{label=new URI(source).getHost();}catch(Exception ex){label="HTTPS";}menuRow(body,"film",label,tr("Source confirmée","Confirmed source"),()->{ref[0].dismiss();if(!castBusy&&confirmedCastSources().contains(source))mediaChoice(source);else Toast.makeText(this,tr("Source expirée ou occupée","Source expired or busy"),Toast.LENGTH_SHORT).show();});}
   final Tab probeOwner=activeTab;
   LinearLayout detectedRows=new LinearLayout(this);detectedRows.setOrientation(LinearLayout.VERTICAL);body.addView(detectedRows);
   java.util.concurrent.atomic.AtomicReference<java.util.List<String>> displayed=new java.util.concurrent.atomic.AtomicReference<>(java.util.Collections.emptyList());
   Runnable refreshDetected=()->{
-   long now=SystemClock.elapsedRealtime();java.util.LinkedHashSet<String> merged=new java.util.LinkedHashSet<>(detectedMedia.sources(page,now));merged.addAll(probeMedia.sources(page,now));merged.addAll(manifestMedia.sources(page,now));merged.removeAll(sources);
+   long now=SystemClock.elapsedRealtime();java.util.LinkedHashSet<String> merged=new java.util.LinkedHashSet<>(detectedMedia.sources(page,now));merged.addAll(probeMedia.sources(page,now));merged.addAll(manifestMedia.sources(page,now));merged.addAll(confirmedCastSources());
    java.util.List<String> next=new java.util.ArrayList<>(merged);if(next.equals(displayed.get()))return;displayed.set(next);detectedRows.removeAllViews();
    for(String source:next){
     String label;try{label=new URI(source).getHost();}catch(Exception ex){label="HTTPS";}
@@ -402,12 +400,12 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"cast",tr("Diffuser l’écran entier","Cast entire screen"),tr("Option distincte · diffusion Android","Separate option · Android casting"),()->{ref[0].dismiss();castScreen();});
   body.addView(styled(tr("Diagnostic de cet onglet","Tab diagnostics"),16,true,ink()));
   TextView metrics=styled("",13,false,mutedInk());metrics.setPadding(dp(8),dp(8),dp(8),dp(8));body.addView(metrics);
-  final Tab owner=activeTab;Runnable live=new Runnable(){public void run(){if(closed||ref[0]==null||!ref[0].isShowing()||owner!=activeTab)return;refreshDetected.run();metrics.setText((localPlaying()||localPresenceFresh()||nativeMediaPlaying?tr("Lecture détectée","Playback detected"):tr("Lecture non confirmée","Playback unconfirmed"))+"\n"+tr("Sources indépendantes confirmées : ","Confirmed independent sources: ")+confirmedCastSources().size()+"\n"+tr("Médias à vérifier : ","Media candidates to verify: ")+displayed.get().size()+"\n"+tr("Réponses média : ","Media responses: ")+observed+" · "+formatSummary()+"\n"+tr("Réponses binaires à identifier : ","Unclassified binary media responses: ")+unknownMedia+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+" · "+tr("Redirections : ","Redirects: ")+redirects);ui.postDelayed(this,1000);}};
+  final Tab owner=activeTab;Runnable live=new Runnable(){public void run(){if(closed||ref[0]==null||!ref[0].isShowing()||owner!=activeTab)return;refreshDetected.run();metrics.setText((localPlaying()||localPresenceFresh()||nativeMediaPlaying?tr("Lecture détectée","Playback detected"):tr("Lecture non confirmée","Playback unconfirmed"))+"\n"+tr("Sources indépendantes confirmées : ","Confirmed independent sources: ")+confirmedCastSources().size()+"\n"+tr("Médias à vérifier : ","Media candidates to verify: ")+Math.max(0,displayed.get().size()-confirmedCastSources().size())+"\n"+tr("Réponses média : ","Media responses: ")+observed+" · "+formatSummary()+"\n"+tr("Réponses binaires à identifier : ","Unclassified binary media responses: ")+unknownMedia+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+" · "+tr("Redirections : ","Redirects: ")+redirects);ui.postDelayed(this,1000);}};
   ref[0]=sheet(body,true);ref[0].setOnDismissListener(d->ui.removeCallbacks(live));live.run();return ref[0];
  }
  private boolean candidateCurrent(String source){
   long now=SystemClock.elapsedRealtime();
-  return detectedMedia.sources(page,now).contains(source)||probeMedia.sources(page,now).contains(source)||manifestMedia.sources(page,now).contains(source);
+  return detectedMedia.sources(page,now).contains(source)||probeMedia.sources(page,now).contains(source)||manifestMedia.sources(page,now).contains(source)||confirmedCastSources().contains(source);
  }
  private void candidateChoice(String source,Tab owner){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};
@@ -673,6 +671,8 @@ public final class GeckoBrowserActivity extends Activity {
   if(status!=null)updateMediaStatus();
  }
  boolean recoveredMediaDetected(){return fixture!=null&&(detectedMedia.sources(page,SystemClock.elapsedRealtime()).contains(fixture.directMediaUrl())||detectedMedia.sources(page,SystemClock.elapsedRealtime()).stream().anyMatch(s->fixture.ownsOrigin(s)&&s.endsWith("/redirect")));}
+ boolean temporaryFixtureDetected(){return fixture!=null&&detectedMedia.sources(page,SystemClock.elapsedRealtime()).contains(fixture.temporaryMediaUrl());}
+ void openTemporaryDetectedFixture(){if(temporaryFixtureDetected())openIsolated(fixture.temporaryMediaUrl(),true);}
  int detectedSourceCount(){return detectedMedia.sources(page,SystemClock.elapsedRealtime()).size();}
  void openDetectedFixture(){for(String source:detectedMedia.sources(page,SystemClock.elapsedRealtime()))if(fixture!=null&&fixture.ownsOrigin(source)){openIsolated(source,true);return;}}
  @Override public void onBackPressed(){if(homeVisible()&&!"about:blank".equals(page)){home.setVisibility(View.GONE);if(activeTab!=null)activeTab.home=false;}else if(session!=null&&canBack)session.goBack();else super.onBackPressed();}

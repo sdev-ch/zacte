@@ -121,6 +121,13 @@ public class GeckoBrowserSmokeTest {
    // A second sample after sustained playback prevents an instant zero-match check
    // from hiding a delayed erroneous match.
    SystemClock.sleep(1800);s.onActivity(a->{assertTrue(a.localOnlyFixturePassed());assertEquals(0,a.currentMatched());assertNull(a.confirmedCastSource());});
+   end=SystemClock.elapsedRealtime()+10000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.temporaryFixtureDetected()));SystemClock.sleep(250);}
+   assertTrue("Exact query-bearing source must be detected in the real iframe",pass.get());
+   s.onActivity(a->a.openTemporaryDetectedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
+   assertTrue("Detected query-bearing source must decode in independent Player",pass.get());
+   capture(s,"temporary-detected-player");s.onActivity(a->a.closeIsolatedFixture());
   }
  }
 }

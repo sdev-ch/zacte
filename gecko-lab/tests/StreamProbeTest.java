@@ -37,6 +37,8 @@ public final class StreamProbeTest {
   for(String u:new String[]{"http://cdn.test/channel","https://u:p@cdn.test/channel","https://cdn.test/channel#x","file:///a"})check(!StreamProbe.allowed(root,new URI(u),false));
   URI local=new URI("http://127.0.0.1:12345/stream");check(StreamProbe.allowed(local,local,false)==false&&StreamProbe.allowed(local,local,true));
   check(!StreamProbe.allowed(local,new URI("http://127.0.0.1:12346/stream"),true));
+  check(StreamProbe.allowed(local,new URI("http://127.0.0.1:12345/opaque?fixture=local"),true));
+  check(!StreamProbe.allowed(local,new URI("http://127.0.0.1:12345/opaque?fixture=wrong"),true));
   System.out.println("PASS: extension-independent media header/prefix routing, HTML rejection and redirect policy");
  }
 }

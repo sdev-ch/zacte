@@ -257,3 +257,8 @@ console.log("PASS: session-bound direct media candidate independent of anonymous
  assert(!(await query()).some(x=>x.source===manifest));
  console.log("PASS: adaptive manifest candidates, query preservation, frame/tab isolation and invalidation");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Local fixture query is synthetic; real HTTPS query handling remains unchanged.
+assert(nativeCandidateCase("http://127.0.0.1:12345/opaque?fixture=local").some(m=>m.source==="http://127.0.0.1:12345/opaque?fixture=local"));
+assert.equal(nativeCandidateCase("http://127.0.0.1:12345/opaque?fixture=wrong").length,0);
+console.log("PASS: controlled query-bearing media candidate");

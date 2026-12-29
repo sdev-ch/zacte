@@ -35,7 +35,7 @@ final class StreamProbe {
  }
  static boolean allowed(URI initial,URI next,boolean test){
   if(next==null||next.getHost()==null||next.getRawUserInfo()!=null||next.getRawFragment()!=null)return false;
-  if(test)return next.getRawQuery()==null&&"http".equals(next.getScheme())&&"127.0.0.1".equals(next.getHost())&&initial.getPort()==next.getPort();
+  if(test)return (next.getRawQuery()==null||"fixture=local".equals(next.getRawQuery()))&&"http".equals(next.getScheme())&&"127.0.0.1".equals(next.getHost())&&initial.getPort()==next.getPort();
   return "https".equalsIgnoreCase(next.getScheme());
  }
  // At most four requests; redirect destinations must remain eligible. Stop
