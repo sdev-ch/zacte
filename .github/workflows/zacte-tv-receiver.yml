@@ -54,8 +54,21 @@ jobs:
         with:
           name: zacte-tv-receiver
           path: dist/
-  tv:
+  runtime:
+    name: Player ${{ matrix.target }}
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android-tv
+            api: 34
+            arch: x86
+            expectedTv: 'true'
+          - target: default
+            api: 35
+            arch: x86_64
+            expectedTv: 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -70,31 +83,18 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: android-tv
-          arch: x86
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           emulator-build: '14472402'
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           emulator-boot-timeout: 600
           script: |
-            adb install -r -t dist/Zacte-0.1.5-Player-Android-TV.apk
-            adb install -r -t dist/smoke-test.apk
-            adb logcat -c
-            set +e
-            adb shell am instrument -w -r -e expectedTv true -e class org.zapnoria.tv.PulseRuntimeTest org.zapnoria.tv.test/androidx.test.runner.AndroidJUnitRunner >tv-smoke.log 2>&1
-            result=$?
-            adb logcat -d -v threadtime >tv-logcat.txt
-            cat tv-smoke.log
-            adb shell screencap -p /sdcard/zacte-tv-last.png
-            adb pull /sdcard/zacte-tv-last.png tv-last.png
-            test "$result" -eq 0 || exit 1
-            grep -Eq 'OK \([1-9][0-9]* tests?\)' tv-smoke.log || exit 1
-            grep -q 'INSTRUMENTATION_CODE: -1' tv-smoke.log || exit 1
-            if grep -Eiq 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|AssertionError' tv-smoke.log; then exit 1; fi
+            bash scripts/run-player-smoke.sh '${{ matrix.expectedTv }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zacte-tv-test-evidence
+          name: zacte-player-test-evidence-${{ matrix.target }}
           path: |
             tv-smoke.log
             tv-logcat.txt

@@ -3,6 +3,7 @@ on:
   push:
     branches: [release/0.1.5, feature/gecko-streams, feature/browser-format-coverage]
     paths: ['gecko-lab/**', 'filter-lab/**', '.github/workflows/gecko-physical.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

@@ -46,3 +46,6 @@ The selected linked Z is the suite mark and is reused inside Browser and on Play
 
 ### Color acceptance — Mineral Jade 2027
 Reference pairs pass a calculated 4.5:1 contrast minimum. This is not a full accessibility audit. Verify actual text, focus, controls, disabled states, radio artwork and playback overlays in light/dark and optional themes, including TV viewing distance and SDR/HDR. Master Z and AIO geometry unchanged.
+
+## 2027 approved palette and test distribution
+Owner approved Mineral Jade on 29 Dec 2026. Geometry unchanged. All test packages remain development artifacts until release gates pass. Android Player is built once and checked on both phone and TV emulators. Collect instrumentation output and logcat in one shell even if instrumentation fails. Do not treat an emulator or build failure as a pass. Windows EXE hashes and signature status must accompany each candidate. Public 0.1.4 fallback links use the public version, not the development version; retired extension removed from generated download page. Browser Windows remains a separate Gecko implementation gate.
