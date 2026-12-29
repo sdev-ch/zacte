@@ -34,6 +34,9 @@ public class GeckoBrowserSmokeTest {
    s.onActivity(a->evidence.set(a.fixtureEvidence()));android.util.Log.i("ZacteBrowserSmoke",evidence.get());
    assertTrue("Browser must play and correlate the actual fixture: "+evidence.get(),pass.get());
    s.onActivity(a->{String row=a.fixtureTiming("redirected_mp4");timings.append(row).append("\n");assertTrue("Timing budget: "+row,a.fixtureTimingPassed(true));assertTrue(a.mediaStatusCurrent());});capture(s,"media-confirmed");
+   s.onActivity(a->a.openIsolatedFixture());end=SystemClock.elapsedRealtime()+20000;pass.set(false);
+   while(!pass.get()&&SystemClock.elapsedRealtime()<end){s.onActivity(a->pass.set(a.isolatedFixturePassed()));SystemClock.sleep(250);}
+   assertTrue("Independent Media3 playback",pass.get());capture(s,"isolated-player");s.onActivity(a->a.closeIsolatedFixture());
    s.onActivity(a->{org.mozilla.geckoview.GeckoSession first=a.currentTabSession();String url=a.currentTabPage();assertTrue(a.newTab());assertEquals(2,a.tabCount());assertNotSame(first,a.currentTabSession());assertTrue(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(0);assertSame(first,a.currentTabSession());assertEquals(url,a.currentTabPage());assertFalse(a.homeVisible());assertEquals(0,a.currentMatched());a.selectTab(1);});
    capture(s,"tabs-home");s.onActivity(a->assertTrue("Tab controls visible",a.controlsInSafeArea()));
    s.onActivity(a->{a.closeCurrentTab();assertEquals(1,a.tabCount());assertFalse(a.homeVisible());assertTrue(a.currentTabPage().startsWith("http://127.0.0.1:"));});

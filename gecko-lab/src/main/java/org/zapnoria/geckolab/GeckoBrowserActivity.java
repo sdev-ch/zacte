@@ -33,7 +33,7 @@ public final class GeckoBrowserActivity extends Activity {
  private String page="about:blank";private int observed,redirects,errors,proofs,matched;private long lastProof;private int contentReady,playerUpdates;private String lastPlayerState="none";private int blockedNavigations,blockedPopups;private long lastLocalPlayback,referenceProof,lastMatchedProof,directProof;private long fixtureStarted,firstResponse,firstPlayback,firstMatch;private String directPage;private final PublicMediaInventory publicMedia=new PublicMediaInventory();private int safeTop,safeBottom,safeLeft,safeRight;
  private final Handler ui=new Handler(Looper.getMainLooper());
  private boolean fr;
- private int searchEngine=1,blockedTrackers;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
+ private NativeMediaPanel nativePanel;private int searchEngine=1,blockedTrackers;private long lastShieldPulse;private Button shield;private int palette;private boolean showDiagnostics=true,inFullscreen;private TextView brand;private Button go;private final java.util.ArrayList<Button> buttons=new java.util.ArrayList<>();
  private FrameLayout viewport;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
  private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;
@@ -170,7 +170,7 @@ public final class GeckoBrowserActivity extends Activity {
   homeOpen=button(tr("Rechercher sur le Web","Search the web"),tr("Saisir une recherche ou adresse","Enter a search or address"),()->{address.requestFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(address,InputMethodManager.SHOW_IMPLICIT);});
   content.addView(homeOpen,new LinearLayout.LayoutParams(-1,dp(52)));
   LinearLayout shortcuts=new LinearLayout(this);shortcuts.setPadding(0,dp(16),0,dp(12));shortcuts.setGravity(Gravity.CENTER_VERTICAL);
-  Button sample=button(tr("Médias test","Test media"),tr("Ouvrir les médias de référence Zacte","Open Zacte reference media"),()->open("https://sdev-ch.github.io/zacte/test-media.html"));
+  Button sample=button(tr("Lecteur","Player"),tr("Ouvrir un média dans Zacte","Open media in Zacte"),this::isolatedLinkDialog);
   homeCast=button(tr("Diffuser","Cast"),tr("Diffuser un lien média choisi","Send a chosen media link"),this::castLinkDialog);
   Button prefs=button(tr("Réglages","Settings"),tr("Réglages du navigateur","Browser settings"),this::menu);
   for(Button v:new Button[]{sample,homeCast,prefs}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(52),1);lp.setMargins(dp(3),0,dp(3),0);shortcuts.addView(v,lp);}
@@ -229,7 +229,7 @@ public final class GeckoBrowserActivity extends Activity {
   return playback>=0&&playback<=30000&&(exact?match>=playback&&match<=30000:match==-1);
  }
  String fixtureEvidence(){return "initialized="+initialized+" observed="+observed+" redirects="+redirects+" errors="+errors+" proofs="+proofs+" matched="+matched+" contentReady="+contentReady+" playerUpdates="+playerUpdates+" lastPlayer="+lastPlayerState+" serverMedia="+(fixture==null?0:fixture.mediaCount())+" serverRedirects="+(fixture==null?0:fixture.redirectCount())+" serverErrors="+(fixture==null?0:fixture.errorCount());}
- private void reset(){blockedTrackers=0;updateShield();publicMedia.clear();formatCounts.clear();observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
+ private void reset(){blockedTrackers=0;publicMedia.clear();formatCounts.clear();observed=redirects=errors=proofs=matched=contentReady=playerUpdates=blockedNavigations=blockedPopups=0;lastProof=lastLocalPlayback=referenceProof=lastMatchedProof=directProof=0;directPage=null;firstResponse=firstPlayback=firstMatch=0;lastPlayerState="none";}
  private final java.util.LinkedHashMap<String,Integer> formatCounts=new java.util.LinkedHashMap<>();
  private static boolean knownFormat(String f){return java.util.Arrays.asList("video","audio","hls","dash","transport","flv","fragment").contains(f);}
  private String formatSummary(){
@@ -276,16 +276,36 @@ public final class GeckoBrowserActivity extends Activity {
   if(sources.size()>1&&!castBusy){
    dialogBuilder().setTitle(tr("Choisir un média confirmé","Choose a confirmed media")).setItems(sources.toArray(new String[0]),(d,i)->{
     String selected=sources.get(i);if(!confirmedCastSources().contains(selected)){Toast.makeText(this,tr("Source expirée","Source expired"),Toast.LENGTH_SHORT).show();return;}
-    if(receiver!=null)quickCastDialog(selected);else castLinkDialog(selected);
+    mediaChoice(selected);
    }).setNegativeButton(tr("Annuler","Cancel"),null).show();return;
   }
   String selected=sources.size()==1?sources.get(0):null;
-  if(selected!=null&&receiver!=null&&!castBusy){quickCastDialog(selected);return;}
-  if(selected!=null&&!castBusy){castLinkDialog(selected);return;}
+  if(selected!=null&&!castBusy){mediaChoice(selected);return;}
   dialogBuilder().setTitle(tr("Médias et protections","Media and protection"))
    .setMessage(mediaSummary()+"\n\n"+tr("Réponses média : ","Media responses: ")+observed+"\n"+formatSummary()+"\n"+tr("Redirections observées : ","Observed redirects: ")+redirects+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+"\n"+tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations+"\n"+tr("Nouvelles fenêtres refusées : ","Denied new windows: ")+blockedPopups+"\n\n"+tr("Les blocages ne sont pas un compteur de publicités. Le transfert manuel nécessite un lien média compatible choisi par vous.","Blocks are not an ad count. Manual handoff requires a compatible media link chosen by you."))
-   .setPositiveButton(tr("Lien média","Media link"),(d,i)->castLinkDialog()).setNegativeButton(tr("Fermer","Close"),null).setNeutralButton(tr("Diffuser l’écran","Cast screen"),(d,i)->castScreen()).show();
+   .setPositiveButton(tr("Ouvrir un lien","Open a link"),(d,i)->isolatedLinkDialog()).setNegativeButton(tr("Fermer","Close"),null).setNeutralButton(tr("Diffuser l’écran","Cast screen"),(d,i)->castScreen()).show();
  }
+ private void mediaChoice(String selected){
+  LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Média identifié","Media identified"),tr("Choisissez votre écran","Choose your screen"),()->ref[0].dismiss());
+  menuRow(body,"film",tr("Lire dans Zacte","Watch in Zacte"),tr("Sans la page Web","Without the web page"),()->{ref[0].dismiss();if(confirmedCastSources().contains(selected))openIsolated(selected,false);else Toast.makeText(this,tr("Source expirée","Source expired"),Toast.LENGTH_SHORT).show();});
+  menuRow(body,"cast",tr("Diffuser sur TV / PC","Cast to TV / PC"),null,()->{ref[0].dismiss();if(!confirmedCastSources().contains(selected))return;if(receiver!=null)quickCastDialog(selected);else castLinkDialog(selected);});
+  ref[0]=sheet(body,true);
+ }
+ private void isolatedLinkDialog(){
+  EditText input=new EditText(this);input.setSingleLine(true);input.setSaveEnabled(false);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);input.setHint("https://…");String selected=confirmedCastSource();if(selected!=null)input.setText(selected);
+  AlertDialog dialog=dialogBuilder().setTitle(tr("Lecteur Zacte","Zacte player")).setMessage(tr("Lien direct d’un média accessible indépendamment de sa page.","Direct link to media available independently of its web page.")).setView(input).setPositiveButton(tr("Lire","Play"),null).setNegativeButton(android.R.string.cancel,null).create();
+  dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{String url=input.getText().toString().trim();if(!BrowserCast.validSource(url)){input.setError(tr("Lien HTTPS direct requis","Direct HTTPS link required"));return;}dialog.dismiss();openIsolated(url,false);}));dialog.show();
+ }
+ private void openIsolated(String url,boolean test){
+  if(nativePanel!=null||session==null||(!test&&!BrowserCast.validSource(url))||(test&&(fixture==null||!fixture.ownsOrigin(url))))return;
+  GeckoSession original=session;boolean previous=original.getSettings().getSuspendMediaWhenInactive();
+  original.getSettings().setSuspendMediaWhenInactive(true);original.setActive(false);
+  nativePanel=new NativeMediaPanel(this,fr,url,test,()->{nativePanel=null;if(!closed&&session==original){original.getSettings().setSuspendMediaWhenInactive(previous);original.setActive(true);}},()->castLinkDialog(url,true));
+  try{nativePanel.show();}catch(Exception e){nativePanel.close();Toast.makeText(this,tr("Lecteur indisponible","Player unavailable"),Toast.LENGTH_SHORT).show();}
+ }
+ void openIsolatedFixture(){if(fixture!=null)openIsolated(fixture.directMediaUrl(),true);}
+ boolean isolatedFixturePassed(){return nativePanel!=null&&nativePanel.confirmed();}
+ void closeIsolatedFixture(){if(nativePanel!=null)nativePanel.close();}
  private void quickCastDialog(String selected){
   final PairingCode target=receiver;
   dialogBuilder().setTitle(tr("Diffuser ce média","Cast this media"))
@@ -296,10 +316,11 @@ public final class GeckoBrowserActivity extends Activity {
    }).setNeutralButton(tr("Autre source / appareil","Other source / device"),(d,i)->castLinkDialog()).setNegativeButton(tr("Annuler","Cancel"),null).show();
  }
  private void castLinkDialog(){castLinkDialog(confirmedCastSource());}
- private void castLinkDialog(String chosenSource){
+ private void castLinkDialog(String chosenSource){castLinkDialog(chosenSource,false);}
+ private void castLinkDialog(String chosenSource,boolean localConfirmed){
   if(castBusy){Toast.makeText(this,tr("Diffusion en cours","Transfer in progress"),Toast.LENGTH_SHORT).show();return;}
   LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(10),dp(20),0);
-  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);final String initialSource=confirmedCastSources().contains(chosenSource)?chosenSource:null;if(initialSource!=null)link.setText(initialSource);form.addView(link);
+  EditText link=new EditText(this);link.setHint(tr("Lien HTTPS direct du média","Direct HTTPS media link"));link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);final String initialSource=(localConfirmed&&BrowserCast.validSource(chosenSource)||confirmedCastSources().contains(chosenSource))?chosenSource:null;if(initialSource!=null)link.setText(initialSource);form.addView(link);
   // Explicitly reuse the visible navigation address; never extract an embedded URL.
   if(BrowserCast.validSource(page)){final String visibleAddress=page;Button current=new Button(this);current.setAllCaps(false);current.setMinHeight(dp(48));current.setText(directAddressReady()?tr("Utiliser le média ouvert","Use open media"):tr("Adresse actuelle (non vérifiée)","Current address (unverified)"));current.setOnClickListener(v->{if(visibleAddress.equals(page))link.setText(visibleAddress);});form.addView(current); }
   EditText pairing=new EditText(this);pairing.setHint(receiver==null?tr("Code complet Player TV / PC","Full TV / PC Player code"):tr("Nouveau code (facultatif)","New pairing code (optional)"));pairing.setSingleLine(true);pairing.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);pairing.setSaveEnabled(false);form.addView(pairing);
@@ -309,7 +330,7 @@ public final class GeckoBrowserActivity extends Activity {
    .setView(form).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Diffuser","Send"),null).create();
   dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x->{
    String url=link.getText().toString().trim();
-   if(url.equals(initialSource)&&!confirmedCastSources().contains(url)){link.setError(tr("Confirmation expirée. Rouvrez la sélection du média.","Confirmation expired. Reopen media selection."));return;}
+   if(!localConfirmed&&url.equals(initialSource)&&!confirmedCastSources().contains(url)){link.setError(tr("Confirmation expirée. Rouvrez la sélection du média.","Confirmation expired. Reopen media selection."));return;}
    if(!BrowserCast.validSource(url)){link.setError(tr("Lien HTTPS direct sans paramètres privés requis","Direct HTTPS link without private parameters required"));return;}
    PairingCode target;
    try{String entered=pairing.getText().toString().trim();target=entered.isEmpty()&&receiver!=null?receiver:PairingCode.parse(entered);if(target==null)throw new IllegalArgumentException();}catch(Exception e){pairing.setError(tr("Code invalide","Invalid code"));return;}
@@ -472,5 +493,6 @@ public final class GeckoBrowserActivity extends Activity {
  }
  @Override public void onConfigurationChanged(Configuration config){super.onConfigurationChanged(config);if(palette==5)applyAppearance();}
  @Override public void onBackPressed(){if(homeVisible()&&!"about:blank".equals(page)){home.setVisibility(View.GONE);if(activeTab!=null)activeTab.home=false;}else if(session!=null&&canBack)session.goBack();else super.onBackPressed();}
- @Override protected void onDestroy(){closed=true;auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
+ @Override protected void onStop(){if(nativePanel!=null)nativePanel.pause();super.onStop();}
+ @Override protected void onDestroy(){closed=true;if(nativePanel!=null)nativePanel.close();auditSessions.clear();receiver=null;cancelCast=true;castWorker.shutdownNow();ui.removeCallbacksAndMessages(null);if(session!=null){view.releaseSession();session=null;}for(Tab tab:tabs)tab.session.close();tabs.clear();activeTab=null;if(fixture!=null)fixture.close();super.onDestroy();}
 }
