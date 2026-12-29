@@ -4,10 +4,10 @@ const assert=require('node:assert/strict'),os=require('node:os'),{spawn}=require
 const {startCompanion,privateIp}=require('../desktop/companion.cjs');
 const emit=(kind,extra={})=>console.log(JSON.stringify({kind,...extra}));
 (async()=>{
- const target=process.argv[3];assert(["https://receiver.test/demo/aurora.webm","https://receiver.test/fixture/hls/list.m3u8","https://receiver.test/fixture/dash/list.mpd","https://receiver.test/fixture/video.mp4","https://receiver.test/fixture/radio.mp3","https://receiver.test/fixture/hls/live","https://receiver.test/fixture/dash/live","https://receiver.test/fixture/radio"].includes(target));
+ const target=process.argv[3];assert(["https://receiver.test/demo/aurora.webm","https://receiver.test/fixture/hls/list.m3u8","https://receiver.test/fixture/dash/list.mpd","https://receiver.test/fixture/video.mp4","https://receiver.test/fixture/radio.mp3","https://receiver.test/fixture/hls/live","https://receiver.test/fixture/dash/live","https://receiver.test/fixture/radio","https://receiver.test/fixture/video.mp4?token=fixture&expires=123"].includes(target));
  const ip=Object.values(os.networkInterfaces()).flat().find(x=>x&&!x.internal&&privateIp(x.address))?.address;
  assert(ip,'Private test interface required');let id=null,child=null;
- const server=await startCompanion(ip,()=>{},(url,receipt)=>{assert.equal(url,target);assert(!id);id=receipt;emit('cast',{url,id});});
+ const server=await startCompanion(ip,()=>{},(url,receipt)=>{assert.equal(url,target);assert(!id);id=receipt;emit('cast',{url,id});},{tcpOnly:true});
  const lines=readline.createInterface({input:process.stdin});
  const timer=setTimeout(()=>{emit('failure',{reason:'timeout'});cleanup(1)},35000);
  function cleanup(code){clearTimeout(timer);child?.kill();lines.close();server.close();process.exitCode=code;process.stdin.destroy();}

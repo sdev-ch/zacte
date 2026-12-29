@@ -11,7 +11,7 @@ const {startCompanion,privateIp}=require('../../desktop/companion.cjs');
    assert.equal(url,targets[calls]);assert.match(id,/^[a-f0-9]{32}$/);calls++;
    server.castProgress(id,'loading');
    timers.push(setTimeout(()=>server.castProgress(id,'frame'),350),setTimeout(()=>server.castProgress(id,'playing'),700));
-  });
+  },{tcpOnly:true});
   for(const target of targets){
   const client=spawn('java',['-cp',process.argv[2],'org.zapnoria.geckolab.BrowserCastLanTest',target],{stdio:['pipe','pipe','pipe']});
   client.stdin.end(server.payload+'\n');let output='';client.stdout.on('data',v=>output+=v);client.stderr.on('data',v=>output+=v);

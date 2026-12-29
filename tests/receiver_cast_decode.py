@@ -7,9 +7,10 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]
 mode=sys.argv[2] if len(sys.argv)>2 else "webm"
-paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd","mp4":"/fixture/video.mp4","audio":"/fixture/radio.mp3","hls-opaque":"/fixture/hls/live","dash-opaque":"/fixture/dash/live","audio-opaque":"/fixture/radio"}
-target="https://receiver.test"+paths[mode]
+paths={"webm":"/demo/aurora.webm","hls":"/fixture/hls/list.m3u8","dash":"/fixture/dash/list.mpd","mp4":"/fixture/video.mp4","audio":"/fixture/radio.mp3","hls-opaque":"/fixture/hls/live","dash-opaque":"/fixture/dash/live","audio-opaque":"/fixture/radio","mp4-temporary":"/fixture/video.mp4"}
+target="https://receiver.test"+paths[mode]+("?token=fixture&expires=123" if mode=="mp4-temporary" else "")
 requests=[]
+temporary_requests=[]
 evidence=root/"receiver-evidence"
 evidence.mkdir(exist_ok=True)
 proc=subprocess.Popen(["node",str(root/"tests/receiver-cast-bridge.cjs"),sys.argv[1],target],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
@@ -35,6 +36,10 @@ try:
             if u.hostname!="receiver.test" or not f.is_file():
                 r.abort();return
             types={".html":"text/html",".css":"text/css",".js":"application/javascript",".svg":"image/svg+xml",".webm":"video/webm",".mp4":"video/mp4",".mp3":"audio/mpeg",".m3u8":"application/vnd.apple.mpegurl",".mpd":"application/dash+xml",".ts":"video/mp2t",".m4s":"video/iso.segment"}
+            if mode=="mp4-temporary" and u.path==paths[mode]:
+                if u.query!="token=fixture&expires=123":
+                    r.fulfill(status=403,body="Fixture access denied");return
+                temporary_requests.append(True)
             requests.append(u.path)
             content_type="application/octet-stream" if u.path in ("/fixture/hls/live","/fixture/dash/live") else types.get(f.suffix,"application/octet-stream")
             r.fulfill(path=str(f),content_type=content_type)
@@ -70,6 +75,7 @@ try:
         print("RECEIPT_TIMING_MS "+mode+" "+json.dumps(receipt_times,sort_keys=True))
         assert not errors,errors
         assert paths[mode] in requests,requests
+        if mode=="mp4-temporary":assert temporary_requests,"Receiver must retain the exact temporary URL query"
         if mode.endswith("-opaque"):assert requests.count(paths[mode])>=2,requests
         if mode.startswith("hls"):assert any(x.endswith(".ts") and x.startswith("/fixture/hls/") for x in requests),requests
         if mode.startswith("dash"):assert any(x.endswith(".m4s") and x.startswith("/fixture/dash/") for x in requests),requests
