@@ -29,6 +29,8 @@ jobs:
           node --expose-gc bench.mjs ../filter-data/snapshot
           npm run bundle
           node --check dist/network-engine.js
+          test -s dist/network-core.bin && test -s dist/network-core.json
+          npm ls --all --json > dist/dependency-tree.json
           cp package-lock.json dist/
       - uses: actions/upload-artifact@v4
         if: always()

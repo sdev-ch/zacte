@@ -20,3 +20,6 @@ than killing Gecko or its useful media. Keep user-requested video working.
 The lab does not change the shipped APK or its manifest. The engine bundle is
 an evaluation artifact; no runtime registration or performance result is claimed
 until checked. Upstream: https://github.com/ghostery/adblocker
+
+## Network-only precompilation
+Compare the original engine against a compressed network-only configuration retaining exception rules and disabling unused cosmetics/CSP injection and in-memory match cache. Compile only on CI; export the exact serialized core with byte length, SHA-256, dependency version and data snapshot provenance. Report parse heap separately from post-GC restore heap and external memory. These deltas are not absolute Android process memory. Preserve LAN/local hostname and IP traffic in the adapter. Before runtime shipping, verify compatibility of the generated binary with the bundled engine and audit dependency licenses. No APK change in this branch.
