@@ -18,6 +18,7 @@ manifest = json.loads((BASE / "manifest.json").read_text(encoding="utf-8"))
 symbols = {el.attrib["id"]: el for el in root.findall(f"{{{NS}}}symbol")}
 expected = {x["symbolId"] for x in manifest["icons"]}
 expected.update("z-" + x + "-filled" for x in manifest["filledVariants"])
+expected.update("z-" + x + "-small" for x in manifest.get("smallVariants", []))
 assert len(manifest["icons"]) == manifest["count"]
 assert len(symbols) == len(root.findall(f"{{{NS}}}symbol"))
 assert set(symbols) == expected, (set(symbols) - expected, expected - set(symbols))
