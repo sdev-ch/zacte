@@ -17,7 +17,7 @@ final class ControlGlyph extends Drawable {
     ControlGlyph(String kind,int color,int size){this.kind=kind;this.size=size;paint.setColor(color);paint.setStrokeWidth(1.8f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setStyle(Paint.Style.STROKE);}
     private void path(Canvas c,float... v){Path p=new Path();p.moveTo(v[0],v[1]);for(int i=2;i<v.length;i+=2)p.lineTo(v[i],v[i+1]);c.drawPath(p,paint);}
     @Override public void draw(@NonNull Canvas c){Rect r=getBounds();c.save();c.translate(r.left,r.top);c.scale(r.width()/24f,r.height()/24f);
-        String formId=switch(kind){case "previous","back"->"chevron-left";case "next"->"chevron-right";case "pause","play","settings","search"->kind;case "two"->"multiview-2";case "four"->"multiview-4";case "one"->"live-tv";default->"";};
+        String formId=switch(kind){case "previous","back"->"chevron-left";case "next"->"chevron-right";case "pause","play","settings","search"->kind;case "exit"->"back";case "retry"->"refresh";case "last"->"skip-previous";case "categories"->"grid";case "channels"->"channel-list";case "two"->"multiview-2";case "four"->"multiview-4";case "one"->"live-tv";default->"";};
         if(org.zapnoria.remote.FormGlyph.draw(c,paint,formId)){paint.setStyle(Paint.Style.STROKE);c.restore();return;}
         switch(kind){
             case "previous":case "back":path(c,15,5,8,12,15,19);break;

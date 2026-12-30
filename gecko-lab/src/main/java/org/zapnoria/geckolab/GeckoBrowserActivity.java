@@ -189,8 +189,8 @@ public final class GeckoBrowserActivity extends Activity {
   if(!initialized)return null;LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Onglets","Tabs"),tabs.size()+" / "+MAX_TABS,()->ref[0].dismiss());
   for(int i=0;i<tabs.size();i++){final int index=i;Tab tab=tabs.get(i);String url=tab==activeTab?page:tab.page;String host;try{host=new URI(url).getHost();}catch(Exception ex){host=null;}
    menuRow(body,"globe",host==null?tr("Nouvel onglet","New tab"):host,tab==activeTab?tr("Onglet actif","Active tab"):null,()->{ref[0].dismiss();selectTab(index);});}
-  menuRow(body,"arrow",tr("Nouvel onglet","New tab"),null,()->{ref[0].dismiss();newTab();});
-  menuRow(body,"close",tr("Fermer l’onglet actif","Close active tab"),null,()->{ref[0].dismiss();closeCurrentTab();});ref[0]=sheet(body,true);return ref[0];
+  menuRow(body,"new-tab",tr("Nouvel onglet","New tab"),null,()->{ref[0].dismiss();newTab();});
+  menuRow(body,"close-tab",tr("Fermer l’onglet actif","Close active tab"),null,()->{ref[0].dismiss();closeCurrentTab();});ref[0]=sheet(body,true);return ref[0];
  }
  private void bindAuditor(GeckoSession target){
   target.getWebExtensionController().setMessageDelegate(auditor,new WebExtension.MessageDelegate(){
@@ -446,7 +446,7 @@ public final class GeckoBrowserActivity extends Activity {
    }
   };refreshDetected.run();
   menuRow(body,"film",tr("Ouvrir un lien média","Open media link"),tr("Lecteur intégré","Built-in player"),()->{ref[0].dismiss();isolatedLinkDialog();});
-  menuRow(body,"cast",tr("Diffuser l’écran entier","Cast entire screen"),tr("Option distincte · diffusion Android","Separate option · Android casting"),()->{ref[0].dismiss();castScreen();});
+  menuRow(body,"screen-mirror",tr("Diffuser l’écran entier","Cast entire screen"),tr("Option distincte · diffusion Android","Separate option · Android casting"),()->{ref[0].dismiss();castScreen();});
   body.addView(styled(tr("Diagnostic de cet onglet","Tab diagnostics"),16,true,ink()));
   TextView metrics=styled("",13,false,mutedInk());metrics.setPadding(dp(8),dp(8),dp(8),dp(8));body.addView(metrics);
   final Tab owner=activeTab;Runnable live=new Runnable(){public void run(){if(closed||ref[0]==null||!ref[0].isShowing()||owner!=activeTab)return;refreshDetected.run();metrics.setText((localPlaying()||localPresenceFresh()||nativeMediaPlaying?tr("Lecture détectée","Playback detected"):tr("Lecture non confirmée","Playback unconfirmed"))+"\n"+tr("Sources indépendantes confirmées : ","Confirmed independent sources: ")+confirmedCastSources().size()+"\n"+tr("Médias à vérifier : ","Media candidates to verify: ")+Math.max(0,displayed.get().size()-confirmedCastSources().size())+"\n"+tr("Réponses média : ","Media responses: ")+observed+" · "+formatSummary()+"\n"+tr("Réponses binaires à identifier : ","Unclassified binary media responses: ")+unknownMedia+"\n"+tr("Erreurs réseau : ","Network errors: ")+errors+" · "+tr("Redirections : ","Redirects: ")+redirects);ui.postDelayed(this,1000);}};
@@ -462,7 +462,7 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"film",tr("Lire le média seul","Play media only"),null,()->{ref[0].dismiss();if(activeTab==owner&&candidateCurrent(source))openIsolated(source,fixture!=null&&fixture.ownsOrigin(source));});
   if(BrowserCast.validTransfer(source)){
    menuRow(body,"cast",tr("Diffuser le média seul","Cast media only"),tr("TV / PC · confirmation par Player","TV / PC · Player confirms playback"),()->{ref[0].dismiss();if(activeTab==owner&&candidateCurrent(source))castLinkDialog(source,true);});
-   menuRow(body,"link",tr("Copier le lien média","Copy media link"),null,()->{
+   menuRow(body,"copy",tr("Copier le lien média","Copy media link"),null,()->{
     ref[0].dismiss();if(activeTab!=owner||!candidateCurrent(source))return;
     android.content.ClipData clip=android.content.ClipData.newPlainText("Zacte media",source);
     if(Build.VERSION.SDK_INT>=33){android.os.PersistableBundle flags=new android.os.PersistableBundle();flags.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE,true);clip.getDescription().setExtras(flags);}
@@ -535,12 +535,12 @@ public final class GeckoBrowserActivity extends Activity {
   if(list.size()==1){startCast(list.get(0).code,url);return;}
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Sur quel écran ?","Choose a screen"),tr("Vos appareils associés","Your paired devices"),()->ref[0].dismiss());
   for(BrowserReceivers.Screen s:list)menuRow(body,"monitor",screenName(s),s==list.get(0)?tr("Dernier écran utilisé","Last used screen"):null,()->{ref[0].dismiss();startCast(s.code,url);});
-  menuRow(body,"cast",tr("Ajouter un écran","Add a screen"),tr("Scanner une seule fois","Scan once"),()->{ref[0].dismiss();beginScan(url);});ref[0]=sheet(body,true);
+  menuRow(body,"qr-scan",tr("Ajouter un écran","Add a screen"),tr("Scanner une seule fois","Scan once"),()->{ref[0].dismiss();beginScan(url);});ref[0]=sheet(body,true);
  }
  private void screenSettings(){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("Mes écrans","My screens"),tr("TV et PC associés","Paired TVs and PCs"),()->ref[0].dismiss());
   for(BrowserReceivers.Screen s:screens.all())menuRow(body,"monitor",screenName(s),tr("Renommer ou oublier","Rename or forget"),()->{ref[0].dismiss();screenOptions(s);});
-  menuRow(body,"cast",tr("Ajouter un écran","Add a screen"),tr("Scanner le QR de la TV ou du PC","Scan the TV or PC QR"),()->{ref[0].dismiss();beginScan(null);});ref[0]=sheet(body,true);
+  menuRow(body,"qr-scan",tr("Ajouter un écran","Add a screen"),tr("Scanner le QR de la TV ou du PC","Scan the TV or PC QR"),()->{ref[0].dismiss();beginScan(null);});ref[0]=sheet(body,true);
  }
  private void screenOptions(BrowserReceivers.Screen s){
   EditText name=org.zapnoria.remote.FormFields.input(new EditText(this),form());name.setSingleLine(true);name.setText(screenName(s));name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
@@ -693,7 +693,7 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"film",tr("Médias et diffusion","Media and casting"),tr("Lecteur · TV · PC","Player · TV · PC"),()->{ref[0].dismiss();mediaDetails();});
   menuRow(body,"shield",tr("Protection","Protection"),null,()->{ref[0].dismiss();protectionMenu();});
   menuRow(body,"monitor",tr("Mes écrans","My screens"),tr("Ajouter, renommer, oublier","Add, rename, forget"),()->{ref[0].dismiss();screenSettings();});
-  menuRow(body,"star",library.favorite(page)?tr("Retirer des favoris","Remove favorite"):tr("Ajouter aux favoris","Add favorite"),null,()->{ref[0].dismiss();toggleFavorite();});
+  menuRow(body,library.favorite(page)?"favorite-remove":"star",library.favorite(page)?tr("Retirer des favoris","Remove favorite"):tr("Ajouter aux favoris","Add favorite"),null,()->{ref[0].dismiss();toggleFavorite();});
   menuRow(body,"star",tr("Favoris","Favorites"),null,()->{ref[0].dismiss();libraryDialog(false);});
   menuRow(body,"history",tr("Historique","History"),null,()->{ref[0].dismiss();libraryDialog(true);});
   menuRow(body,"settings",tr("Paramètres","Settings"),null,()->{ref[0].dismiss();settingsSheet();});
@@ -704,8 +704,8 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"search",tr("Moteur de recherche","Search engine"),SearchRouter.NAMES[searchEngine],()->{ref[0].dismiss();searchMenu();});
   menuRow(body,"monitor",tr("Version ordinateur","Desktop site"),desktop?tr("Activée","On"):tr("Désactivée","Off"),()->{ref[0].dismiss();if(initialized){desktop=!desktop;getPreferences(MODE_PRIVATE).edit().putBoolean("desktop",desktop).apply();session.getSettings().setUserAgentMode(desktop?GeckoSessionSettings.USER_AGENT_MODE_DESKTOP:GeckoSessionSettings.USER_AGENT_MODE_MOBILE);session.getSettings().setViewportMode(desktop?GeckoSessionSettings.VIEWPORT_MODE_DESKTOP:GeckoSessionSettings.VIEWPORT_MODE_MOBILE);pinned=false;reset();session.reload();}});
   menuRow(body,"palette",tr("Apparence","Appearance"),tr("Clair, sombre, système","Light, dark, system"),()->{ref[0].dismiss();appearanceMenu();});
-  menuRow(body,"globe",tr("Langue","Language"),fr?"Français":"English",()->{ref[0].dismiss();languageMenu();});
-  menuRow(body,"info",tr("Diagnostic technique","Technical diagnostics"),showDiagnostics?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();chooseAppearance(palette,!showDiagnostics);});ref[0]=sheet(body,true);
+  menuRow(body,"language",tr("Langue","Language"),fr?"Français":"English",()->{ref[0].dismiss();languageMenu();});
+  menuRow(body,"diagnostics",tr("Diagnostic technique","Technical diagnostics"),showDiagnostics?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();chooseAppearance(palette,!showDiagnostics);});ref[0]=sheet(body,true);
  }
  AlertDialog searchMenu(){return dialogBuilder().setTitle(tr("Moteur de recherche par défaut","Default search engine")).setSingleChoiceItems(SearchRouter.NAMES,searchEngine,(dialog,index)->{chooseSearchEngine(index);dialog.dismiss();}).setNegativeButton(android.R.string.cancel,null).show();}
  void chooseSearchEngine(int index){searchEngine=SearchRouter.safeIndex(index);getPreferences(MODE_PRIVATE).edit().putInt("searchEngine",searchEngine).apply();address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);}
@@ -724,7 +724,7 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"shield",tr("Filtre publicitaire avancé","Advanced ad filter"),networkFilterLabel(),()->{ref[0].dismiss();advancedNetworkMenu();});
   menuRow(body,"shield",tr("Choisir ma protection","Choose my protection"),tr("Publicités, suivi et confort de lecture","Ads, tracking and reading comfort"),()->{ref[0].dismiss();protectionProfiles();});
   BrowserNetworkPolicy dns=BrowserRuntime.policy(this);
-  menuRow(body,"globe",tr("Connexion et DNS","Connection and DNS"),dnsLabel(dns.kind),()->{ref[0].dismiss();dnsMenu();});
+  menuRow(body,"dns",tr("Connexion et DNS","Connection and DNS"),dnsLabel(dns.kind),()->{ref[0].dismiss();dnsMenu();});
   for(String text:new String[]{tr("Blocages réseau Gecko : ","Gecko network blocks: ")+blockedTrackers,tr("Publicités bloquées avant chargement : ","Ads blocked before loading: ")+adNetworkBlocks,tr("Fenêtres refusées : ","Denied windows: ")+blockedPopups,tr("Navigations refusées : ","Denied navigations: ")+blockedNavigations,tr("Éléments publicitaires masqués : ","Ad elements hidden: ")+cosmeticHidden}){TextView line=styled(text,14,false,ink());line.setPadding(dp(8),dp(6),dp(8),dp(6));body.addView(line);}
   menuRow(body,"shield",tr("Anti-pistage réseau","Network tracking protection"),tracking?tr("Activé","On"):tr("Désactivé","Off"),()->{ref[0].dismiss();session.getSettings().setUseTrackingProtection(!tracking);if(!"about:blank".equals(page)){reset();session.reload();}});
   menuRow(body,"film",tr("Filtrage visuel","Cosmetic filtering"),activeTab.cosmetic?tr("Activé · emplacements et annonces dynamiques","On · ad slots and dynamic ads"):tr("Désactivé","Off"),()->{ref[0].dismiss();activeTab.cosmetic=!activeTab.cosmetic;if(!"about:blank".equals(page)){reset();session.reload();}});
