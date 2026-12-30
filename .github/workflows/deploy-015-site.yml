@@ -1,0 +1,121 @@
+name: Deploy validated Zacte 0.1.5 website
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-015-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zapnoria-pages
+  cancel-in-progress: false
+env:
+  SOURCE_RUN: '52709542781'
+  SOURCE_SHA: '3ebe2c71e21f5ea84167099dc79646a534d1bb30'
+  TAG: 'v0.1.5-preview-3ebe2c71e21f'
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify published preview and immutable source
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > run.json
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .conclusion=="success" and .status=="completed"' run.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          jq -e --arg sha "$SOURCE_SHA" '.draft==false and .prerelease==true and .target_commitish==$sha' release.json
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Zacte-0.1.5-Web-Preview.zip --pattern SHA256SUMS.txt --pattern PROVENANCE.json
+          jq -e --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" '.source_commit==$sha and .workflow_run==$run' PROVENANCE.json
+          grep -E '  (\./)?Zacte-0\.1\.5-Web-Preview\.zip$' SHA256SUMS.txt | sha256sum -c -
+          python3 - <<'PY'
+          import os,json,pathlib,zipfile
+          root=pathlib.Path('public-site')
+          with zipfile.ZipFile('Zacte-0.1.5-Web-Preview.zip') as z:
+              for name in z.namelist():
+                  p=pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts, name
+              z.extractall(root)
+          assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
+          html=(root/'index.html').read_text()
+          for marker in ['id="privacy"','id="disengage"','Zacte Browser','Zacte-0.1.5-Browser-Mobile-arm64.apk','Zacte-0.1.5-Browser-TV-arm64.apk']:
+              assert marker in html,marker
+          for p in ['player.html','icon.svg','brand/player.svg','brand/browser.svg','brand/remote.svg','brand/connect.svg','screenshots/Browser-TV-015.png','screenshots/Browser-Mobile-015.png']:
+              assert (root/p).stat().st_size>0,p
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+  deploy:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify the actual deployed site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json,time,urllib.request
+          base=os.environ['PAGE_URL'].rstrip('/')+'/'
+          sha=os.environ['SOURCE_SHA']
+          def get(path):
+              req=urllib.request.Request(base+path+'?build='+sha,headers={'Cache-Control':'no-cache','User-Agent':'Zacte-CI/0.1.5'})
+              with urllib.request.urlopen(req,timeout=15) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  assert json.loads(get('build.json'))=={'version':'0.1.5','commit':sha}
+                  h=get('').decode('utf-8')
+                  assert 'id="privacy"' in h and 'id="disengage"' in h
+                  assert b'id="app"' in get('player.html')
+                  for p in ['icon.svg','brand/remote.svg','brand/browser.svg','screenshots/Browser-TV-015.png','screenshots/Browser-Mobile-015.png']:
+                      assert len(get(p))>100
+                  print('Verified public site:',base,sha)
+                  break
+              except Exception as exc:
+                  print('Verification attempt',attempt+1,exc,flush=True)
+                  if attempt==11: raise
+                  time.sleep(10)
+          PY
+      - name: Verify public download resolver
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              page=browser.new_page(viewport={'width':1440,'height':900})
+              page.goto(os.environ['PAGE_URL'],wait_until='domcontentloaded')
+              page.wait_for_function("tag=>[...document.querySelectorAll('[data-preview-asset]')].length>=7&&[...document.querySelectorAll('[data-preview-asset]')].every(a=>a.href.includes('/'+tag+'/')&&!a.hasAttribute('aria-disabled'))",arg=os.environ['TAG'],timeout=30000)
+              assert page.locator('.themes button').count()==3
+              page.screenshot(path='Zacte-0.1.5-Landing-Desktop.png',full_page=True,animations='disabled')
+              page.set_viewport_size({'width':390,'height':844})
+              page.screenshot(path='Zacte-0.1.5-Landing-Mobile.png',full_page=True,animations='disabled')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-015-landing-captures
+          path: Zacte-0.1.5-Landing-*.png
+          if-no-files-found: warn
