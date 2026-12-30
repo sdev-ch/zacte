@@ -198,7 +198,7 @@ public final class GeckoBrowserActivity extends Activity {
     if(closed||sender.session!=target||!"zapnoria_tab".equals(name)||!(message instanceof JSONObject))return null;
     JSONObject m=(JSONObject)message;int id=m.optInt("tabId",-1);
     if("cosmetic-policy".equals(m.optString("kind"))){for(Tab t:tabs)if(t.session==target)return GeckoResult.fromValue((Object)t.cosmetic);return GeckoResult.fromValue((Object)false);}
-    if("cosmetic-hidden".equals(m.optString("kind"))){if(target==session){cosmeticHidden=Math.min(1000000,cosmeticHidden+Math.max(0,Math.min(2048,m.optInt("count",0))));pulseShield();}return null;}
+    if("cosmetic-hidden".equals(m.optString("kind"))){if(target==session){int count=Math.max(0,Math.min(2048,m.optInt("count",0)));if(count>0){cosmeticHidden=Math.min(1000000,cosmeticHidden+count);pulseShield();}}return null;}
     if("manifest-candidate".equals(m.optString("kind"))){
      if(target==session&&activeTab!=null&&!activeTab.failed&&m.optBoolean("progress")){
       String source=m.optString("source","");
@@ -396,7 +396,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void record(JSONObject m){
   switch(m.optString("kind")){
-   case "network-blocked":adNetworkBlocks=Math.min(1000000,adNetworkBlocks+Math.max(0,Math.min(10000,m.optInt("count",0))));pulseShield();break;
+   case "network-blocked":{int count=Math.max(0,Math.min(10000,m.optInt("count",0)));if(count>0){adNetworkBlocks=Math.min(1000000,adNetworkBlocks+count);pulseShield();}break;}
    case "navigation":reset();break;
    case "source-revoked":publicMedia.clear();probeMedia.clear();directProof=referenceProof=lastMatchedProof=0;directPage=null;break;
    case "content-ready":contentReady++;break;
@@ -710,14 +710,13 @@ public final class GeckoBrowserActivity extends Activity {
  AlertDialog searchMenu(){return dialogBuilder().setTitle(tr("Moteur de recherche par défaut","Default search engine")).setSingleChoiceItems(SearchRouter.NAMES,searchEngine,(dialog,index)->{chooseSearchEngine(index);dialog.dismiss();}).setNegativeButton(android.R.string.cancel,null).show();}
  void chooseSearchEngine(int index){searchEngine=SearchRouter.safeIndex(index);getPreferences(MODE_PRIVATE).edit().putInt("searchEngine",searchEngine).apply();address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);}
  int currentSearchEngine(){return searchEngine;}
- private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups+tr(" · éléments masqués : "," · elements hidden: ")+cosmeticHidden);}
+ private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups+tr(" · éléments masqués : "," · elements hidden: ")+cosmeticHidden+tr(" · requêtes filtrées : "," · filtered requests: ")+adNetworkBlocks+tr(" · navigations refusées : "," · denied navigations: ")+blockedNavigations);}
  private void pulseShield(){
-  updateShield();long now=SystemClock.elapsedRealtime();if(shield==null||now-lastShieldPulse<450)return;lastShieldPulse=now;
-  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",form().text,dp(24)),null,null);shield.setBackground(round(form().hover,16));
-  ui.removeCallbacks(shieldRest);ui.postDelayed(shieldRest,350);
-  if(ValueAnimator.areAnimatorsEnabled()){shield.animate().cancel();shield.setScaleX(1f);shield.setScaleY(1f);shield.animate().scaleX(1.10f).scaleY(1.10f).setDuration(120).withEndAction(()->shield.animate().scaleX(1f).scaleY(1f).setDuration(200).start()).start();}
+  updateShield();if(shield==null)return;lastShieldPulse=SystemClock.elapsedRealtime();
+  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield-active",form().blockEvent,dp(24)),null,null);
+  ui.removeCallbacks(shieldRest);ui.postDelayed(shieldRest,420);
  }
- private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",green(),dp(24)),null,null);shield.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x24aeaeb2),round(Color.TRANSPARENT,16),null));}};
+ private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",form().text,dp(24)),null,null);}};
 
  private void protectionMenu(){
   if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};

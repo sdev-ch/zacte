@@ -18,3 +18,6 @@ for(const [a,b] of [["brand","onBrand"],["accentDark","darkCanvas"],["accentDark
 const icons=require('../branding/icons.json');assert.equal(icons.brand.bg.toLowerCase(),jade.brand.toLowerCase());assert.equal(icons.brand.fg.toLowerCase(),jade.onBrand.toLowerCase());console.log('PASS: Form 2.0 contrast pairs and unchanged launcher geometry');
 
 const form=require('../design/tokens/colors.json');assert.equal(form.designRevision,'2.0');for(const t of Object.values(form.themes))for(const [fg,bg] of [['text','background'],['secondaryText','surface'],['onPrimary','primaryAction'],['accentText','surface'],['onAccent','accent']]){const l=[relativeLum(t[fg]),relativeLum(t[bg])].sort((a,b)=>b-a);assert((l[0]+.05)/(l[1]+.05)>=4.5,fg+' on '+bg);}assert.equal(jade.brand,form.palette.white);assert.equal(jade.darkCanvas,form.themes.dark.background);console.log('PASS: canonical Form contrast pairs');
+
+require('node:child_process').execFileSync(process.execPath,['scripts/form-icons.cjs','--check'],{stdio:'inherit'});
+for(const t of Object.values(form.themes)){const l=[relativeLum(t.blockEvent),relativeLum(t.background)].sort((a,b)=>b-a);assert((l[0]+.05)/(l[1]+.05)>=4.5,'block event contrast');}

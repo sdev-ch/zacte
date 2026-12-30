@@ -20,7 +20,9 @@
     "white": "#FFFFFF",
     "greenLight": "#34C759",
     "greenDark": "#30D158",
-    "greenInk": "#11632D"
+    "greenInk": "#11632D",
+    "blockRedDark": "#FF453A",
+    "blockRedLight": "#B42318"
   },
   "themes": {
     "dark": {
@@ -40,7 +42,8 @@
       "focusContrast": "#000000",
       "accent": "#30D158",
       "accentText": "#30D158",
-      "onAccent": "#000000"
+      "onAccent": "#000000",
+      "blockEvent": "#FF453A"
     },
     "intermediate": {
       "background": "#E5E5EA",
@@ -59,7 +62,8 @@
       "focusContrast": "#FFFFFF",
       "accent": "#34C759",
       "accentText": "#11632D",
-      "onAccent": "#000000"
+      "onAccent": "#000000",
+      "blockEvent": "#B42318"
     },
     "light": {
       "background": "#FFFFFF",
@@ -78,7 +82,8 @@
       "focusContrast": "#FFFFFF",
       "accent": "#34C759",
       "accentText": "#11632D",
-      "onAccent": "#000000"
+      "onAccent": "#000000",
+      "blockEvent": "#B42318"
     }
   }
 }

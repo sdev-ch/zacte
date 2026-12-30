@@ -47,5 +47,6 @@ public final class FormGlyph {
  case "mute": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M3.5 9h4l5-4v14l-5-4h-4ZM16 9.5l5 5m0-5-5 5"),p);return true;
  case "connect": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M4.5 3.5h7.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM17.8 9h2.4a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-2.4a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM4 16h8m-2.4-2.1 2.4 2.1-2.4 2.1M12 20.5H4m2.4-2.1L4 20.5l2.4 2.1"),p);return true;
  case "connect-link": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M9.5 14.5l5-5M8.5 9.5l3-3a4.2 4.2 0 0 1 6 6l-3 3M15.5 14.5l-3 3a4.2 4.2 0 0 1-6-6l3-3"),p);return true;
+ case "shield-active":p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M12 3.2Q8.5 5.3 4.4 6v5.8q0 6 7.6 9 7.6-3 7.6-9V6Q15.5 5.3 12 3.2ZM8 12l2.7 2.7 5.1-5.1"),p);return true;
  default:return false;}}
 }

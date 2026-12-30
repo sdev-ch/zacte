@@ -3,3 +3,6 @@ Source of truth: DESIGN.md and design/tokens/colors.json; owner direction 30 Dec
 
 ## Native pass
 Added shared semantic FormColors and a native renderer of exact Form paths for supported controls. Browser has default Dark and explicit Intermediate/Light; Remote has three stored choices and retains native pairing storage. Native playback remains black, including the startup mark (original launcher asset). Older glyphs not yet refined remain compatibility assets; physical, optical and three-theme acceptance is still open.
+
+## Form catalog and semantic shield
+The staged site exposes the official catalog SVGs and source sprite. The shared Player consumes all approved V2 symbols via a generated checked map, keeping explicitly legacy controls only where no approved counterpart exists. The real launcher asset replaces the old hardcoded Z in the Player rail and splash. Owner-approved red is limited to the Browser shield for positive block events; colors are theme-specific semantic tokens. Functional green is reserved for explicit active selections, not decoration. Device visual acceptance remains open.
