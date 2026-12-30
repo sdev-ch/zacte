@@ -9,3 +9,6 @@ The staged site exposes the official catalog SVGs and source sprite. The shared 
 
 ## Finite experience and expressive story
 The shared Player showcase now presents a finite four-item selection with localized, unobtrusive captions over the existing original clips. Playback no longer loops automatically, including MultiView; explicit replay and close are offered when the single selected clip ends. The landing has a three-step interactive narrative (choose, enjoy, stop) that advances only when the visitor chooses. It illustrates intent, not measured health outcomes. Existing six-second media are reused; new rendered video content and physical verification remain open.
+
+## Download consistency and mobile entry
+An installed Player links to the canonical public catalogue rather than maintaining a duplicate green-era download page. The Form landing resolver verifies exact build commit, public prerelease and every required asset before enabling matching downloads. Previous releases are not relabeled Form 2.0. The mobile demo shares the finite narrative and offers direct playback. The final public site still needs successful deployment and independent HTTP verification.

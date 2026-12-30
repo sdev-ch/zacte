@@ -29,12 +29,18 @@
  const response=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=30',{signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)return;
  const releases=await response.json();if(!Array.isArray(releases))return;
  const required=['Zacte-0.1.5-Player-Android-TV.apk','Zacte-0.1.5-Player-Android-Mobile.apk','Zacte-0.1.5-Remote-Android.apk','Zacte-0.1.5-Windows-x64-Setup.exe','Zacte-0.1.5-Windows-x64-Portable.exe','Zacte-0.1.5-Browser-Mobile-arm64.apk','Zacte-0.1.5-Browser-TV-arm64.apk','Zacte-0.1.5-Browser-TV-x86_64.apk','Zacte-0.1.5-Web-Preview.zip','SHA256SUMS.txt','PROVENANCE.json'];
- const release=releases.filter(r=>!r.draft&&r.prerelease&&/^v0\.1\.5-preview-[0-9a-f]{12}$/.test(r.tag_name)&&required.every(name=>r.assets?.some(a=>a.name===name&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===root+r.tag_name+'/'+name))).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at))[0];if(!release)return;
+ // A Form site must never silently serve a previous green or different source build.
+ const buildResponse=await fetch('build.json',{cache:'no-cache',signal:AbortSignal.timeout(3000)});
+ if(!buildResponse.ok)return;const build=await buildResponse.json();
+ if(build.version!=='0.1.5'||!/^[0-9a-f]{40}$/.test(build.commit||''))return;
+ const expectedTag='v0.1.5-preview-'+build.commit.slice(0,12);
+ const release=releases.find(r=>!r.draft&&r.prerelease&&r.tag_name===expectedTag&&r.target_commitish===build.commit&&required.every(name=>r.assets?.some(a=>a.name===name&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===root+r.tag_name+'/'+name)));
+ if(!release)return;
  const prefix=root+release.tag_name+'/';
  const refresh=()=>{const fr=document.documentElement.lang==='fr';for(const a of document.querySelectorAll('[data-preview-asset]')){a.href=prefix+a.dataset.previewAsset;a.removeAttribute('aria-disabled');if(a.hasAttribute('data-preview-only'))continue;a.textContent=(fr?'Télécharger ':'Download ')+(a.dataset.previewAsset.endsWith('.apk')?'APK':'EXE')+' · 0.1.5 ↓';}for(const el of document.querySelectorAll('[data-release-tag]'))el.textContent=release.tag_name;
- const status=document.querySelector('#previewStatus');if(status){status.textContent=fr?'Preview 0.1.5 publiée · validation physique encore ouverte.':'0.1.5 preview published · physical acceptance still pending.';const link=document.createElement('a');link.href=prefix+'SHA256SUMS.txt';link.textContent=' SHA-256';status.append(link);}
+ const status=document.querySelector('#previewStatus');if(status){status.textContent=fr?'Form 2.0 · preview 0.1.5 de cette révision · validation physique encore ouverte.':'Form 2.0 · matching 0.1.5 preview · physical acceptance still pending.';const link=document.createElement('a');link.href=prefix+'SHA256SUMS.txt';link.textContent=' SHA-256';status.append(link);}
  const notice=document.querySelector('[data-t=nextNotice]');if(notice)notice.textContent=fr?'La preview 0.1.5 est disponible. Ce n’est pas une version stable.':'0.1.5 preview is available. This is not a stable release.';
- const version=document.querySelector('[data-t=edVersion]');if(version)version.textContent=fr?'0.1.5 · preview publique':'0.1.5 · public preview';
+ const version=document.querySelector('[data-t=edVersion]');if(version)version.textContent=fr?'Form 2.0 · preview publique 0.1.5':'Form 2.0 · public preview 0.1.5';
  const old=document.querySelector('[data-t=preview]');if(old)old.textContent=fr?'Preview 0.1.5 · versions distinctes, non certifiées pour la production.':'0.1.5 preview · separate editions, not production certified.';
  const remote=document.querySelector('[data-t=remoteNotice]');if(remote)remote.textContent=fr?'Utilisez des éditions 0.1.5 compatibles sur vos appareils.':'Use matching 0.1.5 preview builds.';
  };

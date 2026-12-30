@@ -27,6 +27,12 @@ site=Path('incoming/zacte-015-site-development')
 assert json.loads((site/'build.json').read_text())['commit']==sha
 assert json.loads((site/'build.json').read_text())['version']=='0.1.5'
 assert (site/'index.html').stat().st_size>1000 and (site/'player.html').stat().st_size>1000
+assert (site/'design/tokens/colors.json').is_file()
+assert json.loads((site/'design/tokens/colors.json').read_text())['designRevision']=='2.0'
+assert (site/'form-icons.js').stat().st_size>1000
+assert 'id="showcaseEnd"' in (site/'player.html').read_text()
+for name in ['catalog.svg','catalog-dark.svg','catalog-intermediate.svg','zacte-icons.svg']:
+    assert (site/'design/icons'/name).stat().st_size>1000
 for edition in ['TV','Mobile']:
     with ZipFile('distribution/Zacte-0.1.5-Player-Android-'+edition+'.apk') as z: assert 'AndroidManifest.xml' in z.namelist()
 PY
@@ -36,13 +42,13 @@ root="$PWD"
 printf '{"source_commit":"%s","workflow_run":"%s","status":"development-preview"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > distribution/PROVENANCE.json
 (cd distribution && sha256sum ./* > SHA256SUMS.txt)
 cat > preview-notes.md <<'EOF'
-# Zacte 0.1.5 — first public development preview
+# Zacte 0.1.5 — Form 2.0 development preview
 THE END OF ENDLESS. / THE RIGHT TO ZAP.
 
 Separate Android TV and Mobile applications: remote/keyboard-first TV, touch-first Mobile. Shared media engine, distinct launchers and application identities. Android TV retains the historical package; Mobile is a new package with separate private storage. No automatic migration from the legacy combined app. Back up configuration.
 
 This is an experimental test preview, not a stable release, store certification or physical-device acceptance. Same-revision builds, lint, unit, emulator and web/receiver integration tests must succeed before this workflow publishes. Windows Gecko Browser remains unavailable. Direct NAS discovery and cloud connectors remain future scope. Android APKs are preview-signed; verify hashes and Windows signature status. Do not disable OS security.
 
-Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The landing page detects a complete 0.1.5 prerelease through the public GitHub API, retaining clearly marked 0.1.4 fallback links if unavailable. Source, license texts and filter notices are provided.
+Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The landing page accepts only a published asset set matching its exact build commit; historical fallback links are explicitly marked. Form 2.0 catalogs and finite demonstration are included. Source, license texts and filter notices are provided.
 EOF
 printf '\nSource: `%s`\n\nCI: https://github.com/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> preview-notes.md

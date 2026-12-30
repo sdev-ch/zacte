@@ -79,7 +79,10 @@
   ],
   "publication": {
     "lastPublicVersion": "0.1.4",
-    "allowUnverifiedArtifacts": false
+    "allowUnverifiedArtifacts": false,
+    "lastVerifiedDevelopmentPreview": "v0.1.5-preview-3ebe2c71e21f",
+    "designRevision": "2.0",
+    "requireMatchingSiteRevision": true
   },
   "productVision": {
     "current": [
