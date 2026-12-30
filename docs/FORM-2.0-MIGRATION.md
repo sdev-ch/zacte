@@ -30,3 +30,6 @@ Refine 20 existing navigation/utility drawings, add 20 small variants, preserve 
 
 ## Navigation icon refinement — library 2.0.2
 Refine the remaining 26 navigation symbols with stable IDs and small variants. Preserve exact previous artwork and compare all three themes at 16/36px. The catalog now has 122 Form V2 and 136 legacy references, including all 60 navigation symbols in V2. Appearance choices retain swatches and add semantic icons; list/grid action uses the corresponding existing Form symbol. Native adoption, real optical validation and CI remain open. Product version remains 0.1.5.
+
+## Player icon refinement — library 2.0.3
+Refine the 34 remaining Player outlines, preserve all base IDs, previous artwork, filled variants and existing controls. The three catalogs and generated Web map now contain 156 V2 candidates and 102 legacy references. All 54 Player and all 60 navigation base IDs have candidates. Use the dedicated channel list and refresh glyphs on existing drawer, channel picker and retry actions. No feature is implied by icon availability; native adoption and optical/device acceptance remain open. Product version 0.1.5 unchanged.

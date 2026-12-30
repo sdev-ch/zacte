@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 122 Form V2 drawings · 136 legacy V1 reference drawings · 122 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 156 Form V2 drawings · 102 legacy V1 reference drawings · 156 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -85,55 +85,55 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `stop` | Arrêter | Stop | form-v2 |
 | `skip-next` | Suivant média | Skip next | form-v2 |
 | `skip-previous` | Précédent média | Skip previous | form-v2 |
-| `fast-forward` | Avance rapide | Fast forward | legacy-v1-review-required |
-| `rewind` | Retour rapide | Rewind | legacy-v1-review-required |
-| `seek-forward` | Avancer dans le temps | Seek forward | legacy-v1-review-required |
-| `seek-back` | Reculer dans le temps | Seek back | legacy-v1-review-required |
-| `replay` | Relire | Replay | legacy-v1-review-required |
-| `repeat` | Répéter | Repeat | legacy-v1-review-required |
-| `shuffle` | Aléatoire | Shuffle | legacy-v1-review-required |
+| `fast-forward` | Avance rapide | Fast forward | form-v2 |
+| `rewind` | Retour rapide | Rewind | form-v2 |
+| `seek-forward` | Avancer dans le temps | Seek forward | form-v2 |
+| `seek-back` | Reculer dans le temps | Seek back | form-v2 |
+| `replay` | Relire | Replay | form-v2 |
+| `repeat` | Répéter | Repeat | form-v2 |
+| `shuffle` | Aléatoire | Shuffle | form-v2 |
 | `zap-up` | Chaîne suivante | Zap up | form-v2 |
 | `zap-down` | Chaîne précédente | Zap down | form-v2 |
 | `live-tv` | TV en direct | Live tv | form-v2 |
 | `tv-guide` | Guide TV EPG | Tv guide | form-v2 |
 | `radio` | Radio | Radio | form-v2 |
-| `vod` | Vidéo à la demande | Vod | legacy-v1-review-required |
-| `film` | Films | Film | legacy-v1-review-required |
-| `series` | Séries | Series | legacy-v1-review-required |
-| `music` | Musique | Music | legacy-v1-review-required |
-| `podcast` | Podcast | Podcast | legacy-v1-review-required |
-| `local-media` | Média local | Local media | legacy-v1-review-required |
-| `playlist` | Liste de lecture | Playlist | legacy-v1-review-required |
-| `m3u` | Source M3U | M3u | legacy-v1-review-required |
-| `xmltv` | Source XMLTV | Xmltv | legacy-v1-review-required |
+| `vod` | Vidéo à la demande | Vod | form-v2 |
+| `film` | Films | Film | form-v2 |
+| `series` | Séries | Series | form-v2 |
+| `music` | Musique | Music | form-v2 |
+| `podcast` | Podcast | Podcast | form-v2 |
+| `local-media` | Média local | Local media | form-v2 |
+| `playlist` | Liste de lecture | Playlist | form-v2 |
+| `m3u` | Source M3U | M3u | form-v2 |
+| `xmltv` | Source XMLTV | Xmltv | form-v2 |
 | `favorite` | Favori | Favorite | form-v2 |
-| `bookmark` | Marque-page | Bookmark | legacy-v1-review-required |
-| `watch-later` | À regarder plus tard | Watch later | legacy-v1-review-required |
+| `bookmark` | Marque-page | Bookmark | form-v2 |
+| `watch-later` | À regarder plus tard | Watch later | form-v2 |
 | `subtitles` | Sous-titres | Subtitles | form-v2 |
-| `audio-track` | Piste audio | Audio track | legacy-v1-review-required |
+| `audio-track` | Piste audio | Audio track | form-v2 |
 | `volume` | Volume | Volume | form-v2 |
 | `volume-low` | Volume faible | Volume low | form-v2 |
 | `mute` | Muet | Mute | form-v2 |
 | `fullscreen` | Plein écran | Fullscreen | form-v2 |
 | `exit-fullscreen` | Quitter plein écran | Exit fullscreen | form-v2 |
-| `aspect-ratio` | Format image | Aspect ratio | legacy-v1-review-required |
-| `picture-in-picture` | Image dans image | Picture in picture | legacy-v1-review-required |
+| `aspect-ratio` | Format image | Aspect ratio | form-v2 |
+| `picture-in-picture` | Image dans image | Picture in picture | form-v2 |
 | `multiview-2` | Multiview deux écrans | Multiview 2 | form-v2 |
 | `multiview-4` | Multiview quatre écrans | Multiview 4 | form-v2 |
 | `multiview-audio` | Panneau audio actif | Multiview audio | form-v2 |
-| `multiview-swap` | Échanger les écrans | Multiview swap | legacy-v1-review-required |
-| `quality` | Qualité vidéo | Quality | legacy-v1-review-required |
-| `speed` | Vitesse de lecture | Speed | legacy-v1-review-required |
-| `sleep-timer` | Minuterie sommeil | Sleep timer | legacy-v1-review-required |
-| `return-live` | Revenir au direct | Return live | legacy-v1-review-required |
-| `buffering` | Mise en mémoire tampon | Buffering | legacy-v1-review-required |
-| `record` | Enregistrer le média | Record | legacy-v1-review-required |
-| `record-stop` | Arrêter enregistrement | Record stop | legacy-v1-review-required |
-| `screenshot` | Capture image | Screenshot | legacy-v1-review-required |
-| `audio-only` | Audio uniquement | Audio only | legacy-v1-review-required |
-| `channel-list` | Liste des chaînes | Channel list | legacy-v1-review-required |
-| `channel-number` | Numéro chaîne | Channel number | legacy-v1-review-required |
-| `shuffle-off` | Aléatoire désactivé | Shuffle off | legacy-v1-review-required |
+| `multiview-swap` | Échanger les écrans | Multiview swap | form-v2 |
+| `quality` | Qualité vidéo | Quality | form-v2 |
+| `speed` | Vitesse de lecture | Speed | form-v2 |
+| `sleep-timer` | Minuterie sommeil | Sleep timer | form-v2 |
+| `return-live` | Revenir au direct | Return live | form-v2 |
+| `buffering` | Mise en mémoire tampon | Buffering | form-v2 |
+| `record` | Enregistrer le média | Record | form-v2 |
+| `record-stop` | Arrêter enregistrement | Record stop | form-v2 |
+| `screenshot` | Capture image | Screenshot | form-v2 |
+| `audio-only` | Audio uniquement | Audio only | form-v2 |
+| `channel-list` | Liste des chaînes | Channel list | form-v2 |
+| `channel-number` | Numéro chaîne | Channel number | form-v2 |
+| `shuffle-off` | Aléatoire désactivé | Shuffle off | form-v2 |
 | `browser` | Navigateur | Browser | form-v2 |
 | `globe` | Internet | Globe | legacy-v1-review-required |
 | `address-bar` | Barre d’adresse | Address bar | legacy-v1-review-required |
@@ -287,3 +287,6 @@ Twenty existing symbols refined individually; same semantic IDs, outlines preser
 
 ## Navigation refinement batch 2.0.2
 Remaining 26 navigation drawings refined, including appearance, accessibility, window, file and visibility controls. [Before/after comparison in three themes](navigation-comparison-2.0.2.svg). Small keyboard, calendar and intermediate theme simplify internal geometry. All 60 navigation IDs now have Form V2 candidates, not physical approval. Prior geometry remains in the reference JSON and history.
+
+## Player refinement batch 2.0.3
+All 34 remaining Player outlines refined with stable IDs and small variants; filled recording compatibility symbol remains unchanged. [Before/after comparison in three themes](player-comparison-2.0.3.svg). All 54 Player IDs now have Form V2 candidates, not optical/device approval. Existing symbols do not establish whether corresponding features are implemented; do not add controls for unimplemented capabilities. Prior geometry remains in the reference JSON and history.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "designRevision": "2.0",
-  "libraryRevision": "2.0.2",
+  "libraryRevision": "2.0.3",
   "status": "Form V2 approved design direction; physical/optical acceptance pending. Legacy assets retained for compatibility, not approved for new UI without review.",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.7,
@@ -948,9 +948,10 @@
       "status": "reference",
       "symbolId": "z-fast-forward",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "rewind",
@@ -961,9 +962,10 @@
       "status": "reference",
       "symbolId": "z-rewind",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "seek-forward",
@@ -974,9 +976,10 @@
       "status": "reference",
       "symbolId": "z-seek-forward",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "seek-back",
@@ -987,9 +990,10 @@
       "status": "reference",
       "symbolId": "z-seek-back",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "replay",
@@ -1000,9 +1004,10 @@
       "status": "reference",
       "symbolId": "z-replay",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "repeat",
@@ -1013,9 +1018,10 @@
       "status": "reference",
       "symbolId": "z-repeat",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "shuffle",
@@ -1026,9 +1032,10 @@
       "status": "reference",
       "symbolId": "z-shuffle",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "zap-up",
@@ -1111,9 +1118,10 @@
       "status": "reference",
       "symbolId": "z-vod",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "film",
@@ -1124,9 +1132,10 @@
       "status": "reference",
       "symbolId": "z-film",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "series",
@@ -1137,9 +1146,10 @@
       "status": "reference",
       "symbolId": "z-series",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "music",
@@ -1150,9 +1160,10 @@
       "status": "reference",
       "symbolId": "z-music",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "podcast",
@@ -1163,9 +1174,10 @@
       "status": "reference",
       "symbolId": "z-podcast",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "local-media",
@@ -1176,9 +1188,10 @@
       "status": "reference",
       "symbolId": "z-local-media",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "playlist",
@@ -1189,9 +1202,10 @@
       "status": "reference",
       "symbolId": "z-playlist",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "m3u",
@@ -1202,9 +1216,10 @@
       "status": "reference",
       "symbolId": "z-m3u",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "xmltv",
@@ -1215,9 +1230,10 @@
       "status": "reference",
       "symbolId": "z-xmltv",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "favorite",
@@ -1242,9 +1258,10 @@
       "status": "reference",
       "symbolId": "z-bookmark",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "watch-later",
@@ -1255,9 +1272,10 @@
       "status": "reference",
       "symbolId": "z-watch-later",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "subtitles",
@@ -1282,9 +1300,10 @@
       "status": "reference",
       "symbolId": "z-audio-track",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "volume",
@@ -1365,9 +1384,10 @@
       "status": "reference",
       "symbolId": "z-aspect-ratio",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "picture-in-picture",
@@ -1378,9 +1398,10 @@
       "status": "reference",
       "symbolId": "z-picture-in-picture",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "multiview-2",
@@ -1433,9 +1454,10 @@
       "status": "reference",
       "symbolId": "z-multiview-swap",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "quality",
@@ -1446,9 +1468,10 @@
       "status": "reference",
       "symbolId": "z-quality",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "speed",
@@ -1459,9 +1482,10 @@
       "status": "reference",
       "symbolId": "z-speed",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "sleep-timer",
@@ -1472,9 +1496,10 @@
       "status": "reference",
       "symbolId": "z-sleep-timer",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "return-live",
@@ -1485,9 +1510,10 @@
       "status": "reference",
       "symbolId": "z-return-live",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "buffering",
@@ -1498,9 +1524,10 @@
       "status": "reference",
       "symbolId": "z-buffering",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "record",
@@ -1512,9 +1539,10 @@
       "symbolId": "z-record",
       "variant": [
         "outline",
-        "filled"
+        "filled",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "record-stop",
@@ -1525,9 +1553,10 @@
       "status": "reference",
       "symbolId": "z-record-stop",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "screenshot",
@@ -1538,9 +1567,10 @@
       "status": "reference",
       "symbolId": "z-screenshot",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "audio-only",
@@ -1551,9 +1581,10 @@
       "status": "reference",
       "symbolId": "z-audio-only",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "channel-list",
@@ -1564,9 +1595,10 @@
       "status": "reference",
       "symbolId": "z-channel-list",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "channel-number",
@@ -1577,9 +1609,10 @@
       "status": "reference",
       "symbolId": "z-channel-number",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "shuffle-off",
@@ -1590,9 +1623,10 @@
       "status": "reference",
       "symbolId": "z-shuffle-off",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "browser",
@@ -3514,8 +3548,8 @@
     }
   ],
   "smallStrokeWidth": 2,
-  "formV2Count": 122,
-  "legacyCount": 136,
+  "formV2Count": 156,
+  "legacyCount": 102,
   "smallVariants": [
     "home",
     "menu",
@@ -3638,7 +3672,41 @@
     "folder",
     "file",
     "eye",
-    "eye-off"
+    "eye-off",
+    "fast-forward",
+    "rewind",
+    "seek-forward",
+    "seek-back",
+    "replay",
+    "repeat",
+    "shuffle",
+    "vod",
+    "film",
+    "series",
+    "music",
+    "podcast",
+    "local-media",
+    "playlist",
+    "m3u",
+    "xmltv",
+    "bookmark",
+    "watch-later",
+    "audio-track",
+    "aspect-ratio",
+    "picture-in-picture",
+    "multiview-swap",
+    "quality",
+    "speed",
+    "sleep-timer",
+    "return-live",
+    "buffering",
+    "record",
+    "record-stop",
+    "screenshot",
+    "audio-only",
+    "channel-list",
+    "channel-number",
+    "shuffle-off"
   ],
   "iconIdPolicy": "Stable z- IDs; small variant z-ID-small; deliberate semantic reuse permitted in labeled contexts."
 }
