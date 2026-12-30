@@ -60,7 +60,7 @@ function setupMenu(lang) {
     ]));
 }
 async function createWindow() {
-    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#0b1711', title: 'Zacte Player', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
+    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#000000', title: 'Zacte Player', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged } });
     win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zacte','https://sdev-ch.github.io/zacte/','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
     win.webContents.on('will-navigate', event => event.preventDefault());
