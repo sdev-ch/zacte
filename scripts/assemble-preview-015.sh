@@ -10,6 +10,12 @@ cp incoming/zacte-player-mobile-build/Zacte-0.1.5-Player-Android-Mobile.apk dist
 cp incoming/zacte-015-remote-development/Zacte-0.1.5-Remote-Android.apk distribution/
 cp incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Setup.exe incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Portable.exe incoming/zacte-015-windows-player-development/WINDOWS-SIGNATURES.txt distribution/
 cp incoming/zacte-browser-arm64/Zacte-0.1.5-GeckoView-Browser-arm64.apk incoming/zacte-browser-arm64/Zacte-0.1.5-source.zip incoming/zacte-browser-arm64/APK-SIZE-REPORT.txt incoming/zacte-browser-arm64/GPL-3.0.txt incoming/zacte-browser-arm64/Apache-2.0.txt distribution/
+cp incoming/zacte-browser-arm64/Zacte-0.1.5-Browser-TV-{arm64,x86_64}.apk distribution/
+# Same-run emulator evidence, not fabricated UI screenshots.
+mkdir -p incoming/zacte-015-site-development/screenshots
+cp incoming/gecko-browser-tv-evidence/tv-browser-ux/tv-home.png incoming/zacte-015-site-development/screenshots/Browser-TV-015.png
+cp incoming/gecko-physical-smoke-api-36/native-ux/home-dark.png incoming/zacte-015-site-development/screenshots/Browser-Mobile-015.png
+cp incoming/gecko-physical-smoke-api-36/native-ux/media-panel-dark.png incoming/zacte-015-site-development/screenshots/Browser-Mobile-Media-015.png
 python3 - <<'PY'
 from pathlib import Path
 from zipfile import ZipFile

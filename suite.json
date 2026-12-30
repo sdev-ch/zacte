@@ -7,13 +7,28 @@
       "id": "browser",
       "platforms": {
         "android": "existing-port",
-        "androidTv": "emulator-smoke-passed-physical-pending",
+        "androidTv": "separate-apk-pending-validation",
         "windows": "gecko-port-required"
       },
       "editions": {
         "android": "Zacte Browser Mobile",
         "androidTv": "Zacte Browser TV",
         "windows": "Zacte Browser Desktop"
+      },
+      "androidEditions": {
+        "mobile": {
+          "applicationId": "org.zapnoria.geckolab",
+          "artifact": "Zacte-0.1.5-GeckoView-Browser-arm64.apk",
+          "input": "touch-first"
+        },
+        "tv": {
+          "applicationId": "ch.sdev.zacte.browser.tv",
+          "artifacts": [
+            "Zacte-0.1.5-Browser-TV-arm64.apk",
+            "Zacte-0.1.5-Browser-TV-x86_64.apk"
+          ],
+          "input": "dpad-first"
+        }
       }
     },
     {

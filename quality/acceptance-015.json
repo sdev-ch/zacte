@@ -156,6 +156,13 @@
       "requirement": "Exactly three coherent Mineral Jade themes, official flat icon geometry and privacy/attention narrative; no fictional screenshots",
       "evidence": "Compare website and all native editions with branding reference, check contrast, reduced motion, actual 0.1.5 captures and theme persistence",
       "state": "open"
+    },
+    {
+      "id": "BUILD-03",
+      "priority": "P0",
+      "requirement": "Browser Mobile and TV independent APKs with distinct package IDs, TV ARM64 and x86_64, Windows native Gecko desktop",
+      "evidence": "Independent launcher manifests, signed package and ABI inspection, emulator D-pad and touch tests, Windows installer and real Gecko decode/handoff test",
+      "state": "open"
     }
   ]
 }

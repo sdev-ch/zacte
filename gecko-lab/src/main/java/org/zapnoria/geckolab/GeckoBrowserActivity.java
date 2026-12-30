@@ -45,7 +45,7 @@ public final class GeckoBrowserActivity extends Activity {
  private boolean lightMode(){return palette==4||palette==5&&(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;}
  private void add(LinearLayout row,Button b){row.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));}
  @Override public void onCreate(Bundle state){
-  super.onCreate(state);television=getPackageManager().hasSystemFeature("android.software.leanback")||(getResources().getConfiguration().uiMode&Configuration.UI_MODE_TYPE_MASK)==Configuration.UI_MODE_TYPE_TELEVISION;screens=new BrowserReceivers(this);String lang=getPreferences(MODE_PRIVATE).getString("language","system");fr="fr".equals(lang)||("system".equals(lang)&&"fr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
+  super.onCreate(state);television=BuildConfig.BROWSER_TV;screens=new BrowserReceivers(this);String lang=getPreferences(MODE_PRIVATE).getString("language","system");fr="fr".equals(lang)||("system".equals(lang)&&"fr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
   desktop=getPreferences(MODE_PRIVATE).getBoolean("desktop",false);
   android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);searchEngine=SearchRouter.safeIndex(prefs.getInt("searchEngine",1));library=new BrowserLibrary(prefs.getString("favorites",""),prefs.getString("history",""),prefs.getBoolean("historyEnabled",false));
   palette=themeIndex(getPreferences(MODE_PRIVATE).getInt("palette",5));showDiagnostics=getPreferences(MODE_PRIVATE).getBoolean("diagnostics",false);

@@ -10,6 +10,12 @@ android {
  if (targetAbi != null) {
   defaultConfig { ndk { abiFilters targetAbi } }
  }
+ buildFeatures { buildConfig true }
+ flavorDimensions += 'edition'
+ productFlavors {
+  mobile { dimension 'edition'; buildConfigField 'boolean', 'BROWSER_TV', 'false'; manifestPlaceholders = [browserLabel: 'Zacte Browser Mobile'] }
+  tv { dimension 'edition'; applicationId 'ch.sdev.zacte.browser.tv'; buildConfigField 'boolean', 'BROWSER_TV', 'true'; manifestPlaceholders = [browserLabel: 'Zacte Browser TV'] }
+ }
  packaging { jniLibs { useLegacyPackaging = true } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

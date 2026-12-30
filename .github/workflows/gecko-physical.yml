@@ -8,12 +8,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gecko-physical-${{ github.ref }}
-  cancel-in-progress: true
+  group: gecko-physical-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -96,19 +96,25 @@ jobs:
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserMediaSelectionTest
           java -cp /tmp/zacte-cast-test org.zapnoria.geckolab.BrowserCastTest
           node gecko-lab/tests/browser-cast-lan.cjs /tmp/zacte-cast-test
-          mkdir -p physical handset
-          gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleDebug
-          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk
+          mkdir -p physical handset tv-physical
+          gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleMobileDebug assembleTvDebug
+          cp "$(find gecko-lab/build/outputs/apk/mobile/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk
+          cp "$(find gecko-lab/build/outputs/apk/tv/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-Browser-TV-arm64.apk
           bash -n gecko-lab/generate-extra-media.sh
           bash gecko-lab/generate-extra-media.sh
-          gradle -p gecko-lab -PzacteAbi=x86_64 assembleDebug assembleDebugAndroidTest
-          cp "$(find gecko-lab/build/outputs/apk/debug -name '*.apk' -type f)" physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk
-          cp "$(find gecko-lab/build/outputs/apk/androidTest -name '*.apk' -type f)" physical/smoke-test.apk
+          gradle -p gecko-lab -PzacteAbi=x86_64 assembleMobileDebug assembleMobileDebugAndroidTest assembleTvDebug assembleTvDebugAndroidTest
+          cp "$(find gecko-lab/build/outputs/apk/mobile/debug -name '*.apk' -type f)" physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk
+          cp "$(find gecko-lab/build/outputs/apk/androidTest/mobile -name '*.apk' -type f)" physical/smoke-test.apk
+          cp "$(find gecko-lab/build/outputs/apk/tv/debug -name '*.apk' -type f)" tv-physical/Zacte-0.1.5-Browser-TV-x86_64.apk
+          cp "$(find gecko-lab/build/outputs/apk/androidTest/tv -name '*.apk' -type f)" tv-physical/smoke-test.apk
+          cp tv-physical/Zacte-0.1.5-Browser-TV-x86_64.apk handset/
+          for apk in handset/Zacte-*.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"; done
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk
           python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk arm64-v8a physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
           cat handset/APK-SIZE-REPORT.txt
-          (cd handset && sha256sum Zacte-0.1.5-GeckoView-Browser-arm64.apk > SHA256SUMS.txt)
+          python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-Browser-TV-arm64.apk arm64-v8a handset/Zacte-0.1.5-Browser-TV-x86_64.apk x86_64 >> handset/APK-SIZE-REPORT.txt
+          (cd handset && sha256sum *.apk > SHA256SUMS.txt)
           cp LICENSE handset/GPL-3.0.txt
           cp LICENSES/Apache-2.0.txt handset/Apache-2.0.txt
           git archive --format=zip --output=handset/Zacte-0.1.5-source.zip HEAD
@@ -124,6 +130,11 @@ jobs:
         with:
           name: gecko-physical-browser
           path: physical/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gecko-tv-browser
+          path: tv-physical/
           if-no-files-found: error
   smoke:
     needs: build
@@ -172,8 +183,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: gecko-physical-browser
-          path: physical
+          name: gecko-tv-browser
+          path: tv-physical
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
