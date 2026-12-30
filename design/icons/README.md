@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 76 Form V2 drawings · 182 legacy V1 reference drawings · 76 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 96 Form V2 drawings · 162 legacy V1 reference drawings · 96 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -22,8 +22,8 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 |---|---|---|---|
 | `home` | Accueil | Home | form-v2 |
 | `menu` | Menu | Menu | form-v2 |
-| `more` | Plus d’options | More | legacy-v1-review-required |
-| `more-vertical` | Plus vertical | More vertical | legacy-v1-review-required |
+| `more` | Plus d’options | More | form-v2 |
+| `more-vertical` | Plus vertical | More vertical | form-v2 |
 | `back` | Retour | Back | form-v2 |
 | `forward` | Avancer | Forward | form-v2 |
 | `up` | Haut | Up | legacy-v1-review-required |
@@ -33,25 +33,25 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `chevron-up` | Développer vers le haut | Chevron up | form-v2 |
 | `chevron-down` | Développer vers le bas | Chevron down | form-v2 |
 | `close` | Fermer | Close | form-v2 |
-| `add` | Ajouter | Add | legacy-v1-review-required |
-| `remove` | Retirer | Remove | legacy-v1-review-required |
-| `check` | Valider | Check | legacy-v1-review-required |
+| `add` | Ajouter | Add | form-v2 |
+| `remove` | Retirer | Remove | form-v2 |
+| `check` | Valider | Check | form-v2 |
 | `search` | Rechercher | Search | form-v2 |
 | `settings` | Réglages | Settings | form-v2 |
 | `sliders` | Paramètres fins | Sliders | legacy-v1-review-required |
-| `filter` | Filtrer | Filter | legacy-v1-review-required |
-| `sort` | Trier | Sort | legacy-v1-review-required |
-| `grid` | Grille | Grid | legacy-v1-review-required |
-| `list` | Liste | List | legacy-v1-review-required |
+| `filter` | Filtrer | Filter | form-v2 |
+| `sort` | Trier | Sort | form-v2 |
+| `grid` | Grille | Grid | form-v2 |
+| `list` | Liste | List | form-v2 |
 | `sidebar` | Panneau latéral | Sidebar | legacy-v1-review-required |
 | `window` | Fenêtre | Window | legacy-v1-review-required |
 | `minimize` | Réduire | Minimize | legacy-v1-review-required |
 | `maximize` | Agrandir | Maximize | legacy-v1-review-required |
 | `restore` | Restaurer | Restore | legacy-v1-review-required |
-| `external-link` | Lien externe | External link | legacy-v1-review-required |
-| `refresh` | Actualiser | Refresh | legacy-v1-review-required |
-| `help` | Aide | Help | legacy-v1-review-required |
-| `info` | Information | Info | legacy-v1-review-required |
+| `external-link` | Lien externe | External link | form-v2 |
+| `refresh` | Actualiser | Refresh | form-v2 |
+| `help` | Aide | Help | form-v2 |
+| `info` | Information | Info | form-v2 |
 | `language` | Langue | Language | legacy-v1-review-required |
 | `theme-dark` | Thème sombre | Theme dark | legacy-v1-review-required |
 | `theme-light` | Thème clair | Theme light | legacy-v1-review-required |
@@ -64,21 +64,21 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `clock` | Heure | Clock | legacy-v1-review-required |
 | `calendar` | Calendrier | Calendar | legacy-v1-review-required |
 | `bell` | Notification | Bell | legacy-v1-review-required |
-| `copy` | Copier | Copy | legacy-v1-review-required |
+| `copy` | Copier | Copy | form-v2 |
 | `share` | Partager | Share | legacy-v1-review-required |
-| `download` | Télécharger | Download | legacy-v1-review-required |
-| `upload` | Importer | Upload | legacy-v1-review-required |
+| `download` | Télécharger | Download | form-v2 |
+| `upload` | Importer | Upload | form-v2 |
 | `trash` | Supprimer | Trash | legacy-v1-review-required |
-| `edit` | Modifier | Edit | legacy-v1-review-required |
-| `save` | Enregistrer | Save | legacy-v1-review-required |
+| `edit` | Modifier | Edit | form-v2 |
+| `save` | Enregistrer | Save | form-v2 |
 | `folder` | Dossier | Folder | legacy-v1-review-required |
 | `file` | Fichier | File | legacy-v1-review-required |
 | `link` | Lien | Link | form-v2 |
 | `unlink` | Rompre le lien | Unlink | form-v2 |
 | `eye` | Afficher | Eye | legacy-v1-review-required |
 | `eye-off` | Masquer | Eye off | legacy-v1-review-required |
-| `lock` | Verrouiller | Lock | legacy-v1-review-required |
-| `unlock` | Déverrouiller | Unlock | legacy-v1-review-required |
+| `lock` | Verrouiller | Lock | form-v2 |
+| `unlock` | Déverrouiller | Unlock | form-v2 |
 | `power` | Marche arrêt | Power | form-v2 |
 | `play` | Lire | Play | form-v2 |
 | `pause` | Pause | Pause | form-v2 |
@@ -281,3 +281,6 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 
 ## Acceptance and maintenance
 Run optical checks at 16/20/24/32/40 px, actual rendering at 1x/2x and on TV, all themes, accessibility, recognition, state differentiation, focus and RTL. Legacy geometry is not a new design reference. Extend only genuinely new semantics, keep IDs stable, update manifest/sprite/catalog/export checks together, retain license provenance. Never claim untested functionality. No third-party proprietary assets.
+
+## Navigation refinement batch 2.0.1
+Twenty existing symbols refined individually; same semantic IDs, outlines preserved in the pinned historical reference, new small variants. [Before/after comparison in three themes](navigation-comparison-2.0.1.svg). Geometry is a development candidate within the existing Form direction, not optical/device sign-off. No claim that every native control now uses these drawings.

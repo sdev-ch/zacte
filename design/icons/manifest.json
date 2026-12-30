@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "designRevision": "2.0",
-  "libraryRevision": "2.0.0",
+  "libraryRevision": "2.0.1",
   "status": "Form V2 approved design direction; physical/optical acceptance pending. Legacy assets retained for compatibility, not approved for new UI without review.",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.7,
@@ -63,9 +63,10 @@
       "status": "reference",
       "symbolId": "z-more",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "more-vertical",
@@ -76,9 +77,10 @@
       "status": "reference",
       "symbolId": "z-more-vertical",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "back",
@@ -213,9 +215,10 @@
       "status": "reference",
       "symbolId": "z-add",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "remove",
@@ -226,9 +229,10 @@
       "status": "reference",
       "symbolId": "z-remove",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "check",
@@ -239,9 +243,10 @@
       "status": "reference",
       "symbolId": "z-check",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "search",
@@ -293,9 +298,10 @@
       "status": "reference",
       "symbolId": "z-filter",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "sort",
@@ -306,9 +312,10 @@
       "status": "reference",
       "symbolId": "z-sort",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "grid",
@@ -319,9 +326,10 @@
       "status": "reference",
       "symbolId": "z-grid",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "list",
@@ -332,9 +340,10 @@
       "status": "reference",
       "symbolId": "z-list",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "sidebar",
@@ -410,9 +419,10 @@
       "status": "reference",
       "symbolId": "z-external-link",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "refresh",
@@ -423,9 +433,10 @@
       "status": "reference",
       "symbolId": "z-refresh",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "help",
@@ -436,9 +447,10 @@
       "status": "reference",
       "symbolId": "z-help",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "info",
@@ -449,9 +461,10 @@
       "status": "reference",
       "symbolId": "z-info",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "language",
@@ -618,9 +631,10 @@
       "status": "reference",
       "symbolId": "z-copy",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "share",
@@ -644,9 +658,10 @@
       "status": "reference",
       "symbolId": "z-download",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "upload",
@@ -657,9 +672,10 @@
       "status": "reference",
       "symbolId": "z-upload",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "trash",
@@ -683,9 +699,10 @@
       "status": "reference",
       "symbolId": "z-edit",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "save",
@@ -696,9 +713,10 @@
       "status": "reference",
       "symbolId": "z-save",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "folder",
@@ -789,9 +807,10 @@
       "status": "reference",
       "symbolId": "z-lock",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "unlock",
@@ -802,9 +821,10 @@
       "status": "reference",
       "symbolId": "z-unlock",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "power",
@@ -3468,8 +3488,8 @@
     }
   ],
   "smallStrokeWidth": 2,
-  "formV2Count": 76,
-  "legacyCount": 182,
+  "formV2Count": 96,
+  "legacyCount": 162,
   "smallVariants": [
     "home",
     "menu",
@@ -3546,7 +3566,27 @@
     "success",
     "warning",
     "error",
-    "connect-link"
+    "connect-link",
+    "more",
+    "more-vertical",
+    "add",
+    "remove",
+    "check",
+    "filter",
+    "sort",
+    "grid",
+    "list",
+    "refresh",
+    "help",
+    "info",
+    "copy",
+    "download",
+    "upload",
+    "edit",
+    "save",
+    "lock",
+    "unlock",
+    "external-link"
   ],
   "iconIdPolicy": "Stable z- IDs; small variant z-ID-small; deliberate semantic reuse permitted in labeled contexts."
 }

@@ -1,0 +1,26 @@
+{
+  "referenceCommit": "b326af0744ef802fe40bae83a95eabe5c3b9d15b",
+  "note": "Exact prior symbols retained for visual comparison; not runtime assets.",
+  "symbols": {
+    "more": "<symbol id=\"z-more\" viewBox=\"0 0 24 24\"><title>More</title><path d=\"M5 12h.01M12 12h.01M19 12h.01\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "more-vertical": "<symbol id=\"z-more-vertical\" viewBox=\"0 0 24 24\"><title>More vertical</title><path d=\"M12 5h.01M12 12h.01M12 19h.01\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "add": "<symbol id=\"z-add\" viewBox=\"0 0 24 24\"><title>Add</title><path d=\"M12 4v16M4 12h16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "remove": "<symbol id=\"z-remove\" viewBox=\"0 0 24 24\"><title>Remove</title><path d=\"M4 12h16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "check": "<symbol id=\"z-check\" viewBox=\"0 0 24 24\"><title>Check</title><path d=\"M4 12l5 5L20 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "filter": "<symbol id=\"z-filter\" viewBox=\"0 0 24 24\"><title>Filter</title><path d=\"M3 5h18l-7 8v6l-4 2v-8Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "sort": "<symbol id=\"z-sort\" viewBox=\"0 0 24 24\"><title>Sort</title><path d=\"M5 4v16m-3-3 3 3 3-3M11 5h10m-10 5h7m-7 5h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "grid": "<symbol id=\"z-grid\" viewBox=\"0 0 24 24\"><title>Grid</title><path d=\"M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "list": "<symbol id=\"z-list\" viewBox=\"0 0 24 24\"><title>List</title><path d=\"M7 5h14M7 12h14M7 19h14M3 5h.01M3 12h.01M3 19h.01\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "refresh": "<symbol id=\"z-refresh\" viewBox=\"0 0 24 24\"><title>Refresh</title><path d=\"M20 9a8 8 0 1 0 0 6M20 3v6h-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "help": "<symbol id=\"z-help\" viewBox=\"0 0 24 24\"><title>Help</title><path d=\"M9 8a3 3 0 1 1 5 2.2Q12 12 12 14M12 18h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "info": "<symbol id=\"z-info\" viewBox=\"0 0 24 24\"><title>Info</title><path d=\"M12 10v7M12 6h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "copy": "<symbol id=\"z-copy\" viewBox=\"0 0 24 24\"><title>Copy</title><path d=\"M8 8h13v13H8ZM3 16V3h13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "download": "<symbol id=\"z-download\" viewBox=\"0 0 24 24\"><title>Download</title><path d=\"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "upload": "<symbol id=\"z-upload\" viewBox=\"0 0 24 24\"><title>Upload</title><path d=\"M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "edit": "<symbol id=\"z-edit\" viewBox=\"0 0 24 24\"><title>Edit</title><path d=\"M4 20l1-5L16 4l4 4L9 19ZM13 7l4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "save": "<symbol id=\"z-save\" viewBox=\"0 0 24 24\"><title>Save</title><path d=\"M4 3h13l3 3v15H4ZM8 3v6h8V3M8 21v-8h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "lock": "<symbol id=\"z-lock\" viewBox=\"0 0 24 24\"><title>Lock</title><path d=\"M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "unlock": "<symbol id=\"z-unlock\" viewBox=\"0 0 24 24\"><title>Unlock</title><path d=\"M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0M12 14v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>",
+    "external-link": "<symbol id=\"z-external-link\" viewBox=\"0 0 24 24\"><title>External link</title><path d=\"M14 4h6v6M20 4l-9 9M11 5H5v14h14v-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></symbol>"
+  }
+}

@@ -24,3 +24,6 @@ Run 52749678811 succeeded for suite, Windows Player, Remote, Android Player phon
 
 ## Settings preservation follow-up
 Keep all eight settings paths visible, including a truthful unavailable state for Connect when neither local transport is available. Use the existing reciprocal Form Connect icon instead of a TV glyph; remove the obsolete Chrome pairing instruction from this active UI without removing the native pairing action. Restore focus to the exact theme choice after rerender, expose pressed state, preserve layout for long labels and RTL, and distinguish focus from selection. Add simulated TV and mobile assertions for stable paths, icon identity, theme selection and focus. Physical and optical evidence remains open; no changes to approved SVG geometry or protocol.
+
+## Navigation icon refinement — library 2.0.1
+Refine 20 existing navigation/utility drawings, add 20 small variants, preserve the prior exact symbols in a reference JSON and compare at 16/36px side by side across the three Form themes. Canonical inventory: 96 V2, 162 legacy, 258 base IDs unchanged. Updated Web generated map and catalogs, and structural CI inventory checks. Native adoption and optical/physical acceptance remain open. No logo or product version changes.
