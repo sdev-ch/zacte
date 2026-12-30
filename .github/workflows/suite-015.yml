@@ -1,8 +1,6 @@
 name: Zacte 0.1.5 suite integration
 on:
   workflow_call:
-  push:
-    branches: [release/0.1.5]
   workflow_dispatch:
 permissions:
   contents: read

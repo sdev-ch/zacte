@@ -2,7 +2,7 @@ name: Browser to Player decoded receipt
 on:
   workflow_call:
   push:
-    branches: [release/0.1.5, feature/gecko-streams, feature/browser-observation-performance, feature/receiver-extensionless]
+    branches: [feature/gecko-streams, feature/browser-observation-performance, feature/receiver-extensionless]
     paths: ['tests/BrowserCastDecodeTest.java','tests/receiver-cast-bridge.cjs','tests/receiver_cast_decode.py','tests/receiver-proof.test.cjs','tests/receiver-format.test.cjs','web/app.js','desktop/companion.cjs','gecko-lab/src/main/java/org/zapnoria/geckolab/BrowserCast.java','gecko-lab/src/main/java/org/zapnoria/geckolab/NativeMediaPanel.java','android/app/src/main/java/org/zapnoria/tv/MainActivity.java','.github/workflows/browser-receiver-decode.yml']
   workflow_dispatch:
 permissions:

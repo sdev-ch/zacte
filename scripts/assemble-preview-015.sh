@@ -37,6 +37,6 @@ Separate Android TV and Mobile applications: remote/keyboard-first TV, touch-fir
 
 This is an experimental test preview, not a stable release, store certification or physical-device acceptance. Same-revision builds, lint, unit, emulator and web/receiver integration tests must succeed before this workflow publishes. Windows Gecko Browser remains unavailable. Direct NAS discovery and cloud connectors remain future scope. Android APKs are preview-signed; verify hashes and Windows signature status. Do not disable OS security.
 
-Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The existing site download section continues to identify 0.1.4 as the last stable public download set. Source, license texts and filter notices are provided.
+Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The landing page detects a complete 0.1.5 prerelease through the public GitHub API, retaining clearly marked 0.1.4 fallback links if unavailable. Source, license texts and filter notices are provided.
 EOF
 printf '\nSource: `%s`\n\nCI: https://github.com/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> preview-notes.md

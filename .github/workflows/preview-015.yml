@@ -2,7 +2,7 @@ name: Zacte 0.1.5 — validated public test preview
 on:
   push:
     branches: [release/0.1.5]
-    paths: ['.github/workflows/preview-015.yml']
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 permissions:
   contents: read
