@@ -5,7 +5,7 @@
 
 [Permanent charter](../../DESIGN.md) · [Canonical colors](../tokens/colors.json) · [SVG sprite](zacte-icons.svg) · [Machine-readable inventory](manifest.json) · [Individual export utility](export_icons.py)
 
-[Open full visual contact sheet](catalog.svg)
+[Light catalog](catalog.svg) · [Dark catalog](catalog-dark.svg) · [Intermediate catalog](catalog-intermediate.svg)
 
 ![Zacte icon catalog](catalog.svg)
 
