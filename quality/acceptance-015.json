@@ -153,8 +153,8 @@
     {
       "id": "UX-09",
       "priority": "P0",
-      "requirement": "Exactly three coherent Mineral Jade themes, official flat icon geometry and privacy/attention narrative; no fictional screenshots",
-      "evidence": "Compare website and all native editions with branding reference, check contrast, reduced motion, actual 0.1.5 captures and theme persistence",
+      "requirement": "Exactly three coherent Form 2.0 monochrome themes, restrained semantic green, official flat icon geometry and privacy/attention narrative; no fictional screenshots",
+      "evidence": "Compare website and all native editions with DESIGN.md and canonical tokens; check contrast, reduced motion, actual 0.1.5 captures and theme persistence",
       "state": "open"
     },
     {
@@ -183,6 +183,13 @@
       "priority": "P0",
       "requirement": "Finite demo with actual media, readable voluntary philosophical narrative and explicit replay or exit; no auto-next or infinite looping",
       "evidence": "Browser automation verifies local clips reach ended state, replay/close, interactive landing choice steps, reduced motion and no persistent demo changes",
+      "state": "open"
+    },
+    {
+      "id": "UX-11",
+      "priority": "P0",
+      "requirement": "Form 2.0 micro-surface acceptance: menus, drawers, dialogs, popovers, lists, selectors, focus, checked and disabled states, labels, fields, errors, toast, keyboard and startup; no old colors or visible Zapnoria branding in owned UI",
+      "evidence": "Capture and exercise each surface in all three themes on each applicable edition; test D-pad, touch, keyboard, FR/EN and RTL, small screens, reduced motion, high contrast and media-overlay contrast. Record an exact-revision inventory; platform system dialogs remain native.",
       "state": "open"
     }
   ]
