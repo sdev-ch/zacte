@@ -64,6 +64,11 @@ Required icon inventory (design concepts, not already delivered artwork):
 
 No icon may imply that a detected source is playable, a request is a confirmed receiver session, or a shield guarantees complete blocking. Separate those states visibly. Preserve familiar playback and navigation metaphors. Design a restrained product differentiation: shared Zacte identity, optional original secondary glyphs for Player, Browser, Remote, Connect and Signal; no independent colored sub-brands or changes to official Z logo. New launcher marks require owner review. Maintain an icon catalog with stable IDs, meaning, 16/24/32 previews, outline/selected variants, RTL behavior, accessibility names and provenance.
 
+
+### Canonical icon assets — mandatory
+
+The [Zacte Icons library](design/icons/README.md) contains 257 base SVG symbols and 4 filled transport variants. [Visual catalog](design/icons/catalog.svg) · [SVG sprite](design/icons/zacte-icons.svg) · [Manifest and stable IDs](design/icons/manifest.json) · [Standalone SVG exporter](design/icons/export_icons.py). Read the catalog before creating any UI icon. Reuse canonical IDs; do not regenerate, redraw or import competing sets for existing functions. Extend the shared library only for genuinely new semantics; update manifest, sprite and visual catalog together. Reserved assets do not announce released functionality. This is reference artwork pending optical and device acceptance; review at actual sizes, in all themes and input modes before integration. The official Zacte and AIO logos remain separate, unmodified assets.
+
 ## 5. Typography, layout and components
 
 Use Inter (OFL, with required license notice) or platform-native accessible system fonts; use proprietary system fonts only through legally available native system APIs, never redistribute them without appropriate permission. Noto Sans Arabic or equivalent licensed font for Arabic. Weights 400 body, 500 controls, 600 section titles, 700 major headings. Avoid thin text. Web/desktop reference sizes: display 48–64, h1 32–40, h2 24–28, h3 18–20, body 16–17, secondary 14, metadata 12–13 CSS px; body line height 1.45–1.6. No essential information below readable size. Adapt to platform text scaling and use tabular digits for time, channel and diagnostics. FR/EN/AR, RTL, translation growth, logical alignment and language independent of theme.
