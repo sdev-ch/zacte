@@ -6,3 +6,6 @@ Added shared semantic FormColors and a native renderer of exact Form paths for s
 
 ## Form catalog and semantic shield
 The staged site exposes the official catalog SVGs and source sprite. The shared Player consumes all approved V2 symbols via a generated checked map, keeping explicitly legacy controls only where no approved counterpart exists. The real launcher asset replaces the old hardcoded Z in the Player rail and splash. Owner-approved red is limited to the Browser shield for positive block events; colors are theme-specific semantic tokens. Functional green is reserved for explicit active selections, not decoration. Device visual acceptance remains open.
+
+## Finite experience and expressive story
+The shared Player showcase now presents a finite four-item selection with localized, unobtrusive captions over the existing original clips. Playback no longer loops automatically, including MultiView; explicit replay and close are offered when the single selected clip ends. The landing has a three-step interactive narrative (choose, enjoy, stop) that advances only when the visitor chooses. It illustrates intent, not measured health outcomes. Existing six-second media are reused; new rendered video content and physical verification remain open.

@@ -177,6 +177,13 @@
       "requirement": "One user-facing Zacte Connect experience across Browser, Remote, Player, including Web; transport negotiation, one-time consent, per-peer revocation and honest unsupported fallback",
       "evidence": "Protocol version and capability matrix, signed cross-language vectors, persistence/reconnect, no insecure fallback, no third-party signaling without opt-in",
       "state": "open"
+    },
+    {
+      "id": "UX-10",
+      "priority": "P0",
+      "requirement": "Finite demo with actual media, readable voluntary philosophical narrative and explicit replay or exit; no auto-next or infinite looping",
+      "evidence": "Browser automation verifies local clips reach ended state, replay/close, interactive landing choice steps, reduced motion and no persistent demo changes",
+      "state": "open"
     }
   ]
 }
