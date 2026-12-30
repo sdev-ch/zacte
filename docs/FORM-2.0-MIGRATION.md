@@ -15,3 +15,6 @@ An installed Player links to the canonical public catalogue rather than maintain
 
 ## Micro-surface pass
 Corrects inherited Browser dialog tints (including intermediate text), shared Connect picker labels and surfaces, desktop startup background, Help Center palette and retired extension links, and Player Web menu/drawer/field/focus/notification and playback contrast. UX-11 records remaining screen-by-screen acceptance. Physical captures, native platform menus, remaining legacy icons and full runtime validation are still open. No version or protocol changes.
+
+## Native micro-details — follow-up
+Native editable fields now use semantic text, hint, selection and focused/unfocused control colors; DNS checkbox has a semantic checked tint. Remote settings, pairing-related dialogs, channel-library menu icon and credits use the selected Form theme. Player search and native dialog border retain playback-dark contrast. Existing About callers using the playback-dark overload remain unchanged. These are source changes, not proof of device acceptance.

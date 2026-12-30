@@ -29,3 +29,8 @@ assert(!/Zapnoria devices|Appareils Zapnoria|Zapnoria receiver|récepteur Zapnor
 assert(!/Mineral Jade/.test(acceptance.gates.find(g=>g.id==='UX-09').requirement));assert(acceptance.gates.some(g=>g.id==='UX-11'&&g.priority==='P0'));
 assert(fs.readFileSync('web/style.css','utf8').includes('Form 2.0 — micro-surfaces'));
 console.log('PASS: known Form micro-surface regressions guarded (source checks only)');
+
+// Native form regressions: verify semantic bindings are present before runtime tests.
+const nativeFields=fs.readFileSync('android/remote-common/src/main/java/org/zapnoria/remote/FormFields.java','utf8');assert(nativeFields.includes('form.controlBorder')&&nativeFields.includes('form.accentText'));
+const remoteSource=fs.readFileSync('android/remote/src/main/java/org/zapnoria/remote/RemoteActivity.java','utf8');assert(remoteSource.includes('setCompoundDrawableTintList')&&remoteSource.includes('FormRemoteDialogIntermediate')&&remoteSource.includes('FormFields.input'));
+for(const [n,t] of [['dark',form.themes.dark],['light',form.themes.light]]){const xml=fs.readFileSync('android/remote/src/main/res/drawable/form_dialog_'+n+'.xml','utf8');assert(xml.includes(t.surface)&&xml.includes(t.controlBorder));}

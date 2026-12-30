@@ -1,0 +1,5 @@
+<resources>
+ <style name="FormRemoteDialogDark" parent="android:style/Theme.Material.Dialog.Alert"><item name="android:colorAccent">#FFFFFF</item><item name="android:windowBackground">@drawable/form_dialog_dark</item><item name="android:textColorPrimary">#FFFFFF</item><item name="android:textColorSecondary">#AEAEB2</item></style>
+ <style name="FormRemoteDialogLight" parent="android:style/Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#000000</item><item name="android:windowBackground">@drawable/form_dialog_light</item><item name="android:textColorPrimary">#1D1D1F</item><item name="android:textColorSecondary">#636366</item></style>
+ <style name="FormRemoteDialogIntermediate" parent="FormRemoteDialogLight"><item name="android:textColorSecondary">#48484A</item></style>
+</resources>

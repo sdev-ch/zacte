@@ -481,7 +481,7 @@ public final class GeckoBrowserActivity extends Activity {
  private void isolatedLinkDialog(){isolatedLinkDialog(confirmedCastSource());}
  private void isolatedLinkDialog(String initial){
   if(linkDialog!=null)return;
-  EditText input=new EditText(this);input.setSingleLine(true);input.setSaveEnabled(false);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);input.setHint("https://…");if(initial!=null)input.setText(initial);
+  EditText input=org.zapnoria.remote.FormFields.input(new EditText(this),form());input.setSingleLine(true);input.setSaveEnabled(false);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);input.setHint("https://…");if(initial!=null)input.setText(initial);
   LinearLayout form=sheetBody();form.addView(input);
   Spinner format=new Spinner(this);String[] labels={tr("Automatique","Automatic"),"HLS · M3U8","DASH · MPD","MPEG-TS","MP4","WebM","MP3","AAC"};
   String[] mimes={null,"application/x-mpegURL","application/dash+xml","video/mp2t","video/mp4","video/webm","audio/mpeg","audio/aac"};
@@ -543,11 +543,11 @@ public final class GeckoBrowserActivity extends Activity {
   menuRow(body,"cast",tr("Ajouter un écran","Add a screen"),tr("Scanner le QR de la TV ou du PC","Scan the TV or PC QR"),()->{ref[0].dismiss();beginScan(null);});ref[0]=sheet(body,true);
  }
  private void screenOptions(BrowserReceivers.Screen s){
-  EditText name=new EditText(this);name.setSingleLine(true);name.setText(screenName(s));name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
+  EditText name=org.zapnoria.remote.FormFields.input(new EditText(this),form());name.setSingleLine(true);name.setText(screenName(s));name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
   dialogBuilder().setTitle(tr("Votre écran","Your screen")).setView(name).setPositiveButton(tr("Enregistrer","Save"),(d,i)->{screens.rename(s.slot,name.getText().toString());screenSettings();}).setNeutralButton(tr("Oublier","Forget"),(d,i)->dialogBuilder().setMessage(tr("Oublier cet écran sur ce téléphone ?","Forget this screen on this phone?")).setPositiveButton(tr("Oublier","Forget"),(x,y)->{screens.forget(s.slot);if(receiver!=null&&receiver.secret.equals(s.code.secret))receiver=null;screenSettings();}).setNegativeButton(android.R.string.cancel,null).show()).setNegativeButton(android.R.string.cancel,null).show();
  }
  private void pairByCodeOnTv(String url){
-  EditText code=new EditText(this);code.setSingleLine(true);code.setSaveEnabled(false);code.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+  EditText code=org.zapnoria.remote.FormFields.input(new EditText(this),form());code.setSingleLine(true);code.setSaveEnabled(false);code.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
   AlertDialog d=dialogBuilder().setTitle(tr("Associer un écran","Pair a screen")).setMessage(tr("Sur l’autre Player, ouvrez Appareils connectés et affichez le code complet. Saisissez-le une seule fois.","On the other Player, open Connected devices and show the full code. Enter it once.")).setView(code).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Associer","Pair"),null).create();d.show();d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{PairingCode p=PairingCode.parse(code.getText().toString().trim());d.dismiss();if(url==null)pairOnly(p);else startCast(p,url);}catch(Exception e){code.setError(tr("Code Zacte invalide","Invalid Zacte code"));}});
  }
  private void beginScan(String url){
@@ -587,7 +587,7 @@ public final class GeckoBrowserActivity extends Activity {
   if(castBusy)return;
   if(BrowserCast.validTransfer(chosenSource)&&(localConfirmed||confirmedCastSources().contains(chosenSource))){chooseScreen(chosenSource);return;}
   // Manual source entry remains an explicit secondary path, never a pairing field.
-  EditText link=new EditText(this);link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);link.setHint(tr("Lien du média","Media link"));
+  EditText link=org.zapnoria.remote.FormFields.input(new EditText(this),form());link.setSingleLine(true);link.setSaveEnabled(false);link.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);link.setHint(tr("Lien du média","Media link"));
   AlertDialog d=dialogBuilder().setTitle(tr("Diffuser un média","Cast media")).setView(link).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Choisir un écran","Choose a screen"),null).create();d.show();d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String url=link.getText().toString().trim();if(!BrowserCast.validTransfer(url)){link.setError(tr("Lien média HTTPS requis","HTTPS media link required"));return;}d.dismiss();chooseScreen(url);});
  }
  private String receiptText(String state){switch(state){
@@ -784,9 +784,9 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private void dnsOptions(String kind){
   LinearLayout form=sheetBody();BrowserNetworkPolicy old=BrowserRuntime.policy(this);
-  EditText endpoint=new EditText(this);endpoint.setSingleLine(true);endpoint.setSaveEnabled(false);endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);endpoint.setHint("https://…/dns-query");
+  EditText endpoint=org.zapnoria.remote.FormFields.input(new EditText(this),form());endpoint.setSingleLine(true);endpoint.setSaveEnabled(false);endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);endpoint.setHint("https://…/dns-query");
   if(BrowserNetworkPolicy.CUSTOM.equals(kind)){if(BrowserNetworkPolicy.CUSTOM.equals(old.kind))endpoint.setText(old.uri);form.addView(endpoint);}
-  CheckBox fallback=new CheckBox(this);fallback.setText(tr("Utiliser le DNS du téléphone en cas d'échec","Use device DNS if the chosen service fails"));fallback.setChecked(BrowserNetworkPolicy.SYSTEM.equals(old.kind)||old.fallback);form.addView(fallback);
+  CheckBox fallback=new CheckBox(this);org.zapnoria.remote.FormFields.check(fallback,form());fallback.setText(tr("Utiliser le DNS du téléphone en cas d'échec","Use device DNS if the chosen service fails"));fallback.setChecked(BrowserNetworkPolicy.SYSTEM.equals(old.kind)||old.fallback);form.addView(fallback);
   form.addView(styled(tr("Activé : meilleure compatibilité, mais certaines demandes peuvent échapper au DNS choisi. Désactivé : certains sites peuvent ne plus s'ouvrir. La diffusion Zacte utilise toujours le réseau local habituel.","On: better compatibility, but some lookups may bypass the selected DNS. Off: some sites may stop opening. Zacte casting still uses the usual local network."),14,false,ink()));
   AlertDialog d=dialogBuilder().setTitle(dnsLabel(kind)).setView(form).setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Appliquer","Apply"),null).create();d.show();
   d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{BrowserNetworkPolicy p=BrowserNetworkPolicy.of(kind,endpoint.getText().toString(),fallback.isChecked());applyDns(p);d.dismiss();}catch(IllegalArgumentException e){endpoint.setError(tr("Adresse HTTPS valide requise","Valid HTTPS address required"));}});
