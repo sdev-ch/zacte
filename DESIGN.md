@@ -3,7 +3,7 @@
 
 **Design revision 1.0 | Owner direction: 30 December 2026 | Product milestone: 0.1.5 (not a release certification).**
 
-This is the normative design reference for Zacte. It supersedes Mineral Jade, earlier green-first branding and conflicting visual instructions. Read it before any UI, marketing, icon, chart or visual asset change. The approved direction is Apple-inspired monochrome with a restrained functional green instead of blue. Apple is a reference for familiar interaction and craftsmanship, not a source of proprietary artwork or an affiliation. The exact Zacte tokens and sizes below are project decisions, not an official Apple palette. Changes to identity, approved logo geometry, semantic colors or cross-platform design rules require explicit owner approval. Extend components without redesigning the system.
+This is the normative design reference for Zacte. It supersedes Mineral Jade, earlier green-first branding and conflicting visual instructions. Read it before any UI, marketing, icon, chart or visual asset change. The approved direction is the Zacte monochrome design system with a restrained functional green. Familiar interaction, accessibility, optical balance and craftsmanship are its core principles. The exact tokens and sizes below are canonical Zacte project decisions. Changes to identity, approved logo geometry, semantic colors or cross-platform design rules require explicit owner approval. Extend components without redesigning the system.
 
 ## 1. Scope and product principles
 
@@ -41,13 +41,13 @@ Support dark, intermediate and light; system preference where available, explici
 
 ## 3. Brand assets
 
-Use the existing owner-approved Zacte vector as the only geometry source: flat two-linked-stroke Z, original proportions, joints, rounded tile and optical margins. Do not trace screenshots, regenerate it with AI, redraw curves, or imitate Apple marks. Recolor only: black on white or white on black, transparent monochrome when legible. Preserve SVG viewBox and aspect ratio, provide optical safe space (target 20% of mark height outside the lockup), platform-specific adaptive icon masks, and test at 16, 24, 32, 48, 96, 192 and store sizes. Use contrast-safe tile boundaries when needed. No text in launcher glyphs. Wordmark Zacte is never stretched; no unapproved product renaming.
+Use the existing owner-approved Zacte vector as the only geometry source: flat two-linked-stroke Z, original proportions, joints, rounded tile and optical margins. Do not trace screenshots, regenerate it with AI, redraw curves, or imitate third-party marks. Recolor only: black on white or white on black, transparent monochrome when legible. Preserve SVG viewBox and aspect ratio, provide optical safe space (target 20% of mark height outside the lockup), platform-specific adaptive icon masks, and test at 16, 24, 32, 48, 96, 192 and store sizes. Use contrast-safe tile boundaries when needed. No text in launcher glyphs. Wordmark Zacte is never stretched; no unapproved product renaming.
 
 Retain original four-path AIO SVG, monochrome, modest visual prominence; in player use the AIO symbol alone linking to About. On website/docs use discreet AIO signature; no “By AIO”, IO or IEO. Never replace original paths. Preserve third-party attribution and licenses. Inspect existing source assets before migration; absence of approved source is a blocker, not permission to approximate.
 
 ## 4. Zacte Icons — original, consistent, familiar
 
-Create a project-owned SVG family with original geometry for Zacte-specific functions and consistent universal controls. Use Apple HIG principles (clarity, optical balance, simple silhouette, familiar metaphors), not copied SF Symbols paths, Apple artwork, AirPlay glyph or Apple product icons. Lucide or other reviewed permissive open-source icons may be starting material for universal actions, with license notices and consistent adaptation; keep a provenance register. Do not mix unrelated icon families or use emoji for product controls.
+Create a project-owned SVG family with original geometry for Zacte-specific functions and consistent universal controls. Use clarity, optical balance, simple silhouettes and familiar metaphors; do not copy proprietary third-party symbol paths, artwork, branded casting glyphs or product icons. Lucide or other reviewed permissive open-source icons may be starting material for universal actions, with license notices and consistent adaptation; keep a provenance register. Do not mix unrelated icon families or use emoji for product controls.
 
 Construction: 24×24 viewBox, nominal 2-unit stroke, round caps/joins, optical padding ~2 units, aligned centers and baseline; pixel-fit small exports; no gratuitous fine detail. Filled variants only where meaningful (selected/playing), maintaining recognizable silhouette. Standard UI glyphs 20/24 logical units, key controls 24/32; TV sizes below. Use currentColor or equivalent semantic tint. All controls have accessible localized labels and appropriate state. Mirror only truly directional icons in RTL; transport timelines, media playback and logos follow their actual semantic direction. Provide light/dark/high-contrast versions through tokens, not duplicated artwork.
 
@@ -66,7 +66,7 @@ No icon may imply that a detected source is playable, a request is a confirmed r
 
 ## 5. Typography, layout and components
 
-Use Inter (OFL, with required license notice) or platform-native accessible system fonts; SF Pro only through legally available native system APIs, never redistribute proprietary Apple fonts. Noto Sans Arabic or equivalent licensed font for Arabic. Weights 400 body, 500 controls, 600 section titles, 700 major headings. Avoid thin text. Web/desktop reference sizes: display 48–64, h1 32–40, h2 24–28, h3 18–20, body 16–17, secondary 14, metadata 12–13 CSS px; body line height 1.45–1.6. No essential information below readable size. Adapt to platform text scaling and use tabular digits for time, channel and diagnostics. FR/EN/AR, RTL, translation growth, logical alignment and language independent of theme.
+Use Inter (OFL, with required license notice) or platform-native accessible system fonts; use proprietary system fonts only through legally available native system APIs, never redistribute them without appropriate permission. Noto Sans Arabic or equivalent licensed font for Arabic. Weights 400 body, 500 controls, 600 section titles, 700 major headings. Avoid thin text. Web/desktop reference sizes: display 48–64, h1 32–40, h2 24–28, h3 18–20, body 16–17, secondary 14, metadata 12–13 CSS px; body line height 1.45–1.6. No essential information below readable size. Adapt to platform text scaling and use tabular digits for time, channel and diagnostics. FR/EN/AR, RTL, translation growth, logical alignment and language independent of theme.
 
 Spacing scale (logical units): 4,8,12,16,20,24,32,40,48,64,80,96. Radius: 6 small, 10 controls, 16 cards, 20 large surfaces, 24 panels, half-height pills only where appropriate. Align to grids, avoid excessive cards/borders, preserve negative space and optical balance. Use neutral separators, one main action per context, plain-language labels. Secondary actions neutral, tertiary icon/text. Required states: default, hover where applicable, focus, selected, pressed, disabled, loading, empty, error, warning, success. Maintain correct roles and state announcements; no color-only indication. Motion 100–150 ms feedback, 150–220 ms transitions, up to 300 ms for major context changes; reduced-motion fallback. No glow, gratuitous blur/glass, parallax or engagement animation. Overlays use contrast-safe neutral scrims and opaque fallback.
 
@@ -96,7 +96,7 @@ Use the same design tokens. A chart is information, not decoration. Choose line 
 
 ## 9. Engineering and governance
 
-Canonical charter: this root DESIGN.md. Canonical color tokens: design/tokens/colors.json. Root AGENTS.md directs all human/AI contributors here. Use one semantic source and generate/adapt CSS variables, Android resources (including TV), desktop resources and Web components. Centralize future spacing, typography, radius, motion, icon mappings and platform density tokens under design/; do not invent independent values. Keep source SVGs, icon catalog and license/provenance ledger in shared design assets or existing canonical asset paths; reference rather than duplicate. Maintain a visual component catalog showing every state across themes and input modes. No architecture or dependencies changed solely to copy Apple's implementation. Respect existing license boundaries.
+Canonical charter: this root DESIGN.md. Canonical color tokens: design/tokens/colors.json. Root AGENTS.md directs all human/AI contributors here. Use one semantic source and generate/adapt CSS variables, Android resources (including TV), desktop resources and Web components. Centralize future spacing, typography, radius, motion, icon mappings and platform density tokens under design/; do not invent independent values. Keep source SVGs, icon catalog and license/provenance ledger in shared design assets or existing canonical asset paths; reference rather than duplicate. Maintain a visual component catalog showing every state across themes and input modes. Do not change architecture or dependencies solely to imitate a third-party implementation. Respect existing license boundaries.
 
 Every visual PR must cite this revision, identify affected surfaces, describe token/asset use and attach evidence. Changes to palette, logos, icon language or platform interaction fundamentals require owner sign-off and a recorded design decision (reason, impact, compatibility, before/after). No version bump without owner approval. Never reinterpret this charter based on a one-off prompt; if conflicting instructions arise, surface the conflict. Preserve existing UI until its replacement passes acceptance.
 
@@ -112,11 +112,6 @@ Before declaring visual completion:
 
 ## 11. Authoritative references
 
-- Apple HIG Color: https://developer.apple.com/design/human-interface-guidelines/color/
-- Apple HIG Dark Mode: https://developer.apple.com/design/human-interface-guidelines/dark-mode/
-- Apple HIG Icons: https://developer.apple.com/design/human-interface-guidelines/icons/
-- Apple HIG App Icons: https://developer.apple.com/design/human-interface-guidelines/app-icons/
-- Apple HIG Focus and Selection: https://developer.apple.com/design/human-interface-guidelines/focus-and-selection/
 - Android TV focus system: https://developer.android.com/design/ui/tv/guides/styles/focus-system
 - Android accessibility: https://developer.android.com/guide/topics/ui/accessibility
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
