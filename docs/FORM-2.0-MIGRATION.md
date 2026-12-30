@@ -36,3 +36,6 @@ Refine the 34 remaining Player outlines, preserve all base IDs, previous artwork
 
 ## Browser icon refinement — library 2.0.4
 Refine 26 remaining Browser outlines and add small variants; retain exact prior paths and three-theme comparisons. All 35 Browser, 54 Player and 60 navigation base IDs now have V2 candidates. Shared native FormGlyph adds globe, refresh, history and info; ChromeIcon uses these and the existing forward glyph while retaining all fallback drawings and commands. Shield feedback, media detection, consent, transport and platform features unchanged. No physical or optical acceptance implied. Canonical count: 182 V2 / 76 legacy. Product remains 0.1.5.
+
+## Connect and Remote icon refinement — library 2.0.5
+Refine 24 remaining Connect/Remote outlines, add small variants and retain historical outlines and before/after comparison in all three themes. All 35 Connect and 16 Remote IDs now have V2 candidates. Canonical count: 206 V2 / 52 legacy; 258 stable base IDs. Existing Web Connect buttons receive decorative canonical icons while retaining labels, handlers and disabled/consent state. No protocol change, no new transport or feature claim. DESIGN.md refers to manifest counts to avoid stale snapshots. Full native adoption, device testing and optical review remain open; product version 0.1.5 unchanged.

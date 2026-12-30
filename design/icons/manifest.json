@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "designRevision": "2.0",
-  "libraryRevision": "2.0.4",
+  "libraryRevision": "2.0.5",
   "status": "Form V2 approved design direction; physical/optical acceptance pending. Legacy assets retained for compatibility, not approved for new UI without review.",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.7,
@@ -2142,9 +2142,10 @@
       "status": "reference",
       "symbolId": "z-discover",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "pair",
@@ -2169,9 +2170,10 @@
       "status": "reference",
       "symbolId": "z-qr-code",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "qr-scan",
@@ -2182,9 +2184,10 @@
       "status": "reference",
       "symbolId": "z-qr-scan",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "paired",
@@ -2265,9 +2268,10 @@
       "status": "reference",
       "symbolId": "z-revoke",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "choose-screen",
@@ -2278,9 +2282,10 @@
       "status": "reference",
       "symbolId": "z-choose-screen",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "send-media",
@@ -2347,9 +2352,10 @@
       "status": "reference",
       "symbolId": "z-wrong-receiver",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "tv-device",
@@ -2374,9 +2380,10 @@
       "status": "reference",
       "symbolId": "z-desktop-device",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "laptop-device",
@@ -2387,9 +2394,10 @@
       "status": "reference",
       "symbolId": "z-laptop-device",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "phone-device",
@@ -2442,9 +2450,10 @@
       "status": "reference",
       "symbolId": "z-speaker-device",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "headphones",
@@ -2455,9 +2464,10 @@
       "status": "reference",
       "symbolId": "z-headphones",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "wifi",
@@ -2468,9 +2478,10 @@
       "status": "reference",
       "symbolId": "z-wifi",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "wifi-off",
@@ -2481,9 +2492,10 @@
       "status": "reference",
       "symbolId": "z-wifi-off",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "ethernet",
@@ -2494,9 +2506,10 @@
       "status": "reference",
       "symbolId": "z-ethernet",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "bluetooth",
@@ -2507,9 +2520,10 @@
       "status": "reference",
       "symbolId": "z-bluetooth",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "lan",
@@ -2520,9 +2534,10 @@
       "status": "reference",
       "symbolId": "z-lan",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "connection-secure",
@@ -2533,9 +2548,10 @@
       "status": "reference",
       "symbolId": "z-connection-secure",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "sync",
@@ -2546,9 +2562,10 @@
       "status": "reference",
       "symbolId": "z-sync",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "signal-strength",
@@ -2559,9 +2576,10 @@
       "status": "reference",
       "symbolId": "z-signal-strength",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "offline",
@@ -2572,9 +2590,10 @@
       "status": "reference",
       "symbolId": "z-offline",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "remote",
@@ -2741,9 +2760,10 @@
       "status": "reference",
       "symbolId": "z-keypad",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "voice",
@@ -2754,9 +2774,10 @@
       "status": "reference",
       "symbolId": "z-voice",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "touchpad",
@@ -2767,9 +2788,10 @@
       "status": "reference",
       "symbolId": "z-touchpad",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "remote-find",
@@ -2780,9 +2802,10 @@
       "status": "reference",
       "symbolId": "z-remote-find",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "remote-battery",
@@ -2793,9 +2816,10 @@
       "status": "reference",
       "symbolId": "z-remote-battery",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "waveform",
@@ -3574,8 +3598,8 @@
     }
   ],
   "smallStrokeWidth": 2,
-  "formV2Count": 182,
-  "legacyCount": 76,
+  "formV2Count": 206,
+  "legacyCount": 52,
   "smallVariants": [
     "home",
     "menu",
@@ -3758,7 +3782,31 @@
     "download-manager",
     "network-log",
     "browser-error",
-    "translation"
+    "translation",
+    "discover",
+    "qr-code",
+    "qr-scan",
+    "revoke",
+    "choose-screen",
+    "wrong-receiver",
+    "desktop-device",
+    "laptop-device",
+    "speaker-device",
+    "headphones",
+    "wifi",
+    "wifi-off",
+    "ethernet",
+    "bluetooth",
+    "lan",
+    "connection-secure",
+    "sync",
+    "signal-strength",
+    "offline",
+    "keypad",
+    "voice",
+    "touchpad",
+    "remote-find",
+    "remote-battery"
   ],
   "iconIdPolicy": "Stable z- IDs; small variant z-ID-small; deliberate semantic reuse permitted in labeled contexts."
 }

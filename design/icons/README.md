@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 182 Form V2 drawings · 76 legacy V1 reference drawings · 182 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 206 Form V2 drawings · 52 legacy V1 reference drawings · 206 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -170,39 +170,39 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `browser-error` | Erreur navigation | Browser error | form-v2 |
 | `translation` | Traduction | Translation | form-v2 |
 | `connect` | Connecter des écrans | Connect | form-v2 |
-| `discover` | Découvrir des appareils | Discover | legacy-v1-review-required |
+| `discover` | Découvrir des appareils | Discover | form-v2 |
 | `pair` | Appairer | Pair | form-v2 |
-| `qr-code` | Code QR | Qr code | legacy-v1-review-required |
-| `qr-scan` | Scanner QR | Qr scan | legacy-v1-review-required |
+| `qr-code` | Code QR | Qr code | form-v2 |
+| `qr-scan` | Scanner QR | Qr scan | form-v2 |
 | `paired` | Appareil appairé | Paired | form-v2 |
 | `connecting` | Connexion en cours | Connecting | form-v2 |
 | `connected` | Appareil connecté | Connected | form-v2 |
 | `disconnected` | Appareil déconnecté | Disconnected | form-v2 |
 | `reconnect` | Reconnecter | Reconnect | form-v2 |
-| `revoke` | Révoquer accès | Revoke | legacy-v1-review-required |
-| `choose-screen` | Choisir un écran | Choose screen | legacy-v1-review-required |
+| `revoke` | Révoquer accès | Revoke | form-v2 |
+| `choose-screen` | Choisir un écran | Choose screen | form-v2 |
 | `send-media` | Envoyer le média | Send media | form-v2 |
 | `screen-mirror` | Dupliquer écran entier | Screen mirror | form-v2 |
 | `receiver-playing` | Lecture confirmée sur écran | Receiver playing | form-v2 |
 | `receiver-unavailable` | Écran indisponible | Receiver unavailable | form-v2 |
-| `wrong-receiver` | Mauvais destinataire | Wrong receiver | legacy-v1-review-required |
+| `wrong-receiver` | Mauvais destinataire | Wrong receiver | form-v2 |
 | `tv-device` | Téléviseur | Tv device | form-v2 |
-| `desktop-device` | Ordinateur | Desktop device | legacy-v1-review-required |
-| `laptop-device` | Portable | Laptop device | legacy-v1-review-required |
+| `desktop-device` | Ordinateur | Desktop device | form-v2 |
+| `laptop-device` | Portable | Laptop device | form-v2 |
 | `phone-device` | Téléphone | Phone device | form-v2 |
 | `tablet-device` | Tablette | Tablet device | form-v2 |
 | `box-device` | Boîtier TV | Box device | form-v2 |
-| `speaker-device` | Enceinte | Speaker device | legacy-v1-review-required |
-| `headphones` | Casque | Headphones | legacy-v1-review-required |
-| `wifi` | Wi-Fi | Wifi | legacy-v1-review-required |
-| `wifi-off` | Wi-Fi absent | Wifi off | legacy-v1-review-required |
-| `ethernet` | Réseau filaire | Ethernet | legacy-v1-review-required |
-| `bluetooth` | Bluetooth | Bluetooth | legacy-v1-review-required |
-| `lan` | Réseau local | Lan | legacy-v1-review-required |
-| `connection-secure` | Connexion sécurisée | Connection secure | legacy-v1-review-required |
-| `sync` | Synchroniser | Sync | legacy-v1-review-required |
-| `signal-strength` | Force du signal | Signal strength | legacy-v1-review-required |
-| `offline` | Hors ligne | Offline | legacy-v1-review-required |
+| `speaker-device` | Enceinte | Speaker device | form-v2 |
+| `headphones` | Casque | Headphones | form-v2 |
+| `wifi` | Wi-Fi | Wifi | form-v2 |
+| `wifi-off` | Wi-Fi absent | Wifi off | form-v2 |
+| `ethernet` | Réseau filaire | Ethernet | form-v2 |
+| `bluetooth` | Bluetooth | Bluetooth | form-v2 |
+| `lan` | Réseau local | Lan | form-v2 |
+| `connection-secure` | Connexion sécurisée | Connection secure | form-v2 |
+| `sync` | Synchroniser | Sync | form-v2 |
+| `signal-strength` | Force du signal | Signal strength | form-v2 |
+| `offline` | Hors ligne | Offline | form-v2 |
 | `remote` | Télécommande | Remote | form-v2 |
 | `dpad` | Navigation directionnelle | Dpad | form-v2 |
 | `dpad-up` | Direction haut | Dpad up | form-v2 |
@@ -214,11 +214,11 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `channel-minus` | Chaîne moins | Channel minus | form-v2 |
 | `volume-plus` | Volume plus | Volume plus | form-v2 |
 | `volume-minus` | Volume moins | Volume minus | form-v2 |
-| `keypad` | Pavé numérique | Keypad | legacy-v1-review-required |
-| `voice` | Commande vocale | Voice | legacy-v1-review-required |
-| `touchpad` | Pavé tactile | Touchpad | legacy-v1-review-required |
-| `remote-find` | Retrouver télécommande | Remote find | legacy-v1-review-required |
-| `remote-battery` | Batterie télécommande | Remote battery | legacy-v1-review-required |
+| `keypad` | Pavé numérique | Keypad | form-v2 |
+| `voice` | Commande vocale | Voice | form-v2 |
+| `touchpad` | Pavé tactile | Touchpad | form-v2 |
+| `remote-find` | Retrouver télécommande | Remote find | form-v2 |
+| `remote-battery` | Batterie télécommande | Remote battery | form-v2 |
 | `waveform` | Forme d’onde audio | Waveform | form-v2 |
 | `audio-profile` | Profil audio | Audio profile | legacy-v1-review-required |
 | `video-profile` | Profil vidéo | Video profile | legacy-v1-review-required |
@@ -293,3 +293,6 @@ All 34 remaining Player outlines refined with stable IDs and small variants; fil
 
 ## Browser refinement batch 2.0.4
 Refine 26 remaining Browser outlines, preserve original IDs and exact V1 reference geometry. [Three-theme comparison](browser-comparison-2.0.4.svg). All 35 Browser symbols have Form V2 candidates. No implementation of a feature is implied by a symbol. Native toolbar uses selected canonical drawings; full adoption and physical acceptance remain open.
+
+## Connect and Remote refinement batch 2.0.5
+Remaining 24 Connect/Remote outlines refined with unchanged IDs, new small variants and exact historical reference geometry. [Three-theme comparison](connect-remote-comparison-2.0.5.svg). QR artwork is symbolic only and is not an actual pairing payload. Do not treat icon availability as feature availability. Reciprocal Connect and directional media transfer remain distinct. Full optical/device acceptance and native adoption are open.

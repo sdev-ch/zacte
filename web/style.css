@@ -276,3 +276,6 @@ html[data-device=tv] .settings-workspace .settings-tab{min-height:48px}
 /* Form appearance choices retain their original swatch plus the explicit semantic icon. */
 .themechoice svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
 .themechoice{overflow-wrap:anywhere;white-space:normal}
+
+/* Connect actions keep their readable labels and existing state/consent logic. */
+.local-connect-dialog button>svg{width:20px;height:20px;flex:0 0 20px;vertical-align:middle;margin-inline-end:6px}
