@@ -15,7 +15,7 @@
  function token(raw,type){
   if(typeof raw!=='string'||raw.length>MAX_TOKEN)throw Error('invalid invitation');
   const x=JSON.parse(raw);
-  if(!x||x.v!==1||x.type!==type||typeof x.sdp!=='string'||x.sdp.length>MAX_TOKEN||!ID.test(x.id))throw Error('invalid invitation');
+  if(!x||x.v!==1||x.type!==type||typeof x.sdp!=='string'||x.sdp.length>MAX_TOKEN||typeof x.id!=='string'||!ID.test(x.id))throw Error('invalid invitation');
   const lines=x.sdp.split(/\r?\n/),media=lines.filter(l=>l.startsWith('m='));
   if(media.length!==1||!media[0].startsWith('m=application ')||!lines.some(l=>l.startsWith('a=fingerprint:sha-256 '))||lines.some(l=>l.startsWith('a=candidate:')&&!/\btyp host\b/.test(l)))throw Error('unsupported invitation');
   return {v:1,type,id:x.id,sdp:x.sdp};
@@ -73,7 +73,7 @@
    if(typeof raw!=='string'||raw.length>MAX_FRAME)throw Error('frame');
    const x=JSON.parse(raw);if(!x||x.v!==1)throw Error('version');
    if(x.type==='verify'){if(!this.hash||x.hash!==this.hash)throw Error('verification mismatch');this.remoteConfirmed=true;this.emit();return;}
-   if(!this.ready()||!ID.test(x.id))throw Error('unauthorized frame');
+   if(!this.ready()||typeof x.id!=='string'||!ID.test(x.id))throw Error('unauthorized frame');
    if(x.type==='media'){
     link(x.url);
     if(this.seen.has(x.id)||this.seen.size>=256)throw Error('duplicate or session limit');
@@ -90,7 +90,7 @@
   sendMedia(url){
    if(!this.ready()||this.outgoing)throw Error('not ready or busy');
    const id=newId();this.write({type:'media',id,url:link(url)});this.outgoing={id};
-   this.outgoingTimer=setTimeout(()=>{this.outgoing=null;this.onReceipt({id,state:'timeout'});this.close();},65000);this.emit();return id;
+   this.outgoingTimer=setTimeout(()=>{this.outgoing=null;this.close();this.onReceipt({id,state:'timeout'});},65000);this.emit();return id;
   }
   respond(id,accepted){
    if(this.incoming?.id!==id||!this.ready())return false;

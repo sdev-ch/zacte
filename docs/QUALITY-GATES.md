@@ -32,3 +32,6 @@ A passing build cannot replace runtime proof. Never hide an intermittent failure
 
 ## Intrusive advertising regression
 Physical report: Psychologies.com, 29 Dec 2026, floating recommendation player and large blank overlay despite 273 aggregate blocks. Check article legibility, scroll, no residual ad slot obstruction and intentional video playback. Use Obfusgated as a separate benchmark; a higher counter is not an acceptance criterion. Test delayed insertion, close controls in explicit ad slots, user toggle and preservation of forms/editorial media. Compare against a maintained open-source filtering engine before declaring comprehensive blocking.
+
+## Form 2.0 development reference — 2026-12-30
+[16adeae0](https://github.com/sdev-ch/zacte/commit/16adeae0a4d58255c0e5cee0d10f0baf6ea39fba): [12 CI jobs successful](https://github.com/sdev-ch/zacte/actions/runs/52760510178), [immutable development preview](https://github.com/sdev-ch/zacte/releases/tag/v0.1.5-preview-16adeae0a4d5). Preserve this reference for physical testing. Publication metadata verified; independent download of asset bytes and physical tests not established. Later Connect UI changes require their own CI evidence. All final acceptance gates remain open pending reviewed exact-revision evidence.

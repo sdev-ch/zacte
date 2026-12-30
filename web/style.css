@@ -250,3 +250,13 @@ body,.rail{background:var(--bg);backdrop-filter:none}.hero,.tile,.category,.pane
 :root[data-theme] #player .wall-switch button[aria-pressed=true]{background:var(--form-hover);color:var(--form-text);border-color:var(--form-focus)}
 #radioStage{background:#000000;color:#FFFFFF}
 @media(forced-colors:active){:root[data-theme] :is(button,input,textarea,select,a):focus-visible{outline:3px solid Highlight;box-shadow:none}}
+
+/* Form 2.0 Connect: explicit pairing states, status and recovery retain all controls. */
+.local-connect-dialog #connectStatus{min-height:2.7em;overflow-wrap:anywhere;color:var(--form-text)}
+.local-connect-dialog .connect-code{font-size:clamp(16px,2.4vw,22px);letter-spacing:.07em;line-height:1.5}
+.local-connect-dialog .connect-request:not(:empty){border:1px solid var(--form-controlBorder);border-radius:14px;padding:12px;margin:8px 0;background:var(--form-raised)}
+.local-connect-dialog .actions{display:flex;flex-wrap:wrap;gap:4px}
+.local-connect-dialog textarea{resize:vertical;min-height:72px;max-height:30vh;overflow:auto}
+.local-connect-dialog button:disabled{cursor:default}
+html[data-device=tv] .local-connect-dialog button{min-height:48px}
+@media(max-width:480px){.local-connect-dialog{padding:14px}.local-connect-dialog button{max-width:100%;white-space:normal}.local-connect-dialog .actions button{flex:1 1 120px}}
