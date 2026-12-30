@@ -149,6 +149,13 @@
       "requirement": "Separate TV and Mobile Android packages, fixed edition at build time, distinct home and player controls; TV D-pad/keyboard navigation, mobile touch and gestures",
       "evidence": "Verify both manifests, package IDs, signed APKs, independent emulator runs, actual touch gestures and focus paths; capture home and playback on physical mobile and TV",
       "state": "open"
+    },
+    {
+      "id": "UX-09",
+      "priority": "P0",
+      "requirement": "Exactly three coherent Mineral Jade themes, official flat icon geometry and privacy/attention narrative; no fictional screenshots",
+      "evidence": "Compare website and all native editions with branding reference, check contrast, reduced motion, actual 0.1.5 captures and theme persistence",
+      "state": "open"
     }
   ]
 }

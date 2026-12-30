@@ -9,5 +9,8 @@
   "darkSurface": "#1C2924",
   "lightCanvas": "#F3F6F3",
   "lightInk": "#20352B",
-  "lightSurface": "#FFFFFF"
+  "lightSurface": "#FFFFFF",
+  "mistCanvas": "#D5E3DA",
+  "mistSurface": "#E5EEE7",
+  "mistInk": "#20352B"
 }

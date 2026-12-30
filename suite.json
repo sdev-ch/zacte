@@ -9,6 +9,11 @@
         "android": "existing-port",
         "androidTv": "emulator-smoke-passed-physical-pending",
         "windows": "gecko-port-required"
+      },
+      "editions": {
+        "android": "Zacte Browser Mobile",
+        "androidTv": "Zacte Browser TV",
+        "windows": "Zacte Browser Desktop"
       }
     },
     {
@@ -77,5 +82,10 @@
       "chosen-creator-feed-controls",
       "open-connect-integrations"
     ]
-  }
+  },
+  "themes": [
+    "dark",
+    "light",
+    "mist"
+  ]
 }

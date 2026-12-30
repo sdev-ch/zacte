@@ -208,3 +208,5 @@ html[data-device=tv] .tiletitle{font-size:16px}
 html[data-device=tv] .tilemeta{font-size:13px}
 html[data-device=tv] .rail :focus-visible,html[data-device=tv] .tile:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--panel),var(--accent) 17%)}
 @media(orientation:landscape) and (max-height:540px){html[data-device=mobile] .mobile-destinations{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+:root[data-theme=mist]{color-scheme:light;--accent:#32634F;--glow:#78ad9225;--bg:#D5E3DA;--panel:#E5EEE7;--hero1:#E5EEE7;--hero2:#C4D8CA;--text:#20352B;--muted:#3A5547;--line:#32634F38}:root[data-theme=mist] :is(.tile,.stat,.themechoice,.source-row,.settings-tab,.searchbox){background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:none}

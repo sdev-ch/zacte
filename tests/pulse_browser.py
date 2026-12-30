@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  p.wait_for_function("()=>(document.documentElement.dataset.ready==='true')");p.locator('#startup').wait_for(state='detached');assert p.evaluate("performance.getEntriesByName('zapnoria:first-render').length===1")
  assert p.locator('nav .navbtn svg').count()>=8
  # Visual signature stays subordinate to its control, retaining the original SVG aspect ratio.
- for theme in ['aurora','light','violet','oled','amber']:
+ for theme in ['aurora','light','mist']:
   p.evaluate("(theme)=>document.documentElement.dataset.theme=theme",theme)
   proportions=p.locator('.topbar .aio-label').evaluate("""el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect();return {w:v.width/b.width,h:v.height/b.height,ratio:v.width/v.height}}""")
   assert proportions['w']<=.65 and proportions['h']<=.5 and 1.4<proportions['ratio']<1.7,proportions
@@ -97,9 +97,9 @@ with sync_playwright() as pw:
  assert p.locator('.wordmark').inner_text()=='ZACTE'
  assert 'Zapnoria' not in p.locator('body').inner_text()
  p.screenshot(path=str(OUT/'Zacte-Player-Light.png'),animations='disabled')
- p.get_by_role('button',name='Aurora',exact=True).click()
+ p.get_by_role('button',name='Dark',exact=True).click()
  p.screenshot(path=str(OUT/'Zacte-Player-Dark.png'),animations='disabled')
- p.get_by_role('button',name='Nebula').click()
+ p.get_by_role('button',name='Mist').click()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  p.screenshot(path=str(OUT/'Zacte-Pulse-Mobile-Portrait.png'),animations='disabled')
  p.set_viewport_size({'width':844,'height':390});p.locator('[data-tab=sources]').click()
