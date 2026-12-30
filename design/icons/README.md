@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 206 Form V2 drawings · 52 legacy V1 reference drawings · 206 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 258 Form V2 drawings · 0 unrefined legacy V1 reference drawings · 258 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -220,63 +220,63 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `remote-find` | Retrouver télécommande | Remote find | form-v2 |
 | `remote-battery` | Batterie télécommande | Remote battery | form-v2 |
 | `waveform` | Forme d’onde audio | Waveform | form-v2 |
-| `audio-profile` | Profil audio | Audio profile | legacy-v1-review-required |
-| `video-profile` | Profil vidéo | Video profile | legacy-v1-review-required |
+| `audio-profile` | Profil audio | Audio profile | form-v2 |
+| `video-profile` | Profil vidéo | Video profile | form-v2 |
 | `latency` | Latence | Latency | form-v2 |
-| `bitrate` | Débit | Bitrate | legacy-v1-review-required |
-| `frame-rate` | Images par seconde | Frame rate | legacy-v1-review-required |
-| `resolution` | Résolution | Resolution | legacy-v1-review-required |
-| `packet-loss` | Pertes réseau | Packet loss | legacy-v1-review-required |
-| `network-speed` | Vitesse réseau | Network speed | legacy-v1-review-required |
-| `compare` | Comparer original et optimisé | Compare | legacy-v1-review-required |
-| `original` | Source originale | Original | legacy-v1-review-required |
-| `optimized` | Traitement optionnel | Optimized | legacy-v1-review-required |
-| `diagnostics` | Diagnostics | Diagnostics | legacy-v1-review-required |
+| `bitrate` | Débit | Bitrate | form-v2 |
+| `frame-rate` | Images par seconde | Frame rate | form-v2 |
+| `resolution` | Résolution | Resolution | form-v2 |
+| `packet-loss` | Pertes réseau | Packet loss | form-v2 |
+| `network-speed` | Vitesse réseau | Network speed | form-v2 |
+| `compare` | Comparer original et optimisé | Compare | form-v2 |
+| `original` | Source originale | Original | form-v2 |
+| `optimized` | Traitement optionnel | Optimized | form-v2 |
+| `diagnostics` | Diagnostics | Diagnostics | form-v2 |
 | `line-chart` | Graphique courbe | Line chart | form-v2 |
-| `bar-chart` | Graphique barres | Bar chart | legacy-v1-review-required |
-| `scatter-chart` | Graphique dispersion | Scatter chart | legacy-v1-review-required |
-| `table` | Tableau de données | Table | legacy-v1-review-required |
-| `export-data` | Exporter les données | Export data | legacy-v1-review-required |
-| `reset` | Réinitialiser | Reset | legacy-v1-review-required |
-| `cpu` | Processeur | Cpu | legacy-v1-review-required |
-| `memory` | Mémoire | Memory | legacy-v1-review-required |
-| `storage` | Stockage | Storage | legacy-v1-review-required |
-| `temperature` | Température | Temperature | legacy-v1-review-required |
-| `battery` | Batterie | Battery | legacy-v1-review-required |
-| `battery-low` | Batterie faible | Battery low | legacy-v1-review-required |
-| `charging` | En charge | Charging | legacy-v1-review-required |
-| `log` | Journal technique | Log | legacy-v1-review-required |
-| `bug` | Signaler problème | Bug | legacy-v1-review-required |
+| `bar-chart` | Graphique barres | Bar chart | form-v2 |
+| `scatter-chart` | Graphique dispersion | Scatter chart | form-v2 |
+| `table` | Tableau de données | Table | form-v2 |
+| `export-data` | Exporter les données | Export data | form-v2 |
+| `reset` | Réinitialiser | Reset | form-v2 |
+| `cpu` | Processeur | Cpu | form-v2 |
+| `memory` | Mémoire | Memory | form-v2 |
+| `storage` | Stockage | Storage | form-v2 |
+| `temperature` | Température | Temperature | form-v2 |
+| `battery` | Batterie | Battery | form-v2 |
+| `battery-low` | Batterie faible | Battery low | form-v2 |
+| `charging` | En charge | Charging | form-v2 |
+| `log` | Journal technique | Log | form-v2 |
+| `bug` | Signaler problème | Bug | form-v2 |
 | `success` | Réussi | Success | form-v2 |
 | `warning` | Avertissement | Warning | form-v2 |
 | `error` | Erreur | Error | form-v2 |
-| `pending` | En attente | Pending | legacy-v1-review-required |
-| `loading` | Chargement | Loading | legacy-v1-review-required |
-| `empty` | Aucun élément | Empty | legacy-v1-review-required |
-| `blocked` | Bloqué | Blocked | legacy-v1-review-required |
-| `not-available` | Indisponible | Not available | legacy-v1-review-required |
-| `update` | Mettre à jour | Update | legacy-v1-review-required |
-| `parental-control` | Préférences parentales | Parental control | legacy-v1-review-required |
-| `pin` | Code PIN | Pin | legacy-v1-review-required |
-| `family` | Espace familial | Family | legacy-v1-review-required |
-| `time-limit` | Limite de temps | Time limit | legacy-v1-review-required |
-| `visibility-filter` | Filtrer visibilité | Visibility filter | legacy-v1-review-required |
-| `community` | Communauté | Community | legacy-v1-review-required |
-| `invite` | Inviter | Invite | legacy-v1-review-required |
-| `report` | Signaler contenu | Report | legacy-v1-review-required |
-| `moderation` | Modération | Moderation | legacy-v1-review-required |
-| `block-user` | Masquer utilisateur | Block user | legacy-v1-review-required |
-| `recommendation` | Suggestion choisie | Recommendation | legacy-v1-review-required |
-| `cloud` | Stockage distant | Cloud | legacy-v1-review-required |
-| `backup` | Sauvegarde | Backup | legacy-v1-review-required |
-| `restore-backup` | Restaurer sauvegarde | Restore backup | legacy-v1-review-required |
-| `hardware` | Matériel Zacte | Hardware | legacy-v1-review-required |
-| `usb` | USB | Usb | legacy-v1-review-required |
-| `hdmi` | HDMI | Hdmi | legacy-v1-review-required |
-| `storage-device` | Stockage externe | Storage device | legacy-v1-review-required |
-| `microphone-off` | Microphone coupé | Microphone off | legacy-v1-review-required |
-| `camera-off` | Caméra coupée | Camera off | legacy-v1-review-required |
-| `favorite-remove` | Retirer favori | Favorite remove | legacy-v1-review-required |
+| `pending` | En attente | Pending | form-v2 |
+| `loading` | Chargement | Loading | form-v2 |
+| `empty` | Aucun élément | Empty | form-v2 |
+| `blocked` | Bloqué | Blocked | form-v2 |
+| `not-available` | Indisponible | Not available | form-v2 |
+| `update` | Mettre à jour | Update | form-v2 |
+| `parental-control` | Préférences parentales | Parental control | form-v2 |
+| `pin` | Code PIN | Pin | form-v2 |
+| `family` | Espace familial | Family | form-v2 |
+| `time-limit` | Limite de temps | Time limit | form-v2 |
+| `visibility-filter` | Filtrer visibilité | Visibility filter | form-v2 |
+| `community` | Communauté | Community | form-v2 |
+| `invite` | Inviter | Invite | form-v2 |
+| `report` | Signaler contenu | Report | form-v2 |
+| `moderation` | Modération | Moderation | form-v2 |
+| `block-user` | Masquer utilisateur | Block user | form-v2 |
+| `recommendation` | Suggestion choisie | Recommendation | form-v2 |
+| `cloud` | Stockage distant | Cloud | form-v2 |
+| `backup` | Sauvegarde | Backup | form-v2 |
+| `restore-backup` | Restaurer sauvegarde | Restore backup | form-v2 |
+| `hardware` | Matériel Zacte | Hardware | form-v2 |
+| `usb` | USB | Usb | form-v2 |
+| `hdmi` | HDMI | Hdmi | form-v2 |
+| `storage-device` | Stockage externe | Storage device | form-v2 |
+| `microphone-off` | Microphone coupé | Microphone off | form-v2 |
+| `camera-off` | Caméra coupée | Camera off | form-v2 |
+| `favorite-remove` | Retirer favori | Favorite remove | form-v2 |
 | `connect-link` | Liaison réciproque | Reciprocal connection | form-v2 |
 
 ## Acceptance and maintenance
@@ -296,3 +296,6 @@ Refine 26 remaining Browser outlines, preserve original IDs and exact V1 referen
 
 ## Connect and Remote refinement batch 2.0.5
 Remaining 24 Connect/Remote outlines refined with unchanged IDs, new small variants and exact historical reference geometry. [Three-theme comparison](connect-remote-comparison-2.0.5.svg). QR artwork is symbolic only and is not an actual pairing payload. Do not treat icon availability as feature availability. Reciprocal Connect and directional media transfer remain distinct. Full optical/device acceptance and native adoption are open.
+
+## Signal and status refinement batch 2.0.6
+Remaining 52 Signal/status outlines refined, including compact variants. [Three-theme comparison](signal-status-comparison-2.0.6.svg). All 258 base IDs have V2 development candidates; the historical geometry is preserved in the six batch references and repository history. State labels and actual measured values remain necessary; no icon certifies playback, improvement, security or feature availability. Optical, runtime integration and physical acceptance are still pending.

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "designRevision": "2.0",
-  "libraryRevision": "2.0.5",
-  "status": "Form V2 approved design direction; physical/optical acceptance pending. Legacy assets retained for compatibility, not approved for new UI without review.",
+  "libraryRevision": "2.0.6",
+  "status": "All stable base IDs have Form V2 development candidates; optical, runtime and physical acceptance pending. Exact historical outlines remain available.",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.7,
   "strokeLinecap": "round",
@@ -2844,9 +2844,10 @@
       "status": "reference",
       "symbolId": "z-audio-profile",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "video-profile",
@@ -2857,9 +2858,10 @@
       "status": "reference",
       "symbolId": "z-video-profile",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "latency",
@@ -2884,9 +2886,10 @@
       "status": "reference",
       "symbolId": "z-bitrate",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "frame-rate",
@@ -2897,9 +2900,10 @@
       "status": "reference",
       "symbolId": "z-frame-rate",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "resolution",
@@ -2910,9 +2914,10 @@
       "status": "reference",
       "symbolId": "z-resolution",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "packet-loss",
@@ -2923,9 +2928,10 @@
       "status": "reference",
       "symbolId": "z-packet-loss",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "network-speed",
@@ -2936,9 +2942,10 @@
       "status": "reference",
       "symbolId": "z-network-speed",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "compare",
@@ -2949,9 +2956,10 @@
       "status": "reference",
       "symbolId": "z-compare",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "original",
@@ -2962,9 +2970,10 @@
       "status": "reference",
       "symbolId": "z-original",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "optimized",
@@ -2975,9 +2984,10 @@
       "status": "reference",
       "symbolId": "z-optimized",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "diagnostics",
@@ -2988,9 +2998,10 @@
       "status": "reference",
       "symbolId": "z-diagnostics",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "line-chart",
@@ -3015,9 +3026,10 @@
       "status": "reference",
       "symbolId": "z-bar-chart",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "scatter-chart",
@@ -3028,9 +3040,10 @@
       "status": "reference",
       "symbolId": "z-scatter-chart",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "table",
@@ -3041,9 +3054,10 @@
       "status": "reference",
       "symbolId": "z-table",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "export-data",
@@ -3054,9 +3068,10 @@
       "status": "reference",
       "symbolId": "z-export-data",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "reset",
@@ -3067,9 +3082,10 @@
       "status": "reference",
       "symbolId": "z-reset",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "cpu",
@@ -3080,9 +3096,10 @@
       "status": "reference",
       "symbolId": "z-cpu",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "memory",
@@ -3093,9 +3110,10 @@
       "status": "reference",
       "symbolId": "z-memory",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "storage",
@@ -3106,9 +3124,10 @@
       "status": "reference",
       "symbolId": "z-storage",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "temperature",
@@ -3119,9 +3138,10 @@
       "status": "reference",
       "symbolId": "z-temperature",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "battery",
@@ -3132,9 +3152,10 @@
       "status": "reference",
       "symbolId": "z-battery",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "battery-low",
@@ -3145,9 +3166,10 @@
       "status": "reference",
       "symbolId": "z-battery-low",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "charging",
@@ -3158,9 +3180,10 @@
       "status": "reference",
       "symbolId": "z-charging",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "log",
@@ -3171,9 +3194,10 @@
       "status": "reference",
       "symbolId": "z-log",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "bug",
@@ -3184,9 +3208,10 @@
       "status": "reference",
       "symbolId": "z-bug",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "success",
@@ -3239,9 +3264,10 @@
       "status": "reference",
       "symbolId": "z-pending",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "loading",
@@ -3252,9 +3278,10 @@
       "status": "reference",
       "symbolId": "z-loading",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "empty",
@@ -3265,9 +3292,10 @@
       "status": "reference",
       "symbolId": "z-empty",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "blocked",
@@ -3278,9 +3306,10 @@
       "status": "reference",
       "symbolId": "z-blocked",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "not-available",
@@ -3291,9 +3320,10 @@
       "status": "reference",
       "symbolId": "z-not-available",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "update",
@@ -3304,9 +3334,10 @@
       "status": "reference",
       "symbolId": "z-update",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "parental-control",
@@ -3317,9 +3348,10 @@
       "status": "reference",
       "symbolId": "z-parental-control",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "pin",
@@ -3330,9 +3362,10 @@
       "status": "reference",
       "symbolId": "z-pin",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "family",
@@ -3343,9 +3376,10 @@
       "status": "reference",
       "symbolId": "z-family",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "time-limit",
@@ -3356,9 +3390,10 @@
       "status": "reference",
       "symbolId": "z-time-limit",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "visibility-filter",
@@ -3369,9 +3404,10 @@
       "status": "reference",
       "symbolId": "z-visibility-filter",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "community",
@@ -3382,9 +3418,10 @@
       "status": "reserved",
       "symbolId": "z-community",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "invite",
@@ -3395,9 +3432,10 @@
       "status": "reserved",
       "symbolId": "z-invite",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "report",
@@ -3408,9 +3446,10 @@
       "status": "reserved",
       "symbolId": "z-report",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "moderation",
@@ -3421,9 +3460,10 @@
       "status": "reserved",
       "symbolId": "z-moderation",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "block-user",
@@ -3434,9 +3474,10 @@
       "status": "reserved",
       "symbolId": "z-block-user",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "recommendation",
@@ -3447,9 +3488,10 @@
       "status": "reference",
       "symbolId": "z-recommendation",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "cloud",
@@ -3460,9 +3502,10 @@
       "status": "reserved",
       "symbolId": "z-cloud",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "backup",
@@ -3473,9 +3516,10 @@
       "status": "reserved",
       "symbolId": "z-backup",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "restore-backup",
@@ -3486,9 +3530,10 @@
       "status": "reserved",
       "symbolId": "z-restore-backup",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "hardware",
@@ -3499,9 +3544,10 @@
       "status": "reserved",
       "symbolId": "z-hardware",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "usb",
@@ -3512,9 +3558,10 @@
       "status": "reserved",
       "symbolId": "z-usb",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "hdmi",
@@ -3525,9 +3572,10 @@
       "status": "reserved",
       "symbolId": "z-hdmi",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "storage-device",
@@ -3538,9 +3586,10 @@
       "status": "reserved",
       "symbolId": "z-storage-device",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "microphone-off",
@@ -3551,9 +3600,10 @@
       "status": "reference",
       "symbolId": "z-microphone-off",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "camera-off",
@@ -3564,9 +3614,10 @@
       "status": "reference",
       "symbolId": "z-camera-off",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "favorite-remove",
@@ -3577,9 +3628,10 @@
       "status": "reference",
       "symbolId": "z-favorite-remove",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "connect-link",
@@ -3598,8 +3650,8 @@
     }
   ],
   "smallStrokeWidth": 2,
-  "formV2Count": 206,
-  "legacyCount": 52,
+  "formV2Count": 258,
+  "legacyCount": 0,
   "smallVariants": [
     "home",
     "menu",
@@ -3806,7 +3858,59 @@
     "voice",
     "touchpad",
     "remote-find",
-    "remote-battery"
+    "remote-battery",
+    "audio-profile",
+    "video-profile",
+    "bitrate",
+    "frame-rate",
+    "resolution",
+    "packet-loss",
+    "network-speed",
+    "compare",
+    "original",
+    "optimized",
+    "diagnostics",
+    "bar-chart",
+    "scatter-chart",
+    "table",
+    "export-data",
+    "reset",
+    "cpu",
+    "memory",
+    "storage",
+    "temperature",
+    "battery",
+    "battery-low",
+    "charging",
+    "log",
+    "bug",
+    "pending",
+    "loading",
+    "empty",
+    "blocked",
+    "not-available",
+    "update",
+    "parental-control",
+    "pin",
+    "family",
+    "time-limit",
+    "visibility-filter",
+    "community",
+    "invite",
+    "report",
+    "moderation",
+    "block-user",
+    "recommendation",
+    "cloud",
+    "backup",
+    "restore-backup",
+    "hardware",
+    "usb",
+    "hdmi",
+    "storage-device",
+    "microphone-off",
+    "camera-off",
+    "favorite-remove"
   ],
   "iconIdPolicy": "Stable z- IDs; small variant z-ID-small; deliberate semantic reuse permitted in labeled contexts."
 }
