@@ -272,3 +272,7 @@ html[data-device=tv] .settings-workspace .settings-tab{min-height:48px}
 :root[data-theme][data-device=tv][dir=rtl] .settings-workspace .settings-tab[aria-selected=true]{box-shadow:inset -3px 0 var(--form-text)}
 :root[data-theme] .themechoice[aria-pressed=true]{box-shadow:inset 0 -3px var(--form-text)}
 :root[data-theme] .settings-workspace :is(.settings-tab,.themechoice):focus-visible{outline:3px solid var(--form-focus);outline-offset:3px;box-shadow:0 0 0 2px var(--form-focusContrast)}
+
+/* Form appearance choices retain their original swatch plus the explicit semantic icon. */
+.themechoice svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+.themechoice{overflow-wrap:anywhere;white-space:normal}

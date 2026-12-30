@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "designRevision": "2.0",
-  "libraryRevision": "2.0.1",
+  "libraryRevision": "2.0.2",
   "status": "Form V2 approved design direction; physical/optical acceptance pending. Legacy assets retained for compatibility, not approved for new UI without review.",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.7,
@@ -119,9 +119,10 @@
       "status": "reference",
       "symbolId": "z-up",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "down",
@@ -132,9 +133,10 @@
       "status": "reference",
       "symbolId": "z-down",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "chevron-left",
@@ -285,9 +287,10 @@
       "status": "reference",
       "symbolId": "z-sliders",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "filter",
@@ -354,9 +357,10 @@
       "status": "reference",
       "symbolId": "z-sidebar",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "window",
@@ -367,9 +371,10 @@
       "status": "reference",
       "symbolId": "z-window",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "minimize",
@@ -380,9 +385,10 @@
       "status": "reference",
       "symbolId": "z-minimize",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "maximize",
@@ -393,9 +399,10 @@
       "status": "reference",
       "symbolId": "z-maximize",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "restore",
@@ -406,9 +413,10 @@
       "status": "reference",
       "symbolId": "z-restore",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "external-link",
@@ -475,9 +483,10 @@
       "status": "reference",
       "symbolId": "z-language",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "theme-dark",
@@ -488,9 +497,10 @@
       "status": "reference",
       "symbolId": "z-theme-dark",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "theme-light",
@@ -501,9 +511,10 @@
       "status": "reference",
       "symbolId": "z-theme-light",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "theme-intermediate",
@@ -514,9 +525,10 @@
       "status": "reference",
       "symbolId": "z-theme-intermediate",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "accessibility",
@@ -527,9 +539,10 @@
       "status": "reference",
       "symbolId": "z-accessibility",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "keyboard",
@@ -540,9 +553,10 @@
       "status": "reference",
       "symbolId": "z-keyboard",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "user",
@@ -553,9 +567,10 @@
       "status": "reference",
       "symbolId": "z-user",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "users",
@@ -566,9 +581,10 @@
       "status": "reference",
       "symbolId": "z-users",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "history",
@@ -579,9 +595,10 @@
       "status": "reference",
       "symbolId": "z-history",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "clock",
@@ -592,9 +609,10 @@
       "status": "reference",
       "symbolId": "z-clock",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "calendar",
@@ -605,9 +623,10 @@
       "status": "reference",
       "symbolId": "z-calendar",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "bell",
@@ -618,9 +637,10 @@
       "status": "reference",
       "symbolId": "z-bell",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "copy",
@@ -645,9 +665,10 @@
       "status": "reference",
       "symbolId": "z-share",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "download",
@@ -686,9 +707,10 @@
       "status": "reference",
       "symbolId": "z-trash",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "edit",
@@ -727,9 +749,10 @@
       "status": "reference",
       "symbolId": "z-folder",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "file",
@@ -740,9 +763,10 @@
       "status": "reference",
       "symbolId": "z-file",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "link",
@@ -781,9 +805,10 @@
       "status": "reference",
       "symbolId": "z-eye",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "eye-off",
@@ -794,9 +819,10 @@
       "status": "reference",
       "symbolId": "z-eye-off",
       "variant": [
-        "outline"
+        "outline",
+        "small"
       ],
-      "artwork": "legacy-v1-review-required"
+      "artwork": "form-v2"
     },
     {
       "id": "lock",
@@ -3488,8 +3514,8 @@
     }
   ],
   "smallStrokeWidth": 2,
-  "formV2Count": 96,
-  "legacyCount": 162,
+  "formV2Count": 122,
+  "legacyCount": 136,
   "smallVariants": [
     "home",
     "menu",
@@ -3586,7 +3612,33 @@
     "save",
     "lock",
     "unlock",
-    "external-link"
+    "external-link",
+    "up",
+    "down",
+    "sliders",
+    "sidebar",
+    "window",
+    "minimize",
+    "maximize",
+    "restore",
+    "language",
+    "theme-dark",
+    "theme-light",
+    "theme-intermediate",
+    "accessibility",
+    "keyboard",
+    "user",
+    "users",
+    "history",
+    "clock",
+    "calendar",
+    "bell",
+    "share",
+    "trash",
+    "folder",
+    "file",
+    "eye",
+    "eye-off"
   ],
   "iconIdPolicy": "Stable z- IDs; small variant z-ID-small; deliberate semantic reuse permitted in labeled contexts."
 }

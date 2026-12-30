@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 96 Form V2 drawings · 162 legacy V1 reference drawings · 96 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 122 Form V2 drawings · 136 legacy V1 reference drawings · 122 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -26,8 +26,8 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `more-vertical` | Plus vertical | More vertical | form-v2 |
 | `back` | Retour | Back | form-v2 |
 | `forward` | Avancer | Forward | form-v2 |
-| `up` | Haut | Up | legacy-v1-review-required |
-| `down` | Bas | Down | legacy-v1-review-required |
+| `up` | Haut | Up | form-v2 |
+| `down` | Bas | Down | form-v2 |
 | `chevron-left` | Précédent | Chevron left | form-v2 |
 | `chevron-right` | Suivant | Chevron right | form-v2 |
 | `chevron-up` | Développer vers le haut | Chevron up | form-v2 |
@@ -38,45 +38,45 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `check` | Valider | Check | form-v2 |
 | `search` | Rechercher | Search | form-v2 |
 | `settings` | Réglages | Settings | form-v2 |
-| `sliders` | Paramètres fins | Sliders | legacy-v1-review-required |
+| `sliders` | Paramètres fins | Sliders | form-v2 |
 | `filter` | Filtrer | Filter | form-v2 |
 | `sort` | Trier | Sort | form-v2 |
 | `grid` | Grille | Grid | form-v2 |
 | `list` | Liste | List | form-v2 |
-| `sidebar` | Panneau latéral | Sidebar | legacy-v1-review-required |
-| `window` | Fenêtre | Window | legacy-v1-review-required |
-| `minimize` | Réduire | Minimize | legacy-v1-review-required |
-| `maximize` | Agrandir | Maximize | legacy-v1-review-required |
-| `restore` | Restaurer | Restore | legacy-v1-review-required |
+| `sidebar` | Panneau latéral | Sidebar | form-v2 |
+| `window` | Fenêtre | Window | form-v2 |
+| `minimize` | Réduire | Minimize | form-v2 |
+| `maximize` | Agrandir | Maximize | form-v2 |
+| `restore` | Restaurer | Restore | form-v2 |
 | `external-link` | Lien externe | External link | form-v2 |
 | `refresh` | Actualiser | Refresh | form-v2 |
 | `help` | Aide | Help | form-v2 |
 | `info` | Information | Info | form-v2 |
-| `language` | Langue | Language | legacy-v1-review-required |
-| `theme-dark` | Thème sombre | Theme dark | legacy-v1-review-required |
-| `theme-light` | Thème clair | Theme light | legacy-v1-review-required |
-| `theme-intermediate` | Thème intermédiaire | Theme intermediate | legacy-v1-review-required |
-| `accessibility` | Accessibilité | Accessibility | legacy-v1-review-required |
-| `keyboard` | Clavier | Keyboard | legacy-v1-review-required |
-| `user` | Profil | User | legacy-v1-review-required |
-| `users` | Famille et profils | Users | legacy-v1-review-required |
-| `history` | Historique | History | legacy-v1-review-required |
-| `clock` | Heure | Clock | legacy-v1-review-required |
-| `calendar` | Calendrier | Calendar | legacy-v1-review-required |
-| `bell` | Notification | Bell | legacy-v1-review-required |
+| `language` | Langue | Language | form-v2 |
+| `theme-dark` | Thème sombre | Theme dark | form-v2 |
+| `theme-light` | Thème clair | Theme light | form-v2 |
+| `theme-intermediate` | Thème intermédiaire | Theme intermediate | form-v2 |
+| `accessibility` | Accessibilité | Accessibility | form-v2 |
+| `keyboard` | Clavier | Keyboard | form-v2 |
+| `user` | Profil | User | form-v2 |
+| `users` | Famille et profils | Users | form-v2 |
+| `history` | Historique | History | form-v2 |
+| `clock` | Heure | Clock | form-v2 |
+| `calendar` | Calendrier | Calendar | form-v2 |
+| `bell` | Notification | Bell | form-v2 |
 | `copy` | Copier | Copy | form-v2 |
-| `share` | Partager | Share | legacy-v1-review-required |
+| `share` | Partager | Share | form-v2 |
 | `download` | Télécharger | Download | form-v2 |
 | `upload` | Importer | Upload | form-v2 |
-| `trash` | Supprimer | Trash | legacy-v1-review-required |
+| `trash` | Supprimer | Trash | form-v2 |
 | `edit` | Modifier | Edit | form-v2 |
 | `save` | Enregistrer | Save | form-v2 |
-| `folder` | Dossier | Folder | legacy-v1-review-required |
-| `file` | Fichier | File | legacy-v1-review-required |
+| `folder` | Dossier | Folder | form-v2 |
+| `file` | Fichier | File | form-v2 |
 | `link` | Lien | Link | form-v2 |
 | `unlink` | Rompre le lien | Unlink | form-v2 |
-| `eye` | Afficher | Eye | legacy-v1-review-required |
-| `eye-off` | Masquer | Eye off | legacy-v1-review-required |
+| `eye` | Afficher | Eye | form-v2 |
+| `eye-off` | Masquer | Eye off | form-v2 |
 | `lock` | Verrouiller | Lock | form-v2 |
 | `unlock` | Déverrouiller | Unlock | form-v2 |
 | `power` | Marche arrêt | Power | form-v2 |
@@ -284,3 +284,6 @@ Run optical checks at 16/20/24/32/40 px, actual rendering at 1x/2x and on TV, al
 
 ## Navigation refinement batch 2.0.1
 Twenty existing symbols refined individually; same semantic IDs, outlines preserved in the pinned historical reference, new small variants. [Before/after comparison in three themes](navigation-comparison-2.0.1.svg). Geometry is a development candidate within the existing Form direction, not optical/device sign-off. No claim that every native control now uses these drawings.
+
+## Navigation refinement batch 2.0.2
+Remaining 26 navigation drawings refined, including appearance, accessibility, window, file and visibility controls. [Before/after comparison in three themes](navigation-comparison-2.0.2.svg). Small keyboard, calendar and intermediate theme simplify internal geometry. All 60 navigation IDs now have Form V2 candidates, not physical approval. Prior geometry remains in the reference JSON and history.

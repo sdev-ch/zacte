@@ -27,3 +27,6 @@ Keep all eight settings paths visible, including a truthful unavailable state fo
 
 ## Navigation icon refinement — library 2.0.1
 Refine 20 existing navigation/utility drawings, add 20 small variants, preserve the prior exact symbols in a reference JSON and compare at 16/36px side by side across the three Form themes. Canonical inventory: 96 V2, 162 legacy, 258 base IDs unchanged. Updated Web generated map and catalogs, and structural CI inventory checks. Native adoption and optical/physical acceptance remain open. No logo or product version changes.
+
+## Navigation icon refinement — library 2.0.2
+Refine the remaining 26 navigation symbols with stable IDs and small variants. Preserve exact previous artwork and compare all three themes at 16/36px. The catalog now has 122 Form V2 and 136 legacy references, including all 60 navigation symbols in V2. Appearance choices retain swatches and add semantic icons; list/grid action uses the corresponding existing Form symbol. Native adoption, real optical validation and CI remain open. Product version remains 0.1.5.
