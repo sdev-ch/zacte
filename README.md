@@ -3,6 +3,9 @@
 **Zap And Control Time & Entertainment.** An open-source suite for chosen entertainment, built by AIO. Your media, your screens, your decisions.
 
 ## 0.1.5 — development preview
+
+**Permanent visual reference:** [Zacte Design System](DESIGN.md) · [canonical color tokens](design/tokens/colors.json) · [contributor instructions](AGENTS.md). The monochrome system with restrained functional green supersedes earlier visual directions; existing binaries and artwork are not yet certified against it.
+
 Zacte Player is a personal media centre in TV, Desktop, Mobile and Web editions: IPTV, web radio, compatible VOD, M3U/XMLTV, personal media files and compatible local media addresses. [Product vision and future directions](docs/PRODUCT-VISION.md).
 Zacte Browser (phone, TV and PC target), Zacte Player (phone, TV, PC and web), Zacte Remote and authenticated local Zacte Connect. Pair once, choose a screen. No mandatory account, no product-added advertising and no infinite feed. Public Chrome/Brave extensions are retired for this milestone. Historical 0.1.4 downloads remain available.
 
