@@ -30,7 +30,7 @@ Machine-readable source: [design/tokens/colors.json](design/tokens/colors.json).
 | Pressed | #48484A | #C7C7CC | #D1D1D6 |
 | Focus / contrasting outline | #FFFFFF / #000000 | #000000 / #FFFFFF | #000000 / #FFFFFF |
 | Functional green fill | #30D158 | #34C759 | #34C759 |
-| Green text on base surfaces | #30D158 | #126B32 | #126B32 |
+| Green text on base surfaces | #30D158 | #11632D | #11632D |
 | Text on green fill | #000000 | #000000 | #000000 |
 
 Additional palette grays: #8E8E93, #AEAEB2, #C7C7CC, #D1D1D6, #636366, #48484A and those in the table. See JSON for the exhaustive allowlist.
