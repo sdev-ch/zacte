@@ -260,3 +260,15 @@ body,.rail{background:var(--bg);backdrop-filter:none}.hero,.tile,.category,.pane
 .local-connect-dialog button:disabled{cursor:default}
 html[data-device=tv] .local-connect-dialog button{min-height:48px}
 @media(max-width:480px){.local-connect-dialog{padding:14px}.local-connect-dialog button{max-width:100%;white-space:normal}.local-connect-dialog .actions button{flex:1 1 120px}}
+
+/* Form 2.0 settings: preserve all eight paths, distinguish selection from focus and allow long labels. */
+.settings-workspace,.settings-tabs,.settings-pages{min-width:0}
+.settings-tab{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;hyphens:auto}
+.settings-tab svg{flex:0 0 20px}
+@media(min-width:801px){html:not([data-device=tv]):not([data-device=mobile]) .settings-workspace .settings-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+html[data-device=tv] .settings-workspace .settings-tab{min-height:48px}
+:root[data-theme] .settings-workspace .settings-tab[aria-selected=true]{box-shadow:inset 0 -3px var(--form-text);border-color:var(--form-controlBorder)}
+:root[data-theme][data-device=tv] .settings-workspace .settings-tab[aria-selected=true]{box-shadow:inset 3px 0 var(--form-text)}
+:root[data-theme][data-device=tv][dir=rtl] .settings-workspace .settings-tab[aria-selected=true]{box-shadow:inset -3px 0 var(--form-text)}
+:root[data-theme] .themechoice[aria-pressed=true]{box-shadow:inset 0 -3px var(--form-text)}
+:root[data-theme] .settings-workspace :is(.settings-tab,.themechoice):focus-visible{outline:3px solid var(--form-focus);outline-offset:3px;box-shadow:0 0 0 2px var(--form-focusContrast)}

@@ -43,6 +43,13 @@ with sync_playwright() as pw:
  assert set(p.locator('.settings-tab').evaluate_all('els=>els.map(e=>e.dataset.tab)'))=={'devices','sources','accounts','guide','appearance','security','channels','transfer'}
  assert p.locator('[data-settings-page]:visible').count()==1
  assert p.locator('[data-settings-page=devices]').is_visible()
+ assert p.locator('.settings-tabs').get_attribute('aria-orientation')=='vertical'
+ assert p.locator('[data-tab=devices] svg').get_attribute('data-form-icon')=='connect'
+ p.locator('[data-tab=appearance]').click()
+ p.locator('[data-action=theme][data-theme=mist]').focus();p.keyboard.press('Enter')
+ assert p.locator('[data-action=theme][data-theme=mist]').evaluate('(el)=>el===document.activeElement')
+ assert p.locator('[data-action=theme][aria-pressed=true]').get_attribute('data-theme')=='mist'
+ p.locator('[data-action=theme][data-theme=aurora]').click()
  p.locator('[data-tab=sources]').click()
  assert p.locator('[data-settings-page=sources]').is_visible()
  # Three-theme evidence: actual simulated WebView, not physical TV.
@@ -108,6 +115,11 @@ with sync_playwright() as pw:
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
  p.get_by_role('button',name='Light',exact=True).click()
  assert p.locator('html').get_attribute('data-theme')=='light'
+ assert p.locator('[data-action=theme][aria-pressed=true]').count()==1
+ assert p.locator('[data-action=theme][data-theme=light]').get_attribute('aria-pressed')=='true'
+ assert p.locator('[data-action=theme][data-theme=light]').evaluate('(el)=>el===document.activeElement')
+ assert p.locator('.settings-tab').count()==8
+ assert p.locator('[data-tab=devices] svg').get_attribute('data-form-icon')=='connect'
  assert p.evaluate("getComputedStyle(document.documentElement).colorScheme==='light'")
  assert p.locator('.wordmark').inner_text()=='ZACTE'
  assert 'Zapnoria' not in p.locator('body').inner_text()
@@ -115,6 +127,8 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Dark',exact=True).click()
  p.screenshot(path=str(OUT/'Zacte-Player-Dark.png'),animations='disabled')
  p.get_by_role('button',name='Mist').click()
+ assert p.locator('[data-action=theme][data-theme=mist]').get_attribute('aria-pressed')=='true'
+ assert p.locator('[data-action=theme][data-theme=mist]').evaluate('(el)=>el===document.activeElement')
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  p.screenshot(path=str(OUT/'Zacte-Pulse-Mobile-Portrait.png'),animations='disabled')
  p.set_viewport_size({'width':844,'height':390});p.locator('[data-tab=sources]').click()

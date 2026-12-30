@@ -313,3 +313,5 @@ Object.assign(window.ZFrench,{"Scan with Browser or Remote. For Chrome Cast, ent
 Object.assign(window.ZFrench,{"Connect a phone":"Associer un téléphone","On your phone, open Zacte Browser, tap Cast and scan this QR once. Both devices must be on the same local network.":"Sur votre téléphone, ouvrez Zacte Browser, touchez Diffuser et scannez ce QR une seule fois. Les deux appareils doivent être sur le même réseau local."});
 
 Object.assign(window.ZFrench,{"WEB RADIO":"WEB RADIO","Show manual code":"Afficher le code manuel"});
+
+Object.assign(window.ZFrench,{"Connect Zacte Browser or Remote on the same local network. Scan the QR code or use the supported manual pairing code.":"Associez Zacte Browser ou Remote sur le même réseau local. Scannez le QR code ou utilisez le code d’association manuel compatible.","Local connection is unavailable in this environment. Use a supported secure browser or a compatible Zacte edition.":"La connexion locale est indisponible dans cet environnement. Utilisez un navigateur sécurisé compatible ou une édition Zacte compatible."});
