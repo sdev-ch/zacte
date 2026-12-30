@@ -10,6 +10,8 @@ final class ChromeIcon extends Drawable {
  protected boolean onStateChange(int[] state){invalidateSelf();return true;}
  public void draw(Canvas c){c.save();c.translate(getBounds().left,getBounds().top);c.scale(getBounds().width()/24f,getBounds().height()/24f);
   p.setColor(color);boolean enabled=false;for(int s:getState())if(s==android.R.attr.state_enabled)enabled=true;p.setAlpha(enabled?255:85);p.setStrokeWidth(1.8f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
+  String id=switch(kind){case "back","forward","close","search","settings","shield","menu"->kind;case "cast"->"send-media";case "film"->"media-detect";case "star"->"favorite";case "monitor"->"tv-device";default->"";};
+  if(org.zapnoria.remote.FormGlyph.draw(c,p,id)){c.restore();return;}
   Path x=new Path();
   switch(kind){
    case "back":x.moveTo(15,5);x.lineTo(8,12);x.lineTo(15,19);break;

@@ -37,28 +37,29 @@ public final class GeckoBrowserActivity extends Activity {
  private FrameLayout viewport;private ScrollView pageFailure;private TextView failureText,failureBrand,failureHelp;private ImageView failureIcon;private Button failureRetry;private String failedAddress;private ScrollView home;private TextView homeTitle,homeLead,homeKicker,castState;private Button homeOpen,homeCast;private Button homeSettings;private final java.util.Map<Button,String> iconButtons=new java.util.LinkedHashMap<>();private TextView homeReference;
  private final ExecutorService castWorker=Executors.newSingleThreadExecutor();
  private volatile boolean cancelCast;private boolean castBusy;private PairingCode receiver;private BrowserReceivers screens;private AlertDialog scanDialog;private com.journeyapps.barcodescanner.BarcodeView scanView;private String scanMedia;private boolean scanPending;private org.zapnoria.remote.ConnectDiscovery screenDiscovery;
- private static int themeIndex(int n){return n==4||n==5?n:n>=0&&n<=3?0:5;}
+ private static int themeIndex(int n){return n==4||n==6?n:0;}
+ private org.zapnoria.remote.FormColors form(){return palette==4?org.zapnoria.remote.FormColors.LIGHT:palette==6?org.zapnoria.remote.FormColors.INTERMEDIATE:org.zapnoria.remote.FormColors.DARK;}
  private String tr(String french,String english){return fr?french:english;}
  private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
  private Button button(String text,String desc,Runnable work){Button v=new Button(this);v.setText(text);v.setAllCaps(false);v.setContentDescription(desc);v.setMinWidth(0);v.setMinimumWidth(0);v.setPadding(dp(8),0,dp(8),0);v.setOnClickListener(w->work.run());v.setFocusable(true);buttons.add(v);return v;}
  private Button iconButton(String icon,String desc,Runnable work){Button v=button("",desc,work);iconButtons.put(v,icon);return v;}
- private boolean lightMode(){return palette==4||palette==5&&(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;}
+ private boolean lightMode(){return palette==4||palette==6;}
  private void add(LinearLayout row,Button b){row.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);television=BuildConfig.BROWSER_TV;screens=new BrowserReceivers(this);String lang=getPreferences(MODE_PRIVATE).getString("language","system");fr="fr".equals(lang)||("system".equals(lang)&&"fr".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()));
   desktop=getPreferences(MODE_PRIVATE).getBoolean("desktop",false);
   android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);searchEngine=SearchRouter.safeIndex(prefs.getInt("searchEngine",1));library=new BrowserLibrary(prefs.getString("favorites",""),prefs.getString("history",""),prefs.getBoolean("historyEnabled",false));
-  palette=themeIndex(getPreferences(MODE_PRIVATE).getInt("palette",5));showDiagnostics=getPreferences(MODE_PRIVATE).getBoolean("diagnostics",false);
+  palette=themeIndex(getPreferences(MODE_PRIVATE).getInt("palette",0));showDiagnostics=getPreferences(MODE_PRIVATE).getBoolean("diagnostics",false);
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
-  root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101b26);
+  root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff1c1c1e);
   toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(8),dp(6),dp(8),dp(6));
   brand=new ImageButton(this);brand.setImageResource(R.drawable.zacte_icon);brand.setScaleType(ImageView.ScaleType.FIT_CENTER);brand.setPadding(dp(8),dp(8),dp(8),dp(8));brand.setBackgroundColor(Color.TRANSPARENT);brand.setContentDescription(tr("Accueil Zacte","Zacte home"));brand.setOnClickListener(v->showHome());toolbar.addView(brand,new LinearLayout.LayoutParams(dp(48),dp(48)));
-  address=new EditText(this);address.setSingleLine(true);address.setTextColor(Color.WHITE);address.setHintTextColor(0xffb9c8d2);address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);address.setTextSize(15);address.setPadding(dp(12),0,dp(12),0);address.setSelectAllOnFocus(true);address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);address.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+  address=new EditText(this);address.setSingleLine(true);address.setTextColor(Color.WHITE);address.setHintTextColor(0xffc7c7cc);address.setHint(tr("Rechercher avec ","Search with ")+SearchRouter.NAMES[searchEngine]);address.setTextSize(15);address.setPadding(dp(12),0,dp(12),0);address.setSelectAllOnFocus(true);address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);address.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
   toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(50),1));go=iconButton("arrow",tr("Ouvrir","Go"),()->open(address.getText().toString()));toolbar.addView(go,new LinearLayout.LayoutParams(dp(48),dp(50)));shield=iconButton("shield",tr("Protections du site","Site protections"),this::protectionMenu);toolbar.addView(shield,new LinearLayout.LayoutParams(dp(48),dp(50)));
   address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO||id==EditorInfo.IME_ACTION_SEARCH||(event!=null&&event.getKeyCode()==KeyEvent.KEYCODE_ENTER&&event.getAction()==KeyEvent.ACTION_UP)){open(address.getText().toString());return true;}return false;});
   root.addView(toolbar);bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setVisibility(View.GONE);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(3)));
   viewport=new FrameLayout(this);view=new RefreshGeckoView(this,this::canPullRefresh,this::reloadCurrent);view.setTag("gecko_browser_view");viewport.addView(view,new FrameLayout.LayoutParams(-1,-1));root.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));buildHome();buildFailurePanel();
-  status=new TextView(this);status.setTextColor(0xffb9e5db);status.setTextSize(12);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setMaxLines(2);status.setOnClickListener(v->mediaDetails());status.setContentDescription(tr("État des médias et protections","Media and protection status"));root.addView(status);
+  status=new TextView(this);status.setTextColor(0xffd1d1d6);status.setTextSize(12);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setMaxLines(2);status.setOnClickListener(v->mediaDetails());status.setContentDescription(tr("État des médias et protections","Media and protection status"));root.addView(status);
   actions=new LinearLayout(this);actions.setBaselineAligned(false);actions.setGravity(Gravity.CENTER_VERTICAL);back=iconButton("back",tr("Retour","Back"),()->{if(canBack)session.goBack();});forward=iconButton("forward",tr("Suivant","Forward"),()->{if(canForward)session.goForward();});back.setEnabled(false);forward.setEnabled(false);
   add(actions,back);add(actions,forward);add(actions,iconButton("reload",tr("Actualiser","Reload"),this::reloadCurrent));add(actions,iconButton("cast",tr("Médias et diffusion","Media and casting"),this::mediaDetails));tabButton=button("1",tr("Onglets","Tabs"),this::tabsMenu);tabButton.setGravity(Gravity.CENTER);tabButton.setIncludeFontPadding(false);tabButton.setPadding(0,0,0,0);add(actions,tabButton);add(actions,iconButton("menu",tr("Options","Options"),this::menu));actions.setPadding(dp(8),dp(4),dp(8),dp(6));root.addView(actions);setContentView(root);installInsets();applyAppearance();if(television)homeOpen.requestFocus();
   try{
@@ -658,15 +659,15 @@ public final class GeckoBrowserActivity extends Activity {
   if(!entries.isEmpty())b.setPositiveButton(tr("Tout effacer","Clear all"),(d,i)->dialogBuilder().setMessage(tr("Effacer toutes les adresses de cette liste ?","Clear all addresses in this list?")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(x,y)->{if(history)library.clearHistory();else library.clearFavorites();saveLibrary();}).show());
   b.setNegativeButton(tr("Fermer","Close"),null).show();
  }
- private int ink(){return lightMode()?0xff20352b:0xfff0fff5;}
- private int mutedInk(){return lightMode()?0xff496456:0xffa6bcaf;}
- private int green(){return lightMode()?0xff32634f:0xffa0c8b4;}
+ private int ink(){return form().text;}
+ private int mutedInk(){return form().secondaryText;}
+ private int green(){return form().text;}
  private GradientDrawable round(int color,int radius){GradientDrawable x=new GradientDrawable();x.setColor(color);x.setCornerRadius(dp(radius));return x;}
  private TextView styled(String text,int size,boolean bold,int color){TextView v=homeText(text,size,bold);v.setTextColor(color);return v;}
  private LinearLayout sheetBody(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(18),dp(16),dp(18),dp(16));return l;}
  private AlertDialog sheet(LinearLayout body,boolean bottom){
   ScrollView scroll=new ScrollView(this){@Override protected void onMeasure(int w,int h){int cap=Math.min(getResources().getDisplayMetrics().heightPixels*80/100,dp(620));super.onMeasure(w,View.MeasureSpec.makeMeasureSpec(View.MeasureSpec.getMode(h)==View.MeasureSpec.UNSPECIFIED?cap:Math.min(cap,View.MeasureSpec.getSize(h)),View.MeasureSpec.AT_MOST));}};scroll.addView(body);scroll.setVerticalScrollBarEnabled(false);AlertDialog d=dialogBuilder().setView(scroll).create();d.show();Window win=d.getWindow();
-  if(win!=null){GradientDrawable surface=round(lightMode()?0xf7f8faf8:0xf217221c,26);surface.setStroke(dp(1),lightMode()?0x50718f7e:0x5098b5a3);win.setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(surface,dp(8)));win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);win.setDimAmount(lightMode()?.23f:.38f);win.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels,dp(480)),-2);win.setGravity(bottom?Gravity.BOTTOM:Gravity.CENTER);}return d;
+  if(win!=null){GradientDrawable surface=round(form().surface,26);surface.setStroke(dp(1),form().controlBorder);win.setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(surface,dp(8)));win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);win.setDimAmount(lightMode()?.23f:.38f);win.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels,dp(480)),-2);win.setGravity(bottom?Gravity.BOTTOM:Gravity.CENTER);}return d;
  }
  private void heading(LinearLayout body,String title,String subtitle,Runnable close){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);
@@ -676,13 +677,13 @@ public final class GeckoBrowserActivity extends Activity {
  }
  private Drawable focusSurface(Drawable normal){
   if(!television)return normal;
-  GradientDrawable focused=new GradientDrawable();focused.setColor(lightMode()?0xffe2f0e5:0xff274332);focused.setCornerRadius(dp(13));focused.setStroke(dp(3),green());
+  GradientDrawable focused=new GradientDrawable();focused.setColor(form().hover);focused.setCornerRadius(dp(13));focused.setStroke(dp(3),green());
   android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();states.addState(new int[]{android.R.attr.state_focused},focused);states.addState(new int[]{},normal);return states;
  }
  private void menuRow(LinearLayout body,String icon,String title,String sub,Runnable action){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),dp(8),dp(8),dp(8));row.setMinimumHeight(dp(56));row.setFocusable(true);row.setClickable(true);
-  row.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2478ad92),focusSurface(round(Color.TRANSPARENT,14)),null));
-  ImageView image=new ImageView(this);image.setImageDrawable(new ChromeIcon(icon,green(),dp(24)));image.setBackground(round(lightMode()?0x1432634f:0x2078ad92,12));image.setPadding(dp(8),dp(8),dp(8),dp(8));row.addView(image,new LinearLayout.LayoutParams(dp(40),dp(40)));
+  row.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x24aeaeb2),focusSurface(round(Color.TRANSPARENT,14)),null));
+  ImageView image=new ImageView(this);image.setImageDrawable(new ChromeIcon(icon,green(),dp(24)));image.setBackground(round(form().secondarySurface,12));image.setPadding(dp(8),dp(8),dp(8),dp(8));row.addView(image,new LinearLayout.LayoutParams(dp(40),dp(40)));
   LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);words.setPadding(dp(12),0,dp(8),0);words.addView(styled(title,16,true,ink()));if(sub!=null)words.addView(styled(sub,12,false,mutedInk()));row.addView(words,new LinearLayout.LayoutParams(0,-2,1));
   ImageView arrow=new ImageView(this);arrow.setImageDrawable(new ChromeIcon("forward",mutedInk(),dp(18)));row.addView(arrow,new LinearLayout.LayoutParams(dp(24),dp(24)));row.setContentDescription(title+(sub==null?"":" · "+sub));row.setOnClickListener(v->action.run());body.addView(row);
  }
@@ -712,11 +713,11 @@ public final class GeckoBrowserActivity extends Activity {
  private void updateShield(){if(shield!=null)shield.setContentDescription(tr("Protections · pisteurs bloqués : ","Protection · blocked trackers: ")+blockedTrackers+tr(" · fenêtres refusées : "," · denied windows: ")+blockedPopups+tr(" · éléments masqués : "," · elements hidden: ")+cosmeticHidden);}
  private void pulseShield(){
   updateShield();long now=SystemClock.elapsedRealtime();if(shield==null||now-lastShieldPulse<450)return;lastShieldPulse=now;
-  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",lightMode()?0xff32634f:0xffc0d9ca,dp(24)),null,null);shield.setBackground(round(lightMode()?0x2432634f:0x4078ad92,16));
+  shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",form().text,dp(24)),null,null);shield.setBackground(round(form().hover,16));
   ui.removeCallbacks(shieldRest);ui.postDelayed(shieldRest,350);
   if(ValueAnimator.areAnimatorsEnabled()){shield.animate().cancel();shield.setScaleX(1f);shield.setScaleY(1f);shield.animate().scaleX(1.10f).scaleY(1.10f).setDuration(120).withEndAction(()->shield.animate().scaleX(1f).scaleY(1f).setDuration(200).start()).start();}
  }
- private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",green(),dp(24)),null,null);shield.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x2478ad92),round(Color.TRANSPARENT,16),null));}};
+ private final Runnable shieldRest=()->{if(shield!=null){shield.setCompoundDrawablesWithIntrinsicBounds(null,new ChromeIcon("shield",green(),dp(24)),null,null);shield.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x24aeaeb2),round(Color.TRANSPARENT,16),null));}};
 
  private void protectionMenu(){
   if(session==null||activeTab==null)return;boolean tracking=session.getSettings().getUseTrackingProtection();LinearLayout body=sheetBody();final AlertDialog[] ref={null};
@@ -806,7 +807,7 @@ public final class GeckoBrowserActivity extends Activity {
  }
  AlertDialog showAbout(){
   LinearLayout body=sheetBody();final AlertDialog[] ref={null};heading(body,tr("À propos","About"),"Zacte Browser · 0.1.5",()->ref[0].dismiss());
-  LinearLayout brandCard=new LinearLayout(this);brandCard.setOrientation(LinearLayout.VERTICAL);brandCard.setGravity(Gravity.CENTER);brandCard.setPadding(dp(16),dp(20),dp(16),dp(20));brandCard.setBackground(round(lightMode()?0xffeaf3ec:0xff20352a,20));
+  LinearLayout brandCard=new LinearLayout(this);brandCard.setOrientation(LinearLayout.VERTICAL);brandCard.setGravity(Gravity.CENTER);brandCard.setPadding(dp(16),dp(20),dp(16),dp(20));brandCard.setBackground(round(lightMode()?0xfff2f2f7:0xff2c2c2e,20));
   ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.zacte_icon);brandCard.addView(logo,new LinearLayout.LayoutParams(dp(58),dp(58)));
   brandCard.addView(styled("Zacte",32,true,ink()));TextView slogan=styled("THE END OF ENDLESS.\nTHE RIGHT TO ZAP.",14,true,green());slogan.setGravity(Gravity.CENTER);brandCard.addView(slogan);body.addView(brandCard);
   TextView description=styled(tr("Zacte Browser est un navigateur indépendant conçu pour reprendre le contrôle de votre temps et de vos médias. La suite Zacte réunit Browser, Player, Remote et Connect pour retrouver vos contenus sur vos écrans.","Zacte Browser is an independent browser built to reclaim your time and media. Zacte brings Browser, Player, Remote and Connect together across your screens."),15,false,ink());description.setPadding(dp(8),dp(14),dp(8),dp(16));body.addView(description);
@@ -815,7 +816,7 @@ public final class GeckoBrowserActivity extends Activity {
    TextView line=styled(credit,13,false,mutedInk());line.setPadding(dp(8),dp(7),dp(8),dp(7));body.addView(line);
   }
   menuRow(body,"info",tr("Code source, dépendances et licences","Source, dependencies and licenses"),"github.com/sdev-ch/zacte",()->{ref[0].dismiss();open("https://github.com/sdev-ch/zacte");});
-  FrameLayout aioCard=new FrameLayout(this);aioCard.setBackground(round(lightMode()?0xffe5f1e8:0xff20352a,20));aioCard.setClipToOutline(true);
+  FrameLayout aioCard=new FrameLayout(this);aioCard.setBackground(round(lightMode()?0xfff2f2f7:0xff2c2c2e,20));aioCard.setClipToOutline(true);
   ImageView watermark=new ImageView(this);watermark.setImageResource(R.drawable.aio_signature);watermark.setColorFilter(green());watermark.setAlpha(.11f);FrameLayout.LayoutParams wm=new FrameLayout.LayoutParams(dp(220),dp(144),Gravity.END|Gravity.CENTER_VERTICAL);aioCard.addView(watermark,wm);
   LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);words.setPadding(dp(18),dp(20),dp(18),dp(20));words.addView(styled("AIO",30,true,ink()));words.addView(styled(tr("Ingénierie humaine · IA · Open source","Human engineering · AI · Open source"),14,false,ink()));words.addView(styled("aio.sdev.ch",14,true,green()));aioCard.addView(words,new FrameLayout.LayoutParams(-1,-2));aioCard.setOnClickListener(v->{ref[0].dismiss();open("https://aio.sdev.ch/");});body.addView(aioCard);
   ref[0]=sheet(body,false);
@@ -830,17 +831,17 @@ public final class GeckoBrowserActivity extends Activity {
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&root!=null)applySystemBars();}
  boolean systemBarAppearanceMatches(){if(Build.VERSION.SDK_INT>=30){WindowInsetsController controller=getWindow().getInsetsController();if(controller==null)return false;int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;return (controller.getSystemBarsAppearance()&mask)==(lightMode()?mask:0);}return true;}
  private void applyAppearance(){
-  boolean light=lightMode();int accent=light?0xff32634f:0xff78ad92,bg=light?0xfff6f8f7:0xff111815;
-  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());failureBrand.setTextColor(ink());failureHelp.setTextColor(mutedInk());failureIcon.setImageDrawable(new ChromeIcon("reload",accent,dp(40)));}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(light?0xff20352b:0xfff0fff5);homeLead.setTextColor(light?0xff496456:0xffa6bcaf);homeKicker.setTextColor(light?0xff20352b:0xfff0fff5);homeReference.setTextColor(light?0xff496456:0xffa6bcaf);castState.setTextColor(accent);
+  boolean light=lightMode();int accent=form().text,bg=form().background;
+  root.setBackgroundColor(bg);if(pageFailure!=null){pageFailure.setBackgroundColor(bg);failureText.setTextColor(ink());failureBrand.setTextColor(ink());failureHelp.setTextColor(mutedInk());failureIcon.setImageDrawable(new ChromeIcon("reload",accent,dp(40)));}toolbar.setBackgroundColor(bg);actions.setBackgroundColor(bg);home.setBackgroundColor(bg);homeTitle.setTextColor(form().text);homeLead.setTextColor(form().secondaryText);homeKicker.setTextColor(form().text);homeReference.setTextColor(form().secondaryText);castState.setTextColor(accent);
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
   applySystemBars();
-  address.setTextColor(light?0xff20352b:Color.WHITE);address.setHintTextColor(light?0xff496456:0xffb9c8d2);
+  address.setTextColor(form().text);address.setHintTextColor(form().secondaryText);
   status.setTextColor(accent);bar.setProgressTintList(ColorStateList.valueOf(accent));
-  GradientDrawable field=new GradientDrawable();field.setColor(light?0xffffffff:0xff17271f);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(focusSurface(field));
-  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(light?0xffffffff:0xff17271f);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),light?0xffdce5df:0xff2b3831);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x2032634f:0x3078ad92),focusSurface(shape),null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff77827a,accent}));}
-  for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),"shield".equals(e.getValue())?accent:light?0xff20382b:0xffdce9e1,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
-  if(tabButton!=null){GradientDrawable counter=new GradientDrawable();counter.setColor(Color.TRANSPARENT);counter.setCornerRadius(dp(8));counter.setStroke(dp(1),light?0xff496456:0xffa6bcaf);android.graphics.drawable.InsetDrawable inset=new android.graphics.drawable.InsetDrawable(counter,dp(10),dp(10),dp(10),dp(10));tabButton.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(light?0x2032634f:0x3078ad92),inset,null));tabButton.setTextColor(light?0xff20352b:0xfff0fff5);tabButton.setTextSize(13);tabButton.setPadding(0,0,0,0);}
-  homeOpen.setTextColor(light?0xff20352b:0xfff0fff5);
+  GradientDrawable field=new GradientDrawable();field.setColor(form().surface);field.setCornerRadius(dp(25));address.setBackgroundTintList(null);address.setBackground(focusSurface(field));
+  for(Button button:buttons){GradientDrawable shape=new GradientDrawable();shape.setColor(form().surface);shape.setCornerRadius(dp(13));if(!iconButtons.containsKey(button)&&button!=tabButton)shape.setStroke(dp(1),form().controlBorder);else shape.setColor(Color.TRANSPARENT);button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf((form().text&0x00ffffff)|0x18000000),focusSurface(shape),null));button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{0xff8e8e93,accent}));}
+  for(java.util.Map.Entry<Button,String> e:iconButtons.entrySet()){Button button=e.getKey();Drawable icon=new ChromeIcon(e.getValue(),"shield".equals(e.getValue())?accent:form().text,dp(24));button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setGravity(Gravity.CENTER);button.setPadding(0,dp(12),0,0);}
+  if(tabButton!=null){GradientDrawable counter=new GradientDrawable();counter.setColor(Color.TRANSPARENT);counter.setCornerRadius(dp(8));counter.setStroke(dp(1),form().secondaryText);android.graphics.drawable.InsetDrawable inset=new android.graphics.drawable.InsetDrawable(counter,dp(10),dp(10),dp(10),dp(10));tabButton.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf((form().text&0x00ffffff)|0x18000000),inset,null));tabButton.setTextColor(form().text);tabButton.setTextSize(13);tabButton.setPadding(0,0,0,0);}
+  homeOpen.setTextColor(form().text);
   status.setVisibility(inFullscreen||!showDiagnostics?View.GONE:View.VISIBLE);
  }
  void chooseAppearance(int value,boolean diagnostics){
@@ -850,9 +851,9 @@ public final class GeckoBrowserActivity extends Activity {
  int appearancePalette(){return palette;}
  boolean diagnosticsVisible(){return showDiagnostics&&status.getVisibility()==View.VISIBLE;}
  private AlertDialog.Builder dialogBuilder(){return new AlertDialog.Builder(this,lightMode()?R.style.ZacteDialogLight:R.style.ZacteDialogDark);}
- boolean lightChrome(){return lightMode()&&address.getCurrentTextColor()==0xff20352b;}
+ boolean lightChrome(){return lightMode()&&address.getCurrentTextColor()==form().text;}
  private void appearanceMenu(){
-  String[] names={tr("Clair","Light"),tr("Sombre","Dark"),tr("Système","System")};int[] values={4,0,5};int selected=palette==4?0:palette==0?1:2;
+  String[] names={tr("Sombre","Dark"),tr("Intermédiaire","Intermediate"),tr("Clair","Light")};int[] values={0,6,4};int selected=palette==0?0:palette==6?1:2;
   dialogBuilder().setTitle(tr("Apparence","Appearance")).setSingleChoiceItems(names,selected,(dialog,i)->{chooseAppearance(values[i],showDiagnostics);dialog.dismiss();}).setNegativeButton(android.R.string.cancel,null).show();
  }
  @Override public void onConfigurationChanged(Configuration config){
@@ -860,7 +861,7 @@ public final class GeckoBrowserActivity extends Activity {
   // Resize the existing GeckoView. Never recreate tabs or reload media on rotation.
   if(root!=null){root.requestApplyInsets();root.requestLayout();}
   if(view!=null)view.requestLayout();
-  if(palette==5)applyAppearance();
+  applyAppearance();
   if(toolbar!=null)toolbar.setVisibility(inFullscreen?View.GONE:View.VISIBLE);
   if(actions!=null)actions.setVisibility(inFullscreen?View.GONE:View.VISIBLE);
   if(status!=null)updateMediaStatus();
