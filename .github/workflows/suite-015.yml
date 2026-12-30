@@ -49,6 +49,7 @@ jobs:
       - run: npm install --ignore-scripts && npm run vendor
       - run: npm install --prefix desktop
       - run: npm test --prefix desktop
+      - run: node scripts/brand-assets.cjs
       - run: npm run build:windows --prefix desktop
       - name: Windows package integrity
         shell: pwsh
