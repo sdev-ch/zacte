@@ -191,6 +191,13 @@
       "requirement": "Form 2.0 micro-surface acceptance: menus, drawers, dialogs, popovers, lists, selectors, focus, checked and disabled states, labels, fields, errors, toast, keyboard and startup; no old colors or visible Zapnoria branding in owned UI",
       "evidence": "Capture and exercise each surface in all three themes on each applicable edition; test D-pad, touch, keyboard, FR/EN and RTL, small screens, reduced motion, high contrast and media-overlay contrast. Record an exact-revision inventory; platform system dialogs remain native.",
       "state": "open"
+    },
+    {
+      "id": "UX-12",
+      "priority": "P0",
+      "requirement": "No unapproved loss of existing controls, menu paths, icon IDs/variants, information, accessibility labels or behavior during Form 2.0 migration; compare before/after at matching conditions",
+      "evidence": "Pinned baseline inventory plus real screenshots, action-by-action equivalence records, three-theme focus/contrast comparisons and native/Web regression tests; owner decision for any removal; no fictional captures",
+      "state": "open"
     }
   ]
 }

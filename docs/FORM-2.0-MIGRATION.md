@@ -18,3 +18,6 @@ Corrects inherited Browser dialog tints (including intermediate text), shared Co
 
 ## Native micro-details — follow-up
 Native editable fields now use semantic text, hint, selection and focused/unfocused control colors; DNS checkbox has a semantic checked tint. Remote settings, pairing-related dialogs, channel-library menu icon and credits use the selected Form theme. Player search and native dialog border retain playback-dark contrast. Existing About callers using the playback-dark overload remain unchanged. These are source changes, not proof of device acceptance.
+
+## Strict preservation and Browser build repair
+Run 52749678811 succeeded for suite, Windows Player, Remote, Android Player phone/TV and receiver but Browser Java compilation failed: FormGlyph's AndroidX PathParser was not on the compile classpath and FormFields was omitted from the explicit shared-source sync. Declare AndroidX Core directly and include FormFields without removing any graphical component. Pin existing icon IDs/variants and eight settings paths from the pre-fix revision, enforce them in CI and add UX-12 (P0). Capture the actual simulated TV picker in all three themes under the same conditions and assemble a side-by-side image; physical evidence and before/after coverage on all editions remain open. No test success claimed for this repair before the next CI run.

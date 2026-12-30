@@ -2,7 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
-import os, tempfile, json
+import os, tempfile, json, base64
 
 WEB=Path(__file__).resolve().parents[1]/'web'
 OUT=Path(os.environ.get('ZAP_OUT',tempfile.gettempdir()))
@@ -45,6 +45,21 @@ with sync_playwright() as pw:
  assert p.locator('[data-settings-page=devices]').is_visible()
  p.locator('[data-tab=sources]').click()
  assert p.locator('[data-settings-page=sources]').is_visible()
+ # Three-theme evidence: actual simulated WebView, not physical TV.
+ baseline=json.loads((WEB.parent/'quality/ux-preservation-015.json').read_text())
+ assert set(p.locator('.settings-tab').evaluate_all('els=>els.map(e=>e.dataset.tab)'))==set(baseline['settingsTabs'])
+ captures=[]
+ for theme,label,rgb in [('aurora','Dark','rgb(28, 28, 30)'),('mist','Intermediate','rgb(245, 245, 247)'),('light','Light','rgb(245, 245, 247)')]:
+  p.evaluate('(theme)=>document.documentElement.dataset.theme=theme',theme)
+  p.locator('#swissPreset').focus();p.keyboard.press('Enter');p.locator('#tvPicker').wait_for(state='visible')
+  assert p.locator('#tvPicker').evaluate('(el)=>getComputedStyle(el).backgroundColor')==rgb,theme
+  assert p.locator('#tvPicker .picker-close').is_visible()
+  path=OUT/('Zacte-Form-TV-Picker-'+label+'.png');p.screenshot(path=str(path),animations='disabled');captures.append((label,path))
+  p.evaluate('zapBack()');assert not p.locator('#tvPicker').is_visible()
+ compare=browser.new_page(viewport={'width':1920,'height':405})
+ compare.set_content('<body style="margin:0;background:#111;color:white;font:16px system-ui;display:flex;gap:0">'+''.join('<section style="width:640px"><div style="height:40px;padding:8px;box-sizing:border-box">'+label+' — TV picker / simulated WebView</div><img width="640" height="360" src="data:image/png;base64,'+base64.b64encode(path.read_bytes()).decode()+'"></section>' for label,path in captures)+'</body>')
+ compare.screenshot(path=str(OUT/'Zacte-Form-TV-Picker-Comparison.png'),animations='disabled');compare.close()
+ p.evaluate("document.documentElement.dataset.theme='aurora'")
  p.locator('#swissPreset').focus();p.keyboard.press('Enter');assert p.locator('#tvPicker').is_visible()
  p.keyboard.press('ArrowDown');p.keyboard.press('Enter');assert not p.locator('#tvPicker').is_visible()
  assert 'init7.net' in p.locator('#sourceUrl').input_value()

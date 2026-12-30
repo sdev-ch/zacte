@@ -20,6 +20,8 @@ android {
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+ // Explicit compile dependency for the shared FormGlyph SVG path parser.
+ implementation 'androidx.core:core:1.13.1'
  implementation 'androidx.media3:media3-exoplayer:1.6.1'
  implementation 'androidx.media3:media3-exoplayer-hls:1.6.1'
  implementation 'androidx.media3:media3-exoplayer-dash:1.6.1'
@@ -42,7 +44,7 @@ abstract class ReceiverSources extends DefaultTask {
  @TaskAction void copySources() {
   fileOps.sync {
    from(protocolSources)
-   include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java', 'org/zapnoria/remote/PairingStore.java', 'org/zapnoria/remote/ConnectDiscovery.java', 'org/zapnoria/remote/FormColors.java', 'org/zapnoria/remote/FormGlyph.java'
+   include 'org/zapnoria/remote/PairingCode.java', 'org/zapnoria/remote/RemoteProtocol.java', 'org/zapnoria/remote/RemoteClient.java', 'org/zapnoria/remote/CastLink.java', 'org/zapnoria/remote/CastProgress.java', 'org/zapnoria/remote/PairingStore.java', 'org/zapnoria/remote/ConnectDiscovery.java', 'org/zapnoria/remote/FormColors.java', 'org/zapnoria/remote/FormGlyph.java', 'org/zapnoria/remote/FormFields.java'
    into(outputDirectory)
   }
  }

@@ -1,0 +1,1904 @@
+{
+  "version": "0.1.5",
+  "referenceCommit": "ee386ef678d2712996227cc0389c11956344704b",
+  "designRevision": "2.0",
+  "policy": "Stable baseline, not a feature-completion claim. Additions allowed; removal, rename or variant loss requires an explicit reviewed migration and owner approval. Preserve historical evidence and compare before/after at matching conditions.",
+  "iconIds": [
+    {
+      "id": "home",
+      "symbolId": "z-home",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "menu",
+      "symbolId": "z-menu",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "more",
+      "symbolId": "z-more",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "more-vertical",
+      "symbolId": "z-more-vertical",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "back",
+      "symbolId": "z-back",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "forward",
+      "symbolId": "z-forward",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "up",
+      "symbolId": "z-up",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "down",
+      "symbolId": "z-down",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "chevron-left",
+      "symbolId": "z-chevron-left",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "chevron-right",
+      "symbolId": "z-chevron-right",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "chevron-up",
+      "symbolId": "z-chevron-up",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "chevron-down",
+      "symbolId": "z-chevron-down",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "close",
+      "symbolId": "z-close",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "add",
+      "symbolId": "z-add",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remove",
+      "symbolId": "z-remove",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "check",
+      "symbolId": "z-check",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "search",
+      "symbolId": "z-search",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "settings",
+      "symbolId": "z-settings",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "sliders",
+      "symbolId": "z-sliders",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "filter",
+      "symbolId": "z-filter",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sort",
+      "symbolId": "z-sort",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "grid",
+      "symbolId": "z-grid",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "list",
+      "symbolId": "z-list",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "symbolId": "z-sidebar",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "window",
+      "symbolId": "z-window",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "minimize",
+      "symbolId": "z-minimize",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "maximize",
+      "symbolId": "z-maximize",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "restore",
+      "symbolId": "z-restore",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "external-link",
+      "symbolId": "z-external-link",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "refresh",
+      "symbolId": "z-refresh",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "help",
+      "symbolId": "z-help",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "info",
+      "symbolId": "z-info",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "language",
+      "symbolId": "z-language",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-dark",
+      "symbolId": "z-theme-dark",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-light",
+      "symbolId": "z-theme-light",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-intermediate",
+      "symbolId": "z-theme-intermediate",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "symbolId": "z-accessibility",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "symbolId": "z-keyboard",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "user",
+      "symbolId": "z-user",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "users",
+      "symbolId": "z-users",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "history",
+      "symbolId": "z-history",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "clock",
+      "symbolId": "z-clock",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "calendar",
+      "symbolId": "z-calendar",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bell",
+      "symbolId": "z-bell",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "copy",
+      "symbolId": "z-copy",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "share",
+      "symbolId": "z-share",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "download",
+      "symbolId": "z-download",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "upload",
+      "symbolId": "z-upload",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "trash",
+      "symbolId": "z-trash",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "edit",
+      "symbolId": "z-edit",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "save",
+      "symbolId": "z-save",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "folder",
+      "symbolId": "z-folder",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "file",
+      "symbolId": "z-file",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "link",
+      "symbolId": "z-link",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "unlink",
+      "symbolId": "z-unlink",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "eye",
+      "symbolId": "z-eye",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "eye-off",
+      "symbolId": "z-eye-off",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "lock",
+      "symbolId": "z-lock",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "unlock",
+      "symbolId": "z-unlock",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "power",
+      "symbolId": "z-power",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "play",
+      "symbolId": "z-play",
+      "variants": [
+        "outline",
+        "small",
+        "filled"
+      ]
+    },
+    {
+      "id": "pause",
+      "symbolId": "z-pause",
+      "variants": [
+        "outline",
+        "small",
+        "filled"
+      ]
+    },
+    {
+      "id": "stop",
+      "symbolId": "z-stop",
+      "variants": [
+        "outline",
+        "small",
+        "filled"
+      ]
+    },
+    {
+      "id": "skip-next",
+      "symbolId": "z-skip-next",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "skip-previous",
+      "symbolId": "z-skip-previous",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "fast-forward",
+      "symbolId": "z-fast-forward",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "rewind",
+      "symbolId": "z-rewind",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "seek-forward",
+      "symbolId": "z-seek-forward",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "seek-back",
+      "symbolId": "z-seek-back",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "replay",
+      "symbolId": "z-replay",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "repeat",
+      "symbolId": "z-repeat",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shuffle",
+      "symbolId": "z-shuffle",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zap-up",
+      "symbolId": "z-zap-up",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "zap-down",
+      "symbolId": "z-zap-down",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "live-tv",
+      "symbolId": "z-live-tv",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "tv-guide",
+      "symbolId": "z-tv-guide",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "radio",
+      "symbolId": "z-radio",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "vod",
+      "symbolId": "z-vod",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "film",
+      "symbolId": "z-film",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "series",
+      "symbolId": "z-series",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "music",
+      "symbolId": "z-music",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "podcast",
+      "symbolId": "z-podcast",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "local-media",
+      "symbolId": "z-local-media",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "playlist",
+      "symbolId": "z-playlist",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "m3u",
+      "symbolId": "z-m3u",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "xmltv",
+      "symbolId": "z-xmltv",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "favorite",
+      "symbolId": "z-favorite",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "bookmark",
+      "symbolId": "z-bookmark",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "watch-later",
+      "symbolId": "z-watch-later",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "subtitles",
+      "symbolId": "z-subtitles",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "audio-track",
+      "symbolId": "z-audio-track",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "volume",
+      "symbolId": "z-volume",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "volume-low",
+      "symbolId": "z-volume-low",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "mute",
+      "symbolId": "z-mute",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "symbolId": "z-fullscreen",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "exit-fullscreen",
+      "symbolId": "z-exit-fullscreen",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "aspect-ratio",
+      "symbolId": "z-aspect-ratio",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "picture-in-picture",
+      "symbolId": "z-picture-in-picture",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "multiview-2",
+      "symbolId": "z-multiview-2",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "multiview-4",
+      "symbolId": "z-multiview-4",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "multiview-audio",
+      "symbolId": "z-multiview-audio",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "multiview-swap",
+      "symbolId": "z-multiview-swap",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "quality",
+      "symbolId": "z-quality",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "speed",
+      "symbolId": "z-speed",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sleep-timer",
+      "symbolId": "z-sleep-timer",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "return-live",
+      "symbolId": "z-return-live",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "buffering",
+      "symbolId": "z-buffering",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "record",
+      "symbolId": "z-record",
+      "variants": [
+        "outline",
+        "filled"
+      ]
+    },
+    {
+      "id": "record-stop",
+      "symbolId": "z-record-stop",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "screenshot",
+      "symbolId": "z-screenshot",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "audio-only",
+      "symbolId": "z-audio-only",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-list",
+      "symbolId": "z-channel-list",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-number",
+      "symbolId": "z-channel-number",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shuffle-off",
+      "symbolId": "z-shuffle-off",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "browser",
+      "symbolId": "z-browser",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "globe",
+      "symbolId": "z-globe",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "address-bar",
+      "symbolId": "z-address-bar",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tabs",
+      "symbolId": "z-tabs",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "new-tab",
+      "symbolId": "z-new-tab",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "close-tab",
+      "symbolId": "z-close-tab",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tab-private",
+      "symbolId": "z-tab-private",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "desktop-mode",
+      "symbolId": "z-desktop-mode",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "mobile-mode",
+      "symbolId": "z-mobile-mode",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shield",
+      "symbolId": "z-shield",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "shield-active",
+      "symbolId": "z-shield-active",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "shield-off",
+      "symbolId": "z-shield-off",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "ad-block",
+      "symbolId": "z-ad-block",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "popup-block",
+      "symbolId": "z-popup-block",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "privacy",
+      "symbolId": "z-privacy",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dns",
+      "symbolId": "z-dns",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cookie",
+      "symbolId": "z-cookie",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "clear-data",
+      "symbolId": "z-clear-data",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "media-detect",
+      "symbolId": "z-media-detect",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "media-candidate",
+      "symbolId": "z-media-candidate",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "media-verified",
+      "symbolId": "z-media-verified",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "source-link",
+      "symbolId": "z-source-link",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "open-player",
+      "symbolId": "z-open-player",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "media-library",
+      "symbolId": "z-media-library",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "source-quality",
+      "symbolId": "z-source-quality",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "certificate",
+      "symbolId": "z-certificate",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "site-permissions",
+      "symbolId": "z-site-permissions",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "reader-mode",
+      "symbolId": "z-reader-mode",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "find-page",
+      "symbolId": "z-find-page",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zoom-in",
+      "symbolId": "z-zoom-in",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zoom-out",
+      "symbolId": "z-zoom-out",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "download-manager",
+      "symbolId": "z-download-manager",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "network-log",
+      "symbolId": "z-network-log",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "browser-error",
+      "symbolId": "z-browser-error",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "translation",
+      "symbolId": "z-translation",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connect",
+      "symbolId": "z-connect",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "discover",
+      "symbolId": "z-discover",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "pair",
+      "symbolId": "z-pair",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "qr-code",
+      "symbolId": "z-qr-code",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "qr-scan",
+      "symbolId": "z-qr-scan",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "paired",
+      "symbolId": "z-paired",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "connecting",
+      "symbolId": "z-connecting",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "connected",
+      "symbolId": "z-connected",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "disconnected",
+      "symbolId": "z-disconnected",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "reconnect",
+      "symbolId": "z-reconnect",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "revoke",
+      "symbolId": "z-revoke",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "choose-screen",
+      "symbolId": "z-choose-screen",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "send-media",
+      "symbolId": "z-send-media",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "screen-mirror",
+      "symbolId": "z-screen-mirror",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "receiver-playing",
+      "symbolId": "z-receiver-playing",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "receiver-unavailable",
+      "symbolId": "z-receiver-unavailable",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "wrong-receiver",
+      "symbolId": "z-wrong-receiver",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tv-device",
+      "symbolId": "z-tv-device",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "desktop-device",
+      "symbolId": "z-desktop-device",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "laptop-device",
+      "symbolId": "z-laptop-device",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "phone-device",
+      "symbolId": "z-phone-device",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "tablet-device",
+      "symbolId": "z-tablet-device",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "box-device",
+      "symbolId": "z-box-device",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "speaker-device",
+      "symbolId": "z-speaker-device",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "headphones",
+      "symbolId": "z-headphones",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "wifi",
+      "symbolId": "z-wifi",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "wifi-off",
+      "symbolId": "z-wifi-off",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "ethernet",
+      "symbolId": "z-ethernet",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "symbolId": "z-bluetooth",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "lan",
+      "symbolId": "z-lan",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connection-secure",
+      "symbolId": "z-connection-secure",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sync",
+      "symbolId": "z-sync",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "signal-strength",
+      "symbolId": "z-signal-strength",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "offline",
+      "symbolId": "z-offline",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote",
+      "symbolId": "z-remote",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad",
+      "symbolId": "z-dpad",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad-up",
+      "symbolId": "z-dpad-up",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad-down",
+      "symbolId": "z-dpad-down",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad-left",
+      "symbolId": "z-dpad-left",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad-right",
+      "symbolId": "z-dpad-right",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "dpad-ok",
+      "symbolId": "z-dpad-ok",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "channel-plus",
+      "symbolId": "z-channel-plus",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "channel-minus",
+      "symbolId": "z-channel-minus",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "volume-plus",
+      "symbolId": "z-volume-plus",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "volume-minus",
+      "symbolId": "z-volume-minus",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "keypad",
+      "symbolId": "z-keypad",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "voice",
+      "symbolId": "z-voice",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "touchpad",
+      "symbolId": "z-touchpad",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote-find",
+      "symbolId": "z-remote-find",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote-battery",
+      "symbolId": "z-remote-battery",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "waveform",
+      "symbolId": "z-waveform",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "audio-profile",
+      "symbolId": "z-audio-profile",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "video-profile",
+      "symbolId": "z-video-profile",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "latency",
+      "symbolId": "z-latency",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "bitrate",
+      "symbolId": "z-bitrate",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "frame-rate",
+      "symbolId": "z-frame-rate",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "resolution",
+      "symbolId": "z-resolution",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "packet-loss",
+      "symbolId": "z-packet-loss",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "network-speed",
+      "symbolId": "z-network-speed",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "compare",
+      "symbolId": "z-compare",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "original",
+      "symbolId": "z-original",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "optimized",
+      "symbolId": "z-optimized",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "symbolId": "z-diagnostics",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "line-chart",
+      "symbolId": "z-line-chart",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "bar-chart",
+      "symbolId": "z-bar-chart",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "scatter-chart",
+      "symbolId": "z-scatter-chart",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "table",
+      "symbolId": "z-table",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "export-data",
+      "symbolId": "z-export-data",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "reset",
+      "symbolId": "z-reset",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cpu",
+      "symbolId": "z-cpu",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "memory",
+      "symbolId": "z-memory",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "storage",
+      "symbolId": "z-storage",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "temperature",
+      "symbolId": "z-temperature",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "battery",
+      "symbolId": "z-battery",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "battery-low",
+      "symbolId": "z-battery-low",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "charging",
+      "symbolId": "z-charging",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "log",
+      "symbolId": "z-log",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bug",
+      "symbolId": "z-bug",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "success",
+      "symbolId": "z-success",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "warning",
+      "symbolId": "z-warning",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "error",
+      "symbolId": "z-error",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    },
+    {
+      "id": "pending",
+      "symbolId": "z-pending",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "loading",
+      "symbolId": "z-loading",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "empty",
+      "symbolId": "z-empty",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "blocked",
+      "symbolId": "z-blocked",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "not-available",
+      "symbolId": "z-not-available",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "update",
+      "symbolId": "z-update",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "parental-control",
+      "symbolId": "z-parental-control",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "pin",
+      "symbolId": "z-pin",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "family",
+      "symbolId": "z-family",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "time-limit",
+      "symbolId": "z-time-limit",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "visibility-filter",
+      "symbolId": "z-visibility-filter",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "community",
+      "symbolId": "z-community",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "invite",
+      "symbolId": "z-invite",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "report",
+      "symbolId": "z-report",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "moderation",
+      "symbolId": "z-moderation",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "block-user",
+      "symbolId": "z-block-user",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "recommendation",
+      "symbolId": "z-recommendation",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cloud",
+      "symbolId": "z-cloud",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "backup",
+      "symbolId": "z-backup",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "restore-backup",
+      "symbolId": "z-restore-backup",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "hardware",
+      "symbolId": "z-hardware",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "usb",
+      "symbolId": "z-usb",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "hdmi",
+      "symbolId": "z-hdmi",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "storage-device",
+      "symbolId": "z-storage-device",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "microphone-off",
+      "symbolId": "z-microphone-off",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "camera-off",
+      "symbolId": "z-camera-off",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "favorite-remove",
+      "symbolId": "z-favorite-remove",
+      "variants": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connect-link",
+      "symbolId": "z-connect-link",
+      "variants": [
+        "outline",
+        "small"
+      ]
+    }
+  ],
+  "settingsTabs": [
+    "devices",
+    "sources",
+    "accounts",
+    "guide",
+    "appearance",
+    "security",
+    "channels",
+    "transfer"
+  ]
+}
