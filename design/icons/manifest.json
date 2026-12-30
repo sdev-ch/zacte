@@ -1,0 +1,3118 @@
+{
+  "schema": 1,
+  "designRevision": "1.0",
+  "libraryRevision": "1.0.0",
+  "status": "reference artwork; physical/optical acceptance pending",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2,
+  "strokeLinecap": "round",
+  "strokeLinejoin": "round",
+  "source": "zacte-icons.svg",
+  "license": "GPL-3.0-or-later for newly authored geometry; inherited licenses remain unchanged",
+  "count": 257,
+  "filledVariants": [
+    "play",
+    "pause",
+    "stop",
+    "record"
+  ],
+  "categories": {
+    "navigation": 60,
+    "player": 54,
+    "browser": 35,
+    "connect": 34,
+    "remote": 16,
+    "signal": 28,
+    "status": 30
+  },
+  "icons": [
+    {
+      "id": "home",
+      "category": "navigation",
+      "fr": "Accueil",
+      "en": "Home",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-home",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "menu",
+      "category": "navigation",
+      "fr": "Menu",
+      "en": "Menu",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-menu",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "more",
+      "category": "navigation",
+      "fr": "Plus d’options",
+      "en": "More",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-more",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "more-vertical",
+      "category": "navigation",
+      "fr": "Plus vertical",
+      "en": "More vertical",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-more-vertical",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "back",
+      "category": "navigation",
+      "fr": "Retour",
+      "en": "Back",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-back",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "forward",
+      "category": "navigation",
+      "fr": "Avancer",
+      "en": "Forward",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-forward",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "up",
+      "category": "navigation",
+      "fr": "Haut",
+      "en": "Up",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-up",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "down",
+      "category": "navigation",
+      "fr": "Bas",
+      "en": "Down",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-down",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "chevron-left",
+      "category": "navigation",
+      "fr": "Précédent",
+      "en": "Chevron left",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-chevron-left",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "chevron-right",
+      "category": "navigation",
+      "fr": "Suivant",
+      "en": "Chevron right",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-chevron-right",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "chevron-up",
+      "category": "navigation",
+      "fr": "Développer vers le haut",
+      "en": "Chevron up",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-chevron-up",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "chevron-down",
+      "category": "navigation",
+      "fr": "Développer vers le bas",
+      "en": "Chevron down",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-chevron-down",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "close",
+      "category": "navigation",
+      "fr": "Fermer",
+      "en": "Close",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-close",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "add",
+      "category": "navigation",
+      "fr": "Ajouter",
+      "en": "Add",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-add",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remove",
+      "category": "navigation",
+      "fr": "Retirer",
+      "en": "Remove",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-remove",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "check",
+      "category": "navigation",
+      "fr": "Valider",
+      "en": "Check",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-check",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "search",
+      "category": "navigation",
+      "fr": "Rechercher",
+      "en": "Search",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-search",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "settings",
+      "category": "navigation",
+      "fr": "Réglages",
+      "en": "Settings",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-settings",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sliders",
+      "category": "navigation",
+      "fr": "Paramètres fins",
+      "en": "Sliders",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-sliders",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "filter",
+      "category": "navigation",
+      "fr": "Filtrer",
+      "en": "Filter",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-filter",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sort",
+      "category": "navigation",
+      "fr": "Trier",
+      "en": "Sort",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-sort",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "grid",
+      "category": "navigation",
+      "fr": "Grille",
+      "en": "Grid",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-grid",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "list",
+      "category": "navigation",
+      "fr": "Liste",
+      "en": "List",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-list",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "category": "navigation",
+      "fr": "Panneau latéral",
+      "en": "Sidebar",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-sidebar",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "window",
+      "category": "navigation",
+      "fr": "Fenêtre",
+      "en": "Window",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-window",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "minimize",
+      "category": "navigation",
+      "fr": "Réduire",
+      "en": "Minimize",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-minimize",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "maximize",
+      "category": "navigation",
+      "fr": "Agrandir",
+      "en": "Maximize",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-maximize",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "restore",
+      "category": "navigation",
+      "fr": "Restaurer",
+      "en": "Restore",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-restore",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "external-link",
+      "category": "navigation",
+      "fr": "Lien externe",
+      "en": "External link",
+      "rtl": "mirror-if-directional-context",
+      "status": "reference",
+      "symbolId": "z-external-link",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "refresh",
+      "category": "navigation",
+      "fr": "Actualiser",
+      "en": "Refresh",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-refresh",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "help",
+      "category": "navigation",
+      "fr": "Aide",
+      "en": "Help",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-help",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "info",
+      "category": "navigation",
+      "fr": "Information",
+      "en": "Info",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-info",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "language",
+      "category": "navigation",
+      "fr": "Langue",
+      "en": "Language",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-language",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-dark",
+      "category": "navigation",
+      "fr": "Thème sombre",
+      "en": "Theme dark",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-theme-dark",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-light",
+      "category": "navigation",
+      "fr": "Thème clair",
+      "en": "Theme light",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-theme-light",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "theme-intermediate",
+      "category": "navigation",
+      "fr": "Thème intermédiaire",
+      "en": "Theme intermediate",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-theme-intermediate",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "category": "navigation",
+      "fr": "Accessibilité",
+      "en": "Accessibility",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-accessibility",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "category": "navigation",
+      "fr": "Clavier",
+      "en": "Keyboard",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-keyboard",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "user",
+      "category": "navigation",
+      "fr": "Profil",
+      "en": "User",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-user",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "users",
+      "category": "navigation",
+      "fr": "Famille et profils",
+      "en": "Users",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-users",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "history",
+      "category": "navigation",
+      "fr": "Historique",
+      "en": "History",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-history",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "clock",
+      "category": "navigation",
+      "fr": "Heure",
+      "en": "Clock",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-clock",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "calendar",
+      "category": "navigation",
+      "fr": "Calendrier",
+      "en": "Calendar",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-calendar",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bell",
+      "category": "navigation",
+      "fr": "Notification",
+      "en": "Bell",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bell",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "copy",
+      "category": "navigation",
+      "fr": "Copier",
+      "en": "Copy",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-copy",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "share",
+      "category": "navigation",
+      "fr": "Partager",
+      "en": "Share",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-share",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "download",
+      "category": "navigation",
+      "fr": "Télécharger",
+      "en": "Download",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-download",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "upload",
+      "category": "navigation",
+      "fr": "Importer",
+      "en": "Upload",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-upload",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "trash",
+      "category": "navigation",
+      "fr": "Supprimer",
+      "en": "Trash",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-trash",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "edit",
+      "category": "navigation",
+      "fr": "Modifier",
+      "en": "Edit",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-edit",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "save",
+      "category": "navigation",
+      "fr": "Enregistrer",
+      "en": "Save",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-save",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "folder",
+      "category": "navigation",
+      "fr": "Dossier",
+      "en": "Folder",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-folder",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "file",
+      "category": "navigation",
+      "fr": "Fichier",
+      "en": "File",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-file",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "link",
+      "category": "navigation",
+      "fr": "Lien",
+      "en": "Link",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-link",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "unlink",
+      "category": "navigation",
+      "fr": "Rompre le lien",
+      "en": "Unlink",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-unlink",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "eye",
+      "category": "navigation",
+      "fr": "Afficher",
+      "en": "Eye",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-eye",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "eye-off",
+      "category": "navigation",
+      "fr": "Masquer",
+      "en": "Eye off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-eye-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "lock",
+      "category": "navigation",
+      "fr": "Verrouiller",
+      "en": "Lock",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-lock",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "unlock",
+      "category": "navigation",
+      "fr": "Déverrouiller",
+      "en": "Unlock",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-unlock",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "power",
+      "category": "navigation",
+      "fr": "Marche arrêt",
+      "en": "Power",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-power",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "play",
+      "category": "player",
+      "fr": "Lire",
+      "en": "Play",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-play",
+      "variant": [
+        "outline",
+        "filled"
+      ]
+    },
+    {
+      "id": "pause",
+      "category": "player",
+      "fr": "Pause",
+      "en": "Pause",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-pause",
+      "variant": [
+        "outline",
+        "filled"
+      ]
+    },
+    {
+      "id": "stop",
+      "category": "player",
+      "fr": "Arrêter",
+      "en": "Stop",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-stop",
+      "variant": [
+        "outline",
+        "filled"
+      ]
+    },
+    {
+      "id": "skip-next",
+      "category": "player",
+      "fr": "Suivant média",
+      "en": "Skip next",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-skip-next",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "skip-previous",
+      "category": "player",
+      "fr": "Précédent média",
+      "en": "Skip previous",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-skip-previous",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "fast-forward",
+      "category": "player",
+      "fr": "Avance rapide",
+      "en": "Fast forward",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-fast-forward",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "rewind",
+      "category": "player",
+      "fr": "Retour rapide",
+      "en": "Rewind",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-rewind",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "seek-forward",
+      "category": "player",
+      "fr": "Avancer dans le temps",
+      "en": "Seek forward",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-seek-forward",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "seek-back",
+      "category": "player",
+      "fr": "Reculer dans le temps",
+      "en": "Seek back",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-seek-back",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "replay",
+      "category": "player",
+      "fr": "Relire",
+      "en": "Replay",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-replay",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "repeat",
+      "category": "player",
+      "fr": "Répéter",
+      "en": "Repeat",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-repeat",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shuffle",
+      "category": "player",
+      "fr": "Aléatoire",
+      "en": "Shuffle",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-shuffle",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zap-up",
+      "category": "player",
+      "fr": "Chaîne suivante",
+      "en": "Zap up",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-zap-up",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zap-down",
+      "category": "player",
+      "fr": "Chaîne précédente",
+      "en": "Zap down",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-zap-down",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "live-tv",
+      "category": "player",
+      "fr": "TV en direct",
+      "en": "Live tv",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-live-tv",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tv-guide",
+      "category": "player",
+      "fr": "Guide TV EPG",
+      "en": "Tv guide",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-tv-guide",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "radio",
+      "category": "player",
+      "fr": "Radio",
+      "en": "Radio",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-radio",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "vod",
+      "category": "player",
+      "fr": "Vidéo à la demande",
+      "en": "Vod",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-vod",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "film",
+      "category": "player",
+      "fr": "Films",
+      "en": "Film",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-film",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "series",
+      "category": "player",
+      "fr": "Séries",
+      "en": "Series",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-series",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "music",
+      "category": "player",
+      "fr": "Musique",
+      "en": "Music",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-music",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "podcast",
+      "category": "player",
+      "fr": "Podcast",
+      "en": "Podcast",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-podcast",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "local-media",
+      "category": "player",
+      "fr": "Média local",
+      "en": "Local media",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-local-media",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "playlist",
+      "category": "player",
+      "fr": "Liste de lecture",
+      "en": "Playlist",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-playlist",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "m3u",
+      "category": "player",
+      "fr": "Source M3U",
+      "en": "M3u",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-m3u",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "xmltv",
+      "category": "player",
+      "fr": "Source XMLTV",
+      "en": "Xmltv",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-xmltv",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "favorite",
+      "category": "player",
+      "fr": "Favori",
+      "en": "Favorite",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-favorite",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bookmark",
+      "category": "player",
+      "fr": "Marque-page",
+      "en": "Bookmark",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bookmark",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "watch-later",
+      "category": "player",
+      "fr": "À regarder plus tard",
+      "en": "Watch later",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-watch-later",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "subtitles",
+      "category": "player",
+      "fr": "Sous-titres",
+      "en": "Subtitles",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-subtitles",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "audio-track",
+      "category": "player",
+      "fr": "Piste audio",
+      "en": "Audio track",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-audio-track",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "volume",
+      "category": "player",
+      "fr": "Volume",
+      "en": "Volume",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-volume",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "volume-low",
+      "category": "player",
+      "fr": "Volume faible",
+      "en": "Volume low",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-volume-low",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "mute",
+      "category": "player",
+      "fr": "Muet",
+      "en": "Mute",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-mute",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "category": "player",
+      "fr": "Plein écran",
+      "en": "Fullscreen",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-fullscreen",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "exit-fullscreen",
+      "category": "player",
+      "fr": "Quitter plein écran",
+      "en": "Exit fullscreen",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-exit-fullscreen",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "aspect-ratio",
+      "category": "player",
+      "fr": "Format image",
+      "en": "Aspect ratio",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-aspect-ratio",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "picture-in-picture",
+      "category": "player",
+      "fr": "Image dans image",
+      "en": "Picture in picture",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-picture-in-picture",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "multiview-2",
+      "category": "player",
+      "fr": "Multiview deux écrans",
+      "en": "Multiview 2",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-multiview-2",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "multiview-4",
+      "category": "player",
+      "fr": "Multiview quatre écrans",
+      "en": "Multiview 4",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-multiview-4",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "multiview-audio",
+      "category": "player",
+      "fr": "Panneau audio actif",
+      "en": "Multiview audio",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-multiview-audio",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "multiview-swap",
+      "category": "player",
+      "fr": "Échanger les écrans",
+      "en": "Multiview swap",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-multiview-swap",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "quality",
+      "category": "player",
+      "fr": "Qualité vidéo",
+      "en": "Quality",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-quality",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "speed",
+      "category": "player",
+      "fr": "Vitesse de lecture",
+      "en": "Speed",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-speed",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sleep-timer",
+      "category": "player",
+      "fr": "Minuterie sommeil",
+      "en": "Sleep timer",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-sleep-timer",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "return-live",
+      "category": "player",
+      "fr": "Revenir au direct",
+      "en": "Return live",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-return-live",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "buffering",
+      "category": "player",
+      "fr": "Mise en mémoire tampon",
+      "en": "Buffering",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-buffering",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "record",
+      "category": "player",
+      "fr": "Enregistrer le média",
+      "en": "Record",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-record",
+      "variant": [
+        "outline",
+        "filled"
+      ]
+    },
+    {
+      "id": "record-stop",
+      "category": "player",
+      "fr": "Arrêter enregistrement",
+      "en": "Record stop",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-record-stop",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "screenshot",
+      "category": "player",
+      "fr": "Capture image",
+      "en": "Screenshot",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-screenshot",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "audio-only",
+      "category": "player",
+      "fr": "Audio uniquement",
+      "en": "Audio only",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-audio-only",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-list",
+      "category": "player",
+      "fr": "Liste des chaînes",
+      "en": "Channel list",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-channel-list",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-number",
+      "category": "player",
+      "fr": "Numéro chaîne",
+      "en": "Channel number",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-channel-number",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shuffle-off",
+      "category": "player",
+      "fr": "Aléatoire désactivé",
+      "en": "Shuffle off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-shuffle-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "browser",
+      "category": "browser",
+      "fr": "Navigateur",
+      "en": "Browser",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-browser",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "globe",
+      "category": "browser",
+      "fr": "Internet",
+      "en": "Globe",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-globe",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "address-bar",
+      "category": "browser",
+      "fr": "Barre d’adresse",
+      "en": "Address bar",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-address-bar",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tabs",
+      "category": "browser",
+      "fr": "Onglets",
+      "en": "Tabs",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-tabs",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "new-tab",
+      "category": "browser",
+      "fr": "Nouvel onglet",
+      "en": "New tab",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-new-tab",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "close-tab",
+      "category": "browser",
+      "fr": "Fermer onglet",
+      "en": "Close tab",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-close-tab",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tab-private",
+      "category": "browser",
+      "fr": "Onglet privé",
+      "en": "Tab private",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-tab-private",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "desktop-mode",
+      "category": "browser",
+      "fr": "Version ordinateur",
+      "en": "Desktop mode",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-desktop-mode",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "mobile-mode",
+      "category": "browser",
+      "fr": "Version mobile",
+      "en": "Mobile mode",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-mobile-mode",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shield",
+      "category": "browser",
+      "fr": "Protection",
+      "en": "Shield",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-shield",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shield-active",
+      "category": "browser",
+      "fr": "Protection active",
+      "en": "Shield active",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-shield-active",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "shield-off",
+      "category": "browser",
+      "fr": "Protection inactive",
+      "en": "Shield off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-shield-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "ad-block",
+      "category": "browser",
+      "fr": "Bloquer publicité",
+      "en": "Ad block",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-ad-block",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "popup-block",
+      "category": "browser",
+      "fr": "Bloquer pop-up",
+      "en": "Popup block",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-popup-block",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "privacy",
+      "category": "browser",
+      "fr": "Confidentialité",
+      "en": "Privacy",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-privacy",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dns",
+      "category": "browser",
+      "fr": "DNS sécurisé",
+      "en": "Dns",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dns",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cookie",
+      "category": "browser",
+      "fr": "Cookies",
+      "en": "Cookie",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-cookie",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "clear-data",
+      "category": "browser",
+      "fr": "Effacer données",
+      "en": "Clear data",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-clear-data",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "media-detect",
+      "category": "browser",
+      "fr": "Détecter un média",
+      "en": "Media detect",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-media-detect",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "media-candidate",
+      "category": "browser",
+      "fr": "Source candidate",
+      "en": "Media candidate",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-media-candidate",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "media-verified",
+      "category": "browser",
+      "fr": "Média vérifié",
+      "en": "Media verified",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-media-verified",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "source-link",
+      "category": "browser",
+      "fr": "Lien du média",
+      "en": "Source link",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-source-link",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "open-player",
+      "category": "browser",
+      "fr": "Ouvrir dans Player",
+      "en": "Open player",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-open-player",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "media-library",
+      "category": "browser",
+      "fr": "Bibliothèque média",
+      "en": "Media library",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-media-library",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "source-quality",
+      "category": "browser",
+      "fr": "Qualité de la source",
+      "en": "Source quality",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-source-quality",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "certificate",
+      "category": "browser",
+      "fr": "Certificat",
+      "en": "Certificate",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-certificate",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "site-permissions",
+      "category": "browser",
+      "fr": "Permissions du site",
+      "en": "Site permissions",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-site-permissions",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "reader-mode",
+      "category": "browser",
+      "fr": "Mode lecture",
+      "en": "Reader mode",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-reader-mode",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "find-page",
+      "category": "browser",
+      "fr": "Chercher dans page",
+      "en": "Find page",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-find-page",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zoom-in",
+      "category": "browser",
+      "fr": "Zoom avant",
+      "en": "Zoom in",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-zoom-in",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "zoom-out",
+      "category": "browser",
+      "fr": "Zoom arrière",
+      "en": "Zoom out",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-zoom-out",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "download-manager",
+      "category": "browser",
+      "fr": "Gestion téléchargements",
+      "en": "Download manager",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-download-manager",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "network-log",
+      "category": "browser",
+      "fr": "Journal réseau",
+      "en": "Network log",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-network-log",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "browser-error",
+      "category": "browser",
+      "fr": "Erreur navigation",
+      "en": "Browser error",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-browser-error",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "translation",
+      "category": "browser",
+      "fr": "Traduction",
+      "en": "Translation",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-translation",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connect",
+      "category": "connect",
+      "fr": "Connecter des écrans",
+      "en": "Connect",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-connect",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "discover",
+      "category": "connect",
+      "fr": "Découvrir des appareils",
+      "en": "Discover",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-discover",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "pair",
+      "category": "connect",
+      "fr": "Appairer",
+      "en": "Pair",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-pair",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "qr-code",
+      "category": "connect",
+      "fr": "Code QR",
+      "en": "Qr code",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-qr-code",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "qr-scan",
+      "category": "connect",
+      "fr": "Scanner QR",
+      "en": "Qr scan",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-qr-scan",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "paired",
+      "category": "connect",
+      "fr": "Appareil appairé",
+      "en": "Paired",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-paired",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connecting",
+      "category": "connect",
+      "fr": "Connexion en cours",
+      "en": "Connecting",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-connecting",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connected",
+      "category": "connect",
+      "fr": "Appareil connecté",
+      "en": "Connected",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-connected",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "disconnected",
+      "category": "connect",
+      "fr": "Appareil déconnecté",
+      "en": "Disconnected",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-disconnected",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "reconnect",
+      "category": "connect",
+      "fr": "Reconnecter",
+      "en": "Reconnect",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-reconnect",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "revoke",
+      "category": "connect",
+      "fr": "Révoquer accès",
+      "en": "Revoke",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-revoke",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "choose-screen",
+      "category": "connect",
+      "fr": "Choisir un écran",
+      "en": "Choose screen",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-choose-screen",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "send-media",
+      "category": "connect",
+      "fr": "Envoyer le média",
+      "en": "Send media",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-send-media",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "screen-mirror",
+      "category": "connect",
+      "fr": "Dupliquer écran entier",
+      "en": "Screen mirror",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-screen-mirror",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "receiver-playing",
+      "category": "connect",
+      "fr": "Lecture confirmée sur écran",
+      "en": "Receiver playing",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-receiver-playing",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "receiver-unavailable",
+      "category": "connect",
+      "fr": "Écran indisponible",
+      "en": "Receiver unavailable",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-receiver-unavailable",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "wrong-receiver",
+      "category": "connect",
+      "fr": "Mauvais destinataire",
+      "en": "Wrong receiver",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-wrong-receiver",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tv-device",
+      "category": "connect",
+      "fr": "Téléviseur",
+      "en": "Tv device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-tv-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "desktop-device",
+      "category": "connect",
+      "fr": "Ordinateur",
+      "en": "Desktop device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-desktop-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "laptop-device",
+      "category": "connect",
+      "fr": "Portable",
+      "en": "Laptop device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-laptop-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "phone-device",
+      "category": "connect",
+      "fr": "Téléphone",
+      "en": "Phone device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-phone-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "tablet-device",
+      "category": "connect",
+      "fr": "Tablette",
+      "en": "Tablet device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-tablet-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "box-device",
+      "category": "connect",
+      "fr": "Boîtier TV",
+      "en": "Box device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-box-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "speaker-device",
+      "category": "connect",
+      "fr": "Enceinte",
+      "en": "Speaker device",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-speaker-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "headphones",
+      "category": "connect",
+      "fr": "Casque",
+      "en": "Headphones",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-headphones",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "wifi",
+      "category": "connect",
+      "fr": "Wi-Fi",
+      "en": "Wifi",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-wifi",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "wifi-off",
+      "category": "connect",
+      "fr": "Wi-Fi absent",
+      "en": "Wifi off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-wifi-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "ethernet",
+      "category": "connect",
+      "fr": "Réseau filaire",
+      "en": "Ethernet",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-ethernet",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "category": "connect",
+      "fr": "Bluetooth",
+      "en": "Bluetooth",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bluetooth",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "lan",
+      "category": "connect",
+      "fr": "Réseau local",
+      "en": "Lan",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-lan",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "connection-secure",
+      "category": "connect",
+      "fr": "Connexion sécurisée",
+      "en": "Connection secure",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-connection-secure",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "sync",
+      "category": "connect",
+      "fr": "Synchroniser",
+      "en": "Sync",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-sync",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "signal-strength",
+      "category": "connect",
+      "fr": "Force du signal",
+      "en": "Signal strength",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-signal-strength",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "offline",
+      "category": "connect",
+      "fr": "Hors ligne",
+      "en": "Offline",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-offline",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote",
+      "category": "remote",
+      "fr": "Télécommande",
+      "en": "Remote",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-remote",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad",
+      "category": "remote",
+      "fr": "Navigation directionnelle",
+      "en": "Dpad",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad-up",
+      "category": "remote",
+      "fr": "Direction haut",
+      "en": "Dpad up",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad-up",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad-down",
+      "category": "remote",
+      "fr": "Direction bas",
+      "en": "Dpad down",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad-down",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad-left",
+      "category": "remote",
+      "fr": "Direction gauche",
+      "en": "Dpad left",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad-left",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad-right",
+      "category": "remote",
+      "fr": "Direction droite",
+      "en": "Dpad right",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad-right",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "dpad-ok",
+      "category": "remote",
+      "fr": "Confirmer sélection",
+      "en": "Dpad ok",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-dpad-ok",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-plus",
+      "category": "remote",
+      "fr": "Chaîne plus",
+      "en": "Channel plus",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-channel-plus",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "channel-minus",
+      "category": "remote",
+      "fr": "Chaîne moins",
+      "en": "Channel minus",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-channel-minus",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "volume-plus",
+      "category": "remote",
+      "fr": "Volume plus",
+      "en": "Volume plus",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-volume-plus",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "volume-minus",
+      "category": "remote",
+      "fr": "Volume moins",
+      "en": "Volume minus",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-volume-minus",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "keypad",
+      "category": "remote",
+      "fr": "Pavé numérique",
+      "en": "Keypad",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-keypad",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "voice",
+      "category": "remote",
+      "fr": "Commande vocale",
+      "en": "Voice",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-voice",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "touchpad",
+      "category": "remote",
+      "fr": "Pavé tactile",
+      "en": "Touchpad",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-touchpad",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote-find",
+      "category": "remote",
+      "fr": "Retrouver télécommande",
+      "en": "Remote find",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-remote-find",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "remote-battery",
+      "category": "remote",
+      "fr": "Batterie télécommande",
+      "en": "Remote battery",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-remote-battery",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "waveform",
+      "category": "signal",
+      "fr": "Forme d’onde audio",
+      "en": "Waveform",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-waveform",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "audio-profile",
+      "category": "signal",
+      "fr": "Profil audio",
+      "en": "Audio profile",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-audio-profile",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "video-profile",
+      "category": "signal",
+      "fr": "Profil vidéo",
+      "en": "Video profile",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-video-profile",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "latency",
+      "category": "signal",
+      "fr": "Latence",
+      "en": "Latency",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-latency",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bitrate",
+      "category": "signal",
+      "fr": "Débit",
+      "en": "Bitrate",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bitrate",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "frame-rate",
+      "category": "signal",
+      "fr": "Images par seconde",
+      "en": "Frame rate",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-frame-rate",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "resolution",
+      "category": "signal",
+      "fr": "Résolution",
+      "en": "Resolution",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-resolution",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "packet-loss",
+      "category": "signal",
+      "fr": "Pertes réseau",
+      "en": "Packet loss",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-packet-loss",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "network-speed",
+      "category": "signal",
+      "fr": "Vitesse réseau",
+      "en": "Network speed",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-network-speed",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "compare",
+      "category": "signal",
+      "fr": "Comparer original et optimisé",
+      "en": "Compare",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-compare",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "original",
+      "category": "signal",
+      "fr": "Source originale",
+      "en": "Original",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-original",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "optimized",
+      "category": "signal",
+      "fr": "Traitement optionnel",
+      "en": "Optimized",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-optimized",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "category": "signal",
+      "fr": "Diagnostics",
+      "en": "Diagnostics",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-diagnostics",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "line-chart",
+      "category": "signal",
+      "fr": "Graphique courbe",
+      "en": "Line chart",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-line-chart",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bar-chart",
+      "category": "signal",
+      "fr": "Graphique barres",
+      "en": "Bar chart",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bar-chart",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "scatter-chart",
+      "category": "signal",
+      "fr": "Graphique dispersion",
+      "en": "Scatter chart",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-scatter-chart",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "table",
+      "category": "signal",
+      "fr": "Tableau de données",
+      "en": "Table",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-table",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "export-data",
+      "category": "signal",
+      "fr": "Exporter les données",
+      "en": "Export data",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-export-data",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "reset",
+      "category": "signal",
+      "fr": "Réinitialiser",
+      "en": "Reset",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-reset",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cpu",
+      "category": "signal",
+      "fr": "Processeur",
+      "en": "Cpu",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-cpu",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "memory",
+      "category": "signal",
+      "fr": "Mémoire",
+      "en": "Memory",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-memory",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "storage",
+      "category": "signal",
+      "fr": "Stockage",
+      "en": "Storage",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-storage",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "temperature",
+      "category": "signal",
+      "fr": "Température",
+      "en": "Temperature",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-temperature",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "battery",
+      "category": "signal",
+      "fr": "Batterie",
+      "en": "Battery",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-battery",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "battery-low",
+      "category": "signal",
+      "fr": "Batterie faible",
+      "en": "Battery low",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-battery-low",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "charging",
+      "category": "signal",
+      "fr": "En charge",
+      "en": "Charging",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-charging",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "log",
+      "category": "signal",
+      "fr": "Journal technique",
+      "en": "Log",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-log",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "bug",
+      "category": "signal",
+      "fr": "Signaler problème",
+      "en": "Bug",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-bug",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "success",
+      "category": "status",
+      "fr": "Réussi",
+      "en": "Success",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-success",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "warning",
+      "category": "status",
+      "fr": "Avertissement",
+      "en": "Warning",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-warning",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "error",
+      "category": "status",
+      "fr": "Erreur",
+      "en": "Error",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-error",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "pending",
+      "category": "status",
+      "fr": "En attente",
+      "en": "Pending",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-pending",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "loading",
+      "category": "status",
+      "fr": "Chargement",
+      "en": "Loading",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-loading",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "empty",
+      "category": "status",
+      "fr": "Aucun élément",
+      "en": "Empty",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-empty",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "blocked",
+      "category": "status",
+      "fr": "Bloqué",
+      "en": "Blocked",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-blocked",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "not-available",
+      "category": "status",
+      "fr": "Indisponible",
+      "en": "Not available",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-not-available",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "update",
+      "category": "status",
+      "fr": "Mettre à jour",
+      "en": "Update",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-update",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "parental-control",
+      "category": "status",
+      "fr": "Préférences parentales",
+      "en": "Parental control",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-parental-control",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "pin",
+      "category": "status",
+      "fr": "Code PIN",
+      "en": "Pin",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-pin",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "family",
+      "category": "status",
+      "fr": "Espace familial",
+      "en": "Family",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-family",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "time-limit",
+      "category": "status",
+      "fr": "Limite de temps",
+      "en": "Time limit",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-time-limit",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "visibility-filter",
+      "category": "status",
+      "fr": "Filtrer visibilité",
+      "en": "Visibility filter",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-visibility-filter",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "community",
+      "category": "status",
+      "fr": "Communauté",
+      "en": "Community",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-community",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "invite",
+      "category": "status",
+      "fr": "Inviter",
+      "en": "Invite",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-invite",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "report",
+      "category": "status",
+      "fr": "Signaler contenu",
+      "en": "Report",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-report",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "moderation",
+      "category": "status",
+      "fr": "Modération",
+      "en": "Moderation",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-moderation",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "block-user",
+      "category": "status",
+      "fr": "Masquer utilisateur",
+      "en": "Block user",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-block-user",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "recommendation",
+      "category": "status",
+      "fr": "Suggestion choisie",
+      "en": "Recommendation",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-recommendation",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "cloud",
+      "category": "status",
+      "fr": "Stockage distant",
+      "en": "Cloud",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-cloud",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "backup",
+      "category": "status",
+      "fr": "Sauvegarde",
+      "en": "Backup",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-backup",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "restore-backup",
+      "category": "status",
+      "fr": "Restaurer sauvegarde",
+      "en": "Restore backup",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-restore-backup",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "hardware",
+      "category": "status",
+      "fr": "Matériel Zacte",
+      "en": "Hardware",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-hardware",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "usb",
+      "category": "status",
+      "fr": "USB",
+      "en": "Usb",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-usb",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "hdmi",
+      "category": "status",
+      "fr": "HDMI",
+      "en": "Hdmi",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-hdmi",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "storage-device",
+      "category": "status",
+      "fr": "Stockage externe",
+      "en": "Storage device",
+      "rtl": "fixed",
+      "status": "reserved",
+      "symbolId": "z-storage-device",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "microphone-off",
+      "category": "status",
+      "fr": "Microphone coupé",
+      "en": "Microphone off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-microphone-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "camera-off",
+      "category": "status",
+      "fr": "Caméra coupée",
+      "en": "Camera off",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-camera-off",
+      "variant": [
+        "outline"
+      ]
+    },
+    {
+      "id": "favorite-remove",
+      "category": "status",
+      "fr": "Retirer favori",
+      "en": "Favorite remove",
+      "rtl": "fixed",
+      "status": "reference",
+      "symbolId": "z-favorite-remove",
+      "variant": [
+        "outline"
+      ]
+    }
+  ]
+}
