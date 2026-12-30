@@ -48,5 +48,9 @@ public final class FormGlyph {
  case "connect": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M4.5 3.5h7.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM17.8 9h2.4a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-2.4a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM4 16h8m-2.4-2.1 2.4 2.1-2.4 2.1M12 20.5H4m2.4-2.1L4 20.5l2.4 2.1"),p);return true;
  case "connect-link": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M9.5 14.5l5-5M8.5 9.5l3-3a4.2 4.2 0 0 1 6 6l-3 3M15.5 14.5l-3 3a4.2 4.2 0 0 1-6-6l3-3"),p);return true;
  case "shield-active":p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M12 3.2Q8.5 5.3 4.4 6v5.8q0 6 7.6 9 7.6-3 7.6-9V6Q15.5 5.3 12 3.2ZM8 12l2.7 2.7 5.1-5.1"),p);return true;
+ case "globe": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3q-8 9 0 18M12 3q8 9 0 18"),p);return true;
+ case "refresh": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M19.2 9A7.8 7.8 0 1 0 19 15.5M19.2 4.5V9h-4.5"),p);return true;
+ case "history": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M4.5 9a8.2 8.2 0 1 1 .5 7.6M4.5 4v5h5M12 7.5V12l3.7 2.2"),p);return true;
+ case "info": p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);c.drawPath(PathParser.createPathFromPathData("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 10.5v6M12 7h.01"),p);return true;
  default:return false;}}
 }

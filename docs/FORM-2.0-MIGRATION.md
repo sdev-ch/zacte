@@ -33,3 +33,6 @@ Refine the remaining 26 navigation symbols with stable IDs and small variants. P
 
 ## Player icon refinement — library 2.0.3
 Refine the 34 remaining Player outlines, preserve all base IDs, previous artwork, filled variants and existing controls. The three catalogs and generated Web map now contain 156 V2 candidates and 102 legacy references. All 54 Player and all 60 navigation base IDs have candidates. Use the dedicated channel list and refresh glyphs on existing drawer, channel picker and retry actions. No feature is implied by icon availability; native adoption and optical/device acceptance remain open. Product version 0.1.5 unchanged.
+
+## Browser icon refinement — library 2.0.4
+Refine 26 remaining Browser outlines and add small variants; retain exact prior paths and three-theme comparisons. All 35 Browser, 54 Player and 60 navigation base IDs now have V2 candidates. Shared native FormGlyph adds globe, refresh, history and info; ChromeIcon uses these and the existing forward glyph while retaining all fallback drawings and commands. Shield feedback, media detection, consent, transport and platform features unchanged. No physical or optical acceptance implied. Canonical count: 182 V2 / 76 legacy. Product remains 0.1.5.

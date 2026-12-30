@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Zacte Icons — Form 2.0
 
-**258 stable base IDs · 156 Form V2 drawings · 102 legacy V1 reference drawings · 156 small variants · 4 compatibility transport variants.**
+**258 stable base IDs · 182 Form V2 drawings · 76 legacy V1 reference drawings · 182 small variants · 4 compatibility transport variants.**
 
 Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
@@ -135,40 +135,40 @@ Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z
 | `channel-number` | Numéro chaîne | Channel number | form-v2 |
 | `shuffle-off` | Aléatoire désactivé | Shuffle off | form-v2 |
 | `browser` | Navigateur | Browser | form-v2 |
-| `globe` | Internet | Globe | legacy-v1-review-required |
-| `address-bar` | Barre d’adresse | Address bar | legacy-v1-review-required |
+| `globe` | Internet | Globe | form-v2 |
+| `address-bar` | Barre d’adresse | Address bar | form-v2 |
 | `tabs` | Onglets | Tabs | form-v2 |
-| `new-tab` | Nouvel onglet | New tab | legacy-v1-review-required |
-| `close-tab` | Fermer onglet | Close tab | legacy-v1-review-required |
-| `tab-private` | Onglet privé | Tab private | legacy-v1-review-required |
-| `desktop-mode` | Version ordinateur | Desktop mode | legacy-v1-review-required |
-| `mobile-mode` | Version mobile | Mobile mode | legacy-v1-review-required |
+| `new-tab` | Nouvel onglet | New tab | form-v2 |
+| `close-tab` | Fermer onglet | Close tab | form-v2 |
+| `tab-private` | Onglet privé | Tab private | form-v2 |
+| `desktop-mode` | Version ordinateur | Desktop mode | form-v2 |
+| `mobile-mode` | Version mobile | Mobile mode | form-v2 |
 | `shield` | Protection | Shield | form-v2 |
 | `shield-active` | Protection active | Shield active | form-v2 |
 | `shield-off` | Protection inactive | Shield off | form-v2 |
-| `ad-block` | Bloquer publicité | Ad block | legacy-v1-review-required |
-| `popup-block` | Bloquer pop-up | Popup block | legacy-v1-review-required |
-| `privacy` | Confidentialité | Privacy | legacy-v1-review-required |
-| `dns` | DNS sécurisé | Dns | legacy-v1-review-required |
-| `cookie` | Cookies | Cookie | legacy-v1-review-required |
-| `clear-data` | Effacer données | Clear data | legacy-v1-review-required |
+| `ad-block` | Bloquer publicité | Ad block | form-v2 |
+| `popup-block` | Bloquer pop-up | Popup block | form-v2 |
+| `privacy` | Confidentialité | Privacy | form-v2 |
+| `dns` | DNS sécurisé | Dns | form-v2 |
+| `cookie` | Cookies | Cookie | form-v2 |
+| `clear-data` | Effacer données | Clear data | form-v2 |
 | `media-detect` | Détecter un média | Media detect | form-v2 |
 | `media-candidate` | Source candidate | Media candidate | form-v2 |
 | `media-verified` | Média vérifié | Media verified | form-v2 |
-| `source-link` | Lien du média | Source link | legacy-v1-review-required |
+| `source-link` | Lien du média | Source link | form-v2 |
 | `open-player` | Ouvrir dans Player | Open player | form-v2 |
-| `media-library` | Bibliothèque média | Media library | legacy-v1-review-required |
-| `source-quality` | Qualité de la source | Source quality | legacy-v1-review-required |
-| `certificate` | Certificat | Certificate | legacy-v1-review-required |
-| `site-permissions` | Permissions du site | Site permissions | legacy-v1-review-required |
-| `reader-mode` | Mode lecture | Reader mode | legacy-v1-review-required |
-| `find-page` | Chercher dans page | Find page | legacy-v1-review-required |
-| `zoom-in` | Zoom avant | Zoom in | legacy-v1-review-required |
-| `zoom-out` | Zoom arrière | Zoom out | legacy-v1-review-required |
-| `download-manager` | Gestion téléchargements | Download manager | legacy-v1-review-required |
-| `network-log` | Journal réseau | Network log | legacy-v1-review-required |
-| `browser-error` | Erreur navigation | Browser error | legacy-v1-review-required |
-| `translation` | Traduction | Translation | legacy-v1-review-required |
+| `media-library` | Bibliothèque média | Media library | form-v2 |
+| `source-quality` | Qualité de la source | Source quality | form-v2 |
+| `certificate` | Certificat | Certificate | form-v2 |
+| `site-permissions` | Permissions du site | Site permissions | form-v2 |
+| `reader-mode` | Mode lecture | Reader mode | form-v2 |
+| `find-page` | Chercher dans page | Find page | form-v2 |
+| `zoom-in` | Zoom avant | Zoom in | form-v2 |
+| `zoom-out` | Zoom arrière | Zoom out | form-v2 |
+| `download-manager` | Gestion téléchargements | Download manager | form-v2 |
+| `network-log` | Journal réseau | Network log | form-v2 |
+| `browser-error` | Erreur navigation | Browser error | form-v2 |
+| `translation` | Traduction | Translation | form-v2 |
 | `connect` | Connecter des écrans | Connect | form-v2 |
 | `discover` | Découvrir des appareils | Discover | legacy-v1-review-required |
 | `pair` | Appairer | Pair | form-v2 |
@@ -290,3 +290,6 @@ Remaining 26 navigation drawings refined, including appearance, accessibility, w
 
 ## Player refinement batch 2.0.3
 All 34 remaining Player outlines refined with stable IDs and small variants; filled recording compatibility symbol remains unchanged. [Before/after comparison in three themes](player-comparison-2.0.3.svg). All 54 Player IDs now have Form V2 candidates, not optical/device approval. Existing symbols do not establish whether corresponding features are implemented; do not add controls for unimplemented capabilities. Prior geometry remains in the reference JSON and history.
+
+## Browser refinement batch 2.0.4
+Refine 26 remaining Browser outlines, preserve original IDs and exact V1 reference geometry. [Three-theme comparison](browser-comparison-2.0.4.svg). All 35 Browser symbols have Form V2 candidates. No implementation of a feature is implied by a symbol. Native toolbar uses selected canonical drawings; full adoption and physical acceptance remain open.
