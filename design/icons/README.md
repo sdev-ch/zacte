@@ -1,319 +1,283 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Zacte Icons — reference library 1.0.0
+# Zacte Icons — Form 2.0
 
-**257 base symbols + 4 filled transport variants.** Design revision 1.0. All geometry is directly authored as SVG for Zacte; conventional metaphors remain intentionally familiar. This is functional reference artwork, not proof of final optical or device acceptance. Reserved functions are design assets only, not shipped-feature claims.
+**258 stable base IDs · 76 Form V2 drawings · 182 legacy V1 reference drawings · 76 small variants · 4 compatibility transport variants.**
 
-[Permanent charter](../../DESIGN.md) · [Canonical colors](../tokens/colors.json) · [SVG sprite](zacte-icons.svg) · [Machine-readable inventory](manifest.json) · [Individual export utility](export_icons.py)
+Design direction approved; optical and physical acceptance is pending. Legacy assets remain available for compatibility and must be individually reviewed before new UI use. No wholesale redraw or runtime integration is claimed. Official logos remain separate.
 
-[Light catalog](catalog.svg) · [Dark catalog](catalog-dark.svg) · [Intermediate catalog](catalog-intermediate.svg)
+[Permanent charter](../../DESIGN.md) · [Palette](../tokens/colors.json) · [SVG sprite](zacte-icons.svg) · [Manifest](manifest.json) · [Exporter](export_icons.py)
 
-![Zacte icon catalog](catalog.svg)
+[Light](catalog.svg) · [Dark](catalog-dark.svg) · [Intermediate](catalog-intermediate.svg)
 
-## Integration contract
-Canonical ID: `z-<id>`. SVG viewBox 24×24, rounded caps and joins, 2-unit strokes, semantic currentColor. Do not recolor files; pass the theme's text/accent token at the rendering boundary. Use filled variants only for the four listed transport actions. Do not use green to communicate state alone. Use stable localized accessibility names and explicit selected/pressed/disabled states; symbols are decorative inside labeled controls. A filled transport symbol is not a substitute for an accessible playing state. Distinguish candidate, verified, sent and acknowledged playback. QR illustration is an icon, never a functional pairing code. For real pairing generate actual protocol QR data.
+## Form grammar
+24×24 viewport; round ends and joins; 1.7 nominal stroke for standard V2 glyphs, 2 for small sizes (16–20px). Optical exceptions: filled play/stop, round-ended pause. Test actual rasterization; a heavier small stroke is not proof of small-size optimization. Use semantic currentColor, not hard-coded tint. No color-only state, no redundant marks or decorative containers around every icon. Zapping: simple up/down chevrons in clearly labeled channel controls. Volume +/- in separate labeled group. The same conventional shape may intentionally serve multiple labeled actions; do not infer meaning from a bare symbol.
 
-Web example:
-```html
-<button aria-label="Play"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="zacte-icons.svg#z-play-filled"/></svg></button>
-```
-For Android/TV convert supported SVG paths to VectorDrawable with correct viewport and tint; for Windows use vector paths or raster cache at device density. Do not assume a Web sprite can be used natively. Export standalone SVGs using `python3 design/icons/export_icons.py --out /tmp/zacte-icons`. The sprite is the source; never hand-edit generated copies. No external icon service, no font icon dependency, no third-party proprietary artwork. Keep required license notices.
+**Connect:** two screens (TV and mobile) with two opposing arrows; compact variant and `z-connect-link` use curved chain links. Connection and pairing represent a relationship, not a one-way transfer. `z-send-media` alone uses directional transfer; `z-screen-mirror` represents screen duplication. Distinguish discovery, pending, paired, connected, disconnected and confirmed playback. A confirmed receiver requires actual acknowledgment. QR icons are illustrations, not actual pairing QR codes.
 
-RTL: mirror only marked navigation icons when the UI direction changes their meaning; transport, media direction, logos and physical remote keys are fixed. At 16 px test recognizable silhouettes; prefer 24 px UI and 32+ for TV. Ensure all icon-only controls have tooltips or labels where appropriate. Android targets at least 48dp; TV focusable target 56dp+; Web touch target aim 44 CSS px. Run contrast, focused/selected and real-device checks before product integration.
+## Integration
+Use `z-<id>` for standard sizes; `z-<id>-small` when available at 16–20 px; `z-play-filled`, `z-pause-filled`, `z-stop-filled`, `z-record-filled` remain compatibility IDs. Use original stable IDs from the manifest. For Web use SVG use; for Android/TV convert supported paths to VectorDrawable or native vector resources, preserving strokes, caps and tint; for Desktop use vector paths or density-aware raster cache. Export individually with `python3 design/icons/export_icons.py --out /tmp/zacte-icons`. Use accessible localized names and state, visible focus, 48dp Android touch targets, 56dp+ TV key targets and 44 CSS px target on touch Web. Do not mirror physical media/remote directions in RTL. Mirror navigation when context requires.
 
 ## Inventory
-### Navigation et interface (60)
-
-| Stable ID | English | Français | Status |
+| ID | Français | English | Artwork |
 |---|---|---|---|
-| `home` | Home | Accueil | reference |
-| `menu` | Menu | Menu | reference |
-| `more` | More | Plus d’options | reference |
-| `more-vertical` | More vertical | Plus vertical | reference |
-| `back` | Back | Retour | reference |
-| `forward` | Forward | Avancer | reference |
-| `up` | Up | Haut | reference |
-| `down` | Down | Bas | reference |
-| `chevron-left` | Chevron left | Précédent | reference |
-| `chevron-right` | Chevron right | Suivant | reference |
-| `chevron-up` | Chevron up | Développer vers le haut | reference |
-| `chevron-down` | Chevron down | Développer vers le bas | reference |
-| `close` | Close | Fermer | reference |
-| `add` | Add | Ajouter | reference |
-| `remove` | Remove | Retirer | reference |
-| `check` | Check | Valider | reference |
-| `search` | Search | Rechercher | reference |
-| `settings` | Settings | Réglages | reference |
-| `sliders` | Sliders | Paramètres fins | reference |
-| `filter` | Filter | Filtrer | reference |
-| `sort` | Sort | Trier | reference |
-| `grid` | Grid | Grille | reference |
-| `list` | List | Liste | reference |
-| `sidebar` | Sidebar | Panneau latéral | reference |
-| `window` | Window | Fenêtre | reference |
-| `minimize` | Minimize | Réduire | reference |
-| `maximize` | Maximize | Agrandir | reference |
-| `restore` | Restore | Restaurer | reference |
-| `external-link` | External link | Lien externe | reference |
-| `refresh` | Refresh | Actualiser | reference |
-| `help` | Help | Aide | reference |
-| `info` | Info | Information | reference |
-| `language` | Language | Langue | reference |
-| `theme-dark` | Theme dark | Thème sombre | reference |
-| `theme-light` | Theme light | Thème clair | reference |
-| `theme-intermediate` | Theme intermediate | Thème intermédiaire | reference |
-| `accessibility` | Accessibility | Accessibilité | reference |
-| `keyboard` | Keyboard | Clavier | reference |
-| `user` | User | Profil | reference |
-| `users` | Users | Famille et profils | reference |
-| `history` | History | Historique | reference |
-| `clock` | Clock | Heure | reference |
-| `calendar` | Calendar | Calendrier | reference |
-| `bell` | Bell | Notification | reference |
-| `copy` | Copy | Copier | reference |
-| `share` | Share | Partager | reference |
-| `download` | Download | Télécharger | reference |
-| `upload` | Upload | Importer | reference |
-| `trash` | Trash | Supprimer | reference |
-| `edit` | Edit | Modifier | reference |
-| `save` | Save | Enregistrer | reference |
-| `folder` | Folder | Dossier | reference |
-| `file` | File | Fichier | reference |
-| `link` | Link | Lien | reference |
-| `unlink` | Unlink | Rompre le lien | reference |
-| `eye` | Eye | Afficher | reference |
-| `eye-off` | Eye off | Masquer | reference |
-| `lock` | Lock | Verrouiller | reference |
-| `unlock` | Unlock | Déverrouiller | reference |
-| `power` | Power | Marche arrêt | reference |
+| `home` | Accueil | Home | form-v2 |
+| `menu` | Menu | Menu | form-v2 |
+| `more` | Plus d’options | More | legacy-v1-review-required |
+| `more-vertical` | Plus vertical | More vertical | legacy-v1-review-required |
+| `back` | Retour | Back | form-v2 |
+| `forward` | Avancer | Forward | form-v2 |
+| `up` | Haut | Up | legacy-v1-review-required |
+| `down` | Bas | Down | legacy-v1-review-required |
+| `chevron-left` | Précédent | Chevron left | form-v2 |
+| `chevron-right` | Suivant | Chevron right | form-v2 |
+| `chevron-up` | Développer vers le haut | Chevron up | form-v2 |
+| `chevron-down` | Développer vers le bas | Chevron down | form-v2 |
+| `close` | Fermer | Close | form-v2 |
+| `add` | Ajouter | Add | legacy-v1-review-required |
+| `remove` | Retirer | Remove | legacy-v1-review-required |
+| `check` | Valider | Check | legacy-v1-review-required |
+| `search` | Rechercher | Search | form-v2 |
+| `settings` | Réglages | Settings | form-v2 |
+| `sliders` | Paramètres fins | Sliders | legacy-v1-review-required |
+| `filter` | Filtrer | Filter | legacy-v1-review-required |
+| `sort` | Trier | Sort | legacy-v1-review-required |
+| `grid` | Grille | Grid | legacy-v1-review-required |
+| `list` | Liste | List | legacy-v1-review-required |
+| `sidebar` | Panneau latéral | Sidebar | legacy-v1-review-required |
+| `window` | Fenêtre | Window | legacy-v1-review-required |
+| `minimize` | Réduire | Minimize | legacy-v1-review-required |
+| `maximize` | Agrandir | Maximize | legacy-v1-review-required |
+| `restore` | Restaurer | Restore | legacy-v1-review-required |
+| `external-link` | Lien externe | External link | legacy-v1-review-required |
+| `refresh` | Actualiser | Refresh | legacy-v1-review-required |
+| `help` | Aide | Help | legacy-v1-review-required |
+| `info` | Information | Info | legacy-v1-review-required |
+| `language` | Langue | Language | legacy-v1-review-required |
+| `theme-dark` | Thème sombre | Theme dark | legacy-v1-review-required |
+| `theme-light` | Thème clair | Theme light | legacy-v1-review-required |
+| `theme-intermediate` | Thème intermédiaire | Theme intermediate | legacy-v1-review-required |
+| `accessibility` | Accessibilité | Accessibility | legacy-v1-review-required |
+| `keyboard` | Clavier | Keyboard | legacy-v1-review-required |
+| `user` | Profil | User | legacy-v1-review-required |
+| `users` | Famille et profils | Users | legacy-v1-review-required |
+| `history` | Historique | History | legacy-v1-review-required |
+| `clock` | Heure | Clock | legacy-v1-review-required |
+| `calendar` | Calendrier | Calendar | legacy-v1-review-required |
+| `bell` | Notification | Bell | legacy-v1-review-required |
+| `copy` | Copier | Copy | legacy-v1-review-required |
+| `share` | Partager | Share | legacy-v1-review-required |
+| `download` | Télécharger | Download | legacy-v1-review-required |
+| `upload` | Importer | Upload | legacy-v1-review-required |
+| `trash` | Supprimer | Trash | legacy-v1-review-required |
+| `edit` | Modifier | Edit | legacy-v1-review-required |
+| `save` | Enregistrer | Save | legacy-v1-review-required |
+| `folder` | Dossier | Folder | legacy-v1-review-required |
+| `file` | Fichier | File | legacy-v1-review-required |
+| `link` | Lien | Link | form-v2 |
+| `unlink` | Rompre le lien | Unlink | form-v2 |
+| `eye` | Afficher | Eye | legacy-v1-review-required |
+| `eye-off` | Masquer | Eye off | legacy-v1-review-required |
+| `lock` | Verrouiller | Lock | legacy-v1-review-required |
+| `unlock` | Déverrouiller | Unlock | legacy-v1-review-required |
+| `power` | Marche arrêt | Power | form-v2 |
+| `play` | Lire | Play | form-v2 |
+| `pause` | Pause | Pause | form-v2 |
+| `stop` | Arrêter | Stop | form-v2 |
+| `skip-next` | Suivant média | Skip next | form-v2 |
+| `skip-previous` | Précédent média | Skip previous | form-v2 |
+| `fast-forward` | Avance rapide | Fast forward | legacy-v1-review-required |
+| `rewind` | Retour rapide | Rewind | legacy-v1-review-required |
+| `seek-forward` | Avancer dans le temps | Seek forward | legacy-v1-review-required |
+| `seek-back` | Reculer dans le temps | Seek back | legacy-v1-review-required |
+| `replay` | Relire | Replay | legacy-v1-review-required |
+| `repeat` | Répéter | Repeat | legacy-v1-review-required |
+| `shuffle` | Aléatoire | Shuffle | legacy-v1-review-required |
+| `zap-up` | Chaîne suivante | Zap up | form-v2 |
+| `zap-down` | Chaîne précédente | Zap down | form-v2 |
+| `live-tv` | TV en direct | Live tv | form-v2 |
+| `tv-guide` | Guide TV EPG | Tv guide | form-v2 |
+| `radio` | Radio | Radio | form-v2 |
+| `vod` | Vidéo à la demande | Vod | legacy-v1-review-required |
+| `film` | Films | Film | legacy-v1-review-required |
+| `series` | Séries | Series | legacy-v1-review-required |
+| `music` | Musique | Music | legacy-v1-review-required |
+| `podcast` | Podcast | Podcast | legacy-v1-review-required |
+| `local-media` | Média local | Local media | legacy-v1-review-required |
+| `playlist` | Liste de lecture | Playlist | legacy-v1-review-required |
+| `m3u` | Source M3U | M3u | legacy-v1-review-required |
+| `xmltv` | Source XMLTV | Xmltv | legacy-v1-review-required |
+| `favorite` | Favori | Favorite | form-v2 |
+| `bookmark` | Marque-page | Bookmark | legacy-v1-review-required |
+| `watch-later` | À regarder plus tard | Watch later | legacy-v1-review-required |
+| `subtitles` | Sous-titres | Subtitles | form-v2 |
+| `audio-track` | Piste audio | Audio track | legacy-v1-review-required |
+| `volume` | Volume | Volume | form-v2 |
+| `volume-low` | Volume faible | Volume low | form-v2 |
+| `mute` | Muet | Mute | form-v2 |
+| `fullscreen` | Plein écran | Fullscreen | form-v2 |
+| `exit-fullscreen` | Quitter plein écran | Exit fullscreen | form-v2 |
+| `aspect-ratio` | Format image | Aspect ratio | legacy-v1-review-required |
+| `picture-in-picture` | Image dans image | Picture in picture | legacy-v1-review-required |
+| `multiview-2` | Multiview deux écrans | Multiview 2 | form-v2 |
+| `multiview-4` | Multiview quatre écrans | Multiview 4 | form-v2 |
+| `multiview-audio` | Panneau audio actif | Multiview audio | form-v2 |
+| `multiview-swap` | Échanger les écrans | Multiview swap | legacy-v1-review-required |
+| `quality` | Qualité vidéo | Quality | legacy-v1-review-required |
+| `speed` | Vitesse de lecture | Speed | legacy-v1-review-required |
+| `sleep-timer` | Minuterie sommeil | Sleep timer | legacy-v1-review-required |
+| `return-live` | Revenir au direct | Return live | legacy-v1-review-required |
+| `buffering` | Mise en mémoire tampon | Buffering | legacy-v1-review-required |
+| `record` | Enregistrer le média | Record | legacy-v1-review-required |
+| `record-stop` | Arrêter enregistrement | Record stop | legacy-v1-review-required |
+| `screenshot` | Capture image | Screenshot | legacy-v1-review-required |
+| `audio-only` | Audio uniquement | Audio only | legacy-v1-review-required |
+| `channel-list` | Liste des chaînes | Channel list | legacy-v1-review-required |
+| `channel-number` | Numéro chaîne | Channel number | legacy-v1-review-required |
+| `shuffle-off` | Aléatoire désactivé | Shuffle off | legacy-v1-review-required |
+| `browser` | Navigateur | Browser | form-v2 |
+| `globe` | Internet | Globe | legacy-v1-review-required |
+| `address-bar` | Barre d’adresse | Address bar | legacy-v1-review-required |
+| `tabs` | Onglets | Tabs | form-v2 |
+| `new-tab` | Nouvel onglet | New tab | legacy-v1-review-required |
+| `close-tab` | Fermer onglet | Close tab | legacy-v1-review-required |
+| `tab-private` | Onglet privé | Tab private | legacy-v1-review-required |
+| `desktop-mode` | Version ordinateur | Desktop mode | legacy-v1-review-required |
+| `mobile-mode` | Version mobile | Mobile mode | legacy-v1-review-required |
+| `shield` | Protection | Shield | form-v2 |
+| `shield-active` | Protection active | Shield active | form-v2 |
+| `shield-off` | Protection inactive | Shield off | form-v2 |
+| `ad-block` | Bloquer publicité | Ad block | legacy-v1-review-required |
+| `popup-block` | Bloquer pop-up | Popup block | legacy-v1-review-required |
+| `privacy` | Confidentialité | Privacy | legacy-v1-review-required |
+| `dns` | DNS sécurisé | Dns | legacy-v1-review-required |
+| `cookie` | Cookies | Cookie | legacy-v1-review-required |
+| `clear-data` | Effacer données | Clear data | legacy-v1-review-required |
+| `media-detect` | Détecter un média | Media detect | form-v2 |
+| `media-candidate` | Source candidate | Media candidate | form-v2 |
+| `media-verified` | Média vérifié | Media verified | form-v2 |
+| `source-link` | Lien du média | Source link | legacy-v1-review-required |
+| `open-player` | Ouvrir dans Player | Open player | form-v2 |
+| `media-library` | Bibliothèque média | Media library | legacy-v1-review-required |
+| `source-quality` | Qualité de la source | Source quality | legacy-v1-review-required |
+| `certificate` | Certificat | Certificate | legacy-v1-review-required |
+| `site-permissions` | Permissions du site | Site permissions | legacy-v1-review-required |
+| `reader-mode` | Mode lecture | Reader mode | legacy-v1-review-required |
+| `find-page` | Chercher dans page | Find page | legacy-v1-review-required |
+| `zoom-in` | Zoom avant | Zoom in | legacy-v1-review-required |
+| `zoom-out` | Zoom arrière | Zoom out | legacy-v1-review-required |
+| `download-manager` | Gestion téléchargements | Download manager | legacy-v1-review-required |
+| `network-log` | Journal réseau | Network log | legacy-v1-review-required |
+| `browser-error` | Erreur navigation | Browser error | legacy-v1-review-required |
+| `translation` | Traduction | Translation | legacy-v1-review-required |
+| `connect` | Connecter des écrans | Connect | form-v2 |
+| `discover` | Découvrir des appareils | Discover | legacy-v1-review-required |
+| `pair` | Appairer | Pair | form-v2 |
+| `qr-code` | Code QR | Qr code | legacy-v1-review-required |
+| `qr-scan` | Scanner QR | Qr scan | legacy-v1-review-required |
+| `paired` | Appareil appairé | Paired | form-v2 |
+| `connecting` | Connexion en cours | Connecting | form-v2 |
+| `connected` | Appareil connecté | Connected | form-v2 |
+| `disconnected` | Appareil déconnecté | Disconnected | form-v2 |
+| `reconnect` | Reconnecter | Reconnect | form-v2 |
+| `revoke` | Révoquer accès | Revoke | legacy-v1-review-required |
+| `choose-screen` | Choisir un écran | Choose screen | legacy-v1-review-required |
+| `send-media` | Envoyer le média | Send media | form-v2 |
+| `screen-mirror` | Dupliquer écran entier | Screen mirror | form-v2 |
+| `receiver-playing` | Lecture confirmée sur écran | Receiver playing | form-v2 |
+| `receiver-unavailable` | Écran indisponible | Receiver unavailable | form-v2 |
+| `wrong-receiver` | Mauvais destinataire | Wrong receiver | legacy-v1-review-required |
+| `tv-device` | Téléviseur | Tv device | form-v2 |
+| `desktop-device` | Ordinateur | Desktop device | legacy-v1-review-required |
+| `laptop-device` | Portable | Laptop device | legacy-v1-review-required |
+| `phone-device` | Téléphone | Phone device | form-v2 |
+| `tablet-device` | Tablette | Tablet device | form-v2 |
+| `box-device` | Boîtier TV | Box device | form-v2 |
+| `speaker-device` | Enceinte | Speaker device | legacy-v1-review-required |
+| `headphones` | Casque | Headphones | legacy-v1-review-required |
+| `wifi` | Wi-Fi | Wifi | legacy-v1-review-required |
+| `wifi-off` | Wi-Fi absent | Wifi off | legacy-v1-review-required |
+| `ethernet` | Réseau filaire | Ethernet | legacy-v1-review-required |
+| `bluetooth` | Bluetooth | Bluetooth | legacy-v1-review-required |
+| `lan` | Réseau local | Lan | legacy-v1-review-required |
+| `connection-secure` | Connexion sécurisée | Connection secure | legacy-v1-review-required |
+| `sync` | Synchroniser | Sync | legacy-v1-review-required |
+| `signal-strength` | Force du signal | Signal strength | legacy-v1-review-required |
+| `offline` | Hors ligne | Offline | legacy-v1-review-required |
+| `remote` | Télécommande | Remote | form-v2 |
+| `dpad` | Navigation directionnelle | Dpad | form-v2 |
+| `dpad-up` | Direction haut | Dpad up | form-v2 |
+| `dpad-down` | Direction bas | Dpad down | form-v2 |
+| `dpad-left` | Direction gauche | Dpad left | form-v2 |
+| `dpad-right` | Direction droite | Dpad right | form-v2 |
+| `dpad-ok` | Confirmer sélection | Dpad ok | form-v2 |
+| `channel-plus` | Chaîne plus | Channel plus | form-v2 |
+| `channel-minus` | Chaîne moins | Channel minus | form-v2 |
+| `volume-plus` | Volume plus | Volume plus | form-v2 |
+| `volume-minus` | Volume moins | Volume minus | form-v2 |
+| `keypad` | Pavé numérique | Keypad | legacy-v1-review-required |
+| `voice` | Commande vocale | Voice | legacy-v1-review-required |
+| `touchpad` | Pavé tactile | Touchpad | legacy-v1-review-required |
+| `remote-find` | Retrouver télécommande | Remote find | legacy-v1-review-required |
+| `remote-battery` | Batterie télécommande | Remote battery | legacy-v1-review-required |
+| `waveform` | Forme d’onde audio | Waveform | form-v2 |
+| `audio-profile` | Profil audio | Audio profile | legacy-v1-review-required |
+| `video-profile` | Profil vidéo | Video profile | legacy-v1-review-required |
+| `latency` | Latence | Latency | form-v2 |
+| `bitrate` | Débit | Bitrate | legacy-v1-review-required |
+| `frame-rate` | Images par seconde | Frame rate | legacy-v1-review-required |
+| `resolution` | Résolution | Resolution | legacy-v1-review-required |
+| `packet-loss` | Pertes réseau | Packet loss | legacy-v1-review-required |
+| `network-speed` | Vitesse réseau | Network speed | legacy-v1-review-required |
+| `compare` | Comparer original et optimisé | Compare | legacy-v1-review-required |
+| `original` | Source originale | Original | legacy-v1-review-required |
+| `optimized` | Traitement optionnel | Optimized | legacy-v1-review-required |
+| `diagnostics` | Diagnostics | Diagnostics | legacy-v1-review-required |
+| `line-chart` | Graphique courbe | Line chart | form-v2 |
+| `bar-chart` | Graphique barres | Bar chart | legacy-v1-review-required |
+| `scatter-chart` | Graphique dispersion | Scatter chart | legacy-v1-review-required |
+| `table` | Tableau de données | Table | legacy-v1-review-required |
+| `export-data` | Exporter les données | Export data | legacy-v1-review-required |
+| `reset` | Réinitialiser | Reset | legacy-v1-review-required |
+| `cpu` | Processeur | Cpu | legacy-v1-review-required |
+| `memory` | Mémoire | Memory | legacy-v1-review-required |
+| `storage` | Stockage | Storage | legacy-v1-review-required |
+| `temperature` | Température | Temperature | legacy-v1-review-required |
+| `battery` | Batterie | Battery | legacy-v1-review-required |
+| `battery-low` | Batterie faible | Battery low | legacy-v1-review-required |
+| `charging` | En charge | Charging | legacy-v1-review-required |
+| `log` | Journal technique | Log | legacy-v1-review-required |
+| `bug` | Signaler problème | Bug | legacy-v1-review-required |
+| `success` | Réussi | Success | form-v2 |
+| `warning` | Avertissement | Warning | form-v2 |
+| `error` | Erreur | Error | form-v2 |
+| `pending` | En attente | Pending | legacy-v1-review-required |
+| `loading` | Chargement | Loading | legacy-v1-review-required |
+| `empty` | Aucun élément | Empty | legacy-v1-review-required |
+| `blocked` | Bloqué | Blocked | legacy-v1-review-required |
+| `not-available` | Indisponible | Not available | legacy-v1-review-required |
+| `update` | Mettre à jour | Update | legacy-v1-review-required |
+| `parental-control` | Préférences parentales | Parental control | legacy-v1-review-required |
+| `pin` | Code PIN | Pin | legacy-v1-review-required |
+| `family` | Espace familial | Family | legacy-v1-review-required |
+| `time-limit` | Limite de temps | Time limit | legacy-v1-review-required |
+| `visibility-filter` | Filtrer visibilité | Visibility filter | legacy-v1-review-required |
+| `community` | Communauté | Community | legacy-v1-review-required |
+| `invite` | Inviter | Invite | legacy-v1-review-required |
+| `report` | Signaler contenu | Report | legacy-v1-review-required |
+| `moderation` | Modération | Moderation | legacy-v1-review-required |
+| `block-user` | Masquer utilisateur | Block user | legacy-v1-review-required |
+| `recommendation` | Suggestion choisie | Recommendation | legacy-v1-review-required |
+| `cloud` | Stockage distant | Cloud | legacy-v1-review-required |
+| `backup` | Sauvegarde | Backup | legacy-v1-review-required |
+| `restore-backup` | Restaurer sauvegarde | Restore backup | legacy-v1-review-required |
+| `hardware` | Matériel Zacte | Hardware | legacy-v1-review-required |
+| `usb` | USB | Usb | legacy-v1-review-required |
+| `hdmi` | HDMI | Hdmi | legacy-v1-review-required |
+| `storage-device` | Stockage externe | Storage device | legacy-v1-review-required |
+| `microphone-off` | Microphone coupé | Microphone off | legacy-v1-review-required |
+| `camera-off` | Caméra coupée | Camera off | legacy-v1-review-required |
+| `favorite-remove` | Retirer favori | Favorite remove | legacy-v1-review-required |
+| `connect-link` | Liaison réciproque | Reciprocal connection | form-v2 |
 
-### Player et contenus (54)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `play` | Play | Lire | reference |
-| `pause` | Pause | Pause | reference |
-| `stop` | Stop | Arrêter | reference |
-| `skip-next` | Skip next | Suivant média | reference |
-| `skip-previous` | Skip previous | Précédent média | reference |
-| `fast-forward` | Fast forward | Avance rapide | reference |
-| `rewind` | Rewind | Retour rapide | reference |
-| `seek-forward` | Seek forward | Avancer dans le temps | reference |
-| `seek-back` | Seek back | Reculer dans le temps | reference |
-| `replay` | Replay | Relire | reference |
-| `repeat` | Repeat | Répéter | reference |
-| `shuffle` | Shuffle | Aléatoire | reference |
-| `zap-up` | Zap up | Chaîne suivante | reference |
-| `zap-down` | Zap down | Chaîne précédente | reference |
-| `live-tv` | Live tv | TV en direct | reference |
-| `tv-guide` | Tv guide | Guide TV EPG | reference |
-| `radio` | Radio | Radio | reference |
-| `vod` | Vod | Vidéo à la demande | reference |
-| `film` | Film | Films | reference |
-| `series` | Series | Séries | reference |
-| `music` | Music | Musique | reference |
-| `podcast` | Podcast | Podcast | reference |
-| `local-media` | Local media | Média local | reference |
-| `playlist` | Playlist | Liste de lecture | reference |
-| `m3u` | M3u | Source M3U | reference |
-| `xmltv` | Xmltv | Source XMLTV | reference |
-| `favorite` | Favorite | Favori | reference |
-| `bookmark` | Bookmark | Marque-page | reference |
-| `watch-later` | Watch later | À regarder plus tard | reference |
-| `subtitles` | Subtitles | Sous-titres | reference |
-| `audio-track` | Audio track | Piste audio | reference |
-| `volume` | Volume | Volume | reference |
-| `volume-low` | Volume low | Volume faible | reference |
-| `mute` | Mute | Muet | reference |
-| `fullscreen` | Fullscreen | Plein écran | reference |
-| `exit-fullscreen` | Exit fullscreen | Quitter plein écran | reference |
-| `aspect-ratio` | Aspect ratio | Format image | reference |
-| `picture-in-picture` | Picture in picture | Image dans image | reference |
-| `multiview-2` | Multiview 2 | Multiview deux écrans | reference |
-| `multiview-4` | Multiview 4 | Multiview quatre écrans | reference |
-| `multiview-audio` | Multiview audio | Panneau audio actif | reference |
-| `multiview-swap` | Multiview swap | Échanger les écrans | reference |
-| `quality` | Quality | Qualité vidéo | reference |
-| `speed` | Speed | Vitesse de lecture | reference |
-| `sleep-timer` | Sleep timer | Minuterie sommeil | reference |
-| `return-live` | Return live | Revenir au direct | reference |
-| `buffering` | Buffering | Mise en mémoire tampon | reference |
-| `record` | Record | Enregistrer le média | reference |
-| `record-stop` | Record stop | Arrêter enregistrement | reference |
-| `screenshot` | Screenshot | Capture image | reference |
-| `audio-only` | Audio only | Audio uniquement | reference |
-| `channel-list` | Channel list | Liste des chaînes | reference |
-| `channel-number` | Channel number | Numéro chaîne | reference |
-| `shuffle-off` | Shuffle off | Aléatoire désactivé | reference |
-
-### Browser, navigation et protection (35)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `browser` | Browser | Navigateur | reference |
-| `globe` | Globe | Internet | reference |
-| `address-bar` | Address bar | Barre d’adresse | reference |
-| `tabs` | Tabs | Onglets | reference |
-| `new-tab` | New tab | Nouvel onglet | reference |
-| `close-tab` | Close tab | Fermer onglet | reference |
-| `tab-private` | Tab private | Onglet privé | reference |
-| `desktop-mode` | Desktop mode | Version ordinateur | reference |
-| `mobile-mode` | Mobile mode | Version mobile | reference |
-| `shield` | Shield | Protection | reference |
-| `shield-active` | Shield active | Protection active | reference |
-| `shield-off` | Shield off | Protection inactive | reference |
-| `ad-block` | Ad block | Bloquer publicité | reference |
-| `popup-block` | Popup block | Bloquer pop-up | reference |
-| `privacy` | Privacy | Confidentialité | reference |
-| `dns` | Dns | DNS sécurisé | reference |
-| `cookie` | Cookie | Cookies | reference |
-| `clear-data` | Clear data | Effacer données | reference |
-| `media-detect` | Media detect | Détecter un média | reference |
-| `media-candidate` | Media candidate | Source candidate | reference |
-| `media-verified` | Media verified | Média vérifié | reference |
-| `source-link` | Source link | Lien du média | reference |
-| `open-player` | Open player | Ouvrir dans Player | reference |
-| `media-library` | Media library | Bibliothèque média | reference |
-| `source-quality` | Source quality | Qualité de la source | reference |
-| `certificate` | Certificate | Certificat | reference |
-| `site-permissions` | Site permissions | Permissions du site | reference |
-| `reader-mode` | Reader mode | Mode lecture | reference |
-| `find-page` | Find page | Chercher dans page | reference |
-| `zoom-in` | Zoom in | Zoom avant | reference |
-| `zoom-out` | Zoom out | Zoom arrière | reference |
-| `download-manager` | Download manager | Gestion téléchargements | reference |
-| `network-log` | Network log | Journal réseau | reference |
-| `browser-error` | Browser error | Erreur navigation | reference |
-| `translation` | Translation | Traduction | reference |
-
-### Connect, appareils et réseau (34)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `connect` | Connect | Connecter des écrans | reference |
-| `discover` | Discover | Découvrir des appareils | reference |
-| `pair` | Pair | Appairer | reference |
-| `qr-code` | Qr code | Code QR | reference |
-| `qr-scan` | Qr scan | Scanner QR | reference |
-| `paired` | Paired | Appareil appairé | reference |
-| `connecting` | Connecting | Connexion en cours | reference |
-| `connected` | Connected | Appareil connecté | reference |
-| `disconnected` | Disconnected | Appareil déconnecté | reference |
-| `reconnect` | Reconnect | Reconnecter | reference |
-| `revoke` | Revoke | Révoquer accès | reference |
-| `choose-screen` | Choose screen | Choisir un écran | reference |
-| `send-media` | Send media | Envoyer le média | reference |
-| `screen-mirror` | Screen mirror | Dupliquer écran entier | reference |
-| `receiver-playing` | Receiver playing | Lecture confirmée sur écran | reference |
-| `receiver-unavailable` | Receiver unavailable | Écran indisponible | reference |
-| `wrong-receiver` | Wrong receiver | Mauvais destinataire | reference |
-| `tv-device` | Tv device | Téléviseur | reference |
-| `desktop-device` | Desktop device | Ordinateur | reference |
-| `laptop-device` | Laptop device | Portable | reference |
-| `phone-device` | Phone device | Téléphone | reference |
-| `tablet-device` | Tablet device | Tablette | reference |
-| `box-device` | Box device | Boîtier TV | reference |
-| `speaker-device` | Speaker device | Enceinte | reference |
-| `headphones` | Headphones | Casque | reference |
-| `wifi` | Wifi | Wi-Fi | reference |
-| `wifi-off` | Wifi off | Wi-Fi absent | reference |
-| `ethernet` | Ethernet | Réseau filaire | reference |
-| `bluetooth` | Bluetooth | Bluetooth | reference |
-| `lan` | Lan | Réseau local | reference |
-| `connection-secure` | Connection secure | Connexion sécurisée | reference |
-| `sync` | Sync | Synchroniser | reference |
-| `signal-strength` | Signal strength | Force du signal | reference |
-| `offline` | Offline | Hors ligne | reference |
-
-### Télécommande (16)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `remote` | Remote | Télécommande | reference |
-| `dpad` | Dpad | Navigation directionnelle | reference |
-| `dpad-up` | Dpad up | Direction haut | reference |
-| `dpad-down` | Dpad down | Direction bas | reference |
-| `dpad-left` | Dpad left | Direction gauche | reference |
-| `dpad-right` | Dpad right | Direction droite | reference |
-| `dpad-ok` | Dpad ok | Confirmer sélection | reference |
-| `channel-plus` | Channel plus | Chaîne plus | reference |
-| `channel-minus` | Channel minus | Chaîne moins | reference |
-| `volume-plus` | Volume plus | Volume plus | reference |
-| `volume-minus` | Volume minus | Volume moins | reference |
-| `keypad` | Keypad | Pavé numérique | reference |
-| `voice` | Voice | Commande vocale | reference |
-| `touchpad` | Touchpad | Pavé tactile | reference |
-| `remote-find` | Remote find | Retrouver télécommande | reference |
-| `remote-battery` | Remote battery | Batterie télécommande | reference |
-
-### Signal, diagnostics et graphiques (28)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `waveform` | Waveform | Forme d’onde audio | reference |
-| `audio-profile` | Audio profile | Profil audio | reference |
-| `video-profile` | Video profile | Profil vidéo | reference |
-| `latency` | Latency | Latence | reference |
-| `bitrate` | Bitrate | Débit | reference |
-| `frame-rate` | Frame rate | Images par seconde | reference |
-| `resolution` | Resolution | Résolution | reference |
-| `packet-loss` | Packet loss | Pertes réseau | reference |
-| `network-speed` | Network speed | Vitesse réseau | reference |
-| `compare` | Compare | Comparer original et optimisé | reference |
-| `original` | Original | Source originale | reference |
-| `optimized` | Optimized | Traitement optionnel | reference |
-| `diagnostics` | Diagnostics | Diagnostics | reference |
-| `line-chart` | Line chart | Graphique courbe | reference |
-| `bar-chart` | Bar chart | Graphique barres | reference |
-| `scatter-chart` | Scatter chart | Graphique dispersion | reference |
-| `table` | Table | Tableau de données | reference |
-| `export-data` | Export data | Exporter les données | reference |
-| `reset` | Reset | Réinitialiser | reference |
-| `cpu` | Cpu | Processeur | reference |
-| `memory` | Memory | Mémoire | reference |
-| `storage` | Storage | Stockage | reference |
-| `temperature` | Temperature | Température | reference |
-| `battery` | Battery | Batterie | reference |
-| `battery-low` | Battery low | Batterie faible | reference |
-| `charging` | Charging | En charge | reference |
-| `log` | Log | Journal technique | reference |
-| `bug` | Bug | Signaler problème | reference |
-
-### États, sécurité et évolutions (30)
-
-| Stable ID | English | Français | Status |
-|---|---|---|---|
-| `success` | Success | Réussi | reference |
-| `warning` | Warning | Avertissement | reference |
-| `error` | Error | Erreur | reference |
-| `pending` | Pending | En attente | reference |
-| `loading` | Loading | Chargement | reference |
-| `empty` | Empty | Aucun élément | reference |
-| `blocked` | Blocked | Bloqué | reference |
-| `not-available` | Not available | Indisponible | reference |
-| `update` | Update | Mettre à jour | reference |
-| `parental-control` | Parental control | Préférences parentales | reference |
-| `pin` | Pin | Code PIN | reference |
-| `family` | Family | Espace familial | reference |
-| `time-limit` | Time limit | Limite de temps | reference |
-| `visibility-filter` | Visibility filter | Filtrer visibilité | reference |
-| `community` | Community | Communauté | reserved |
-| `invite` | Invite | Inviter | reserved |
-| `report` | Report | Signaler contenu | reserved |
-| `moderation` | Moderation | Modération | reserved |
-| `block-user` | Block user | Masquer utilisateur | reserved |
-| `recommendation` | Recommendation | Suggestion choisie | reference |
-| `cloud` | Cloud | Stockage distant | reserved |
-| `backup` | Backup | Sauvegarde | reserved |
-| `restore-backup` | Restore backup | Restaurer sauvegarde | reserved |
-| `hardware` | Hardware | Matériel Zacte | reserved |
-| `usb` | Usb | USB | reserved |
-| `hdmi` | Hdmi | HDMI | reserved |
-| `storage-device` | Storage device | Stockage externe | reserved |
-| `microphone-off` | Microphone off | Microphone coupé | reference |
-| `camera-off` | Camera off | Caméra coupée | reference |
-| `favorite-remove` | Favorite remove | Retirer favori | reference |
-
-## Governance
-Never generate a replacement for an existing icon just to change the style. Search the manifest first. Extend with a new unique semantic ID only when the function is distinct; update sprite, manifest and catalog together. Identical metaphors for the same function should reuse an existing ID. Different states require different labels and shape/outline where meaningful. Keep existing IDs backwards compatible. New logo or app launcher artwork still requires owner approval; the official Zacte and AIO logos are not recreated here. Visual review at 16/24/32 px, light/intermediate/dark, keyboard, touch, TV focus, RTL and disabled states is required. Not a release certification.
-
-SPDX-License-Identifier: GPL-3.0-or-later
+## Acceptance and maintenance
+Run optical checks at 16/20/24/32/40 px, actual rendering at 1x/2x and on TV, all themes, accessibility, recognition, state differentiation, focus and RTL. Legacy geometry is not a new design reference. Extend only genuinely new semantics, keep IDs stable, update manifest/sprite/catalog/export checks together, retain license provenance. Never claim untested functionality. No third-party proprietary assets.
