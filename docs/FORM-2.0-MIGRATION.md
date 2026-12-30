@@ -12,3 +12,6 @@ The shared Player showcase now presents a finite four-item selection with locali
 
 ## Download consistency and mobile entry
 An installed Player links to the canonical public catalogue rather than maintaining a duplicate green-era download page. The Form landing resolver verifies exact build commit, public prerelease and every required asset before enabling matching downloads. Previous releases are not relabeled Form 2.0. The mobile demo shares the finite narrative and offers direct playback. The final public site still needs successful deployment and independent HTTP verification.
+
+## Micro-surface pass
+Corrects inherited Browser dialog tints (including intermediate text), shared Connect picker labels and surfaces, desktop startup background, Help Center palette and retired extension links, and Player Web menu/drawer/field/focus/notification and playback contrast. UX-11 records remaining screen-by-screen acceptance. Physical captures, native platform menus, remaining legacy icons and full runtime validation are still open. No version or protocol changes.
