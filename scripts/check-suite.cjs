@@ -21,3 +21,11 @@ const form=require('../design/tokens/colors.json');assert.equal(form.designRevis
 
 require('node:child_process').execFileSync(process.execPath,['scripts/form-icons.cjs','--check'],{stdio:'inherit'});
 for(const t of Object.values(form.themes)){const l=[relativeLum(t.blockEvent),relativeLum(t.background)].sort((a,b)=>b-a);assert((l[0]+.05)/(l[1]+.05)>=4.5,'block event contrast');}
+
+// Guard selected small surfaces against known previous-brand regressions; not visual certification.
+for(const [p,expected] of [['gecko-lab/src/main/res/drawable/zacte_dialog_dark.xml',form.themes.dark.surface],['gecko-lab/src/main/res/drawable/zacte_dialog_light.xml',form.themes.light.surface]])assert(fs.readFileSync(p,'utf8').includes('android:color="'+expected+'"'),p);
+assert(fs.readFileSync('desktop/main.cjs','utf8').includes("backgroundColor: '#000000'"));
+assert(!/Zapnoria devices|Appareils Zapnoria|Zapnoria receiver|récepteur Zapnoria/.test(fs.readFileSync('android/remote-common/src/main/java/org/zapnoria/remote/ConnectPicker.java','utf8')));
+assert(!/Mineral Jade/.test(acceptance.gates.find(g=>g.id==='UX-09').requirement));assert(acceptance.gates.some(g=>g.id==='UX-11'&&g.priority==='P0'));
+assert(fs.readFileSync('web/style.css','utf8').includes('Form 2.0 — micro-surfaces'));
+console.log('PASS: known Form micro-surface regressions guarded (source checks only)');
