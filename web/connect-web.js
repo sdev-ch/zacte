@@ -33,7 +33,7 @@
    this.pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(this.pc.connectionState))this.close();else this.emit();};
    this.expire=setTimeout(()=>{if(!this.ready())this.close();},300000);
   }
-  emit(){this.onState({closed:this.closed,connected:this.channel?.readyState==='open',code:this.hash.slice(0,16).match(/.{1,4}/g)?.join(' ')||'',confirmed:this.confirmed,ready:this.ready(),pending:!!this.outgoing});}
+  emit(){this.onState({closed:this.closed,connected:this.channel?.readyState==='open',code:this.hash.slice(0,16).match(/.{1,4}/g)?.join(' ')||'',confirmed:this.confirmed,ready:this.ready(),pending:!!this.outgoing,incoming:!!this.incoming});}
   ready(){return !this.closed&&this.channel?.readyState==='open'&&!!this.hash&&this.confirmed&&this.remoteConfirmed;}
   attach(ch){
    this.channel=ch;ch.onopen=()=>{this.tryVerify();this.emit();};ch.onclose=()=>this.close();ch.onerror=()=>this.close();ch.onmessage=e=>{try{this.message(e.data);}catch{this.close();}};
@@ -79,11 +79,11 @@
     if(this.seen.has(x.id)||this.seen.size>=256)throw Error('duplicate or session limit');
     this.seen.add(x.id);
     if(this.incoming){this.write({type:'receipt',id:x.id,state:'busy'});return;}
-    this.incoming={id:x.id,url:x.url};this.incomingTimer=setTimeout(()=>this.respond(x.id,false),60000);
+    this.incoming={id:x.id,url:x.url};this.incomingTimer=setTimeout(()=>this.respond(x.id,false),60000);this.emit();
     this.onRequest({id:x.id,url:x.url,host:new URL(x.url).hostname});return;
    }
    if(x.type==='receipt'&&['accepted','declined','busy'].includes(x.state)&&this.outgoing?.id===x.id){
-    clearTimeout(this.outgoingTimer);this.outgoing=null;this.onReceipt({id:x.id,state:x.state});this.emit();return;
+    clearTimeout(this.outgoingTimer);this.outgoing=null;this.emit();this.onReceipt({id:x.id,state:x.state});return;
    }
    throw Error('unexpected message');
   }
