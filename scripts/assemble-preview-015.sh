@@ -9,7 +9,7 @@ cp incoming/zacte-player-tv-build/Zacte-0.1.5-Player-Android-TV.apk distribution
 cp incoming/zacte-player-mobile-build/Zacte-0.1.5-Player-Android-Mobile.apk distribution/
 cp incoming/zacte-015-remote-development/Zacte-0.1.5-Remote-Android.apk distribution/
 cp incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Setup.exe incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Portable.exe incoming/zacte-015-windows-player-development/WINDOWS-SIGNATURES.txt distribution/
-cp incoming/zacte-browser-arm64/Zacte-0.1.5-GeckoView-Browser-arm64.apk incoming/zacte-browser-arm64/Zacte-0.1.5-source.zip incoming/zacte-browser-arm64/APK-SIZE-REPORT.txt incoming/zacte-browser-arm64/GPL-3.0.txt incoming/zacte-browser-arm64/Apache-2.0.txt distribution/
+cp incoming/zacte-browser-arm64/Zacte-0.1.5-Browser-Mobile-arm64.apk incoming/zacte-browser-arm64/Zacte-0.1.5-source.zip incoming/zacte-browser-arm64/APK-SIZE-REPORT.txt incoming/zacte-browser-arm64/GPL-3.0.txt incoming/zacte-browser-arm64/Apache-2.0.txt distribution/
 cp incoming/zacte-browser-arm64/Zacte-0.1.5-Browser-TV-{arm64,x86_64}.apk distribution/
 # Same-run emulator evidence, not fabricated UI screenshots.
 mkdir -p incoming/zacte-015-site-development/screenshots

@@ -18,7 +18,7 @@
       "androidEditions": {
         "mobile": {
           "applicationId": "org.zapnoria.geckolab",
-          "artifact": "Zacte-0.1.5-GeckoView-Browser-arm64.apk",
+          "artifact": "Zacte-0.1.5-Browser-Mobile-arm64.apk",
           "input": "touch-first"
         },
         "tv": {
@@ -67,7 +67,8 @@
     {
       "id": "connect",
       "platforms": {
-        "lan": "shared-protocol"
+        "lan": "shared-protocol",
+        "web": "experimental-webrtc-local-peer-confirmation"
       }
     }
   ],

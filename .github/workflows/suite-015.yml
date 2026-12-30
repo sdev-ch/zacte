@@ -18,7 +18,8 @@ jobs:
       - run: npm install --prefix desktop --ignore-scripts
       - run: node --test desktop/tests/companion.test.cjs
       - run: python -m pip install playwright
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium firefox
+      - run: python tests/connect_web_runtime.py
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
       - run: python tests/nova_browser.py
         env:

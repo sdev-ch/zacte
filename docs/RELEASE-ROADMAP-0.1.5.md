@@ -11,3 +11,6 @@ Run 52700993206: Android Player builds, Mobile runtime, Windows Player build, Re
 6. Publish test preview only after required jobs pass. Production Pages deployment is separate, must verify HTTP, asset links, build.json and actual screenshots. Physical acceptance/security review still required before stable release. 
 ## Done criteria
 All eight distribution components (Player 4 editions, Browser 3 editions, Remote) and integrated Connect work, links resolve, real build provenance, same revision and documented evidence. No claim that test preview equals production. No 0.2.0 change.
+
+## Expanded closure: Connect and Web are first-class
+See [Connect Web audit](CONNECT-WEB-0.1.5.md). Player Desktop, TV, Mobile and Web must have shared source/media capabilities where supported, platform-specific UI and explicit capability limits. Web supports users on macOS, Linux and other current browsers, without installation. Browser Mobile, TV and Desktop are publicly named Zacte Browser (engine attribution in About only). WebRTC local prototype is not the final one-time pairing experience; CONNECT-04/05 block complete stable acceptance until physical matrix, authentication and receiver receipts pass. No production designation while a required edition is missing.

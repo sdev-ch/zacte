@@ -98,7 +98,7 @@ jobs:
           node gecko-lab/tests/browser-cast-lan.cjs /tmp/zacte-cast-test
           mkdir -p physical handset tv-physical
           gradle -p gecko-lab -PzacteAbi=arm64-v8a assembleMobileDebug assembleTvDebug
-          cp "$(find gecko-lab/build/outputs/apk/mobile/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk
+          cp "$(find gecko-lab/build/outputs/apk/mobile/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-Browser-Mobile-arm64.apk
           cp "$(find gecko-lab/build/outputs/apk/tv/debug -name '*.apk' -type f)" handset/Zacte-0.1.5-Browser-TV-arm64.apk
           bash -n gecko-lab/generate-extra-media.sh
           bash gecko-lab/generate-extra-media.sh
@@ -109,9 +109,9 @@ jobs:
           cp "$(find gecko-lab/build/outputs/apk/androidTest/tv -name '*.apk' -type f)" tv-physical/smoke-test.apk
           cp tv-physical/Zacte-0.1.5-Browser-TV-x86_64.apk handset/
           for apk in handset/Zacte-*.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"; done
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose handset/Zacte-0.1.5-Browser-Mobile-arm64.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk
-          python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-GeckoView-Browser-arm64.apk arm64-v8a physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
+          python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-Browser-Mobile-arm64.apk arm64-v8a physical/Zacte-0.1.5-GeckoView-Browser-x86_64.apk x86_64 > handset/APK-SIZE-REPORT.txt
           cat handset/APK-SIZE-REPORT.txt
           python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-Browser-TV-arm64.apk arm64-v8a handset/Zacte-0.1.5-Browser-TV-x86_64.apk x86_64 >> handset/APK-SIZE-REPORT.txt
           (cd handset && sha256sum *.apk > SHA256SUMS.txt)

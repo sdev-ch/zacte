@@ -163,6 +163,20 @@
       "requirement": "Browser Mobile and TV independent APKs with distinct package IDs, TV ARM64 and x86_64, Windows native Gecko desktop",
       "evidence": "Independent launcher manifests, signed package and ABI inspection, emulator D-pad and touch tests, Windows installer and real Gecko decode/handoff test",
       "state": "open"
+    },
+    {
+      "id": "CONNECT-04",
+      "priority": "P0",
+      "requirement": "Player Web on Mac/Linux/Windows/mobile browser can send and receive authorized compatible media across all Player editions using an authenticated local transport, no required installation or account",
+      "evidence": "Actual cross-device Safari/Firefox/Chromium and native WebView/Electron tests; permission refused, wrong code, disconnect, duplicate, exact URL, independent first-frame/audio receipts; private URL no leakage",
+      "state": "open"
+    },
+    {
+      "id": "CONNECT-05",
+      "priority": "P0",
+      "requirement": "One user-facing Zacte Connect experience across Browser, Remote, Player, including Web; transport negotiation, one-time consent, per-peer revocation and honest unsupported fallback",
+      "evidence": "Protocol version and capability matrix, signed cross-language vectors, persistence/reconnect, no insecure fallback, no third-party signaling without opt-in",
+      "state": "open"
     }
   ]
 }

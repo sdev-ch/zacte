@@ -210,3 +210,5 @@ html[data-device=tv] .rail :focus-visible,html[data-device=tv] .tile:focus-visib
 @media(orientation:landscape) and (max-height:540px){html[data-device=mobile] .mobile-destinations{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 :root[data-theme=mist]{color-scheme:light;--accent:#32634F;--glow:#78ad9225;--bg:#D5E3DA;--panel:#E5EEE7;--hero1:#E5EEE7;--hero2:#C4D8CA;--text:#20352B;--muted:#3A5547;--line:#32634F38}:root[data-theme=mist] :is(.tile,.stat,.themechoice,.source-row,.settings-tab,.searchbox){background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:none}
+
+.local-connect-dialog{width:min(680px,calc(100vw - 24px));max-height:90vh;overflow:auto;padding:24px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:20px}.local-connect-dialog textarea,.local-connect-dialog input{width:100%;margin:7px 0 14px}.local-connect-dialog button{min-height:44px;margin:4px}.local-connect-dialog label{display:block;margin-top:8px}.connect-code{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);overflow-wrap:anywhere}.connect-request{padding:8px 0}.local-connect-dialog [disabled]{opacity:.45}
