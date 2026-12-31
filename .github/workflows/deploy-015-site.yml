@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53043745630'
-  WEB_RUN: '53043745598'
-  SOURCE_SHA: '838302742301e879b78eb30e1a242392b2b4afb2'
+  SOURCE_RUN: '53045811023'
+  WEB_RUN: '53045810953'
+  SOURCE_SHA: 'bbda9ad080a63e6381ec58f5bb37ca01987c0f2a'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -62,7 +62,7 @@ jobs:
           html=(root/'index.html').read_text()
           for marker in ['class="hero-mark"','Your entertainment.','Your freedom.','id="philosophy"','id="aio"','AI-assisted engineering','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
-          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
+          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
           assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"',b'player.html?showcase=1',b'class="demo-experiences"'])
           mark=(root/'brand/form-mark-2.svg').read_text()
@@ -143,6 +143,14 @@ jobs:
               assert page.locator('html').get_attribute('data-theme')=='dark'
               assert page.locator('#suite article').count()==4
               assert 'AI-assisted engineering' in page.locator('#aio h2').inner_text()
+              assert page.locator('header select').count()==0
+              page.locator('#language').click()
+              assert page.locator('#languageChoices button').count()==12
+              page.locator('[data-language-choice="ja"]').click()
+              assert page.locator('html').get_attribute('lang')=='ja'
+              page.locator('#language').click()
+              page.locator('[data-language-choice="en"]').click()
+              assert page.locator('.ecosystem-art .vector-link').count()==3
               for im in page.locator('img.product-capture').all():
                   im.scroll_into_view_if_needed()
                   page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
