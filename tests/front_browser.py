@@ -109,6 +109,15 @@ with sync_playwright() as p:
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
  page.get_by_role('button',name='Watch now').click()
  page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=12000)
+ mute=page.locator('#mute')
+ assert mute.locator('svg').get_attribute('data-form-icon')=='volume'
+ mute.click()
+ assert mute.get_attribute('aria-pressed')=='true'
+ assert mute.locator('svg').get_attribute('data-form-icon')=='mute'
+ assert page.locator('#video').evaluate('(v)=>v.muted')
+ page.locator('#video').evaluate('(v)=>{v.muted=false}')
+ page.wait_for_function("()=>document.querySelector('#mute').getAttribute('aria-pressed')==='false'")
+ assert mute.locator('svg').get_attribute('data-form-icon')=='volume'
  page.go_back(wait_until='domcontentloaded')
  v=page.locator('#demoVideo');assert v.evaluate('(v)=>v.paused&&!v.loop&&!v.autoplay')
  for language in ['en','fr','ar']:

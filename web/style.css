@@ -358,3 +358,12 @@ html[data-sample=true] .showcase-story{background:transparent;border-radius:0}
 .heroart.form-brand-art{display:none}
 html[data-device=desktop] .heroart.form-brand-art{display:grid;place-items:center;opacity:1;pointer-events:none}
 .form-brand-art img{width:clamp(100px,16vw,200px);height:auto}
+
+/* Form optical refinement — lighter visual chrome, unchanged touch/focus targets. */
+html[data-device] :is(.navbtn,.secondary,.iconbtn,.soundbtn,.viewtools button) svg[data-form-icon] [stroke-width],html[data-device] .command-glyph [stroke-width]{stroke-width:1.5}
+html[data-device]:not([data-device=tv]) :is(.navbtn,.secondary,.iconbtn,.viewtools button) svg[data-form-icon]{width:20px;height:20px;flex-shrink:0}
+:root[data-theme] :is(.viewtools .secondary,.settings-pages .actions .secondary,.player-controls .secondary,.soundbtn){box-shadow:none;border-width:1px;border-color:var(--form-separator);font-weight:500}
+:root[data-theme] .rail .navbtn.active:not(:focus-visible){box-shadow:none;border-color:transparent;background:var(--form-hover)}
+:root[data-theme] .settings-pages .panel{box-shadow:none;border-color:var(--form-separator);border-radius:12px}
+:root[data-theme] .settings-workspace .themechoice[aria-pressed=true]:not(:focus-visible){box-shadow:inset 0 -2px var(--form-text);border-width:1px}
+:root[data-theme] .settings-workspace [data-action=sound][aria-pressed=true]{background:var(--form-hover)}

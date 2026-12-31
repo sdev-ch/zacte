@@ -47,6 +47,20 @@ with sync_playwright() as pw:
  assert p.locator('.settings-tabs').get_attribute('aria-orientation')=='vertical'
  assert p.locator('[data-tab=devices] svg').get_attribute('data-form-icon')=='connect'
  p.locator('[data-tab=appearance]').click()
+ sound=p.locator('[data-settings-page=appearance] [data-action=sound]')
+ assert sound.get_attribute('aria-pressed')=='false'
+ assert sound.locator('svg').get_attribute('data-form-icon')=='mute'
+ sound.click()
+ assert sound.get_attribute('aria-pressed')=='true'
+ assert sound.locator('svg').get_attribute('data-form-icon')=='volume'
+ sound.click()
+ assert sound.get_attribute('aria-pressed')=='false'
+ layout=p.locator('[data-settings-page=appearance] [data-action=layout]')
+ original=layout.locator('svg').get_attribute('data-form-icon')
+ assert original in ['grid','list']
+ layout.click()
+ assert layout.locator('svg').get_attribute('data-form-icon')==('list' if original=='grid' else 'grid')
+ layout.click()
  p.locator('[data-action=theme][data-theme=mist]').focus();p.keyboard.press('Enter')
  assert p.locator('[data-action=theme][data-theme=mist]').evaluate('(el)=>el===document.activeElement')
  assert p.locator('[data-action=theme][aria-pressed=true]').get_attribute('data-theme')=='mist'
