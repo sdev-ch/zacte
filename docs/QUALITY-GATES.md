@@ -35,3 +35,6 @@ Physical report: Psychologies.com, 29 Dec 2026, floating recommendation player a
 
 ## Form 2.0 development reference — 2026-12-30
 [16adeae0](https://github.com/sdev-ch/zacte/commit/16adeae0a4d58255c0e5cee0d10f0baf6ea39fba): [12 CI jobs successful](https://github.com/sdev-ch/zacte/actions/runs/52760510178), [immutable development preview](https://github.com/sdev-ch/zacte/releases/tag/v0.1.5-preview-16adeae0a4d5). Preserve this reference for physical testing. Publication metadata verified; independent download of asset bytes and physical tests not established. Later Connect UI changes require their own CI evidence. All final acceptance gates remain open pending reviewed exact-revision evidence.
+
+## 0.1.5 current evidence
+The [engineering ledger](ENGINEERING-0.1.5.md) tracks the current milestone independently of the historical 0.1.4 evidence above. Startup motion, exact final geometry and reduced-motion behavior need visual proof on compiled builds. No new release until the blocking runtime failures and physical acceptance are resolved.

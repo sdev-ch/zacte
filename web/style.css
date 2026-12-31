@@ -329,3 +329,6 @@ html[data-device=tv] .sectionhead{margin-bottom:18px}
 html[data-device=tv] .settings-workspace .settings-tabs{background:transparent;border-color:transparent;padding:4px}
 html[data-device=tv] .settings-workspace .settings-tab:not([aria-selected=true]):not(:focus-visible){background:transparent;border-color:transparent}
 html[data-device=tv] .settings-pages .panel{box-shadow:none}
+
+/* Form startup: two canonical hooks, no spinner and no forced minimum duration. */
+.startup .startup-orbit{width:144px;height:144px}.startup .startup-orbit .startup-brand{width:128px;height:128px;object-fit:contain}.startup strong{letter-spacing:.06em;font-size:23px;color:#FFFFFF}.startup>span{font-variant-numeric:tabular-nums;letter-spacing:.02em}.wordmark{display:flex;align-items:center;gap:9px;letter-spacing:-.025em;text-transform:none;font-weight:650}.wordmark .header-brand{display:none;object-fit:contain;flex:none}.wordmark span{color:inherit}.brand{image-rendering:auto}html[data-device=mobile] .wordmark .header-brand{display:block}html[data-device=mobile] .wordmark{font-size:19px;letter-spacing:-.03em}@media(max-width:760px){html:not([data-device=tv]) .wordmark .header-brand{display:block}html:not([data-device=tv]) .wordmark{font-size:19px;letter-spacing:-.03em}}

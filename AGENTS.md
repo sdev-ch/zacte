@@ -8,3 +8,6 @@ Form design revision 2.0 is authoritative. Use the revised icons identified in t
 
 ## Strict preservation and comparison
 No silent loss of a command, setting, information, icon ID/variant, menu path, accessibility label or supported behavior during a visual change. Compare the previous and proposed state side by side (same viewport, content, language and input mode) wherever evidence is available; also compare all three themes. Keep the previous immutable reference and document intentional replacements, moved controls and equivalence. No new public parallel legacy UI is required. Do not remove a capability, weaken a test or close an acceptance gate without evidence and owner approval where removal is proposed. Preserve prior versions and source history; do not restore previously retired extensions or old branding as active features. See quality/ux-preservation-015.json. Source checks are not visual certification.
+
+## Traceability and engineering evidence (0.1.5)
+Read [the engineering ledger](docs/ENGINEERING-0.1.5.md) before work. Every owner-reported defect must have a stable requirement ID, observable acceptance, implementation location, evidence and status. A commit is not a passing test. Keep open gates visible; record regressions before adding scope. Update the ledger with new evidence, not optimistic percentages.
