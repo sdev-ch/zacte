@@ -34,23 +34,74 @@ with sync_playwright() as p:
   if report['document']>report['width']:
    page.screenshot(path=str(out/f'Zacte-Layout-Failure-{label}.png'),animations='disabled',full_page=True)
    raise AssertionError(f'{label}: {report}')
- for language in ['en','fr','ar']:
-  page.locator('#language').select_option(language)
+ def choose_language(code):
+  page.locator('#language').click()
+  page.locator(f'[data-language-choice="{code}"]').click()
+  page.locator('#languagePanel').wait_for(state='hidden')
+  page.wait_for_function("()=>document.querySelector('#language').getAttribute('aria-expanded')==='false'")
+ def choose_theme(mode):
+  page.locator('#theme').click()
+  page.locator(f'[data-theme-choice="{mode}"]').click()
+  page.locator('#themePanel').wait_for(state='hidden')
+ assert page.locator('header select').count()==0
+ page.locator('#language').click()
+ assert page.locator('#languageChoices button').count()==12
+ assert page.locator('#languageChoices [aria-pressed=true]').count()==1
+ assert page.evaluate("()=>[...document.querySelectorAll('#languageChoices button')].every(b=>b.getBoundingClientRect().height>=44)")
+ page.screenshot(path=str(out/'Zacte-Language-Desktop.png'),animations='disabled')
+ page.keyboard.press('Escape')
+ page.locator('#languagePanel').wait_for(state='hidden')
+ page.wait_for_function("()=>document.activeElement.id==='language'")
+ for language in ['en','fr','ar','es','de','pt','ja','ru','it','zh','id','hi']:
+  choose_language(language)
+  assert page.locator('html').get_attribute('lang')==('zh-Hans' if language=='zh' else language)
+  if language!='en':
+   assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your entertainment. Your freedom.'
   assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
   for width in [320,390,768,1024,1440]:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'{language}-{width}')
-   if width in [320,390,1440]:
+   if width==1440 or (language in ['en','fr','ar'] and width in [320,390]):
     page.screenshot(path=str(out/f'Zacte-Front-{language}-{width}.png'),animations='disabled',full_page=True)
- page.locator('#language').select_option('fr')
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('#language').click()
+ assert page.locator('#languagePanel').evaluate('(d)=>{const r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}')
+ page.screenshot(path=str(out/'Zacte-Language-Mobile.png'),animations='disabled')
+ page.keyboard.press('Escape')
+ page.locator('#languagePanel').wait_for(state='hidden')
+ page.locator('#menu').click()
+ assert page.locator('#menuPanel a').count()==6
+ page.screenshot(path=str(out/'Zacte-Menu-Mobile.png'),animations='disabled')
+ page.keyboard.press('Escape')
+ page.locator('#menuPanel').wait_for(state='hidden')
+ choose_language('fr')
  assert 'Votre divertissement.' in page.locator('h1').inner_text()
  assert 'Ingénierie assistée par l’IA' in page.locator('#aio h2').inner_text()
  for mode in ['light','mist','dark']:
-  page.locator('#theme').select_option(mode)
+  choose_theme(mode)
   assert page.locator('html').get_attribute('data-theme')==mode
   assert_layout(f'fr-{mode}')
   page.screenshot(path=str(out/f'Zacte-Front-Theme-{mode}.png'),animations='disabled')
- page.locator('#language').select_option('en')
+ choose_language('zh')
+ page.reload(wait_until='domcontentloaded')
+ page.wait_for_function("()=>document.documentElement.lang==='zh-Hans'")
+ assert page.evaluate("()=>localStorage.getItem('zapnoria-language')===null")
+ choose_language('en')
+ page.set_viewport_size({'width':1440,'height':900})
+ page.emulate_media(reduced_motion='no-preference')
+ scene=page.locator('.ecosystem-graphic')
+ assert scene.locator('svg .vector-link').count()==3
+ if page.evaluate("()=>CSS.supports('animation-timeline:view()')"):
+  page.evaluate("()=>window.scrollTo({top:document.querySelector('.ecosystem-graphic').getBoundingClientRect().top+scrollY-innerHeight+100,behavior:'instant'})")
+  page.wait_for_timeout(150)
+  before=scene.locator('.vector-link').first.evaluate("(e)=>parseFloat(getComputedStyle(e).strokeDashoffset)")
+  page.evaluate("()=>window.scrollTo({top:document.querySelector('.ecosystem-graphic').getBoundingClientRect().top+scrollY-100,behavior:'instant'})")
+  page.wait_for_timeout(150)
+  after=scene.locator('.vector-link').first.evaluate("(e)=>parseFloat(getComputedStyle(e).strokeDashoffset)")
+  assert after<before,(before,after)
+  page.screenshot(path=str(out/'Zacte-Scroll-Ecosystem.png'),animations='allow')
+ page.emulate_media(reduced_motion='reduce')
+ assert scene.locator('.vector-link').first.evaluate("(e)=>parseFloat(getComputedStyle(e).strokeDashoffset)===0")
  page.locator('.hero a[href="demo.html"]').click()
  assert page.locator('.demo-experiences a').count()==3
  assert page.locator('.demo-experiences a').first.get_attribute('href')=='player.html?showcase=1'
@@ -61,11 +112,11 @@ with sync_playwright() as p:
  page.go_back(wait_until='domcontentloaded')
  v=page.locator('#demoVideo');assert v.evaluate('(v)=>v.paused&&!v.loop&&!v.autoplay')
  for language in ['en','fr','ar']:
-  page.locator('#language').select_option(language)
+  choose_language(language)
   for width in [320,390,768,1024,1440]:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'demo-{language}-{width}')
- page.locator('#language').select_option('en')
+ choose_language('en')
  page.locator('#playPause').click()
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
  assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}"""),'sample video is chromatic'
