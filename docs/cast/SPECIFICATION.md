@@ -23,3 +23,6 @@ References: https://www.rfc-editor.org/rfc/rfc8446 ; https://www.rfc-editor.org/
 
 ## Private registry extension (draft)
 See [private replicated library](PRIVATE-REPLICATION.md) and [intelligent Remote/Player UX](REMOTE-AND-PLAYER-UX.md). Membership is distinct from playback pairing; use bounded authenticated delta/snapshot transport and explicit sync grants. No blockchain, central relay, or public catalogue required. Local-only compatibility remains unchanged.
+
+## Personal universe onboarding (draft)
+[Configure once](UNIVERSE-ONBOARDING.md) defines scoped configuration replication, per-device overrides, safe enrollment and recovery. Explicit allowlist only; no credential/profile cloning or implicit membership grants. No production protocol change.

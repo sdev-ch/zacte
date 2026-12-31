@@ -15,3 +15,6 @@ On Player first launch: pair with an existing trusted device, explicitly select 
  
 ## Release gates
 Verify all 4 Player editions, all relevant Browser editions, Remote phone and standard TV D-pad. Record baseline/proposed screens at comparable viewport, locale and input, 3 themes, long labels, RTL, keyboard, font scaling, 48dp touch targets. Test edit/ack latency, stale messages, simultaneous offline edits, deletion/restore, private transfer, no unauthorized reads/writes, source expiry, loss of network and restart. No production UI claim until evidence exists.
+
+## Setup once
+First launch offers Join my universe, Import backup or local setup. Once authenticated and enrolled, retrieve authorized lists and preferences without repeated manual entry. Preview conflicts before merging existing local setup. Phone remains optional. See [onboarding](UNIVERSE-ONBOARDING.md).

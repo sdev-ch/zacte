@@ -27,3 +27,6 @@ No immutable history of sensitive data. Tombstones contain IDs only in productio
 ## Acceptance
 TV, PC and phone: offline add/rename/reorder/favorite/delete, reconnect in all orders, duplicates and repeated delta delivery, same resulting lists; same-field conflict deterministic and transparent; delete dominates stale edits; no playback on update. Cross-scope and stale epoch rejection, unpaired/revoked access denied, no secret leakage, missing/gapped delta recovery, crash before commit/ack, corrupted backup, fresh install restore, snapshot bounds, low-memory and background restrictions, large list performance. Measure p50/p95 local edit acknowledgment and convergence after reconnect; no latency claim until device benchmark. Local-only Cast, existing Player and Remote regression gates remain mandatory.
 References: https://arxiv.org/abs/1805.06358 ; https://arxiv.org/abs/1603.01529 ; https://www.inkandswitch.com/local-first/ .
+
+## Configure once, reuse the universe
+See [onboarding and configuration scope](UNIVERSE-ONBOARDING.md). After explicit membership, authorized Players inherit the same eligible collections and selected preferences; never replicate private credentials or device hardware settings. New device identity and local overrides remain separate. Existing local-only setup remains available.

@@ -1,0 +1,28 @@
+{
+  "status": "draft; baseline source inventory only, no runtime import",
+  "baseline": "d324f00bb7e4bbe36ac718ce2a26ac7a81ea44ed",
+  "scope": {
+    "cfg": {
+      "version": "schema-local",
+      "channels": "conditional-source-policy",
+      "sources": "conditional-source-policy",
+      "favorites": "shared-opt-in",
+      "recent": "device-local-private",
+      "hidden": "shared-opt-in",
+      "epgUrl": "conditional-source-policy"
+    },
+    "prefs": {
+      "theme": "shared-preference-local-override",
+      "sound": "device-local",
+      "layout": "device-local",
+      "sort": "shared-preference-local-override"
+    },
+    "device": {
+      "rememberPrivate": "device-local-private",
+      "rememberedM3u": "device-local-private"
+    }
+  },
+  "defaultUnknown": "deny",
+  "secrets": "never ordinary sync",
+  "notes": "No whole-config copying. Hidden/favorites refer only to authorized synchronized item IDs. Source records require field-level reviewed projection; no raw record replication. Native and other Web fields not audited. Language preference separately modeled after inventory."
+}
