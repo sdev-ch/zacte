@@ -120,6 +120,14 @@ else
  return {ok:true,lists:next};
 }
     function castRows(list,available){if(!list||!Array.isArray(list.items)||!Array.isArray(available))return [];const byId=new Map(available.map(c=>[c.id,c]));return list.items.flatMap(i=>{const c=byId.get(i.id);return c?[{...c,name:i.name||c.name}]:[];});}
+    function restoreCastLists(existing, incoming, encrypted){
+ if(encrypted!==true||!incoming||!Object.prototype.hasOwnProperty.call(incoming,"castLists"))return cleanCastLists(existing);
+ const raw=incoming.castLists;
+ if(!Array.isArray(raw))throw Error("Invalid personal lists");
+ const cleaned=cleanCastLists(raw);
+ if(cleaned.length!==raw.length||raw.some((l,i)=>!l||!Array.isArray(l.items)||l.items.length!==cleaned[i].items.length||Object.keys(l).sort().join(",")!=="id,items,name"||l.items.some(x=>!x||Object.keys(x).sort().join(",")!=="id,name")))throw Error("Invalid or oversized personal lists");
+ return cleaned;
+}
     async function vaultKey(pass, salt) { if (!globalThis.crypto?.subtle)
         throw Error(msg("Vault unavailable: open the portal over HTTPS or localhost.")); const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
     const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192)
@@ -150,5 +158,5 @@ else
      if(!rows.some(c=>c.id===selected.id))return Array.isArray(scoped)?[selected]:[selected,...rows];
      return rows;
     }
-    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, playbackPool, castLabel, cleanCastLists, editCastLists, castRows };
+    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, playbackPool, castLabel, cleanCastLists, editCastLists, castRows, restoreCastLists };
 });
