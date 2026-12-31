@@ -11,3 +11,6 @@ No silent loss of a command, setting, information, icon ID/variant, menu path, a
 
 ## Traceability and engineering evidence (0.1.5)
 Read [the engineering ledger](docs/ENGINEERING-0.1.5.md) before work. Every owner-reported defect must have a stable requirement ID, observable acceptance, implementation location, evidence and status. A commit is not a passing test. Keep open gates visible; record regressions before adding scope. Update the ledger with new evidence, not optimistic percentages.
+
+## Owner acceptance — no selective interpretation
+Read [the owner acceptance register](docs/OWNER-ACCEPTANCE-0.1.5.md) before editing UI, presentation or sound. Preserve every recorded requirement; distinguish implemented, tested, visually reviewed, physically verified and owner accepted. Every new report becomes a traceable item, and unresolved details must be explicitly reported. Do not substitute aesthetic assertions or generic summaries for individual control inspection.
