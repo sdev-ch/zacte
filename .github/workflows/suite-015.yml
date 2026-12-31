@@ -21,6 +21,9 @@ jobs:
       - run: python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_web_runtime.py
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
+      - run: python tests/front_browser.py
+        env:
+          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
       - run: python tests/nova_browser.py
         env:
           ZAP_REQUIRE_NETWORK: '1'

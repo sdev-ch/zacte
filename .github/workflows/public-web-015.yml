@@ -23,6 +23,9 @@ jobs:
       - run: npm install --ignore-scripts && npm run vendor && npm run check && npm test
       - run: pip install playwright && python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_web_runtime.py
+      - run: python tests/front_browser.py
+        env:
+          ZAP_OUT: ${{ runner.temp }}/zacte-web
       - run: python tests/nova_browser.py
         env:
           ZAP_REQUIRE_NETWORK: '1'

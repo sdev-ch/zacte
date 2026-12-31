@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=require('../suite.json');assert.equal(s.version,'0.1.5');assert.equal(s.version,require('../package.json').version);assert.equal(s.version,require('../desktop/package.json').version);
 for(const p of ['android/app/build.gradle','android/remote/build.gradle','gecko-lab/build.gradle'])assert(fs.readFileSync(p,'utf8').includes("versionName '"+s.version+"'"),p);
 assert.equal(s.protocol,1);assert.equal(s.publication.lastPublicVersion,'0.1.4');assert(!s.publication.allowUnverifiedArtifacts);
-const html=fs.readFileSync('site/index.html','utf8');assert(html.includes('The Form 2.0 build is undergoing validation'));assert(html.includes('id="moment"'));assert(!/releases\/download\/v0\.1\.5/.test(html));assert(!html.includes('data-asset-suffix="Chrome-Extension.zip"'));
+const html=fs.readFileSync('site/engineering.html','utf8');assert(html.includes('The Form 2.0 build is undergoing validation'));assert(html.includes('id="moment"'));assert(!/releases\/download\/v0\.1\.5/.test(html));assert(!html.includes('data-asset-suffix="Chrome-Extension.zip"'));const front=fs.readFileSync('site/index.html','utf8');assert(front.includes('href="demo.html"')&&front.includes('href="player.html"')&&front.includes('id="suite"'));assert(!front.includes('Chrome-Extension.zip'));
 assert(fs.readFileSync('web/index.html','utf8').includes('id="radioStage"'));assert(fs.readFileSync('web/app.js','utf8').includes('updateRadioStage(c)'));
 console.log('PASS: suite version, radio UX and verified public download boundary');
 

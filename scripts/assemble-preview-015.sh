@@ -26,7 +26,7 @@ with ZipFile('distribution/Zacte-0.1.5-source.zip') as z:
 site=Path('incoming/zacte-015-site-development')
 assert json.loads((site/'build.json').read_text())['commit']==sha
 assert json.loads((site/'build.json').read_text())['version']=='0.1.5'
-assert (site/'index.html').stat().st_size>1000 and (site/'player.html').stat().st_size>1000
+assert all((site/name).stat().st_size>1000 for name in ['index.html','demo.html','player.html','engineering.html','front.js','front.css'])
 assert (site/'design/tokens/colors.json').is_file()
 assert json.loads((site/'design/tokens/colors.json').read_text())['designRevision']=='2.0'
 assert (site/'form-icons.js').stat().st_size>1000
