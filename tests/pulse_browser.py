@@ -115,7 +115,7 @@ with sync_playwright() as pw:
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
  p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='true'
  assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','podcasts','guide','favorites','search','settings'}
- p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
+ p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
  p.get_by_role('button',name='Light',exact=True).click()

@@ -121,5 +121,12 @@ else
     catch {
         throw Error(msg("Incorrect passphrase, damaged vault or incompatible browser"));
     } }
-    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault };
+    // Leave a demo without changing the origin, path, unrelated query or fragment.
+    function withoutDemoMode(raw) {
+        const u = new URL(raw);
+        if (!u.searchParams.has('showcase') && !u.searchParams.has('demo')) return raw;
+        u.searchParams.delete('showcase'); u.searchParams.delete('demo');
+        return u.href;
+    }
+    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, withoutDemoMode };
 });

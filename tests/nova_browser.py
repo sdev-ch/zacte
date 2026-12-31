@@ -26,11 +26,15 @@ with sync_playwright() as p:
  page.locator('#sourceRemember').check()
  page.locator('#m3uText').fill('#EXTM3U\n#EXTINF:-1,Personal source\nhttps://example.test/a.m3u8')
  page.get_by_role('button',name='Import text').click()
- page.wait_for_function("cfg.channels.some(c=>c.name==='Personal source')")
+ page.wait_for_function("()=>cfg.channels.some(c=>c.name==='Personal source')")
  assert '1 channels imported' in page.locator('#toast').inner_text()
  assert page.evaluate("JSON.parse(localStorage.getItem('zapnoria-v1')).channels.some(c=>c.name==='Personal source')")
- page.reload()
- page.wait_for_function("cfg.channels.some(c=>c.name==='Personal source')")
+ if network:
+  assert page.evaluate("()=>!new URL(location.href).searchParams.has('showcase')&&!new URL(location.href).searchParams.has('demo')")
+  page.reload(wait_until='domcontentloaded')
+  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+  page.wait_for_function("()=>!demoMode&&cfg.channels.some(c=>c.name==='Personal source')")
+  assert page.locator('[data-action=exitDemo]').count()==0
  page.locator('nav').get_by_role('button',name='Settings').click()
  page.locator('[data-tab=sources]').click()
  assert page.locator('#swissPreset,#radioPreset,#guidePreset').count()==0

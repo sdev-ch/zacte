@@ -759,8 +759,9 @@ async function connectXtream(info, existing = '') {
 function startDemo() { if (demoMode)
     return; realConfig = cfg; realEpg = epg; demoMode = true; cfg = blank(); epg = new Map(); const names = [['AURA ONE', t("General"), t("The evening show")], ['VELOCITY', t("Sports"), t("World champions")], ['NOVA CINÉ', t("Cinema"), t("Beyond the stars")], ['PULSE', t("Music"), 'Live Sessions'], ['WORLD 360', t("News"), t("The world in perspective")], ['TERRA', t("Documentaries"), t("Ocean planet")], ['STUDIO 8', 'Culture', t("Design of tomorrow")], ['LUMEN', t("Entertainment"), t("Night of ideas")], ['MOTION', t("Sports"), 'Arena Live'], ['KIDS ORBIT', t("Kids"), t("Little explorers")], ['SPECTRA', t("Cinema"), 'Horizons'], ['ATLAS', t("Documentaries"), t("Unknown lands")]]; const now = Date.now(); cfg.channels = names.map(([name, group, title], i) => { const id = 'demo' + i; epg.set(id, [{ start: now - 1200000, stop: now + 2400000 + i * 200000, title }, { start: now + 2400000 + i * 200000, stop: now + 6000000, title: t("Next program (demo)") }]); return { id, name, group, tvgId: id, logo: '', source: 'demo', url: 'https://example.invalid/demo/' + i, kind: 'auto', media: i === 10 ? 'movie' : 'live' }; }); cfg.favorites = ['demo0', 'demo2']; nav('home'); toast(t("Interactive preview: fictional channels and programs")); }
 function exitDemo(go = true) { if (!demoMode)
-    return; demoMode = false; showcaseMode = false; cfg = realConfig; epg = realEpg; realConfig = null; realEpg = null; if (go)
-    nav('home'); }
+    return; demoMode = false; showcaseMode = false; cfg = realConfig; epg = realEpg; realConfig = null; realEpg = null;
+    try { const clean = C.withoutDemoMode(location.href); if (clean !== location.href) history.replaceState(history.state, '', clean); } catch { /* Native or file history may be unavailable. */ }
+    if (go) nav('home'); }
 function vaultPanel() { let has = false; try {
     has = !!localStorage.getItem('zapnoria-vault');
 }
