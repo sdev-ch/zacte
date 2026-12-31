@@ -394,3 +394,42 @@ html[data-device]:not([data-device=tv]) :is(.navbtn,.secondary,.iconbtn,.viewtoo
 html[data-device=tv] #webChannelsDialog :is(.drawer-channel,.drawer-filter summary,.drawer-filter-options button,.pagination button){min-height:56px}
 html[dir=rtl] #webChannelsDialog .pagination svg{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){#webChannelsDialog .drawer-filter summary svg{transition:none}}
+
+/* Mobile optical layout: title and commands have distinct rows, no clipped labels. */
+html[data-device=mobile] .rail{gap:2px;padding-inline:6px}
+html[data-device=mobile] .rail .navbtn{flex:1 1 0;width:0;min-width:0;max-width:none;min-height:54px;padding:5px 2px;gap:5px;font-size:clamp(9px,2.65vw,11px);line-height:1.12;border-radius:8px;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+html[data-device=mobile] .rail .navbtn svg{width:22px;height:22px;flex-shrink:0;color:currentColor}
+html[data-device=mobile] .rail .navbtn.active{color:var(--form-text);background:var(--form-hover)}
+html[data-device=mobile] .mobile-destinations{gap:6px}
+html[data-device=mobile] .mobile-destination{min-height:70px;padding:12px 10px;gap:10px;border-radius:10px;background:var(--form-surface);border:1px solid var(--form-separator)}
+html[data-device=mobile] .mobile-destination svg{width:23px;height:23px;flex-shrink:0}
+html[data-device=mobile] .mobile-destination strong{font-weight:550;line-height:1.25}
+html[data-device=mobile] #player .playerbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 8px;padding:8px 12px;background:var(--form-background);border-bottom:1px solid var(--form-separator)}
+html[data-device=mobile] #player #closePlayer{grid-column:1;grid-row:1}
+html[data-device=mobile] #player .player-title{grid-column:2;grid-row:1;max-width:100%}
+html[data-device=mobile] #player #full{grid-column:3;grid-row:1}
+html[data-device=mobile] #player #lastChannelBtn{grid-column:1;grid-row:2}
+html[data-device=mobile] #player #channelDrawerBtn{grid-column:3;grid-row:2}
+html[data-device=mobile] #player .wall-switch{grid-column:2;grid-row:2;justify-self:center;gap:2px}
+html[data-device=mobile] #player #lastChannelBtn,html[data-device=mobile] #player #channelDrawerBtn{font-size:0;padding:8px;min-width:44px;min-height:44px;border-color:transparent;background:transparent}
+html[data-device=mobile] #player #lastChannelBtn svg,html[data-device=mobile] #player #channelDrawerBtn svg{width:21px;height:21px}
+html[data-device=mobile] #player .wall-switch button{min-width:44px;min-height:44px;padding:6px}
+html[data-device=mobile] #player .playerdetail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px}
+html[data-device=mobile] #player .playerdetail>div{grid-column:1/-1;min-width:0}
+html[data-device=mobile] #player .playerdetail button{font-size:0;min-width:0;min-height:44px;max-width:100%;padding:8px;border-color:transparent;background:transparent}
+html[data-device=mobile] #player .playerdetail .command-glyph{width:22px;height:22px}
+html[data-device=mobile] #player .playerfoot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;padding:6px 12px max(8px,env(safe-area-inset-bottom))}
+html[data-device=mobile] #player .playerfoot>button{font-size:0;min-width:44px;min-height:44px;padding:8px}
+html[data-device=mobile] #player .player-signature{min-width:0}
+#player.audio-presentation .wall-switch,#player.audio-presentation #mute{display:none}
+#player.audio-presentation #radioStage{position:relative;inset:auto;padding:clamp(18px,5vmin,36px) 16px;gap:10px;min-height:230px;background:#080808;color:#fff}
+#player.audio-presentation #wallPrimary{min-height:0}
+#player.audio-presentation #video{position:absolute;inset:auto;width:1px;height:1px;opacity:0!important;pointer-events:none}
+.radio-transport{display:grid;grid-template-columns:54px 44px minmax(80px,1fr);align-items:center;gap:12px;width:min(300px,100%);margin-top:10px}
+.radio-transport button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:8px;border:1px solid #555;border-radius:50%;background:#141414;color:#fff}
+.radio-transport #radioPlay{width:54px;height:54px;background:#fff;color:#000;border-color:#fff}
+.radio-transport button svg{width:24px;height:24px}
+.radio-transport input{min-width:0;width:100%;accent-color:#ddd;touch-action:pan-y}
+#radioStage .radio-rhythm{order:1}
+@media(max-width:380px){html[data-device=mobile] #player .playerbar,html[data-device=mobile] #player .playerdetail,html[data-device=mobile] #player .playerfoot{padding-inline:8px}}
+@media(orientation:landscape) and (max-height:540px){html[data-device=mobile] #player .playerbar{grid-template-columns:44px minmax(0,1fr) 44px 44px auto 44px;gap:4px}html[data-device=mobile] #player #lastChannelBtn{grid-column:3;grid-row:1}html[data-device=mobile] #player #channelDrawerBtn{grid-column:4;grid-row:1}html[data-device=mobile] #player .wall-switch{grid-column:5;grid-row:1}html[data-device=mobile] #player #full{grid-column:6;grid-row:1}}

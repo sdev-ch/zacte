@@ -3,6 +3,9 @@
 (() => {
  const interactive='button,a,input,select,textarea,summary,[contenteditable],[role=button]';
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // A committed gesture must not activate an underlying button via a trailing compatibility click.
+ let suppressUntil=0;document.addEventListener('pointerdown',()=>{suppressUntil=0;},true);
+ document.addEventListener('click',e=>{if(suppressUntil>performance.now()&&e.detail!==0){suppressUntil=0;e.preventDefault();e.stopImmediatePropagation();}},true);
  // Touch only, primary pointer, axis lock, no global gesture interception.
  function gesture(surface,{axis='x',enabled=()=>true,accept=()=>true,move=()=>{},finish=()=>{},cancel=()=>{}}){
   let state=null;
@@ -10,7 +13,7 @@
   function abort(){if(reset())cancel();}
   surface.addEventListener('pointerdown',e=>{if(state||e.pointerType!=='touch'||!e.isPrimary||!enabled()||e.target.closest(interactive))return;state={id:e.pointerId,x:e.clientX,y:e.clientY,locked:false};try{surface.setPointerCapture(e.pointerId);}catch{}});
   surface.addEventListener('pointermove',e=>{if(!state||state.id!==e.pointerId)return;const dx=e.clientX-state.x,dy=e.clientY-state.y,a=axis==='x'?dx:dy,b=axis==='x'?dy:dx;if(!state.locked){if(Math.max(Math.abs(a),Math.abs(b))<9)return;if(Math.abs(a)<Math.abs(b)*1.25||!accept(a)){abort();return;}state.locked=true;}move(a);});
-  surface.addEventListener('pointerup',e=>{if(!state||state.id!==e.pointerId)return;const dx=e.clientX-state.x,dy=e.clientY-state.y,a=axis==='x'?dx:dy,b=axis==='x'?dy:dx;const s=reset();if(s.locked&&Math.abs(a)>=64&&Math.abs(a)>Math.abs(b)*1.25&&accept(a))finish(a);else cancel();});
+  surface.addEventListener('pointerup',e=>{if(!state||state.id!==e.pointerId)return;const dx=e.clientX-state.x,dy=e.clientY-state.y,a=axis==='x'?dx:dy,b=axis==='x'?dy:dx;const s=reset();if(s.locked&&Math.abs(a)>=64&&Math.abs(a)>Math.abs(b)*1.25&&accept(a)){suppressUntil=performance.now()+450;finish(a);}else cancel();});
   surface.addEventListener('pointercancel',abort);surface.addEventListener('lostpointercapture',abort);
  }
  function dismiss(panel,handle,{axis='y',direction=()=>1,enabled=()=>true}={}){

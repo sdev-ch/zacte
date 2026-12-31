@@ -151,6 +151,7 @@ with sync_playwright() as pw:
  sheet.wait_for(state='hidden')
  p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap()
+ p.locator('#moreNavigation').wait_for(state='visible')
  p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
