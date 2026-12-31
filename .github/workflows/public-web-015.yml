@@ -1,0 +1,59 @@
+name: Zacte — public Web development preview
+on:
+  push:
+    branches: [release/0.1.5]
+    paths: ['web/**', 'site/**', 'scripts/**', 'tests/**', 'design/**', 'package*.json', '.github/workflows/public-web-015.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zacte-public-web-preview
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --ignore-scripts && npm run vendor && npm run check && npm test
+      - run: pip install playwright && python -m playwright install --with-deps chromium firefox
+      - run: python tests/connect_web_runtime.py
+      - run: python tests/nova_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+          ZAP_OUT: ${{ runner.temp }}/zacte-web
+      - run: python tests/pulse_browser.py
+        env:
+          ZAP_OUT: ${{ runner.temp }}/zacte-web
+      - run: node scripts/site.cjs
+      - name: Include actual Web test captures
+        run: |
+          mkdir -p public-site/screenshots
+          cp "$RUNNER_TEMP/zacte-web/"Zacte-*.png public-site/screenshots/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/release/0.1.5'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify deployed revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --retry 5 "${PAGE_URL%/}/build.json?revision=$GITHUB_SHA" | python -c 'import os,json,sys; assert json.load(sys.stdin)["commit"]==os.environ["GITHUB_SHA"]'

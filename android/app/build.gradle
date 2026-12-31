@@ -10,7 +10,7 @@ android {
         mobile { dimension 'edition'; applicationId 'ch.sdev.zacte.player.mobile'; buildConfigField 'boolean', 'PLAYER_TV', 'false'; manifestPlaceholders = [playerLabel: 'Zacte Player Mobile'] }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    sourceSets { main { assets.srcDirs = ['../../web']; java.srcDirs += ['../remote-common/src/main/java', layout.buildDirectory.dir('generated/castProbe').get().asFile] } }
+    sourceSets { main { assets.srcDirs = ['../../web','src/main/assets']; java.srcDirs += ['../remote-common/src/main/java', layout.buildDirectory.dir('generated/castProbe').get().asFile] } }
     // Optional persistent preview certificate; never commit its private key.
     if (System.getenv('ZAP_PREVIEW_KEYSTORE')) {
         signingConfigs { preview { storeFile file(System.getenv('ZAP_PREVIEW_KEYSTORE')); storePassword System.getenv('ZAP_PREVIEW_STORE_PASSWORD'); keyAlias System.getenv('ZAP_PREVIEW_KEY_ALIAS'); keyPassword System.getenv('ZAP_PREVIEW_KEY_PASSWORD') } }

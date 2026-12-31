@@ -236,6 +236,7 @@ public class MainActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public void remoteLibrary(String json){if(!television||!trustedPage||json==null||json.length()>5000000)return;try{RemoteCatalog snapshot=RemoteCatalog.parse(json);if(trustedPage)remoteCatalog=snapshot;}catch(JSONException ignored){}}
         @JavascriptInterface public boolean isTelevision(){return television;}
+        @JavascriptInterface public String testSourceCatalog(){if(!trustedPage)return "";try(java.io.InputStream in=getAssets().open("android-test-sources.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){byte[] bytes=new byte[4096];int count;while((count=in.read(bytes))!=-1){if(out.size()+count>65536)return "";out.write(bytes,0,count);}return out.toString("UTF-8");}catch(java.io.IOException e){return "";}}
         @JavascriptInterface public void remotePairing(){runOnUiThread(()->{if(isLocal()&&television)showCompanion();});}
         @JavascriptInterface public void setNavigationSounds(boolean enabled){runOnUiThread(()->{if(isLocal())navigationSounds=enabled;});}
         @JavascriptInterface public void uiReady(){runOnUiThread(()->{if(isLocal())finishStartup();});}

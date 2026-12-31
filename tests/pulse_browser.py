@@ -10,6 +10,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 M3U="#EXTM3U\n#EXTINF:-1 group-title=\"News\",News One\nhttps://example.test/news.m3u8\n#EXTINF:-1 group-title=\"Radio\",Radio One\nhttps://example.test/radio.mp3"
 PRIVATE="#EXTM3U\n#EXTINF:-1,Private One\nhttps://example.test/live/user/password/7.m3u8"
 BRIDGE="""(tv)=>{window.ZapnoriaNative={isTelevision:()=>tv,
+ testSourceCatalog:()=>JSON.stringify(window.__androidTestSources),
  loadLibrary:()=>localStorage.getItem('test-native-library')||'',
  saveLibrary:s=>{localStorage.setItem('test-native-library',s);return true;},
  setLanguage:()=>{},setTheme:()=>{},remotePairing:()=>{window.remotePairRequested=true;},openMedia:()=>{window.mediaOpened=true;},
@@ -18,7 +19,7 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or ('/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  def make(tv,viewport):
   ctx=browser.new_context(viewport=viewport,has_touch=not tv,is_mobile=not tv)
-  ctx.add_init_script(script='('+BRIDGE+')('+json.dumps(tv)+')')
+  ctx.add_init_script(script='window.__androidTestSources='+json.dumps(json.loads((WEB.parent/'android/app/src/main/assets/android-test-sources.json').read_text()))+';('+BRIDGE+')('+json.dumps(tv)+')')
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   def route(r):
    u=urlparse(r.request.url);f=WEB/(u.path.lstrip('/') or 'index.html')
@@ -114,7 +115,7 @@ with sync_playwright() as pw:
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
  p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='true'
  assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','podcasts','guide','favorites','search','settings'}
- p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='false'
+ p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
  p.get_by_role('button',name='Light',exact=True).click()
