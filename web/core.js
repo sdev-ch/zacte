@@ -100,7 +100,26 @@ else
     function cleanConfig(o) { if (!o || typeof o !== 'object' || !Array.isArray(o.channels))
         throw Error(msg("Invalid Zapnoria configuration")); const str = (v, n = 250) => typeof v === 'string' ? v.slice(0, n) : ''; const channels = o.channels.slice(0, 20000).map(c => { if (!c || typeof c !== 'object')
         return null; const url = allowed(c.url); if (!url)
-        return null; const source = str(c.source) || 'import'; return { id: hash(source + '|' + url), name: str(c.name) || 'Channel', group: str(c.group) || 'Other', url, logo: allowed(c.logo, undefined, ['http:', 'https:']), tvgId: str(c.tvgId), source, kind: ['hls', 'dash', 'auto'].includes(c.kind) ? c.kind : 'auto', media: ['movie', 'series', 'radio'].includes(c.media) ? c.media : 'live' }; }).filter(Boolean); const ids = new Set(channels.map(c => c.id)); return { version: 1, channels: [...new Map(channels.map(c => [c.id, c])).values()], sources: Array.isArray(o.sources) ? o.sources.slice(0, 100).filter(s => s && typeof s.id === 'string').map(s => ({ id: str(s.id), name: str(s.name), url: allowed(s.url, undefined, ['http:', 'https:']), type: s.type === 'xtream' ? 'xtream' : s.type === 'basic' ? 'basic' : 'm3u', mediaKind: ['live','radio','movie'].includes(s.mediaKind) ? s.mediaKind : 'auto' })) : [], favorites: Array.isArray(o.favorites) ? o.favorites.filter(id => ids.has(id)) : [], recent: Array.isArray(o.recent) ? o.recent.filter(id => ids.has(id)).slice(0, 24) : [], hidden: Array.isArray(o.hidden) ? o.hidden.filter(id => ids.has(id)) : [], epgUrl: allowed(o.epgUrl, undefined, ['http:', 'https:']) }; }
+        return null; const source = str(c.source) || 'import'; return { id: hash(source + '|' + url), name: str(c.name) || 'Channel', group: str(c.group) || 'Other', url, logo: allowed(c.logo, undefined, ['http:', 'https:']), tvgId: str(c.tvgId), source, kind: ['hls', 'dash', 'auto'].includes(c.kind) ? c.kind : 'auto', media: ['movie', 'series', 'radio'].includes(c.media) ? c.media : 'live' }; }).filter(Boolean); const ids = new Set(channels.map(c => c.id)); return { version: 1, channels: [...new Map(channels.map(c => [c.id, c])).values()], sources: Array.isArray(o.sources) ? o.sources.slice(0, 100).filter(s => s && typeof s.id === 'string').map(s => ({ id: str(s.id), name: str(s.name), url: allowed(s.url, undefined, ['http:', 'https:']), type: s.type === 'xtream' ? 'xtream' : s.type === 'basic' ? 'basic' : 'm3u', mediaKind: ['live','radio','movie'].includes(s.mediaKind) ? s.mediaKind : 'auto' })) : [], favorites: Array.isArray(o.favorites) ? o.favorites.filter(id => ids.has(id)) : [], recent: Array.isArray(o.recent) ? o.recent.filter(id => ids.has(id)).slice(0, 24) : [], hidden: Array.isArray(o.hidden) ? o.hidden.filter(id => ids.has(id)) : [], epgUrl: allowed(o.epgUrl, undefined, ['http:', 'https:']), castLists: cleanCastLists(o.castLists) }; }
+    function castLabel(v){return typeof v==="string"&&v.trim()===v&&Array.from(v).length>0&&Array.from(v).length<=100&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v);}
+    function cleanCastLists(value){
+ const listId=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x),channelId=x=>typeof x==="string"&&/^[a-z0-9]{1,32}$/.test(x);
+ if(!Array.isArray(value))return [];
+ const out=[],ids=new Set();let total=0;
+ for(const l of value.slice(0,20)){if(!l||!listId(l.id)||!castLabel(l.name)||ids.has(l.id)||!Array.isArray(l.items))continue;ids.add(l.id);const items=[],seen=new Set();for(const i of l.items.slice(0,200)){if(total>=200)break;if(!i||!channelId(i.id)||seen.has(i.id)||!(i.name===""||castLabel(i.name)))continue;seen.add(i.id);items.push({id:i.id,name:i.name});total++;}out.push({id:l.id,name:l.name,items});}
+ return out;
+}
+    function editCastLists(lists,op,available){
+ const fail=error=>({ok:false,error});if(!Array.isArray(lists)||!op)return fail("invalid");const next=cleanCastLists(lists),l=next.find(x=>x.id===op.listId);
+ if(op.type==="create"){if(l||next.length>=20||typeof op.listId!=="string"||!/^[a-f0-9]{32}$/.test(op.listId)||!castLabel(op.name))return fail("invalid_list");next.push({id:op.listId,name:op.name,items:[]});}
+ else if(!l)return fail("missing_list");
+ else if(op.type==="renameList"){if(!castLabel(op.name))return fail("invalid_name");l.name=op.name;}
+ else if(op.type==="deleteList")return {ok:true,lists:next.filter(x=>x.id!==l.id)};
+ else if(op.type==="add"){if(!Array.isArray(available)||!available.some(c=>c&&c.id===op.itemId)||typeof op.itemId!=="string"||!/^[a-z0-9]{1,32}$/.test(op.itemId))return fail("unavailable");if(l.items.some(i=>i.id===op.itemId))return fail("duplicate");if(next.reduce((n,x)=>n+x.items.length,0)>=200)return fail("limit");l.items.push({id:op.itemId,name:""});}
+ else {const i=l.items.findIndex(x=>x.id===op.itemId);if(i<0)return fail("missing_item");if(op.type==="renameItem"){if(op.name!==""&&!castLabel(op.name))return fail("invalid_name");l.items[i].name=op.name;}else if(op.type==="remove")l.items.splice(i,1);else if(op.type==="move"){if(![-1,1].includes(op.step)||i+op.step<0||i+op.step>=l.items.length)return fail("position");l.items.splice(i+op.step,0,l.items.splice(i,1)[0]);}else return fail("invalid_operation");}
+ return {ok:true,lists:next};
+}
+    function castRows(list,available){if(!list||!Array.isArray(list.items)||!Array.isArray(available))return [];const byId=new Map(available.map(c=>[c.id,c]));return list.items.flatMap(i=>{const c=byId.get(i.id);return c?[{...c,name:i.name||c.name}]:[];});}
     async function vaultKey(pass, salt) { if (!globalThis.crypto?.subtle)
         throw Error(msg("Vault unavailable: open the portal over HTTPS or localhost.")); const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
     const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192)
@@ -131,5 +150,5 @@ else
      if(!rows.some(c=>c.id===selected.id))return Array.isArray(scoped)?[selected]:[selected,...rows];
      return rows;
     }
-    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, playbackPool };
+    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, playbackPool, castLabel, cleanCastLists, editCastLists, castRows };
 });

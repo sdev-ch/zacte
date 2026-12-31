@@ -1,6 +1,6 @@
 {
   "status": "draft; baseline source inventory only, no runtime import",
-  "baseline": "d324f00bb7e4bbe36ac718ce2a26ac7a81ea44ed",
+  "baseline": "c3b6be67c1c788db55e3580c0e7d1edfd12ac1bc",
   "scope": {
     "cfg": {
       "version": "schema-local",
@@ -9,7 +9,8 @@
       "favorites": "shared-opt-in",
       "recent": "device-local-private",
       "hidden": "shared-opt-in",
-      "epgUrl": "conditional-source-policy"
+      "epgUrl": "conditional-source-policy",
+      "castLists": "local-only-current-integration; future reviewed opt-in sync"
     },
     "prefs": {
       "theme": "shared-preference-local-override",
@@ -24,5 +25,5 @@
   },
   "defaultUnknown": "deny",
   "secrets": "never ordinary sync",
-  "notes": "No whole-config copying. Hidden/favorites refer only to authorized synchronized item IDs. Source records require field-level reviewed projection; no raw record replication. Native and other Web fields not audited. Language preference separately modeled after inventory."
+  "notes": "No whole-config copying. Hidden/favorites refer only to authorized synchronized item IDs. Source records require field-level reviewed projection; no raw record replication. Native and other Web fields not audited. Language preference separately modeled after inventory. New staged castLists field is a local-only named list projection; excluded from ordinary plaintext config export."
 }

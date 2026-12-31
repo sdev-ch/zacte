@@ -84,6 +84,13 @@ with sync_playwright() as pw:
  p.locator('nav [data-action=radio]').click();p.get_by_role('button',name='Watch Radio One').wait_for()
  p.locator('nav [data-action=live]').click();p.get_by_role('button',name='Watch News One').click()
  assert p.evaluate('nativePlayback.rows.some(c=>c.name==="News One")')
+ p.locator('nav [data-action=casts]').click()
+ p.locator('[data-action=castCreate]').click();p.locator('#castNameInput').fill('My news');p.locator('#castNameSave').click()
+ p.locator('[data-action=castAdd]').click();p.locator('#castFind').fill('News One');p.locator('[data-cast-pick]').first.click();p.locator('#castFindClose').click()
+ assert p.locator('[data-action=castPlay]').count()==1
+ p.locator('[data-action=castPlay]').click();assert p.evaluate("nativePlayback.rows.length===1 && nativePlayback.rows[0].name==='News One'")
+ p.reload();p.wait_for_function("cfg.castLists?.length===1")
+ p.locator('nav [data-action=casts]').click();assert p.locator('[data-action=castPlay]').count()==1
  assert p.evaluate('nativePlayback.rows.every(c=>c.group&&c.id)')
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened')
  p.locator('nav [data-action=settings]').click();p.locator('[data-tab=devices]').click();p.locator('[data-action=remotePair]').click();assert p.evaluate('remotePairRequested')
