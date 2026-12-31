@@ -11,11 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53040125592'
-  WEB_RUN: '53040125586'
-  SOURCE_SHA: 'b6743c2d48bd1a2cfe60ef1948da478ad36b9bb6'
-  SITE_ARTIFACT_ID: '18360234742'
-  SITE_ARTIFACT_SHA256: 'cfdea3d6a085f8f05111e990acdfb91ace32be88b93aabd5d3ccff56208913b7'
+  SOURCE_RUN: '53042496686'
+  WEB_RUN: '53042496660'
+  SOURCE_SHA: 'bd512c6c34c9f46876fea47b7616de357ba73638'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -31,10 +29,25 @@ jobs:
           for run in "$SOURCE_RUN" "$WEB_RUN"; do
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .head_branch=="release/0.1.5"'
           done
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" | jq -e '.jobs | any(.name=="suite / suite" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))'
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN/jobs?per_page=100" | jq -e '.jobs | any(.name=="validate" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))'
+          # Await only the two pinned Web gates; never publish a failed or superseded build.
+          for attempt in $(seq 1 48); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" > suite-jobs.json
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN/jobs?per_page=100" > web-jobs.json
+            suite=$(jq -r '.jobs[]|select(.name=="suite / suite")|.conclusion // "pending"' suite-jobs.json)
+            web=$(jq -r '.jobs[]|select(.name=="validate")|.conclusion // "pending"' web-jobs.json)
+            printf 'Pinned Web gates: suite=%s web=%s\n' "$suite" "$web"
+            case "$suite:$web" in *failure*|*cancelled*|*timed_out*|*skipped*) exit 1;; esac
+            if [[ "$suite" == success && "$web" == success ]]; then break; fi
+            if [[ "$attempt" == 48 ]]; then exit 1; fi
+            sleep 15
+          done
+          jq -e '.jobs | any(.name=="suite / suite" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))' suite-jobs.json
+          jq -e '.jobs | any(.name=="validate" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))' web-jobs.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > artifacts.json
+          SITE_ARTIFACT_ID=$(jq -er '.artifacts|map(select(.name=="zacte-015-site-development" and .expired==false))|if length==1 then .[0].id else error("missing unique Web artifact") end' artifacts.json)
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SITE_ARTIFACT_ID" > artifact.json
-          jq -e --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" --arg digest "sha256:$SITE_ARTIFACT_SHA256" '.name=="zacte-015-site-development" and .expired==false and .digest==$digest and (.workflow_run.id|tostring)==$run and .workflow_run.head_sha==$sha' artifact.json
+          jq -e --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" '.name=="zacte-015-site-development" and .expired==false and (.workflow_run.id|tostring)==$run and .workflow_run.head_sha==$sha and (.digest|test("^sha256:[0-9a-f]{64}$"))' artifact.json
+          SITE_ARTIFACT_SHA256=$(jq -er '.digest|sub("^sha256:";"")' artifact.json)
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SITE_ARTIFACT_ID/zip" > site.zip
           printf '%s  site.zip\n' "$SITE_ARTIFACT_SHA256" | sha256sum -c -
           python3 - <<'PY'
@@ -47,11 +60,13 @@ jobs:
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['class="hero-mark"','href="demo.html"','href="player.html"','id="suite"','front.css']:
+          for marker in ['class="hero-mark"','Your media.','Your choices.','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
-          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png']:
+          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png']:
               assert (root/p).stat().st_size>0,p
-          assert b'id="demoVideo"' in (root/'demo.html').read_bytes()
+          assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"'])
+          mark=(root/'brand/form-mark-2.svg').read_text()
+          assert set(re.findall(r'#[0-9a-fA-F]{6}',mark))=={'#FFFFFF','#000000'}
           assert b'id="app"' in (root/'player.html').read_bytes()
           forbidden=re.compile(r'https?://[^\s"\x27<>]*(?:iptv-ch|test-streams\.mux\.dev|ge\.m3uiptv\.com|epg\.lat|api\.init7\.net)',re.I)
           for p in root.rglob('*'):
@@ -123,6 +138,8 @@ jobs:
               page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
               page.goto(os.environ['PAGE_URL'],wait_until='domcontentloaded')
               page.locator('.hero-mark').wait_for()
+              assert page.locator('svg.hero-mark path').count()==2
+              assert page.locator('header .brand img').get_attribute('src')=='brand/form-mark-2.svg'
               assert page.locator('html').get_attribute('data-theme')=='dark'
               assert page.locator('#suite article').count()==4
               page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
@@ -131,8 +148,11 @@ jobs:
               page.screenshot(path='Zacte-Public-Mobile.png',full_page=True,animations='disabled')
               page.locator('.hero a[href="demo.html"]').click()
               page.locator('#demoVideo').wait_for()
-              page.locator('#replay').click()
+              page.locator('#playPause').click()
               page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=15000)
+              assert page.locator('#demoVideo').evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}""")
+              page.locator('#stop').click()
+              assert page.locator('#demoVideo').evaluate('(v)=>v.paused&&v.currentTime<.1')
               page.screenshot(path='Zacte-Public-Demo.png',animations='disabled')
               b.close()
           PY
