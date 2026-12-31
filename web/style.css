@@ -279,3 +279,37 @@ html[data-device=tv] .settings-workspace .settings-tab{min-height:48px}
 
 /* Connect actions keep their readable labels and existing state/consent logic. */
 .local-connect-dialog button>svg{width:20px;height:20px;flex:0 0 20px;vertical-align:middle;margin-inline-end:6px}
+
+/* Form 2.0: ten-foot refinement; native playback retains a dark canvas. */
+html[data-device=tv]{--nav:clamp(160px,19vw,216px)}
+html[data-device=tv] body{background:var(--form-background)}
+html[data-device=tv] .rail{background:var(--form-background);border-inline-end:1px solid var(--form-separator);padding:20px 12px;gap:6px;scroll-padding-block:12px}
+html[data-device=tv] .rail .navbtn{flex:0 0 auto;min-height:56px;height:auto;padding:10px 12px;gap:12px;font-size:16px;line-height:1.25;white-space:normal;text-align:start;color:var(--form-text)}
+html[data-device=tv] .rail .navbtn svg,html[data-device=tv] .command-glyph{width:26px;height:26px}
+html[data-device=tv] .main{padding-inline:clamp(24px,4vw,48px);padding-bottom:32px}
+html[data-device=tv] .topbar{height:64px;border-color:var(--form-separator)}
+html[data-device=tv] .pagehead h1{font-weight:650;letter-spacing:-.035em}
+html[data-device=tv] .pagehead p{font-size:17px;color:var(--form-secondaryText)}
+html[data-device=tv] .sectionhead h2{font-size:24px;font-weight:600}
+html[data-device=tv] .shelf{gap:16px}
+html[data-device=tv] .tile{background:var(--form-surface);border-color:var(--form-separator);border-radius:16px;box-shadow:none;contain:layout style}
+html[data-device=tv] .tile:before,html[data-device=tv] .tile:after{display:none}
+html[data-device=tv] .tiletitle,html[data-device=tv] .listview .tiletitle{font-size:19px;font-weight:600;letter-spacing:0}
+html[data-device=tv] .tilemeta,html[data-device=tv] .listview .tilemeta{font-size:16px;color:var(--form-secondaryText);opacity:1}
+html[data-device=tv] .listview .tile{min-height:76px;grid-template-rows:minmax(23px,auto) minmax(19px,auto);padding-block:10px}
+html[data-device=tv] .settings-workspace .settings-tab,html[data-device=tv] #tvPicker .picker-choice,html[data-device=tv] #tvPicker .picker-close,html[data-device=tv] .local-connect-dialog button,html[data-device=tv] .viewtools .secondary,html[data-device=tv] .chip{min-height:56px;font-size:16px}
+html[data-device=tv] .settings-pages .panel{background:var(--form-surface);border-color:var(--form-separator);border-radius:16px;padding:20px}
+html[data-device=tv] .settings-pages .panel h2{font-size:22px}
+html[data-device=tv] .settings-pages .panel p{font-size:16px}
+html[data-device=tv] .rail .navbtn:focus-visible,html[data-device=tv] .tile:focus-visible{outline:3px solid var(--form-focus);outline-offset:-3px;background:var(--form-hover)}
+/* Only the handle/header consumes gestures: lists, fields and controls retain normal scrolling. */
+@media(pointer:coarse){html:not([data-device=tv]) #moreNavigation{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:85dvh;border-radius:20px 20px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+html:not([data-device=tv]) :is(#moreNavigation,#webChannelsDialog) .drawer-heading{touch-action:none;min-height:48px}
+html:not([data-device=tv]) #moreNavigation .drawer-heading:before{content:"";position:absolute;top:5px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:var(--form-controlBorder)}
+html:not([data-device=tv]) button:not(:disabled):active{transform:scale(.98)}}
+.radio-rhythm{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;color:var(--form-secondaryText)}
+.radio-rhythm span{width:3px;height:18px;background:currentColor;border-radius:3px;transform:scaleY(.4)}
+.radio-rhythm[data-playing=true] span{animation:zacte-radio-rhythm 1.6s ease-in-out infinite alternate}
+.radio-rhythm span:nth-child(2n){animation-delay:-.4s}.radio-rhythm span:nth-child(3n){animation-delay:-.8s}
+@keyframes zacte-radio-rhythm{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.radio-rhythm span{animation:none!important}}
