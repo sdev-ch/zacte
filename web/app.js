@@ -303,6 +303,7 @@ function sampleCastProof(v){
  }
 }
 function bindPrimary(v){
+ for(const event of ['playing','pause','waiting','ended','emptied','error','seeking'])v.addEventListener(event,()=>{if(v===video)syncRadioRhythm(event==='playing');});
  v.addEventListener('playing',()=>{v.classList.remove('awaiting-frame');beginCastProof(v);if(wallActive===0)$('#playerStatus').textContent=t('Playing');startSyncWatch();});
  v.addEventListener('timeupdate',()=>sampleCastProof(v));
  v.addEventListener('ended',()=>{if(v!==video)return;stopSyncWatch();if(showcaseMode){$('#playerStatus').textContent=formCopy('Selection ended','Sélection terminée');updateShowcaseEnd();}});
@@ -904,6 +905,11 @@ window.zapRemoteNav=p=>{if(!['live','radio','media','guide','settings','favorite
 window.zapRemoteTune=id=>{if(demoMode||document.querySelector('dialog[open]'))return;const c=channel(id);if(c&&c.media!=='movie'&&c.media!=='series')startPlayer(id);};
 window.zapNativeTuned=id=>{const c=channel(id);if(c&&!demoMode)saveRecent(c);};window.addEventListener('pagehide',()=>{if(recentSaveTimer){clearTimeout(recentSaveTimer);persist();}});
 
+// Optional touch shortcuts on existing launch controls. Never capture media/list scrolling.
+let panelLaunch=null;
+document.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='touch'||!ev.isPrimary||document.documentElement.dataset.device==='tv')return;const target=ev.target.closest('[data-action="more"],#channelDrawerBtn');if(target)panelLaunch={id:ev.pointerId,target,x:ev.clientX,y:ev.clientY};});
+document.addEventListener('pointercancel',()=>{panelLaunch=null;});
+document.addEventListener('pointerup',ev=>{const p=panelLaunch;panelLaunch=null;if(!p||p.id!==ev.pointerId||!p.target.isConnected)return;const dx=ev.clientX-p.x,dy=ev.clientY-p.y;const more=p.target.matches('[data-action="more"]');const rtl=getComputedStyle(p.target).direction==='rtl';if(more?-dy>64&&-dy>Math.abs(dx)*1.3:(rtl?-dx:dx)>64&&Math.abs(dx)>Math.abs(dy)*1.3){if(more)openMoreNavigation();else openWebChannels();}});
 function bindPanelDismiss(d,axis){
  const header=d.querySelector('.drawer-heading');if(!header)return;let start=null;
  header.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='touch'||document.documentElement.dataset.device==='tv'||!ev.isPrimary||ev.target.closest('button,input,select,a,textarea'))return;start={id:ev.pointerId,x:ev.clientX,y:ev.clientY};header.setPointerCapture(ev.pointerId);});
@@ -945,11 +951,12 @@ function setWall(count){if(![1,2,4].includes(count)||count===wallSlots.length+1)
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&wallSlots.length){video.pause();for(const s of wallSlots)s.video.pause();}});
 
+function syncRadioRhythm(playing){const stage=$('#radioStage'),rhythm=stage?.querySelector('.radio-rhythm');if(rhythm)rhythm.dataset.playing=String(playing&&!stage.hidden&&!document.hidden);}
 function updateRadioStage(c){
  const stage=$('#radioStage'),art=$('#radioArtwork');if(!stage||!art)return;
  const radio=isRadio(c)&&!(demoMode&&!showcaseMode&&!localVideoUrl);
  stage.hidden=!radio;$('#wallPrimary').classList.toggle('radio-mode',radio);art.replaceChildren();
- let rhythm=stage.querySelector('.radio-rhythm');if(!rhythm){rhythm=document.createElement('div');rhythm.className='radio-rhythm';rhythm.setAttribute('aria-hidden','true');for(let i=0;i<9;i++)rhythm.append(document.createElement('span'));stage.append(rhythm);const sync=()=>{rhythm.dataset.playing=String(!stage.hidden&&!video.paused&&!video.ended&&video.readyState>=3&&!document.hidden);};for(const event of ['playing','pause','waiting','ended','emptied','error','seeking'])video.addEventListener(event,sync);document.addEventListener('visibilitychange',sync);}rhythm.dataset.playing='false';
+ let rhythm=stage.querySelector('.radio-rhythm');if(!rhythm){rhythm=document.createElement('div');rhythm.className='radio-rhythm';rhythm.setAttribute('aria-hidden','true');for(let i=0;i<9;i++)rhythm.append(document.createElement('span'));stage.append(rhythm);document.addEventListener('visibilitychange',()=>syncRadioRhythm(!video.paused&&!video.ended&&video.readyState>=3&&!video.seeking));}rhythm.dataset.playing='false';
  if(!radio)return;
  $('#radioStation').textContent=c.name;$('#radioGroup').textContent=c.group||'';
  const initials=document.createElement('span');initials.textContent=c.name.trim().slice(0,3).toUpperCase();art.append(initials);

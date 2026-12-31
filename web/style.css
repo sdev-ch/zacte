@@ -313,3 +313,5 @@ html:not([data-device=tv]) button:not(:disabled):active{transform:scale(.98)}}
 .radio-rhythm span:nth-child(2n){animation-delay:-.4s}.radio-rhythm span:nth-child(3n){animation-delay:-.8s}
 @keyframes zacte-radio-rhythm{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.radio-rhythm span{animation:none!important}}
+
+@media(pointer:coarse){html:not([data-device=tv]) :is([data-action="more"],#channelDrawerBtn){touch-action:none}}
