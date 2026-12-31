@@ -8,7 +8,7 @@
   "lists": [
     {
       "attribution": "The EasyList authors (https://easylist.to/)",
-      "bytes": 2283233,
+      "bytes": 2288083,
       "file": "easylist.txt",
       "id": "easylist",
       "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
@@ -16,20 +16,20 @@
       "min_rules": 10000,
       "profile": "core",
       "project": "https://github.com/easylist/easylist",
-      "rule_lines": 87427,
-      "sha256": "10fded8281792f03bc95d30af9785ab2e258379923cb41b17375960a0bb96dfb",
+      "rule_lines": 87641,
+      "sha256": "e6071868595b099190b56d09da9d8fe778175cb3fbb534c5cd16c8c98a79c3f2",
       "upstream_headers": {
-        "commit": "806d06f7ffaf26647925ec7379690eafc45524c1",
+        "commit": "33feeb653965369a6470386f41cd1b1ef22bf69d",
         "expires": "4 days (update frequency)",
-        "last_modified": "31 Dec 2026 06:15 UTC",
+        "last_modified": "31 Dec 2026 19:51 UTC",
         "title": "EasyList",
-        "version": "202612310615"
+        "version": "202612311951"
       },
       "url": "https://easylist.to/easylist/easylist.txt"
     },
     {
       "attribution": "The EasyList authors (https://easylist.to/)",
-      "bytes": 1537504,
+      "bytes": 1537753,
       "file": "easyprivacy.txt",
       "id": "easyprivacy",
       "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
@@ -37,14 +37,14 @@
       "min_rules": 5000,
       "profile": "core",
       "project": "https://github.com/easylist/easylist",
-      "rule_lines": 57316,
-      "sha256": "96d3fe21baab0251e8a0e422f3f5640e44cc94552a9d4f5551da0bce21cde75d",
+      "rule_lines": 57329,
+      "sha256": "48d0e2e276e4a85ef6065843f5613350965b388a58f3b2feebf15947b8a90722",
       "upstream_headers": {
-        "commit": "f39028df2b0a6e3302426418dd2134069544b001",
+        "commit": "049e3842d100d10b65d987291693a1b893ef59c9",
         "expires": "4 days (update frequency)",
-        "last_modified": "31 Dec 2026 06:26 UTC",
+        "last_modified": "31 Dec 2026 19:44 UTC",
         "title": "EasyPrivacy",
-        "version": "202612310626"
+        "version": "202612311944"
       },
       "url": "https://easylist.to/easylist/easyprivacy.txt"
     },
@@ -69,7 +69,7 @@
     },
     {
       "attribution": "The EasyList authors (https://easylist.to/)",
-      "bytes": 2201050,
+      "bytes": 2201064,
       "file": "fanboy-annoyances.txt",
       "id": "fanboy-annoyances",
       "license": "GPL-3.0-or-later OR CC-BY-SA-3.0",
@@ -78,18 +78,18 @@
       "profile": "optional-annoyances",
       "project": "https://github.com/easylist/easylist",
       "rule_lines": 54474,
-      "sha256": "c3dac17ef870d3f5dbe4f9958346f8434349a0380ccaaaa2f722042e61f9cc01",
+      "sha256": "060d16e9b353dc9bafd1e84dbee68c96df93755bac872b5b7a6af36ec4eba26c",
       "upstream_headers": {
         "expires": "9 days (update frequency)",
-        "last_modified": "2026-12-30 19:35 UTC",
+        "last_modified": "2026-12-31 06:35 UTC",
         "title": "Fanboy's Annoyance List",
-        "version": "202612301935"
+        "version": "202612310635"
       },
       "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt"
     },
     {
       "attribution": "uBlock Origin uAssets contributors",
-      "bytes": 1952020,
+      "bytes": 1955015,
       "file": "ublock-ads.txt",
       "id": "ublock-ads",
       "license": "GPL-3.0",
@@ -97,11 +97,11 @@
       "min_rules": 1000,
       "profile": "optional-engine-specific",
       "project": "https://github.com/uBlockOrigin/uAssets",
-      "rule_lines": 24118,
-      "sha256": "4ab7b735dc910f5c517a22fc6bf2485ef73096c065e4b84b73cb36856f09ca64",
+      "rule_lines": 24142,
+      "sha256": "83b9ac4e83152c2089650a10a84e57f7d556a90893a6f5f8f4fc867dd1ec3d4e",
       "upstream_headers": {
         "expires": "5 days",
-        "last_modified": "Wed, 30 Dec 2026 23:23:45 +0000",
+        "last_modified": "Thu, 31 Dec 2026 17:00:18 +0000",
         "title": "uBlock filters"
       },
       "url": "https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt"
