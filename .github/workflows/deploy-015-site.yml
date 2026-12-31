@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53055742352'
-  WEB_RUN: '53055742360'
-  SOURCE_SHA: '27f91746609fc0a41f615d21024139583fc6c432'
+  SOURCE_RUN: '53057872988'
+  WEB_RUN: '53057872963'
+  SOURCE_SHA: 'b180969ed395d6ddfe6e2f578bb1758927c28ed6'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -60,9 +60,9 @@ jobs:
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['class="hero-mark"','Your entertainment.','Your freedom.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','id="brandSound"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
+          for marker in ['class="hero-mark"','Your entertainment.','Your freedom.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','id="culture"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
-          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
+          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
           assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"',b'player.html?showcase=1',b'class="demo-experiences"'])
           mark=(root/'brand/form-mark-2.svg').read_text()
@@ -153,7 +153,8 @@ jobs:
                   page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
                   page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
               page.screenshot(path='Zacte-Public-Story.png',animations='disabled')
-              assert page.locator('#brandSound').get_attribute('aria-pressed')=='false'
+              assert page.locator('#brandSound').count()==0
+              assert page.locator('#culture .culture-decision').count()==3
               assert page.locator('header select').count()==0
               page.locator('#language').click()
               assert page.locator('#languageChoices button').count()==12
