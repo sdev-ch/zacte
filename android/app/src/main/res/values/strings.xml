@@ -100,4 +100,10 @@
 <string name="pair_title">Connect a phone</string>
 <string name="link_hint">Chrome Cast: enter the five-character screen code. Compare the six-digit number before approving.</string><string name="link_approve">Approve matching number</string>
   <string name="pair_manual">Show manual code</string>
+  <string name="seek_back">Back 15 seconds</string>
+  <string name="seek_forward">Forward 15 seconds</string>
+  <string name="seek_position">Playback position</string>
+  <string name="seek_unavailable">Seeking is not supported by this stream.</string>
+  <string name="internet_missing">No network detected. Check your Internet or local connection.</string>
+  <string name="revoke_confirm">Disable the connection and revoke devices paired with this screen?</string>
 </resources>

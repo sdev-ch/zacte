@@ -100,4 +100,10 @@
 <string name="pair_title">Associer un téléphone</string>
 <string name="link_hint">Chrome Cast : saisissez le code écran de cinq caractères. Comparez les six chiffres avant de confirmer.</string><string name="link_approve">Confirmer le numéro identique</string>
   <string name="pair_manual">Afficher le code manuel</string>
+  <string name="seek_back">Reculer de 15 secondes</string>
+  <string name="seek_forward">Avancer de 15 secondes</string>
+  <string name="seek_position">Position de lecture</string>
+  <string name="seek_unavailable">Ce flux ne permet pas de changer la position de lecture.</string>
+  <string name="internet_missing">Aucun réseau détecté. Vérifiez votre connexion Internet ou locale.</string>
+  <string name="revoke_confirm">Désactiver la connexion et révoquer les appareils associés à cet écran ?</string>
 </resources>

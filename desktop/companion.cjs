@@ -5,7 +5,7 @@ const {locator,createLink}=require('./pairing-link.cjs');
 const PORT=38741,CAST_PORT=38742;
 const {advertise}=require('./discovery.cjs');
 const validKey=s=>typeof s==='string'&&/^[a-f0-9]{32}$/i.test(s);
-const validCommand=s=>typeof s==='string'&&/^(?:PING|UP|DOWN|LEFT|RIGHT|OK|BACK|CHANNEL_UP|CHANNEL_DOWN|PLAY_PAUSE|MENU|INFO|SINGLE|DUAL|QUAD|VOL_UP|VOL_DOWN|NAV_TV|NAV_RADIO|NAV_MEDIA|NAV_GUIDE|NAV_SETTINGS|NAV_FAVORITES|LIST_[0-9]{1,5}|TUNE_[a-f0-9]{32}_[0-9]{1,5}|MUTE|LAST|LIVE|CAST_URL|CAST_START_[a-f0-9]{32}|CAST_STATUS_[a-f0-9]{32}|ADD_TV|ADD_RADIO)$/.test(s);
+const validCommand=s=>typeof s==='string'&&/^(?:PING|UP|DOWN|LEFT|RIGHT|OK|BACK|CHANNEL_UP|CHANNEL_DOWN|PLAY_PAUSE|SEEK_BACK|SEEK_FORWARD|MENU|INFO|SINGLE|DUAL|QUAD|VOL_UP|VOL_DOWN|NAV_TV|NAV_RADIO|NAV_MEDIA|NAV_GUIDE|NAV_SETTINGS|NAV_FAVORITES|LIST_[0-9]{1,5}|TUNE_[a-f0-9]{32}_[0-9]{1,5}|MUTE|LAST|LIVE|CAST_URL|CAST_START_[a-f0-9]{32}|CAST_STATUS_[a-f0-9]{32}|ADD_TV|ADD_RADIO)$/.test(s);
 const privateIp=s=>net.isIPv4(s)&&(/^10\./.test(s)||/^192\.168\./.test(s)||/^172\.(1[6-9]|2[0-9]|3[01])\./.test(s));
 const random=()=>crypto.randomBytes(16).toString('hex');
 const sign=(key,nonce,cmd,dir)=>crypto.createHmac('sha256',Buffer.from(key,'hex')).update('ZAP-REMOTE-1:'+dir+':'+nonce+':'+cmd,'ascii').digest('hex');
