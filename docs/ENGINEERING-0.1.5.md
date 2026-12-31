@@ -48,3 +48,5 @@ Owner decision: only the Android Player TV/Mobile testing editions retain the op
 
 ### Publication correction — 2026-12-31
 Runs [53014713494](https://github.com/sdev-ch/zacte/actions/runs/53014713494) and [53014713618](https://github.com/sdev-ch/zacte/actions/runs/53014713618) stopped before public deployment: the new source-boundary check found legacy provider hyperlinks in the landing About dialog. Removed these references and replaced them with actual software dependency credits. The check now traverses staged public text assets (excluding vendor/design/screenshots) and is shared by Windows packaging. Connect Web Chromium/Firefox passed in the failed Web run. No new public deployment or binary certification yet. Re-run the existing gates; do not bypass them.
+
+The follow-up source scan covered all 26 tracked public HTML/JS/JSON media-reference files and found one final external test link in `site/test-media.html`. Replaced it with the second bundled original clip. The Android-only reference catalog is unchanged. Publication still requires CI and exact public build verification.
