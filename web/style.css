@@ -279,3 +279,22 @@ html[data-device=tv] .settings-workspace .settings-tab{min-height:48px}
 
 /* Connect actions keep their readable labels and existing state/consent logic. */
 .local-connect-dialog button>svg{width:20px;height:20px;flex:0 0 20px;vertical-align:middle;margin-inline-end:6px}
+
+/* Form 2.0 Player detail pass: neutral solid chrome, no loss of controls. */
+:root[data-theme] #player :is(.playerbar,.playerdetail,.playerfoot,.wall-meta){background:var(--form-surface);background-image:none;border-color:var(--form-separator);color:var(--form-text)}
+#player .playerbar{border-bottom:1px solid var(--form-separator);gap:8px;padding:8px 12px}
+#player .playerdetail{border-top:1px solid var(--form-separator);gap:8px;min-width:0}
+#player .playerdetail>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+#player .playerdetail h3{line-height:1.3;margin:2px 0;font-size:clamp(13px,1.4vw,17px)}
+#player .playerfoot{border-top:1px solid var(--form-separator);gap:8px}
+#player .player-signature{min-width:0;overflow-wrap:anywhere}
+#player #playerStatus{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#player .player-title small{line-height:1.3;color:var(--form-secondaryText)}
+#player .playerbar .secondary,#player .playerdetail .secondary,#player .playerfoot>button{min-height:40px;white-space:normal;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#player .playerbar .wall-switch{background:var(--form-background);border-color:var(--form-controlBorder)}
+:root[data-theme] #player #wallStage .wall-pane[data-selected=true] .wall-meta{background:var(--form-raised);border-color:var(--form-accentText)}
+#player .playerfoot #playerAbout{flex-shrink:0;min-width:42px;min-height:36px}
+html[data-device=tv] #player :is(.playerbar,.playerdetail,.playerfoot) button{min-height:44px}
+html[data-device=mobile] #player :is(.playerbar,.playerdetail,.playerfoot) button{min-height:48px}
+@media(max-width:520px){#player .playerbar{gap:5px;padding:6px 8px}#player .player-title{flex:1 1 130px}#player .playerdetail>div:first-child{flex-basis:100%}#player .playerfoot>button{flex:1 1 120px}#player .player-signature{flex-basis:100%}#player .playerdetail .secondary{flex:1 1 120px}}
+@media(max-height:480px) and (orientation:landscape){#player.player-expanded .playerdetail{gap:4px;padding:4px 8px}#player.player-expanded .playerdetail>div:first-child{flex:1 1 110px}#player.player-expanded .playerbar,#player.player-expanded .playerfoot{padding-block:4px}}

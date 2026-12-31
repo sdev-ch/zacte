@@ -99,6 +99,10 @@ with sync_playwright() as pw:
  p.evaluate('''()=>{const large=['#EXTM3U',...Array.from({length:1200},(_,i)=>'#EXTINF:-1 group-title="Group '+(i%8)+'",Stress '+i+'\\nhttps://example.test/live-test/'+i+'.m3u8')].join('\\n');addM3u(large,'Stress test','', '',true);nav('live','Group 0')}''')
  assert p.locator('.tile').count()<=24
  p.locator('.tile').first.focus();assert p.locator('#spotName').inner_text()==p.locator('.tile').first.locator('.tiletitle').inner_text();assert p.locator('.channel-spotlight').is_visible()
+ p.locator('.tile').first.click()
+ assert p.evaluate("nativePlayback.rows.length===150 && nativePlayback.rows.every(c=>c.group==='Group 0')")
+ # The entire library remains accessible through the explicit all-channels route.
+ p.evaluate("nav('live','')")
  p.locator('.tile').first.click();assert p.evaluate('nativePlayback.rows.length>=1200')
  p.screenshot(path=str(OUT/'Zacte-Pulse-TV-Library.png'),animations='disabled')
  assert not errors,errors

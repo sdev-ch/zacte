@@ -206,8 +206,8 @@ function download() { if (demoMode) {
 function saveRecent(c) { if (c.url?.startsWith('blob:')||c.id==='cast-session') return; cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); if(!demoMode){clearTimeout(recentSaveTimer);recentSaveTimer=setTimeout(()=>persist(),600);} }
 let video = $('#video');const dialog = $('#player');
 let signalGraph=null,signalAudioEpoch=0,signalPicture=0,signalAudio=0,syncTimer=null,syncFrame=null;
-function decorateCommands(){const map={closePlayer:'back',lastChannelBtn:'last',channelDrawerBtn:'channel-list',full:document.documentElement.classList.contains('unused')?'shrink':'full',retry:'refresh',mute:'volume',prev:'back',next:'next',wallPrimaryPick:'channel-list',enhanceBtn:'compare',signalBtn:'diagnostics'};for(const [id,icon] of Object.entries(map)){const el=document.getElementById(id);if(!el)continue;el.dataset.commandIcon=icon;}for(const el of document.querySelectorAll('[data-wall-count]'))el.dataset.commandIcon=({1:'one',2:'two',4:'four'})[el.dataset.wallCount];refreshCommandIcons();}
-function refreshCommandIcons(){for(const el of document.querySelectorAll('[data-command-icon]')){const id=el.id;let name=el.dataset.commandIcon;if(id==='full'&&el.getAttribute('aria-pressed')==='true')name='shrink';if(id==='mute'&&el.textContent.trim()===t('Unmute'))name='muted';const old=el.querySelector('svg.command-glyph');if(old&&old.dataset.glyph===name)continue;if(old)old.remove();const markup=I(name).replace('<svg ','<svg class="command-glyph" data-glyph="'+name+'" ');el.insertAdjacentHTML('afterbegin',markup);}}
+function decorateCommands(){const map={closePlayer:'back',lastChannelBtn:'last',channelDrawerBtn:'channel-list',full:'full',retry:'refresh',mute:'volume',prev:'back',next:'next',wallPrimaryPick:'channel-list',enhanceBtn:'compare',signalBtn:'diagnostics'};for(const [id,icon] of Object.entries(map)){const el=document.getElementById(id);if(!el)continue;el.dataset.commandIcon=icon;}for(const el of document.querySelectorAll('[data-wall-count]'))el.dataset.commandIcon=({1:'one',2:'two',4:'four'})[el.dataset.wallCount];refreshCommandIcons();}
+function refreshCommandIcons(){for(const el of document.querySelectorAll('[data-command-icon]')){const id=el.id;if(id==='prev'||id==='next'){for(const node of el.childNodes)if(node.nodeType===3)node.textContent=node.textContent.replace(/^\s*[‹«]\s*|\s*[›»]\s*$/g,'');}let name=el.dataset.commandIcon;if(id==='full'&&el.getAttribute('aria-pressed')==='true')name='shrink';if(id==='mute'&&el.textContent.trim()===t('Unmute'))name='muted';const old=el.querySelector('svg.command-glyph');if(old&&old.dataset.glyph===name)continue;if(old)old.remove();const markup=I(name).replace('<svg ','<svg class="command-glyph" data-glyph="'+name+'" ');el.insertAdjacentHTML('afterbegin',markup);}}
 decorateCommands();
 let wallSlots=[],wallActive=0,wallMuted=false,wallPreviousMute=false;
 const wallStage=$('#wallStage');
@@ -223,8 +223,8 @@ function stop() { castPlaybackProof=null;video.classList.add('awaiting-frame');i
     hls.destroy();
     hls = null;
 } stopSyncWatch();video.pause(); video.removeAttribute('src'); video.load(); releaseSignalAudio(); }
-function startPlayer(id) { resetWall();const c = channel(id); if (!c)
-    return; chime('play'); const pool = visible().filter(x=>c.media==='movie'?x.media==='movie':isRadio(c)?isRadio(x):x.media!=='movie'&&!isRadio(x)); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id);previousWebChannel=-1; saveRecent(c); if (native?.play && !demoMode) {
+function startPlayer(id, scoped=null) { resetWall();const c = channel(id); if (!c)
+    return; chime('play'); playing = C.playbackPool(c,visible(),scoped,x=>c.media==='movie'?x.media==='movie':isRadio(c)?isRadio(x):x.media!=='movie'&&!isRadio(x)); pi = playing.findIndex(x => x.id === id);previousWebChannel=-1; saveRecent(c); if (native?.play && !demoMode) {
     native.play(JSON.stringify(playing.map(x => ({ id:x.id, name: x.name, url: x.url, kind: x.kind, group:x.group, media:x.media, logo:x.logo||'', program:program(x)?.title||'' }))), pi);
     return;
 } activeBefore = document.activeElement; if (!dialog.open)
@@ -445,7 +445,7 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
         Array.from(app.querySelectorAll('[data-action=filter]')).find(x => x.dataset.group === g)?.focus();
         break;
     case 'play':
-        startPlayer(id);
+        startPlayer(id,['live','radio','movies','favorites','search'].includes(page)?filtered():null);
         break;
     case 'favorite':
         cfg.favorites = cfg.favorites.includes(id) ? cfg.favorites.filter(x => x !== id) : [...cfg.favorites, id];

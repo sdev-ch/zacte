@@ -57,8 +57,12 @@ try:
     page.add_script_tag(url=url+'connect-web.js')
     page.add_script_tag(content="""window.ZI18n={language:()=> 'en'};window.toast=()=>{};window.dialog={open:false};window.demoMode=false;window.playMediaAddress=u=>window.openedMedia=u;window.ensureDialog=id=>{let d=document.getElementById(id);if(!d){d=document.createElement('dialog');d.id=id;document.body.append(d)}return d}""")
     page.add_script_tag(url=url+'connect-web-ui.js')
-    page.evaluate("document.querySelector('#launch').onclick=openLocalConnect")
+    # A string assignment returns the function and Playwright may invoke it.
+    # Bind with a block body so opening is exercised by the real click only.
+    page.evaluate("()=>{document.querySelector('#launch').onclick=openLocalConnect;}")
+    assert page.locator('#localConnectDialog[open]').count()==0
     page.locator('#launch').click()
+    assert page.locator('#localConnectDialog').is_visible()
     assert page.locator('#connectCreate').is_enabled()
     assert page.locator('#connectAccept').is_disabled()
     assert page.locator('#connectFinish').is_disabled()
@@ -92,7 +96,7 @@ try:
    assert x.locator('#connectCreate').is_enabled()
    assert x.locator('#connectOutput').input_value()==''
    y.locator('#connectClose').click()
-   assert y.locator('#launch').evaluate('(el)=>document.activeElement===el')
+   y.wait_for_function("document.activeElement===document.querySelector('#launch')")
    x.locator('#connectClose').click();x.close();y.close()
    browser.close()
    print('PASS: '+engine.name+' real WebRTC, mutual confirmation, exact URL, refusal, receipt and close')

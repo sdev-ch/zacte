@@ -11,3 +11,5 @@ No silent loss of a command, setting, information, icon ID/variant, menu path, a
 
 ## User power and truthful communication
 Keep user agency as the governing principle in every implementation, UI, document and public message. The user's media, lists, devices, data and time belong to them. Offer reversible choices rather than an imposed catalogue, feed, account or provider. No automatic playback from import/sync. Preserve local-only operation, explicit consent, portable recovery and ability to stop. Do not use security or marketing claims beyond actual evidence. Read the user agency section in docs/PROJECT.md. This extends, not replaces, Form 2.0 and strict preservation.
+
+Preserve the owner-approved maxim: Complexity in the protocol and technology; freedom and simplicity in the user's hands. Do not silently broaden an explicitly selected playback list. Keep all-channels access as a separate choice.

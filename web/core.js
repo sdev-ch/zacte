@@ -121,5 +121,15 @@ else
     catch {
         throw Error(msg("Incorrect passphrase, damaged vault or incompatible browser"));
     } }
-    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault };
+    function playbackPool(selected, visible, scoped, compatible) {
+     if(!selected||!Array.isArray(visible)||typeof compatible!=="function")return [];
+     const source=Array.isArray(scoped)?scoped:visible;
+     const allowed=new Set(visible.map(c=>c.id)),seen=new Set();
+     const rows=source.filter(c=>{if(!c||!allowed.has(c.id)||seen.has(c.id)||!compatible(c))return false;seen.add(c.id);return true;});
+     // A resume outside the displayed scope is a single explicit selection,
+     // never permission to include unrelated channels.
+     if(!rows.some(c=>c.id===selected.id))return Array.isArray(scoped)?[selected]:[selected,...rows];
+     return rows;
+    }
+    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, playbackPool };
 });

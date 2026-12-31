@@ -12,8 +12,11 @@ public class RemoteProtocolTest {
    for(String bad:invalid){try{PairingCode.parse(bad);fail("invalid code accepted");}catch(IllegalArgumentException expected){}}
  }
  @Test public void realQrEncodeDecode() throws Exception {
-   String[] keys={"0123456789abcdef0123456789abcdef","ffffffffffffffffffffffffffffffff","00000000000000000000000000000000",RemoteProtocol.randomHex()};
-   for(String key:keys){
+   java.util.ArrayList<String> keys=new java.util.ArrayList<>(java.util.Arrays.asList("0123456789abcdef0123456789abcdef","ffffffffffffffffffffffffffffffff","00000000000000000000000000000000",RemoteProtocol.randomHex()));
+   // Reproducible synthetic corpus in addition to the original random fixture.
+   for(int i=0;i<32;i++){byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(("zacte-qr-fixture-"+i).getBytes(java.nio.charset.StandardCharsets.UTF_8));keys.add(hexForLink(java.util.Arrays.copyOf(digest,16)));}
+   int fixture=0;
+   for(String key:keys){fixture++;
     String expected=PairingCode.encode("192.168.1.42",key);
     com.google.zxing.common.BitMatrix m=PairingQr.matrix(expected);
     int width=m.getWidth(),height=m.getHeight();int[] pixels=new int[width*height];
@@ -21,7 +24,9 @@ public class RemoteProtocolTest {
     com.google.zxing.BinaryBitmap bitmap=new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(new com.google.zxing.RGBLuminanceSource(width,height,pixels)));
     java.util.EnumMap<com.google.zxing.DecodeHintType,Object> hints=new java.util.EnumMap<>(com.google.zxing.DecodeHintType.class);
     hints.put(com.google.zxing.DecodeHintType.TRY_HARDER,Boolean.TRUE);
-    String decoded=new com.google.zxing.qrcode.QRCodeReader().decode(bitmap,hints).getText();
+    String decoded;
+    try{decoded=new com.google.zxing.qrcode.QRCodeReader().decode(bitmap,hints).getText();}
+    catch(com.google.zxing.ReaderException ex){throw new AssertionError("QR decoder failed for synthetic fixture "+fixture,ex);}
     assertEquals(PairingQr.payload(expected),decoded);
     PairingCode pair=PairingCode.parse(decoded);assertEquals(key,pair.secret);assertEquals("192.168.1.42",pair.address.getHostAddress());
    }
