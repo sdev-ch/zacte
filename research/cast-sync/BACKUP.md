@@ -1,0 +1,10 @@
+# Portable encrypted backup reference
+2026-12-31. Isolated Node 22.16.0 Linux prototype. Run: node research/cast-sync/backup.test.cjs. Actual run: 28 assertions passed, including local file save/readback and exclusive-create overwrite refusal. No real user content, network, provider, Player, automatic restore or production encryption claim.
+ 
+Candidate experimental format: 8 byte magic ZACTEB01, 32 byte random salt, 12 byte random IV, AES-256-GCM ciphertext and 16 byte tag. Entire 52-byte header authenticated as AAD. HKDF-SHA256 with distinct fixed context and high-entropy 32-byte random recovery key derives a separate key per snapshot. This direct derivation is deliberately a simpler reference than the proposed wrapped data-key design; it is not a finalized interoperable format. No password KDF, key escrow, rotation, revocation, provider credential storage, key wrapping or platform keystore. Only a single synthetic list of exact example.test references, strict field allowlist and 200 rows; maximum 2 MiB plaintext. No claim that name/path heuristics identify all private data. The test checks sampled tamper locations, wrong key, truncation, oversize, unexpected fields, duplicate IDs/references, invalid values and actual file readback. An authenticated snapshot does not establish its freshness, writer identity, membership or safe merge. Do not restore over an existing universe. Exclusive creation is not an atomic cloud publication strategy or power-loss test. JavaScript memory wiping is best-effort only; no guarantee of erasure. Real multi-list/CRDT data projection, backup version retention, OS provider integration, rollback and recovery UX, reviewed crypto format/vectors and independent security review all remain open.
+ 
+Tested SHA-256:
+- backup.cjs: ad20e1bd42f3ab796c83a7fa2c5206af16784b4a69f6b413cc50178e92f38b92
+- backup.test.cjs: 4606be4cc1d312340afb96812d3d83be00ba6fd9d68e455394856f5ab4be70a2
+ 
+References: https://www.rfc-editor.org/rfc/rfc5869 ; https://csrc.nist.gov/pubs/sp/800/38/d/final ; https://nodejs.org/api/crypto.html . No change to existing vault format or production settings. No release gate closed.

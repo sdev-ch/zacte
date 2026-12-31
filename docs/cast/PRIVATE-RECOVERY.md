@@ -17,3 +17,6 @@ Restore clean TV/mobile/Windows/Web via peer or selected backup, same eligible l
 
 ## Portable destinations and recovery warning
 Explicit USB removable storage, local folder, NAS or personal cloud folder through supported OS/provider. Same encrypted portable format, no public link. Show last verified backup; warn before reset if no recoverable copy. User chooses destination; support depends on platform. See [sync protocol](SYNC-PROTOCOL.md).
+
+## Encrypted backup reference — development evidence
+See [isolated backup reference](../../research/cast-sync/BACKUP.md). A real local Node.js file round-trip and 28 synthetic assertions passed. HKDF-SHA256 with random per-snapshot salt and AES-256-GCM authenticate a bounded synthetic single-list snapshot. This experimental direct-derivation profile differs from the proposed wrapped-key production design and is not a published interoperable format. No real source or credential export, cloud adapter, Player integration, freshness/membership proof or automatic restore. All recovery gates open. User chooses whether and where to save; never force a backup provider or hide the risk of not having a recoverable copy.
