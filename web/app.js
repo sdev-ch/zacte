@@ -326,6 +326,7 @@ function sampleCastProof(v){
 function bindPrimary(v){
  for(const event of ['playing','pause','waiting','ended','emptied','error','seeking'])v.addEventListener(event,()=>{if(v===video){syncRadioRhythm(event==='playing');syncRadioControls();}});
  v.addEventListener('playing',()=>{v.classList.remove('awaiting-frame');beginCastProof(v);if(wallActive===0)$('#playerStatus').textContent=t('Playing');startSyncWatch();});
+ for(const event of ['loadedmetadata','durationchange','seeked','timeupdate'])v.addEventListener(event,()=>{if(v===video)syncRadioControls();});
  v.addEventListener('timeupdate',()=>{sampleCastProof(v);if(v===video&&dialog.open&&playing[pi]?.media==='podcast'&&Number.isFinite(v.duration)&&v.readyState>=2&&!webResume){savePodcastPosition(playing[pi].id,v.currentTime);}});
  v.addEventListener('ended',()=>{if(v!==video)return;if(playing[pi]?.media==='podcast')savePodcastPosition(playing[pi].id,0);stopSyncWatch();if(showcaseMode){$('#playerStatus').textContent=formCopy('Selection ended','Sélection terminée');updateShowcaseEnd();}});
  v.addEventListener('playing',()=>{if(v===video){$('#showcaseEnd').hidden=true;updateShowcaseCaption();}});
@@ -339,6 +340,7 @@ bindPrimary(video);
 $('#radioPlay').onclick=()=>{if(video.paused||video.ended)video.play().catch(()=>{$('#playerStatus').textContent=t('Press Play.');});else video.pause();};
 $('#radioMute').onclick=()=>{if(video.muted||video.volume===0){if(video.volume===0)video.volume=.5;video.muted=false;}else video.muted=true;syncRadioControls();refreshCommandIcons();};
 $('#radioVolume').oninput=ev=>{video.volume=Number(ev.target.value);if(video.volume>0)video.muted=false;syncRadioControls();refreshCommandIcons();};
+$('#radioSeek').oninput=ev=>{if(!ev.target.disabled)video.currentTime=Number(ev.target.value);};
 window.addEventListener('offline',()=>{if(dialog.open&&/^https?:/.test(playing[activeWallIndex()]?.url||''))$('#playerStatus').textContent=formCopy('No network. Check your connection.','Aucun réseau. Vérifiez votre connexion.');});
 $('#showcaseReplay').onclick=()=>{if(!dialog.open||!showcaseMode||!video.ended)return;$('#showcaseEnd').hidden=true;video.currentTime=0;video.play().catch(()=>{$('#playerStatus').textContent=t('Press Play.');});};
 $('#showcaseLeave').onclick=()=>dialog.close();
@@ -995,6 +997,7 @@ function syncRadioControls(){
  const icon=paused?'play':'pause',vol=silent?'muted':'volume';
  for(const [b,g,label,pressed] of [[play,icon,t(paused?'Play':'Pause'),!paused],[mute,vol,t(silent?'Unmute':'Mute'),silent]]){if(b.dataset.glyph!==g){b.innerHTML=I(g);b.dataset.glyph=g;}b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-pressed',String(pressed));}
  if(document.activeElement!==slider)slider.value=String(video.volume);
+ const seek=$('#radioSeek'),duration=Number.isFinite(video.duration)&&video.duration>0?video.duration:0;const podcast=playing[pi]?.media==='podcast';$('#radioTimeline').hidden=!podcast;seek.disabled=!duration||!video.seekable.length;seek.max=String(duration||1);if(document.activeElement!==seek)seek.value=String(video.currentTime||0);const format=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};$('#radioTime').textContent=format(video.currentTime)+' / '+format(duration);
 }
 function updateRadioStage(c){
  const stage=$('#radioStage'),art=$('#radioArtwork');if(!stage||!art)return;

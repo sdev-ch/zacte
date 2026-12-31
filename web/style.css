@@ -433,3 +433,5 @@ html[data-device=mobile] #player .player-signature{min-width:0}
 #radioStage .radio-rhythm{order:1}
 @media(max-width:380px){html[data-device=mobile] #player .playerbar,html[data-device=mobile] #player .playerdetail,html[data-device=mobile] #player .playerfoot{padding-inline:8px}}
 @media(orientation:landscape) and (max-height:540px){html[data-device=mobile] #player .playerbar{grid-template-columns:44px minmax(0,1fr) 44px 44px auto 44px;gap:4px}html[data-device=mobile] #player #lastChannelBtn{grid-column:3;grid-row:1}html[data-device=mobile] #player #channelDrawerBtn{grid-column:4;grid-row:1}html[data-device=mobile] #player .wall-switch{grid-column:5;grid-row:1}html[data-device=mobile] #player #full{grid-column:6;grid-row:1}}
+
+.radio-timeline{display:flex;align-items:center;gap:10px;width:min(300px,100%);font-size:12px;font-variant-numeric:tabular-nums}.radio-timeline[hidden]{display:none!important}.radio-timeline input{flex:1;min-width:0;accent-color:#fff}.radio-timeline span{white-space:nowrap}

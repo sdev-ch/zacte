@@ -107,12 +107,12 @@ with sync_playwright() as p:
  page.emulate_media(reduced_motion='reduce')
  story.locator('[data-story-pick="2"]').click()
  page.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='2'")
- page.locator('#brandSound').click()
- assert page.locator('#brandSound').get_attribute('aria-pressed')=='true'
- assert page.evaluate("()=>localStorage.getItem('zacte-brand-sound')==='true'")
+ assert page.locator('#brandSound').count()==0
  page.locator('#brandReplay').click()
- page.locator('#brandSound').click()
- assert page.locator('#brandSound').get_attribute('aria-pressed')=='false'
+ assert page.locator('#culture .culture-decision').count()==3
+ page.locator('#culture').scroll_into_view_if_needed()
+ page.wait_for_function("()=>document.querySelector('#culture').classList.contains('entered')")
+ page.screenshot(path=str(out/'Zacte-Story-Culture.png'),animations='disabled')
  page.emulate_media(reduced_motion='no-preference')
  scene=page.locator('.ecosystem-graphic')
  assert scene.locator('svg .vector-link').count()==3
@@ -220,6 +220,32 @@ with sync_playwright() as p:
  swipe(m,drawer.locator('.drawer-heading'),-100,0)
  drawer.wait_for(state='hidden')
  assert m.locator('#player').is_visible()
+ assert m.locator('#player .playerbar').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
+ m.screenshot(path=str(out/'Zacte-Mobile-Playback.png'),animations='disabled')
+ m.locator('#closePlayer').tap()
+ m.get_by_role('button',name='Exit demo').tap()
+ # Real locally synthesized audio fixture; no public station or content provider.
+ import io,wave,math,struct
+ buf=io.BytesIO()
+ with wave.open(buf,'wb') as wav:
+  wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(8000)
+  wav.writeframes(b''.join(struct.pack('<h',int(500*math.sin(i*2*math.pi*440/8000))) for i in range(8000*18)))
+ m.route('**/radio-fixture.wav',lambda route:route.fulfill(status=200,body=buf.getvalue(),content_type='audio/wav'))
+ m.evaluate("()=>{addM3u('#EXTM3U\\n#EXTINF:-1 group-title=\"Radio\",Test radio\\nhttps://zacte.test/zacte/radio-fixture.wav','Local audio fixture','','',true);nav('radio')}")
+ m.locator('.tile').first.tap()
+ m.wait_for_function("()=>document.querySelector('#video').currentTime>.15",timeout=15000)
+ assert m.locator('#radioStage').is_visible()
+ assert not m.locator('#video').evaluate('(v)=>v.controls')
+ assert m.locator('#radioPlay svg').get_attribute('data-form-icon')=='pause'
+ m.locator('#radioMute').tap()
+ assert m.locator('#video').evaluate('(v)=>v.muted')
+ assert m.locator('#radioMute svg').get_attribute('data-form-icon')=='mute'
+ m.locator('#radioMute').tap()
+ assert not m.locator('#video').evaluate('(v)=>v.muted')
+ m.locator('#radioPlay').tap()
+ assert m.locator('#video').evaluate('(v)=>v.paused')
+ assert m.locator('#radioPlay svg').get_attribute('data-form-icon')=='play'
+ m.screenshot(path=str(out/'Zacte-Mobile-Radio.png'),animations='disabled')
  mobile.close()
  assert not errors,errors
  browser.close()

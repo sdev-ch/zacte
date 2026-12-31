@@ -77,7 +77,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Sonido del logotipo",
   "aboutAio": "Acerca de AIO",
   "storyExplore": "Explorar el concepto",
-  "aioShort": "Ingeniería de código abierto dirigida por personas y asistida por IA"
+  "aioShort": "Ingeniería de código abierto dirigida por personas y asistida por IA",
+  "cultureKicker": "Una cultura de elección",
+  "cultureTitle": "Hazlo tuyo.",
+  "cultureText": "Zacte no te pide unirte a otra plataforma. Te invita a dar forma a tu vida digital según tus decisiones. Empieza con una elección, construye tu universo y comparte la idea del control del usuario.",
+  "cultureChoice1": "Elige lo que te importa.",
+  "cultureChoice2": "Conecta solo lo que elijas.",
+  "cultureChoice3": "Conserva la libertad de irte.",
+  "cultureJoin": "Explora el proyecto de código abierto",
+  "cultureNote": "Sin cuenta ni compromiso. El código abierto invita a participar, no es una condición de uso."
  },
  "de": {
   "skip": "Zum Inhalt",
@@ -155,7 +163,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Logo-Klang",
   "aboutAio": "Über AIO",
   "storyExplore": "Konzept entdecken",
-  "aioShort": "Menschlich geleitetes, KI-gestütztes Open-Source-Engineering"
+  "aioShort": "Menschlich geleitetes, KI-gestütztes Open-Source-Engineering",
+  "cultureKicker": "Eine Kultur der Wahl",
+  "cultureTitle": "Mach es zu deiner Welt.",
+  "cultureText": "Zacte verlangt nicht, dass du einer weiteren Plattform beitrittst. Es lädt dich ein, dein digitales Leben selbst zu gestalten. Beginne mit einer Entscheidung, baue deine Welt auf und teile die Idee der Nutzerkontrolle.",
+  "cultureChoice1": "Wähle, was dir wichtig ist.",
+  "cultureChoice2": "Verbinde nur, was du möchtest.",
+  "cultureChoice3": "Behalte die Freiheit, zu gehen.",
+  "cultureJoin": "Open-Source-Projekt entdecken",
+  "cultureNote": "Kein Konto oder Verpflichtung erforderlich. Open Source lädt zur Beteiligung ein, ist aber keine Nutzungsbedingung."
  },
  "pt": {
   "skip": "Ir para o conteúdo",
@@ -233,7 +249,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Som do logotipo",
   "aboutAio": "Sobre AIO",
   "storyExplore": "Explorar o conceito",
-  "aioShort": "Engenharia de código aberto liderada por pessoas e assistida por IA"
+  "aioShort": "Engenharia de código aberto liderada por pessoas e assistida por IA",
+  "cultureKicker": "Uma cultura de escolha",
+  "cultureTitle": "Faça dele seu universo.",
+  "cultureText": "O Zacte não pede que você entre em mais uma plataforma. É um convite para moldar sua vida digital do seu jeito. Comece com uma escolha, construa seu universo e compartilhe a ideia de controle do usuário.",
+  "cultureChoice1": "Escolha o que importa para você.",
+  "cultureChoice2": "Conecte só o que escolher.",
+  "cultureChoice3": "Mantenha a liberdade de sair.",
+  "cultureJoin": "Explore o projeto de código aberto",
+  "cultureNote": "Sem conta ou compromisso. O código aberto convida à participação, não é condição de uso."
  },
  "ja": {
   "skip": "コンテンツへ移動",
@@ -311,7 +335,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "ロゴの音",
   "aboutAio": "AIOについて",
   "storyExplore": "コンセプトを見る",
-  "aioShort": "人間主導・AI支援のオープンソース開発"
+  "aioShort": "人間主導・AI支援のオープンソース開発",
+  "cultureKicker": "選択の文化",
+  "cultureTitle": "あなたの世界に。",
+  "cultureText": "Zacteは新たなプラットフォームへの参加を求めません。自分の選択でデジタルライフを形作るための招待です。ひとつの選択から始め、世界を築き、ユーザー主導の考えを共有しましょう。",
+  "cultureChoice1": "自分にとって大切なものを選ぶ。",
+  "cultureChoice2": "選んだものだけを接続する。",
+  "cultureChoice3": "離れる自由を保つ。",
+  "cultureJoin": "オープンソースプロジェクトを見る",
+  "cultureNote": "アカウントも契約も不要。オープンソースは参加への招待であり、利用条件ではありません。"
  },
  "ru": {
   "skip": "К содержанию",
@@ -389,7 +421,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Звук логотипа",
   "aboutAio": "Об AIO",
   "storyExplore": "Посмотреть концепцию",
-  "aioShort": "Открытая разработка под руководством человека с помощью ИИ"
+  "aioShort": "Открытая разработка под руководством человека с помощью ИИ",
+  "cultureKicker": "Культура выбора",
+  "cultureTitle": "Сделайте это своим миром.",
+  "cultureText": "Zacte не просит присоединиться к ещё одной платформе. Это приглашение строить цифровую жизнь по своим правилам. Начните с выбора, создайте свой мир и поделитесь идеей контроля пользователя.",
+  "cultureChoice1": "Выбирайте важное для вас.",
+  "cultureChoice2": "Подключайте только выбранное.",
+  "cultureChoice3": "Сохраняйте свободу уйти.",
+  "cultureJoin": "Изучить проект с открытым кодом",
+  "cultureNote": "Без аккаунта и обязательств. Открытый код приглашает к участию, а не требует его для использования."
  },
  "it": {
   "skip": "Vai al contenuto",
@@ -467,7 +507,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Suono del logo",
   "aboutAio": "Informazioni su AIO",
   "storyExplore": "Esplora il concetto",
-  "aioShort": "Ingegneria open source guidata dall’uomo e assistita dall’IA"
+  "aioShort": "Ingegneria open source guidata dall’uomo e assistita dall’IA",
+  "cultureKicker": "Una cultura della scelta",
+  "cultureTitle": "Fanne il tuo universo.",
+  "cultureText": "Zacte non ti chiede di aderire a un’altra piattaforma. Ti invita a costruire la tua vita digitale secondo le tue scelte. Inizia con una decisione, crea il tuo universo e condividi l’idea del controllo dell’utente.",
+  "cultureChoice1": "Scegli ciò che conta per te.",
+  "cultureChoice2": "Collega solo ciò che scegli.",
+  "cultureChoice3": "Mantieni la libertà di uscire.",
+  "cultureJoin": "Scopri il progetto open source",
+  "cultureNote": "Nessun account o impegno richiesto. L’open source invita a partecipare, non è una condizione d’uso."
  },
  "zh": {
   "skip": "跳转到正文",
@@ -545,7 +593,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "标志音效",
   "aboutAio": "关于 AIO",
   "storyExplore": "探索理念",
-  "aioShort": "人类主导、AI 辅助的开源工程"
+  "aioShort": "人类主导、AI 辅助的开源工程",
+  "cultureKicker": "选择的文化",
+  "cultureTitle": "打造自己的世界。",
+  "cultureText": "Zacte 不要求你加入另一个平台，而是邀请你按照自己的选择塑造数字生活。从一个决定开始，建立自己的世界，分享用户自主掌控的理念。",
+  "cultureChoice1": "选择对你重要的事物。",
+  "cultureChoice2": "只连接你选择的设备。",
+  "cultureChoice3": "保留离开的自由。",
+  "cultureJoin": "探索开源项目",
+  "cultureNote": "无需账户或承诺。开源邀请你参与，但参与不是使用条件。"
  },
  "id": {
   "skip": "Lewati ke konten",
@@ -623,7 +679,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "Suara logo",
   "aboutAio": "Tentang AIO",
   "storyExplore": "Jelajahi konsep",
-  "aioShort": "Rekayasa sumber terbuka dipimpin manusia dan dibantu AI"
+  "aioShort": "Rekayasa sumber terbuka dipimpin manusia dan dibantu AI",
+  "cultureKicker": "Budaya pilihan",
+  "cultureTitle": "Jadikan milik Anda.",
+  "cultureText": "Zacte tidak meminta Anda bergabung dengan platform lain. Ini undangan membentuk kehidupan digital sesuai pilihan sendiri. Mulailah dengan satu pilihan, bangun dunia Anda dan bagikan gagasan kendali pengguna.",
+  "cultureChoice1": "Pilih yang penting bagi Anda.",
+  "cultureChoice2": "Hubungkan hanya yang Anda pilih.",
+  "cultureChoice3": "Pertahankan kebebasan untuk pergi.",
+  "cultureJoin": "Jelajahi proyek sumber terbuka",
+  "cultureNote": "Tanpa akun atau komitmen. Sumber terbuka mengundang partisipasi, bukan syarat penggunaan."
  },
  "hi": {
   "skip": "सामग्री पर जाएँ",
@@ -701,7 +765,15 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "logoSound": "लोगो की ध्वनि",
   "aboutAio": "AIO के बारे में",
   "storyExplore": "विचार जानें",
-  "aioShort": "मानव-निर्देशित, AI-सहायित ओपन सोर्स इंजीनियरिंग"
+  "aioShort": "मानव-निर्देशित, AI-सहायित ओपन सोर्स इंजीनियरिंग",
+  "cultureKicker": "चुनाव की संस्कृति",
+  "cultureTitle": "इसे अपना संसार बनाएँ।",
+  "cultureText": "Zacte आपको एक और प्लेटफ़ॉर्म से जुड़ने को नहीं कहता। यह अपनी डिजिटल ज़िंदगी अपने चुनावों से बनाने का निमंत्रण है। एक निर्णय से शुरू करें, अपना संसार बनाएँ और उपयोगकर्ता नियंत्रण का विचार साझा करें।",
+  "cultureChoice1": "अपने लिए महत्वपूर्ण चीज़ें चुनें।",
+  "cultureChoice2": "केवल अपने चुने उपकरण जोड़ें।",
+  "cultureChoice3": "छोड़ने की स्वतंत्रता रखें।",
+  "cultureJoin": "ओपन सोर्स परियोजना जानें",
+  "cultureNote": "खाता या प्रतिबद्धता आवश्यक नहीं। ओपन सोर्स भागीदारी का निमंत्रण है, उपयोग की शर्त नहीं।"
  }
 });
 globalThis.ZacteFrontLocaleNames=Object.freeze({"en":"English","fr":"Français","ar":"العربية","es":"Español","de":"Deutsch","pt":"Português","ja":"日本語","ru":"Русский","it":"Italiano","zh":"简体中文","id":"Bahasa Indonesia","hi":"हिन्दी"});
