@@ -315,3 +315,17 @@ html:not([data-device=tv]) button:not(:disabled):active{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.radio-rhythm span{animation:none!important}}
 
 @media(pointer:coarse){html:not([data-device=tv]) :is([data-action="more"],#channelDrawerBtn){touch-action:none}}
+
+/* Form: calm audio collection and responsive transport. */
+.podcast-collection{display:grid;gap:0;margin:24px 0 32px}
+.podcast-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--form-separator)}
+.podcast-art{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--form-surface);color:var(--form-text)}
+.podcast-art svg{width:30px;height:30px}.podcast-copy{display:grid;gap:6px;min-width:0}.podcast-copy strong{font-size:18px;font-weight:600;overflow-wrap:anywhere}.podcast-copy small{font-size:14px;text-transform:none;letter-spacing:0;font-weight:400}.podcast-actions{display:flex;gap:8px;flex-wrap:wrap}.podcast-actions button{min-height:48px}.podcast-add{max-width:720px}.podcast-add form{display:grid;gap:8px}.podcast-add form button{justify-self:start;margin-top:8px}.podcast-empty{padding:24px 0}.media-podcast-link{margin-top:16px}
+html[data-device=tv] .podcast-actions button{min-height:56px;font-size:16px}html[data-device=tv] .podcast-copy strong{font-size:22px}html[data-device=tv] .podcast-copy small{font-size:16px}
+@media(max-width:900px){.podcast-row{grid-template-columns:52px minmax(0,1fr);gap:12px}.podcast-actions{grid-column:2;gap:6px}.podcast-actions button{padding:8px 10px;font-size:13px}.podcast-actions svg{width:18px;height:18px}}
+html[data-device=tv] .rail .navbtn:not(.active):not(:focus-visible){border-color:transparent;background:transparent}
+html[data-device=tv] .rail .navbtn:focus-visible{background:var(--form-hover);outline:3px solid var(--form-focus);outline-offset:-3px;color:var(--form-text)}
+html[data-device=tv] .sectionhead{margin-bottom:18px}
+html[data-device=tv] .settings-workspace .settings-tabs{background:transparent;border-color:transparent;padding:4px}
+html[data-device=tv] .settings-workspace .settings-tab:not([aria-selected=true]):not(:focus-visible){background:transparent;border-color:transparent}
+html[data-device=tv] .settings-pages .panel{box-shadow:none}

@@ -128,3 +128,6 @@ Before declaring visual completion:
 - Inter: https://github.com/rsms/inter ; Lucide: https://github.com/lucide-icons/lucide
 
 **Permanent principle:** familiar, simple, accessible. The content brings color; the product brings control. Zacte remains its own identity. AIO — human engineering, AI-assisted development, open source.
+
+## Form 2.0 — scenario-first polish
+Use platform focus and playback patterns as ergonomic references, not copied artwork. The personal podcast collection is finite, user-selected, and separate from live radio; no automatic next episode. Show a meaningful position, explicit replay, and ordinary pause/seek. Keep media identity and progress through temporary network interruptions. Add acceptance for first launch, empty collection, failed source, resume, pause, explicit replay, TV remote navigation and reduced motion. Visual review must use compiled interfaces, not design mockups. References: https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos/ and https://developer.android.com/design/ui/tv/guides/foundations/navigation-on-tv.

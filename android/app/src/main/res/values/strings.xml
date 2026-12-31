@@ -107,4 +107,5 @@
   <string name="internet_missing">No network detected. Check your Internet or local connection.</string>
   <string name="revoke_confirm">Disable the connection and revoke devices paired with this screen?</string>
   <string name="internet_unconfirmed">Internet connection not confirmed. Check the network or media source.</string>
+  <string name="podcast_label">PODCAST</string>
 </resources>
