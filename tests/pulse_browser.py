@@ -106,12 +106,16 @@ with sync_playwright() as pw:
  ctx,p,errors=make(False,{'width':390,'height':844})
  assert p.locator('html').get_attribute('data-device')=='mobile'
  assert p.locator('nav .navbtn').count()==5
- assert p.locator('.mobile-destination').count()==6
+ assert p.locator('.mobile-destination').count()==7
+ assert p.locator('.mobile-destination[data-action=podcasts]').is_visible()
  assert p.locator('.channel-spotlight').count()==0
  p.locator('.mobile-destination[data-action=radio]').tap();assert p.locator('nav [data-action=radio]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=home]').tap();assert p.locator('.mobile-start').is_visible()
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
- p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
+ p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='true'
+ assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','podcasts','guide','favorites','search','settings'}
+ p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='false'
+ p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
  p.get_by_role('button',name='Light',exact=True).click()
  assert p.locator('html').get_attribute('data-theme')=='light'
@@ -121,7 +125,8 @@ with sync_playwright() as pw:
  assert p.locator('.settings-tab').count()==8
  assert p.locator('[data-tab=devices] svg').get_attribute('data-form-icon')=='connect'
  assert p.evaluate("getComputedStyle(document.documentElement).colorScheme==='light'")
- assert p.locator('.wordmark').inner_text()=='ZACTE'
+ assert p.locator('.wordmark span').text_content()=='Zacte'
+ assert p.locator('.wordmark .header-brand').get_attribute('src')=='icon.svg'
  assert 'Zapnoria' not in p.locator('body').inner_text()
  p.screenshot(path=str(OUT/'Zacte-Player-Light.png'),animations='disabled')
  p.get_by_role('button',name='Dark',exact=True).click()

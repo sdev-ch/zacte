@@ -54,7 +54,7 @@ function removePodcast(id){if(channel(id)?.media!=='podcast'||demoMode)return;co
 const mobilePrimary=['home','live','radio','media'];
 const mobileProfile=deviceProfile==='mobile';
 function navigationItems(){return mobileProfile?navs.filter(([p])=>mobilePrimary.includes(p)):navs;}
-function moreNav(){if(!mobileProfile)return '';return `<button class="navbtn ${mobilePrimary.includes(page)?'':'active'}" data-action="more" aria-label="${e(t('More'))}" aria-haspopup="dialog">${I('more')}${e(t('More'))}</button>`;}
+function moreNav(){if(!mobileProfile)return '';return `<button class="navbtn ${mobilePrimary.includes(page)?'':'active'}" data-action="more" aria-label="${e(t('More'))}" aria-haspopup="dialog" aria-expanded="false">${I('more')}${e(t('More'))}</button>`;}
 const palettes = ['var(--form-secondarySurface)','var(--form-raised)'];
 const visible = () => {const hidden=new Set(cfg.hidden);return cfg.channels.filter(c=>!hidden.has(c.id))};
 const isRadio=c=>c.media!=='movie'&&c.media!=='series'&&c.media!=='podcast'&&(c.media==='radio'||/\bradio\b/i.test(c.group||'')||/\.(mp3|aac|ogg|opus|flac|m4a|wav)(?:$|[?#])/i.test(c.url||''));
@@ -940,7 +940,15 @@ function bindPanelDismiss(d,axis){
  header.addEventListener('pointercancel',()=>{start=null;});
  header.addEventListener('pointerup',ev=>{if(!start||start.id!==ev.pointerId)return;const dx=ev.clientX-start.x,dy=ev.clientY-start.y;start=null;const rtl=getComputedStyle(d).direction==='rtl';if(d.open&&(axis==='down'?dy>64&&dy>Math.abs(dx)*1.3:(rtl?dx:-dx)>64&&Math.abs(dx)>Math.abs(dy)*1.3)){d.close();}});
 }
-function openMoreNavigation(){const d=ensureDialog('moreNavigation');if(d.open)return;d.innerHTML='<header class="drawer-heading"><h2>'+e(t('More'))+'</h2><button class="iconbtn" id="moreClose" aria-label="'+e(t('Close'))+'">×</button></header><div class="more-links">'+navs.filter(([p])=>!mobilePrimary.includes(p)).map(([p,label,icon])=>'<button class="secondary" data-more-page="'+p+'">'+I(icon)+e(label)+'</button>').join('')+'</div>';d.querySelector('#moreClose').onclick=()=>d.close();bindPanelDismiss(d,'down');d.querySelectorAll('[data-more-page]').forEach(b=>b.onclick=()=>{d.close();nav(b.dataset.morePage);});d.showModal();d.querySelector('[data-more-page]')?.focus();}
+function openMoreNavigation(){
+ const d=ensureDialog('moreNavigation');if(d.open)return;const trigger=app.querySelector('[data-action="more"]');let navigating=false;
+ const groups=[{label:podcastText('Watch and listen','Regarder et écouter','المشاهدة والاستماع'),keys:['movies','podcasts','guide']},{label:podcastText('Your collection','Votre collection','مجموعتك'),keys:['favorites','search']},{label:t('Settings'),keys:['settings']}];
+ const entries=navs.filter(([p])=>!mobilePrimary.includes(p)),known=new Set(groups.flatMap(g=>g.keys));const extra=entries.filter(([p])=>!known.has(p));if(extra.length)groups.push({label:t('More'),keys:extra.map(([p])=>p)});
+ const row=([p,label,icon])=>'<button class="more-row" data-more-page="'+p+'" '+(p===page?'aria-current="page"':'')+'>'+I(icon)+'<span>'+e(label)+'</span>'+I('next')+'</button>';
+ d.innerHTML='<header class="drawer-heading"><h2 id="moreTitle">'+e(t('More'))+'</h2><button class="iconbtn" id="moreClose" aria-label="'+e(t('Close'))+'">×</button></header><div class="more-links">'+groups.map(g=>{const items=g.keys.map(k=>entries.find(([p])=>p===k)).filter(Boolean);return items.length?'<section class="more-group"><h3>'+e(g.label)+'</h3>'+items.map(row).join('')+'</section>':''}).join('')+'</div>';
+ d.setAttribute('aria-labelledby','moreTitle');d.querySelector('#moreClose').onclick=()=>d.close();bindPanelDismiss(d,'down');d.querySelectorAll('[data-more-page]').forEach(b=>b.onclick=()=>{navigating=true;d.close();nav(b.dataset.morePage);});
+ d.addEventListener('close',()=>{trigger?.setAttribute('aria-expanded','false');if(!navigating&&trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});d.showModal();trigger?.setAttribute('aria-expanded','true');(d.querySelector('[aria-current="page"]')||d.querySelector('[data-more-page]'))?.focus();
+}
 function openWebChannels(){
  if(!playing.length)return;const d=ensureDialog('webChannelsDialog');if(d.open)return;
  let start=0,search='',groupFilter='';const groupNames=[...new Set(playing.map(c=>c.group||''))].filter(Boolean).sort();

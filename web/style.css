@@ -332,3 +332,21 @@ html[data-device=tv] .settings-pages .panel{box-shadow:none}
 
 /* Form startup: two canonical hooks, no spinner and no forced minimum duration. */
 .startup .startup-orbit{width:144px;height:144px}.startup .startup-orbit .startup-brand{width:128px;height:128px;object-fit:contain}.startup strong{letter-spacing:.06em;font-size:23px;color:#FFFFFF}.startup>span{font-variant-numeric:tabular-nums;letter-spacing:.02em}.wordmark{display:flex;align-items:center;gap:9px;letter-spacing:-.025em;text-transform:none;font-weight:650}.wordmark .header-brand{display:none;object-fit:contain;flex:none}.wordmark span{color:inherit}.brand{image-rendering:auto}html[data-device=mobile] .wordmark .header-brand{display:block}html[data-device=mobile] .wordmark{font-size:19px;letter-spacing:-.03em}@media(max-width:760px){html:not([data-device=tv]) .wordmark .header-brand{display:block}html:not([data-device=tv]) .wordmark{font-size:19px;letter-spacing:-.03em}}
+
+/* Form 2.0: compact mobile destinations and grouped secondary navigation. */
+html[data-device=mobile] .mobile-start-head{padding:8px 2px 18px}
+html[data-device=mobile] .mobile-start-head h1{margin:0;font-weight:650}
+html[data-device=mobile] .mobile-destinations{gap:8px}
+html[data-device=mobile] .mobile-destination{min-height:74px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:12px;border-radius:12px;border-color:var(--form-separator);box-shadow:none}
+html[data-device=mobile] .mobile-destination svg{width:24px;height:24px;color:var(--form-text)}
+html[data-device=mobile] .mobile-destination strong{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#moreNavigation .more-links{gap:16px}
+#moreNavigation .more-group{display:grid;gap:0}
+#moreNavigation .more-group h3{font-size:13px;font-weight:600;color:var(--form-secondaryText);margin:4px 8px 6px;letter-spacing:0}
+#moreNavigation .more-row{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;padding:10px 12px;text-align:start;background:transparent;color:var(--form-text);border-radius:10px;box-shadow:none}
+#moreNavigation .more-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+#moreNavigation .more-row svg{width:22px;height:22px}
+#moreNavigation .more-row svg:last-child{width:18px;height:18px;color:var(--form-secondaryText)}
+#moreNavigation .more-row[aria-current=page]{background:var(--form-hover)}
+#moreNavigation .more-row:focus-visible{outline:3px solid var(--form-focus);outline-offset:-3px}
+html[dir=rtl] #moreNavigation .more-row svg:last-child{transform:scaleX(-1)}

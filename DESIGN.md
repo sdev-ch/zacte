@@ -134,3 +134,6 @@ Use platform focus and playback patterns as ergonomic references, not copied art
 
 ## Brand motion — two-hook assembly
 Canonical geometry stays in `branding/icons.json`. The startup mark assembles the two original hooks with short opposing translations, rotation, foreshortening and a neutral depth stroke; settle to the unchanged static logo. Web SVG and Android Canvas use the same path data. One finite 720 ms sequence, no looping, no artificial minimum splash duration, no extra network request to a third party. Reduced motion renders the final logo. Ready signal always takes precedence; test early completion and interrupted startup. See [engineering ledger](docs/ENGINEERING-0.1.5.md).
+
+### Mobile navigation refinement
+Keep primary navigation stable. Group secondary destinations by intent (watch/listen, collection, settings); use compact list rows rather than repeated framed buttons. Preserve explicit close, swipe dismissal, current destination semantics and focus restoration. Mobile home exposes podcasts beside radio without removing any existing destination. For TV use a separate remote-first focus review. Do not claim visual completion before real screenshots and usability checks.
