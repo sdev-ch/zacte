@@ -30,6 +30,13 @@ jobs:
           python -m pip install numpy
           ffmpeg -version
           python scripts/make-demo.py
+      - run: python tests/nova_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+          ZAP_OUT: ${{ runner.temp }}/zacte-web
+      - run: python tests/pulse_browser.py
+        env:
+          ZAP_OUT: ${{ runner.temp }}/zacte-web
       - run: python tests/front_browser.py
         env:
           ZAP_OUT: ${{ runner.temp }}/zacte-web
@@ -40,13 +47,6 @@ jobs:
           name: zacte-front-web-diagnostics
           path: ${{ runner.temp }}/zacte-web/Zacte-*.png
           if-no-files-found: ignore
-      - run: python tests/nova_browser.py
-        env:
-          ZAP_REQUIRE_NETWORK: '1'
-          ZAP_OUT: ${{ runner.temp }}/zacte-web
-      - run: python tests/pulse_browser.py
-        env:
-          ZAP_OUT: ${{ runner.temp }}/zacte-web
       - run: node scripts/site.cjs
       - name: Include actual Web test captures
         run: |
@@ -55,22 +55,3 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public-site
-  deploy:
-    needs: validate
-    if: github.ref == 'refs/heads/release/0.1.5'
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - uses: actions/deploy-pages@v4
-        id: deployment
-      - name: Verify deployed revision
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          curl --fail --silent --show-error --retry 5 "${PAGE_URL%/}/build.json?revision=$GITHUB_SHA" | python -c 'import os,json,sys; assert json.load(sys.stdin)["commit"]==os.environ["GITHUB_SHA"]'

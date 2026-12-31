@@ -28,6 +28,13 @@ jobs:
           python -m pip install numpy
           ffmpeg -version
           python scripts/make-demo.py
+      - run: python tests/nova_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
+      - run: python tests/pulse_browser.py
+        env:
+          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
       - run: python tests/front_browser.py
         env:
           ZAP_OUT: ${{ runner.temp }}/zacte-pulse
@@ -38,13 +45,6 @@ jobs:
           name: zacte-front-suite-diagnostics
           path: ${{ runner.temp }}/zacte-pulse/Zacte-*.png
           if-no-files-found: ignore
-      - run: python tests/nova_browser.py
-        env:
-          ZAP_REQUIRE_NETWORK: '1'
-          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
-      - run: python tests/pulse_browser.py
-        env:
-          ZAP_OUT: ${{ runner.temp }}/zacte-pulse
       - run: node scripts/site.cjs
       - run: node scripts/check-distribution.cjs --online
         env:
