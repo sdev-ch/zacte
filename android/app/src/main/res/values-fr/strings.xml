@@ -108,4 +108,5 @@
   <string name="revoke_confirm">Désactiver la connexion et révoquer les appareils associés à cet écran ?</string>
   <string name="internet_unconfirmed">Connexion Internet non confirmée. Vérifiez le réseau ou la source du média.</string>
   <string name="podcast_label">PODCAST</string>
+  <string name="network_buffered">Réseau interrompu · lecture depuis le tampon</string>
 </resources>
