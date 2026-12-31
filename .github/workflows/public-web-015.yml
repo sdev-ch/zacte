@@ -25,6 +25,8 @@ jobs:
       - run: python tests/connect_web_runtime.py
       - name: Generate monochrome sample media
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           python -m pip install numpy
           ffmpeg -version
           python scripts/make-demo.py

@@ -23,6 +23,8 @@ jobs:
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
       - name: Generate monochrome sample media
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           python -m pip install numpy
           ffmpeg -version
           python scripts/make-demo.py
