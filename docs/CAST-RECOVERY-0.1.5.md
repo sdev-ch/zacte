@@ -1,0 +1,12 @@
+# Player 0.1.5 — interrupted cast acceptance
+
+Owner report, 2026-12-31: an accepted film cast on Android TV goes black after an Internet interruption and does not resume when connectivity returns.
+
+Session scope: preserve the original authorized MediaItem and last confirmed seekable non-live position in receiver memory, independent of the decoder's transient state. No new permanent storage of media URLs, tokens or browsing credentials. Do not require the phone to resend the link or pair again. Never resume after explicit pause, close or media change; live sources without DVR cannot restore an expired position. A source that is no longer authorized or reachable cannot be recovered by the player.
+
+## Blocking physical acceptance (not yet executed)
+1. Use a controlled seekable MP4 and HLS VOD fixture; cast to Android TV using the normal user approval. Play beyond 60 s and record the position.
+2. Remove WAN connectivity while retaining LAN; then restore it. Repeat with Wi-Fi/Ethernet disconnected and reconnected. Verify visible network notice and automatic restart at the last known position (target error at most 2 s, subject to seek/keyframe support). No new approval or sender action.
+3. Repeat for prolonged outage beyond the normal retry budget, pause during outage, manual retry, intentional exit, different media, invalid/expired URL and non-seekable live. Verify no unsolicited playback and distinguish source errors from a network interruption.
+4. Check remote-only controls (OK, D-pad, rewind/fast-forward, timeline and pause); Zacte Remote ±15 s; same receiver after reconnect; two distinct remembered screens. Verify private LAN playback without validated Internet remains usable.
+5. Record exact commit, device, media fixture, outage duration, recovery latency, pre/post position, screenshots and failure logs. Unit tests and CI do not replace this evidence.
