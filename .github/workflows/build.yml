@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, 'release/0.2.0-polish', 'develop/0.1.3-signal', 'develop/0.1.3-cast', 'develop/0.1.3-browser']
     tags: ['v0.1.4']
+    paths-ignore: ['.github/workflows/deploy-015-site.yml', '.github/workflows/build.yml']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -431,7 +432,9 @@ jobs:
   pages:
     needs: [web]
     timeout-minutes: 10
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    # The 0.1.5 promotion workflow is the sole public Pages publisher.
+    # Keep historical build checks, but never overwrite the current website with 0.1.4.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

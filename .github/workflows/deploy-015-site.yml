@@ -11,9 +11,11 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '52709542781'
-  SOURCE_SHA: '3ebe2c71e21f5ea84167099dc79646a534d1bb30'
-  TAG: 'v0.1.5-preview-3ebe2c71e21f'
+  SOURCE_RUN: '53040125592'
+  WEB_RUN: '53040125586'
+  SOURCE_SHA: 'b6743c2d48bd1a2cfe60ef1948da478ad36b9bb6'
+  SITE_ARTIFACT_ID: '18360234742'
+  SITE_ARTIFACT_SHA256: 'cfdea3d6a085f8f05111e990acdfb91ace32be88b93aabd5d3ccff56208913b7'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -21,31 +23,43 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Verify published preview and immutable source
+      - name: Verify validated Web revision and immutable artifact
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > run.json
-          jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .conclusion=="success" and .status=="completed"' run.json
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
-          jq -e --arg sha "$SOURCE_SHA" '.draft==false and .prerelease==true and .target_commitish==$sha' release.json
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Zacte-0.1.5-Web-Preview.zip --pattern SHA256SUMS.txt --pattern PROVENANCE.json
-          jq -e --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" '.source_commit==$sha and .workflow_run==$run' PROVENANCE.json
-          grep -E '  (\./)?Zacte-0\.1\.5-Web-Preview\.zip$' SHA256SUMS.txt | sha256sum -c -
+          # Web promotion is independent of Windows/Android packaging.
+          for run in "$SOURCE_RUN" "$WEB_RUN"; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .head_branch=="release/0.1.5"'
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" | jq -e '.jobs | any(.name=="suite / suite" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN/jobs?per_page=100" | jq -e '.jobs | any(.name=="validate" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SITE_ARTIFACT_ID" > artifact.json
+          jq -e --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" --arg digest "sha256:$SITE_ARTIFACT_SHA256" '.name=="zacte-015-site-development" and .expired==false and .digest==$digest and (.workflow_run.id|tostring)==$run and .workflow_run.head_sha==$sha' artifact.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SITE_ARTIFACT_ID/zip" > site.zip
+          printf '%s  site.zip\n' "$SITE_ARTIFACT_SHA256" | sha256sum -c -
           python3 - <<'PY'
-          import os,json,pathlib,zipfile
+          import os,json,pathlib,zipfile,re,stat
           root=pathlib.Path('public-site')
-          with zipfile.ZipFile('Zacte-0.1.5-Web-Preview.zip') as z:
-              for name in z.namelist():
-                  p=pathlib.PurePosixPath(name)
-                  assert not p.is_absolute() and '..' not in p.parts, name
+          with zipfile.ZipFile('site.zip') as z:
+              for item in z.infolist():
+                  p=pathlib.PurePosixPath(item.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and not stat.S_ISLNK(item.external_attr>>16),item.filename
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['id="privacy"','id="disengage"','Zacte Browser','Zacte-0.1.5-Browser-Mobile-arm64.apk','Zacte-0.1.5-Browser-TV-arm64.apk']:
+          for marker in ['class="hero-mark"','href="demo.html"','href="player.html"','id="suite"','front.css']:
               assert marker in html,marker
-          for p in ['player.html','icon.svg','brand/player.svg','brand/browser.svg','brand/remote.svg','brand/connect.svg','screenshots/Browser-TV-015.png','screenshots/Browser-Mobile-015.png']:
+          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png']:
               assert (root/p).stat().st_size>0,p
+          assert b'id="demoVideo"' in (root/'demo.html').read_bytes()
+          assert b'id="app"' in (root/'player.html').read_bytes()
+          forbidden=re.compile(r'https?://[^\s"\x27<>]*(?:iptv-ch|test-streams\.mux\.dev|ge\.m3uiptv\.com|epg\.lat|api\.init7\.net)',re.I)
+          for p in root.rglob('*'):
+              if not p.is_file(): continue
+              assert p.name!='android-test-sources.json',p
+              if p.suffix.lower() in {'.html','.js','.json','.m3u','.m3u8','.xml'} and not any(x in p.parts for x in ('vendor','design','screenshots')):
+                  assert not forbidden.search(p.read_text(encoding='utf-8')),p
+          print('Verified immutable Web-only preview',os.environ['SOURCE_SHA'])
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -64,7 +78,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
-      - name: Verify the actual deployed site
+      - name: Verify actual public revision, landing and demo
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         shell: bash
@@ -81,11 +95,13 @@ jobs:
           for attempt in range(12):
               try:
                   assert json.loads(get('build.json'))=={'version':'0.1.5','commit':sha}
-                  h=get('').decode('utf-8')
-                  assert 'id="privacy"' in h and 'id="disengage"' in h
+                  html=get('')
+                  assert b'class="hero-mark"' in html and b'href="demo.html"' in html and b'front.css' in html
+                  assert b'id="demoVideo"' in get('demo.html')
                   assert b'id="app"' in get('player.html')
-                  for p in ['icon.svg','brand/remote.svg','brand/browser.svg','screenshots/Browser-TV-015.png','screenshots/Browser-Mobile-015.png']:
-                      assert len(get(p))>100
+                  assert b'--bg:#000' in get('front.css')
+                  for p in ['demo/aurora.webm','demo/horizon.webm']:
+                      assert get(p).startswith(bytes.fromhex('1a45dfa3'))
                   print('Verified public site:',base,sha)
                   break
               except Exception as exc:
@@ -93,7 +109,7 @@ jobs:
                   if attempt==11: raise
                   time.sleep(10)
           PY
-      - name: Verify public download resolver
+      - name: Verify live browser and capture actual landing
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
@@ -103,19 +119,26 @@ jobs:
           import os
           from playwright.sync_api import sync_playwright
           with sync_playwright() as pw:
-              browser=pw.chromium.launch(headless=True)
-              page=browser.new_page(viewport={'width':1440,'height':900})
+              b=pw.chromium.launch(headless=True)
+              page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
               page.goto(os.environ['PAGE_URL'],wait_until='domcontentloaded')
-              page.wait_for_function("tag=>[...document.querySelectorAll('[data-preview-asset]')].length>=7&&[...document.querySelectorAll('[data-preview-asset]')].every(a=>a.href.includes('/'+tag+'/')&&!a.hasAttribute('aria-disabled'))",arg=os.environ['TAG'],timeout=30000)
-              assert page.locator('.themes button').count()==3
-              page.screenshot(path='Zacte-0.1.5-Landing-Desktop.png',full_page=True,animations='disabled')
+              page.locator('.hero-mark').wait_for()
+              assert page.locator('html').get_attribute('data-theme')=='dark'
+              assert page.locator('#suite article').count()==4
+              page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
               page.set_viewport_size({'width':390,'height':844})
-              page.screenshot(path='Zacte-0.1.5-Landing-Mobile.png',full_page=True,animations='disabled')
-              browser.close()
+              assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
+              page.screenshot(path='Zacte-Public-Mobile.png',full_page=True,animations='disabled')
+              page.locator('.hero a[href="demo.html"]').click()
+              page.locator('#demoVideo').wait_for()
+              page.locator('#replay').click()
+              page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=15000)
+              page.screenshot(path='Zacte-Public-Demo.png',animations='disabled')
+              b.close()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: public-015-landing-captures
-          path: Zacte-0.1.5-Landing-*.png
+          path: Zacte-Public-*.png
           if-no-files-found: warn
