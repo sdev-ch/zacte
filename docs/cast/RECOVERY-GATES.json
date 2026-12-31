@@ -48,6 +48,36 @@
       "priority": "P0",
       "requirement": "Cross-platform security, privacy, fault injection, independent review and physical recovery",
       "state": "open"
+    },
+    {
+      "id": "REC-09",
+      "priority": "P0",
+      "requirement": "Exact TV approval binding to authenticated proposal, scope, sender, receiver, expiry and causal base; denial or stale proposal no mutation",
+      "state": "open"
+    },
+    {
+      "id": "REC-10",
+      "priority": "P0",
+      "requirement": "Idempotent durable commit and lost ACK recovery; duplicates and conflicts safely reconciled, no silent overwrite",
+      "state": "open"
+    },
+    {
+      "id": "REC-11",
+      "priority": "P0",
+      "requirement": "Last verified per-peer sync and backup distinct from attempts; actual counts, pending changes and clock uncertainty",
+      "state": "open"
+    },
+    {
+      "id": "REC-12",
+      "priority": "P0",
+      "requirement": "Encrypted portable USB/local/NAS/personal cloud backup on supported platforms; recovery limitations explained",
+      "state": "open"
+    },
+    {
+      "id": "REC-13",
+      "priority": "P0",
+      "requirement": "Version/capability negotiation, authenticated operation origin, causal gap recovery, bounded staging and snapshot verification",
+      "state": "open"
     }
   ]
 }

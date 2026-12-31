@@ -29,3 +29,6 @@ See [private replicated library](PRIVATE-REPLICATION.md) and [intelligent Remote
 
 ## Private recovery and security audit
 See [private recovery](PRIVATE-RECOVERY.md), [security audit](SECURITY-AND-RECOVERY-AUDIT.md) and RECOVERY-GATES.json. Optional user-owned encrypted backup complements local replication; no mandatory cloud. Existing manual vault preserved. New gates open; no automatic recovery implementation yet.
+
+## Versioned synchronization contract
+[Private universe synchronization](SYNC-PROTOCOL.md) specifies negotiation, causal identities, TV approval, staging, durable commit, receipt binding, retry and recovery. Draft only, no production wire change.

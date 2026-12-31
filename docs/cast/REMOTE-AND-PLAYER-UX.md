@@ -18,3 +18,6 @@ Verify all 4 Player editions, all relevant Browser editions, Remote phone and st
 
 ## Setup once
 First launch offers Join my universe, Import backup or local setup. Once authenticated and enrolled, retrieve authorized lists and preferences without repeated manual entry. Preview conflicts before merging existing local setup. Phone remains optional. See [onboarding](UNIVERSE-ONBOARDING.md).
+
+## TV approval and sync status
+Default Browser/Remote flow: TV approves scoped access, then exact batch changes. Show add/update/duplicate/conflict/removal/result counts and last verified sync/backup separately; failure/refusal does not refresh success. Preserve draft, existing list and playback. See [sync protocol](SYNC-PROTOCOL.md).

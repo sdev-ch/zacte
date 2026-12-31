@@ -14,3 +14,6 @@ Backup is snapshot/version based, not a cloud CRDT. Unique encrypted immutable g
 
 ## Acceptance
 Restore clean TV/mobile/Windows/Web via peer or selected backup, same eligible lists/order, no unsolicited catalogue or playback. Wrong key, corruption, quota, interrupted transfer, offline cloud, stale/concurrent versions, missing chunks, revoked device, browser eviction, cancelled setup, all peers lost and key lost. Verify durable commit before success, test three themes, keyboard/D-pad. No provider or performance claim without tests.
+
+## Portable destinations and recovery warning
+Explicit USB removable storage, local folder, NAS or personal cloud folder through supported OS/provider. Same encrypted portable format, no public link. Show last verified backup; warn before reset if no recoverable copy. User chooses destination; support depends on platform. See [sync protocol](SYNC-PROTOCOL.md).

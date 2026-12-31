@@ -33,3 +33,6 @@ See [onboarding and configuration scope](UNIVERSE-ONBOARDING.md). After explicit
 
 ## Private recovery and security audit
 See [private recovery](PRIVATE-RECOVERY.md), [security audit](SECURITY-AND-RECOVERY-AUDIT.md) and RECOVERY-GATES.json. Optional user-owned encrypted backup complements local replication; no mandatory cloud. Existing manual vault preserved. New gates open; no automatic recovery implementation yet.
+
+## Receiver-approved synchronization
+[Candidate sync protocol](SYNC-PROTOCOL.md) defines exact proposal binding, durable acknowledgment, causal frontier, explicit TV access and batch-write approval for Browser/Remote, and separately opted-in trusted Player auto-sync. Additive preview is not CRDT merge. All implementation gates open.
