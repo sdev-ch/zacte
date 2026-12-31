@@ -10,5 +10,6 @@ for (const file of ['vendor/hls.min.js', 'vendor/HLS-LICENSE', 'vendor/mpegts.js
 }
 fs.rmSync(path.join(__dirname, 'web'), { recursive: true, force: true });
 fs.cpSync(web, path.join(__dirname, 'web'), { recursive: true });
+require('../scripts/public-source-boundary.cjs').assertPublicSources(path.join(__dirname,'web'));
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(__dirname, 'LICENSE'));
 console.log('Staged shared web assets and license for desktop packaging.');

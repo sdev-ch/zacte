@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {assertPublicSources}=require('../scripts/public-source-boundary.cjs');
+test('Android-only test references cannot leak into public builds',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zacte-source-'));try{fs.mkdirSync(path.join(dir,'nested'));fs.writeFileSync(path.join(dir,'index.html'),'<video src="demo/aurora.webm"></video>');assert.doesNotThrow(()=>assertPublicSources(dir));const f=path.join(dir,'nested','sources.js');fs.writeFileSync(f,'const source="https://iptv-ch.github.io/test.m3u"');assert.throws(()=>assertPublicSources(dir),/Provider reference leaked/);fs.unlinkSync(f);fs.writeFileSync(path.join(dir,'nested','android-test-sources.json'),'{}');assert.throws(()=>assertPublicSources(dir),/Android test catalog leaked/);}finally{fs.rmSync(dir,{recursive:true,force:true});}});
