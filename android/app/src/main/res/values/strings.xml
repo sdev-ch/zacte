@@ -64,7 +64,7 @@
   <string name="remote_revoke">Keep this code private. Session ends when Zacte leaves the foreground.</string>
   <string name="remote_connected">Remote connected. Control Zacte from your phone.</string>
   <string name="remote_new_qr">New QR code</string>
-  <string name="remote_qr_hint">On your phone, open Zacte Browser, tap Cast and scan this QR once. Both devices must be on the same local network.</string>
+  <string name="remote_qr_hint">In Zacte Remote or Browser, scan this QR. Both devices must be on the same local network. Keep the code private.</string>
   <string name="remote_qr_label">Temporary Zacte pairing QR code</string>
   <string name="remote_qr_timer">Expires in</string>
   <string name="remote_expired">QR expired. Open Pair remote again.</string>
@@ -106,4 +106,5 @@
   <string name="seek_unavailable">Seeking is not supported by this stream.</string>
   <string name="internet_missing">No network detected. Check your Internet or local connection.</string>
   <string name="revoke_confirm">Disable the connection and revoke devices paired with this screen?</string>
+  <string name="internet_unconfirmed">Internet connection not confirmed. Check the network or media source.</string>
 </resources>

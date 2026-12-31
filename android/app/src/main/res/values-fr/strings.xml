@@ -64,7 +64,7 @@
   <string name="remote_revoke">Gardez ce code privé. La session se termine lorsque Zacte quitte le premier plan.</string>
   <string name="remote_connected">Télécommande connectée. Pilotez Zacte depuis votre téléphone.</string>
   <string name="remote_new_qr">Nouveau QR code</string>
-  <string name="remote_qr_hint">Sur votre téléphone, ouvrez Zacte Browser, touchez Diffuser et scannez ce QR une seule fois. Les deux appareils doivent être sur le même réseau local.</string>
+  <string name="remote_qr_hint">Dans Zacte Remote ou Browser, scannez ce QR. Les deux appareils doivent être sur le même réseau local. Gardez le code privé.</string>
   <string name="remote_qr_label">QR code temporaire d’appairage Zacte</string>
   <string name="remote_qr_timer">Expire dans</string>
   <string name="remote_expired">QR expiré. Ouvrez à nouveau Appairer la télécommande.</string>
@@ -106,4 +106,5 @@
   <string name="seek_unavailable">Ce flux ne permet pas de changer la position de lecture.</string>
   <string name="internet_missing">Aucun réseau détecté. Vérifiez votre connexion Internet ou locale.</string>
   <string name="revoke_confirm">Désactiver la connexion et révoquer les appareils associés à cet écran ?</string>
+  <string name="internet_unconfirmed">Connexion Internet non confirmée. Vérifiez le réseau ou la source du média.</string>
 </resources>
