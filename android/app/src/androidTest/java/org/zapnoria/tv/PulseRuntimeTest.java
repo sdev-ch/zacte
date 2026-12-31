@@ -70,6 +70,7 @@ public class PulseRuntimeTest {
        while(SystemClock.elapsedRealtime()<until&&!ready.get()){
           sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");long[] timing=(long[])field(a,"tuneStarted");ready.set(p!=null&&timing[0]==0L&&p.getPlaybackState()!=Player.STATE_IDLE);});SystemClock.sleep(150);
        }
+       if(!ready.get())sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");View v=(View)field(a,"playerView");android.util.Log.e("ZacteRuntime","First frame diagnostic: state="+p.getPlaybackState()+" requested="+p.getPlayWhenReady()+" suppression="+p.getPlaybackSuppressionReason()+" error="+p.getPlayerError()+" position="+p.getCurrentPosition()+" size="+v.getWidth()+"x"+v.getHeight()+" focus="+a.hasWindowFocus()+" attached="+v.isAttachedToWindow());});
        assertTrue("Local WebM first frame not rendered",ready.get());
        sc.onActivity(a->call(a,"showControls"));
        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
@@ -83,13 +84,16 @@ public class PulseRuntimeTest {
           assertTrue("Discreet AIO artwork",r.width()<=mark.getWidth()*.65f&&r.height()<=mark.getHeight()*.5f);
           assertTrue("Safe dock margins",dock.getLeft()>0&&dock.getRight()<root.getWidth()&&dock.getBottom()<root.getHeight());
           android.widget.LinearLayout row=(android.widget.LinearLayout)field(a,"commandRow");
-          assertEquals(Math.round(48*a.getResources().getDisplayMetrics().density),row.getHeight());
-          if((boolean)field(a,"television")&&dock.getWidth()>=Math.round(680*a.getResources().getDisplayMetrics().density))assertEquals(android.widget.LinearLayout.HORIZONTAL,((android.widget.LinearLayout)dock).getOrientation());
+          boolean tv=(boolean)field(a,"television");float density=a.getResources().getDisplayMetrics().density;
+          assertEquals("Form 2.0 command row",Math.round((tv?56:48)*density),row.getHeight());
+          assertEquals("Metadata and transport above command row",android.widget.LinearLayout.VERTICAL,((android.widget.LinearLayout)dock).getOrientation());
+          for(int i=0;i<row.getChildCount();i++){View command=row.getChildAt(i);assertTrue("Command focusable",command.isFocusable());assertTrue("Command height",command.getHeight()>=Math.round((tv?56:48)*density));assertTrue("Command within dock",command.getLeft()>=0&&command.getRight()<=row.getWidth());assertNotNull("Command accessible name",command.getContentDescription());}
        });
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
           key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());View banner=(View)field(a,"zapBanner");assertTrue(banner.getLayoutParams().height<=Math.round(38*a.getResources().getDisplayMetrics().density));key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
-          if(BuildConfig.PLAYER_TV)key(a,KeyEvent.KEYCODE_DPAD_LEFT);else call(a,"openDrawer");assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());android.widget.FrameLayout.LayoutParams drawerParams=(android.widget.FrameLayout.LayoutParams)((View)field(a,"drawer")).getLayoutParams();if(BuildConfig.PLAYER_TV){assertEquals(-1,drawerParams.height);assertEquals(android.view.Gravity.START,drawerParams.gravity);}else{assertEquals(-1,drawerParams.width);assertEquals(android.view.Gravity.BOTTOM,drawerParams.gravity);}
+          // MENU is the explicit drawer action; seekable VOD now uses Left/Right for seeking.
+          if(BuildConfig.PLAYER_TV)key(a,KeyEvent.KEYCODE_MENU);else call(a,"openDrawer");assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());android.widget.FrameLayout.LayoutParams drawerParams=(android.widget.FrameLayout.LayoutParams)((View)field(a,"drawer")).getLayoutParams();if(BuildConfig.PLAYER_TV){assertEquals(-1,drawerParams.height);assertEquals(android.view.Gravity.START,drawerParams.gravity);}else{assertEquals(-1,drawerParams.width);assertEquals(android.view.Gravity.BOTTOM,drawerParams.gravity);}
           ListView list=(ListView)field(a,"channelList");assertEquals(4,list.getCount());
           assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);
           if(BuildConfig.PLAYER_TV)key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
@@ -104,7 +108,7 @@ public class PulseRuntimeTest {
           key(a,KeyEvent.KEYCODE_LAST_CHANNEL);assertEquals(0,((int[])field(a,"paneChannels"))[0]);
           View primary=(View)field(a,"playerView");android.view.ViewParent stableParent=primary.getParent();key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);assertSame(stableParent,primary.getParent());
           key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));assertEquals(0f,((ExoPlayer)field(a,"player")).getVolume(),0.001f);assertEquals(1f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),0.001f);
-          key(a,KeyEvent.KEYCODE_DPAD_CENTER);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
+          key(a,KeyEvent.KEYCODE_MENU);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
           key(a,KeyEvent.KEYCODE_BACK);key(a,KeyEvent.KEYCODE_PROG_RED);assertSame(stableParent,primary.getParent());assertEquals(1,((int[])field(a,"paneChannels")).length);assertEquals(1f,((ExoPlayer)field(a,"player")).getVolume(),.001f);
           assertNotNull(field(a,"zapLogo"));assertNotNull(field(a,"zapInitials"));try{Method hud=MainActivity.class.getDeclaredMethod("showGestureHud",String.class,int.class);hud.setAccessible(true);hud.invoke(a,"Volume",65);assertEquals(View.VISIBLE,((View)field(a,"gestureHud")).getVisibility());assertEquals(65,((android.widget.ProgressBar)field(a,"gestureProgress")).getProgress());}catch(Exception e){throw new AssertionError(e);}
           call(a,"closePlayer");assertNull(field(a,"player"));

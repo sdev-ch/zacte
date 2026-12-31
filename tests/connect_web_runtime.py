@@ -57,8 +57,11 @@ try:
     page.add_script_tag(url=url+'connect-web.js')
     page.add_script_tag(content="""window.ZI18n={language:()=> 'en'};window.toast=()=>{};window.dialog={open:false};window.demoMode=false;window.playMediaAddress=u=>window.openedMedia=u;window.ensureDialog=id=>{let d=document.getElementById(id);if(!d){d=document.createElement('dialog');d.id=id;document.body.append(d)}return d}""")
     page.add_script_tag(url=url+'connect-web-ui.js')
-    page.evaluate("document.querySelector('#launch').onclick=openLocalConnect")
+    # A bare assignment evaluates to a function that Playwright may invoke.
+    page.evaluate("() => { document.querySelector('#launch').onclick=openLocalConnect; }")
+    assert page.locator('#localConnectDialog[open]').count()==0
     page.locator('#launch').click()
+    assert page.locator('#localConnectDialog[open]').count()==1
     assert page.locator('#connectCreate').is_enabled()
     assert page.locator('#connectAccept').is_disabled()
     assert page.locator('#connectFinish').is_disabled()
