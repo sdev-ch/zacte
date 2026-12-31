@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53042744431'
-  WEB_RUN: '53042744490'
-  SOURCE_SHA: 'b019c44c4f4767d603b60fddb775d07afb757623'
+  SOURCE_RUN: '53043745630'
+  WEB_RUN: '53043745598'
+  SOURCE_SHA: '838302742301e879b78eb30e1a242392b2b4afb2'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -60,11 +60,11 @@ jobs:
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['class="hero-mark"','Your media.','Your choices.','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
+          for marker in ['class="hero-mark"','Your entertainment.','Your freedom.','id="philosophy"','id="aio"','AI-assisted engineering','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
-          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png']:
+          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
-          assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"'])
+          assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"',b'player.html?showcase=1',b'class="demo-experiences"'])
           mark=(root/'brand/form-mark-2.svg').read_text()
           assert set(re.findall(r'#[0-9a-fA-F]{6}',mark))=={'#FFFFFF','#000000'}
           assert b'id="app"' in (root/'player.html').read_bytes()
@@ -142,11 +142,23 @@ jobs:
               assert page.locator('header .brand img').get_attribute('src')=='brand/form-mark-2.svg'
               assert page.locator('html').get_attribute('data-theme')=='dark'
               assert page.locator('#suite article').count()==4
+              assert 'AI-assisted engineering' in page.locator('#aio h2').inner_text()
+              for im in page.locator('img.product-capture').all():
+                  im.scroll_into_view_if_needed()
+                  page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
+              page.evaluate('()=>window.scrollTo(0,0)')
               page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
               page.set_viewport_size({'width':390,'height':844})
               assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
               page.screenshot(path='Zacte-Public-Mobile.png',full_page=True,animations='disabled')
               page.locator('.hero a[href="demo.html"]').click()
+              assert page.locator('.demo-experiences a').count()==3
+              page.locator('.demo-experiences a').first.click()
+              page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
+              page.get_by_role('button',name='Watch now').click()
+              page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=15000)
+              page.screenshot(path='Zacte-Public-Full-Player.png',animations='disabled')
+              page.go_back(wait_until='domcontentloaded')
               page.locator('#demoVideo').wait_for()
               page.locator('#playPause').click()
               page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=15000)
