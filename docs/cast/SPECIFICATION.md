@@ -26,3 +26,6 @@ See [private replicated library](PRIVATE-REPLICATION.md) and [intelligent Remote
 
 ## Personal universe onboarding (draft)
 [Configure once](UNIVERSE-ONBOARDING.md) defines scoped configuration replication, per-device overrides, safe enrollment and recovery. Explicit allowlist only; no credential/profile cloning or implicit membership grants. No production protocol change.
+
+## Private recovery and security audit
+See [private recovery](PRIVATE-RECOVERY.md), [security audit](SECURITY-AND-RECOVERY-AUDIT.md) and RECOVERY-GATES.json. Optional user-owned encrypted backup complements local replication; no mandatory cloud. Existing manual vault preserved. New gates open; no automatic recovery implementation yet.

@@ -30,3 +30,6 @@ References: https://arxiv.org/abs/1805.06358 ; https://arxiv.org/abs/1603.01529 
 
 ## Configure once, reuse the universe
 See [onboarding and configuration scope](UNIVERSE-ONBOARDING.md). After explicit membership, authorized Players inherit the same eligible collections and selected preferences; never replicate private credentials or device hardware settings. New device identity and local overrides remain separate. Existing local-only setup remains available.
+
+## Private recovery and security audit
+See [private recovery](PRIVATE-RECOVERY.md), [security audit](SECURITY-AND-RECOVERY-AUDIT.md) and RECOVERY-GATES.json. Optional user-owned encrypted backup complements local replication; no mandatory cloud. Existing manual vault preserved. New gates open; no automatic recovery implementation yet.

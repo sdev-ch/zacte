@@ -1,0 +1,53 @@
+{
+  "status": "draft research gates; not release certification",
+  "gates": [
+    {
+      "id": "REC-01",
+      "priority": "P0",
+      "requirement": "Clean install from authorized peer or encrypted backup; new identity and same lists",
+      "state": "open"
+    },
+    {
+      "id": "REC-02",
+      "priority": "P0",
+      "requirement": "Authenticated client encryption, separate key, content allowlist, no public links",
+      "state": "open"
+    },
+    {
+      "id": "REC-03",
+      "priority": "P0",
+      "requirement": "Atomic restore, wrong key/corruption/quota/interruption preserve previous state",
+      "state": "open"
+    },
+    {
+      "id": "REC-04",
+      "priority": "P0",
+      "requirement": "Stale/concurrent generations and membership; no silent rollback or resurrection",
+      "state": "open"
+    },
+    {
+      "id": "REC-05",
+      "priority": "P0",
+      "requirement": "Lost key/device, cloud unavailable, browser eviction and manual recovery",
+      "state": "open"
+    },
+    {
+      "id": "REC-06",
+      "priority": "P0",
+      "requirement": "Zap only chosen list; no imposed catalogue, autoplay or auto-next",
+      "state": "open"
+    },
+    {
+      "id": "REC-07",
+      "priority": "P0",
+      "requirement": "Reviewed per-peer grants, revocation, rekey, CRDT causality and compaction",
+      "state": "open"
+    },
+    {
+      "id": "REC-08",
+      "priority": "P0",
+      "requirement": "Cross-platform security, privacy, fault injection, independent review and physical recovery",
+      "state": "open"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 // Bounded test-only operation set. Trusted synthetic inputs, one list per scope.
 // No networking, durable storage, crypto, authorization, real URLs or playback.
 function validOp(o){
- if(!o||typeof o!=="object"||Array.isArray(o)||!["add","set","remove"].includes(o.kind)||!Number.isSafeInteger(o.clock)||o.clock<1||!(/^[a-f0-9]{32}$/.test(o.actor||""))||!(/^[a-f0-9]{32}$/.test(o.item||"")))return false;
+ if(!o||typeof o!=="object"||Array.isArray(o)||!["add","set","remove"].includes(o.kind)||!Number.isSafeInteger(o.clock)||o.clock<1||typeof o.actor!=="string"||!(/^[a-f0-9]{32}$/.test(o.actor))||typeof o.item!=="string"||!(/^[a-f0-9]{32}$/.test(o.item)))return false;
  if(o.kind==="remove")return Object.keys(o).sort().join(",")==="actor,clock,item,kind";
  const clean=v=>typeof v==="string"&&v.length>0&&Array.from(v).length<=100&&v.trim()===v&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v);
  const rank=v=>Number.isSafeInteger(v)&&Math.abs(v)<=1000000000;
