@@ -22,21 +22,36 @@ with sync_playwright() as p:
  assert page.locator('.hero h1').inner_text().replace('\n',' ')=='The end of endless.'
  assert page.locator('.hero-mark').get_attribute('src')=='brand/startup.svg'
  assert page.locator('#suite article').count()==4
- for width in [320,390,768,1440]:
-  page.set_viewport_size({'width':width,'height':900})
-  assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),width
-  page.screenshot(path=str(out/f'Zacte-Front-{width}.png'),animations='disabled',full_page=True)
+ def assert_layout(label):
+  # Capture the actual failing layout and identify overflowing elements; no hidden overflow fix.
+  report=page.evaluate("""()=>({width:innerWidth,document:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)&&getComputedStyle(e).position!=='absolute'}).slice(0,20).map(e=>({tag:e.tagName,cls:String(e.className),text:(e.textContent||'').trim().slice(0,60),left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}))})""")
+  if report['document']>report['width']:
+   page.screenshot(path=str(out/f'Zacte-Layout-Failure-{label}.png'),animations='disabled',full_page=True)
+   raise AssertionError(f'{label}: {report}')
+ for language in ['en','fr','ar']:
+  page.locator('#language').select_option(language)
+  assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
+  for width in [320,390,768,1024,1440]:
+   page.set_viewport_size({'width':width,'height':900})
+   assert_layout(f'{language}-{width}')
+   if width in [320,390,1440]:
+    page.screenshot(path=str(out/f'Zacte-Front-{language}-{width}.png'),animations='disabled',full_page=True)
+ page.locator('#language').select_option('fr')
+ assert 'La fin de' in page.locator('h1').inner_text()
  for mode in ['light','mist','dark']:
   page.locator('#theme').select_option(mode)
   assert page.locator('html').get_attribute('data-theme')==mode
- page.locator('#language').select_option('fr')
- assert 'La fin de' in page.locator('h1').inner_text()
- page.locator('#language').select_option('ar')
- assert page.locator('html').get_attribute('dir')=='rtl'
- assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
+  assert_layout(f'fr-{mode}')
+  page.screenshot(path=str(out/f'Zacte-Front-Theme-{mode}.png'),animations='disabled')
  page.locator('#language').select_option('en')
  page.locator('.hero a[href="demo.html"]').click()
  v=page.locator('#demoVideo');assert v.evaluate('(v)=>v.paused&&!v.loop&&!v.autoplay')
+ for language in ['en','fr','ar']:
+  page.locator('#language').select_option(language)
+  for width in [320,390,768,1024,1440]:
+   page.set_viewport_size({'width':width,'height':900})
+   assert_layout(f'demo-{language}-{width}')
+ page.locator('#language').select_option('en')
  v.evaluate('(v)=>v.play()')
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
  v.evaluate('(v)=>v.pause()')

@@ -26,6 +26,13 @@ jobs:
       - run: python tests/front_browser.py
         env:
           ZAP_OUT: ${{ runner.temp }}/zacte-web
+      - name: Retain responsive diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zacte-front-web-diagnostics
+          path: ${{ runner.temp }}/zacte-web/Zacte-*.png
+          if-no-files-found: ignore
       - run: python tests/nova_browser.py
         env:
           ZAP_REQUIRE_NETWORK: '1'
