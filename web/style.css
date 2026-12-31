@@ -350,3 +350,11 @@ html[data-device=mobile] .mobile-destination strong{font-size:14px;font-weight:6
 #moreNavigation .more-row[aria-current=page]{background:var(--form-hover)}
 #moreNavigation .more-row:focus-visible{outline:3px solid var(--form-focus);outline-offset:-3px}
 html[dir=rtl] #moreNavigation .more-row svg:last-child{transform:scaleX(-1)}
+
+/* Public sample mode is completely neutral; never recolor user media. */
+html[data-sample=true],html[data-sample=true] #player{--form-accent:#fff;--form-accentText:var(--form-text);--form-onAccent:#000;--accent:var(--form-text)}
+html[data-sample=true] #player video{filter:grayscale(1)}
+html[data-sample=true] .showcase-story{background:transparent;border-radius:0}
+.heroart.form-brand-art{display:none}
+html[data-device=desktop] .heroart.form-brand-art{display:grid;place-items:center;opacity:1;pointer-events:none}
+.form-brand-art img{width:clamp(100px,16vw,200px);height:auto}

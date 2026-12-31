@@ -19,8 +19,9 @@ with sync_playwright() as p:
  page.route('**/*',route)
  page.goto('https://zacte.test/zacte/')
  page.locator('h1').wait_for()
- assert page.locator('.hero h1').inner_text().replace('\n',' ')=='The end of endless.'
- assert page.locator('.hero-mark').get_attribute('src')=='brand/startup.svg'
+ assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your media. Your choices.'
+ assert page.locator('svg.hero-mark path').count()==2
+ assert page.locator('header .brand img').get_attribute('src')=='brand/form-mark-2.svg'
  assert page.locator('#suite article').count()==4
  def assert_layout(label):
   # Capture the actual failing layout and identify overflowing elements; no hidden overflow fix.
@@ -37,7 +38,7 @@ with sync_playwright() as p:
    if width in [320,390,1440]:
     page.screenshot(path=str(out/f'Zacte-Front-{language}-{width}.png'),animations='disabled',full_page=True)
  page.locator('#language').select_option('fr')
- assert 'La fin de' in page.locator('h1').inner_text()
+ assert 'Vos médias.' in page.locator('h1').inner_text()
  for mode in ['light','mist','dark']:
   page.locator('#theme').select_option(mode)
   assert page.locator('html').get_attribute('data-theme')==mode
@@ -52,17 +53,21 @@ with sync_playwright() as p:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'demo-{language}-{width}')
  page.locator('#language').select_option('en')
- v.evaluate('(v)=>v.play()')
+ page.locator('#playPause').click()
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
- v.evaluate('(v)=>v.pause()')
+ assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}"""),'sample video is chromatic'
+ page.locator('#playPause').click()
  assert v.evaluate('(v)=>v.paused')
+ page.locator('#stop').click()
+ assert v.evaluate('(v)=>v.currentTime<.1')
  page.locator('[data-clip="1"]').click()
  assert v.get_attribute('src')=='demo/horizon.webm'
  assert v.evaluate('(v)=>v.paused')
  page.locator('#replay').click()
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
+ assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}"""),'sample video is chromatic'
  page.wait_for_function('()=>document.querySelector("#demoVideo").ended',timeout=20000)
- assert 'End of selection' in page.locator('#demoStatus').inner_text()
+ assert 'Playback complete.' in page.locator('#demoStatus').inner_text()
  assert v.get_attribute('src')=='demo/horizon.webm'
  page.screenshot(path=str(out/'Zacte-Front-Demo.png'),animations='disabled')
  page.locator('.demo-next a[href="player.html"]').click()
