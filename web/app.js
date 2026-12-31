@@ -655,7 +655,7 @@ app.addEventListener('error', ev => { if (ev.target.tagName === 'IMG' && ev.targ
 desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) closeWebPlayer(); nav(command); } });
 performance.mark?.('zapnoria:render-start');
 render();
-requestAnimationFrame(()=>requestAnimationFrame(()=>{performance.mark?.('zapnoria:ui-ready');performance.measure?.('zapnoria:first-render','zapnoria:render-start','zapnoria:ui-ready');document.documentElement.dataset.ready='true';const splash=$('#startup');if(splash){splash.classList.add('startup-exit');setTimeout(()=>splash.remove(),180);}native?.uiReady?.();}));
+requestAnimationFrame(()=>requestAnimationFrame(()=>{performance.mark?.('zapnoria:ui-ready');performance.measure?.('zapnoria:first-render','zapnoria:render-start','zapnoria:ui-ready');document.documentElement.dataset.ready='true';if(!native&&prefs.sound)chime('brand');const splash=$('#startup');if(splash){splash.classList.add('startup-exit');setTimeout(()=>splash.remove(),180);}native?.uiReady?.();}));
 // Do not rewrite an existing encrypted library during the critical first paint.
 if(!savedDevice&&!deviceReadFailed){const saveInitial=()=>persist();if(window.requestIdleCallback)requestIdleCallback(saveInitial,{timeout:1500});else setTimeout(saveInitial,50);}
 if(tvMode)requestAnimationFrame(()=>($('.main .tile, .main .primary')||$('.navbtn.active'))?.focus());

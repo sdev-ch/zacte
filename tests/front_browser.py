@@ -24,7 +24,12 @@ with sync_playwright() as p:
  assert page.locator('header .brand img').get_attribute('src')=='brand/form-mark-2.svg'
  assert page.locator('#suite article').count()==4
  assert page.locator('#philosophy h2').inner_text().replace('\n',' ')=='THE END OF ENDLESS SCROLLING.'
- assert 'AI-assisted engineering' in page.locator('#aio h2').inner_text()
+ assert page.locator('main #aio').count()==0
+ assert not page.locator('#aio').is_visible()
+ page.locator('#aioTrigger').click()
+ assert 'AI-assisted engineering' in page.locator('#aioTitle').inner_text()
+ page.keyboard.press('Escape')
+ page.locator('#aio').wait_for(state='hidden')
  for im in page.locator('img.product-capture').all():
   im.scroll_into_view_if_needed();page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
  page.evaluate('()=>window.scrollTo(0,0)')
@@ -76,7 +81,10 @@ with sync_playwright() as p:
  page.locator('#menuPanel').wait_for(state='hidden')
  choose_language('fr')
  assert 'Votre divertissement.' in page.locator('h1').inner_text()
- assert 'Ingénierie assistée par l’IA' in page.locator('#aio h2').inner_text()
+ page.locator('#aioTrigger').click()
+ assert 'Ingénierie assistée par l’IA' in page.locator('#aioTitle').inner_text()
+ page.keyboard.press('Escape')
+ page.locator('#aio').wait_for(state='hidden')
  for mode in ['light','mist','dark']:
   choose_theme(mode)
   assert page.locator('html').get_attribute('data-theme')==mode
@@ -88,6 +96,23 @@ with sync_playwright() as p:
  assert page.evaluate("()=>localStorage.getItem('zapnoria-language')===null")
  choose_language('en')
  page.set_viewport_size({'width':1440,'height':900})
+ page.emulate_media(reduced_motion='no-preference')
+ story=page.locator('.story-stage')
+ assert story.locator('.story-scene').count()==4
+ for n in [1,2,3,4]:
+  page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+  page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
+  assert story.locator(f'[data-story-pick="{n}"]').get_attribute('aria-pressed')=='true'
+ page.screenshot(path=str(out/'Zacte-Story-Control.png'),animations='allow')
+ page.emulate_media(reduced_motion='reduce')
+ story.locator('[data-story-pick="2"]').click()
+ page.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='2'")
+ page.locator('#brandSound').click()
+ assert page.locator('#brandSound').get_attribute('aria-pressed')=='true'
+ assert page.evaluate("()=>localStorage.getItem('zacte-brand-sound')==='true'")
+ page.locator('#brandReplay').click()
+ page.locator('#brandSound').click()
+ assert page.locator('#brandSound').get_attribute('aria-pressed')=='false'
  page.emulate_media(reduced_motion='no-preference')
  scene=page.locator('.ecosystem-graphic')
  assert scene.locator('svg .vector-link').count()==3
