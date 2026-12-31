@@ -129,6 +129,28 @@ with sync_playwright() as pw:
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
  p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='true'
  assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','podcasts','guide','favorites','search','settings'}
+ # Verify a short cancelled drag and a committed touch dismissal on the actual sheet.
+ def swipe(page,locator,dx,dy,observe=None):
+  # Real Chromium touch input via CDP, not a synthetic DOM pointer event.
+  box=locator.bounding_box();assert box
+  x=box['x']+box['width']*.5;y=box['y']+box['height']*.5
+  c=page.context.new_cdp_session(page)
+  def send(kind,px=None,py=None):
+   c.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if px is None else [{'x':px,'y':py,'id':1}]})
+  try:
+   send('touchStart',x,y)
+   for i in range(1,7):
+    send('touchMove',x+dx*i/6,y+dy*i/6);page.wait_for_timeout(24)
+   if observe:observe()
+   send('touchEnd')
+  finally:c.detach()
+ sheet=p.locator('#moreNavigation')
+ swipe(p,sheet.locator('.drawer-heading'),0,28)
+ assert sheet.is_visible()
+ swipe(p,sheet.locator('.drawer-heading'),0,115)
+ sheet.wait_for(state='hidden')
+ p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
+ p.locator('nav [data-action=more]').tap()
  p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()

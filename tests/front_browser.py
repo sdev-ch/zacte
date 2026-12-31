@@ -172,5 +172,55 @@ with sync_playwright() as p:
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
  assert page.evaluate('()=>!demoMode&&cfg.channels.length===0&&ZSources.ch.length===0')
  assert not errors,errors
+ # Touch-specific landing & actual Player checks on a fresh mobile browser context.
+ mobile=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='no-preference')
+ m=mobile.new_page();m.route('**/*',route);m.on('pageerror',lambda e:errors.append(str(e)));m.goto('https://zacte.test/zacte/')
+ m.locator('#language').tap()
+ # Drag starts on the header, never on its buttons or language rows.
+ def swipe(page,locator,dx,dy,observe=None):
+  # Real Chromium touch input via CDP, not a synthetic DOM pointer event.
+  box=locator.bounding_box();assert box
+  x=box['x']+box['width']*.5;y=box['y']+box['height']*.5
+  c=page.context.new_cdp_session(page)
+  def send(kind,px=None,py=None):
+   c.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if px is None else [{'x':px,'y':py,'id':1}]})
+  try:
+   send('touchStart',x,y)
+   for i in range(1,7):
+    send('touchMove',x+dx*i/6,y+dy*i/6);page.wait_for_timeout(24)
+   if observe:observe()
+   send('touchEnd')
+  finally:c.detach()
+ header=m.locator('#languagePanel .panel-heading')
+ swipe(m,header,0,32,lambda: m.locator('#languagePanel').evaluate("(d)=>d.classList.contains('touch-dragging')") or (_ for _ in ()).throw(AssertionError('no finger-follow')))
+ assert m.locator('#languagePanel').is_visible()
+ swipe(m,header,0,110)
+ m.locator('#languagePanel').wait_for(state='hidden')
+ m.locator('#menu').tap();m.locator('#menuPanel [data-close-panel]').tap();m.locator('#menuPanel').wait_for(state='hidden')
+ m.emulate_media(reduced_motion='reduce')
+ m.locator('#story-1').scroll_into_view_if_needed()
+ stage=m.locator('.story-stage')
+ stage.locator('[data-story-pick="1"]').tap()
+ m.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='1'")
+ swipe(m,stage.locator('.story-art'),-100,0)
+ m.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='2'")
+ swipe(m,stage.locator('.story-art'),100,0)
+ m.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='1'")
+ m.screenshot(path=str(out/'Zacte-Story-Touch.png'),animations='disabled')
+ m.goto('https://zacte.test/zacte/player.html?showcase=1')
+ m.get_by_role('button',name='Watch now').tap()
+ m.wait_for_function("()=>document.querySelector('#video').currentTime>.2",timeout=12000)
+ m.locator('#channelDrawerBtn').tap()
+ drawer=m.locator('#webChannelsDialog')
+ assert drawer.is_visible()
+ drawer.locator('#drawerGroup').tap()
+ assert drawer.locator('#drawerFilter').get_attribute('open') is not None
+ drawer.locator('[data-group-choice]').first.tap()
+ assert drawer.locator('#drawerFilter').get_attribute('open') is None
+ swipe(m,drawer.locator('.drawer-heading'),-100,0)
+ drawer.wait_for(state='hidden')
+ assert m.locator('#player').is_visible()
+ mobile.close()
+ assert not errors,errors
  browser.close()
 print('PASS: new landing, responsive layout, themes, FR/AR, real finite demo and clean personal Player')

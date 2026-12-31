@@ -41,3 +41,12 @@ References (internal engineering): https://www.w3.org/TR/WCAG22/ ; https://www.w
 Previous public revision `bbda9ad080a63e6381ec58f5bb37ca01987c0f2a`: general 12/12 jobs and deployment passed. User rejects the aesthetic quality. This is not owner acceptance.
 
 Current code revision `4a99f1924f8820e1bde8784b2442f4e7725e35df`: targeted icon/visual fixes (parent 651735e), four-act landing, discreet AIO, brand cue. Static landing locale coverage checked. New [Web run](https://github.com/sdev-ch/zacte/actions/runs/53054496649), [general run](https://github.com/sdev-ch/zacte/actions/runs/53054496680), [public promotion](https://github.com/sdev-ch/zacte/actions/runs/53054657614) still running when this register was created. Do not infer pass or publication.
+
+## 2027-01-01 — touch and deeper interaction requirements
+
+| ID | Requirement | Observable acceptance | State |
+|---|---|---|---|
+| UX-OWN-08 | Real touch feedback on both landing and Player; no touch hijacking | Sheet follows finger, short gesture springs back, valid gesture dismisses, pointer cancel clears, explicit close and ordinary list scrolling remain. TV focus unchanged. | Implemented in web/interaction.js; CDP mobile tests added, physical phones open |
+| UX-OWN-09 | Refined small Player controls, not just general CSS | Channel category custom HTML5 details with visible choice, canonical check/chevron, 44px targets and 56px TV, escape closes filter only, selected channel styling, thin separators | Implemented in web/app.js/css; targeted tests, remaining component audit open |
+| WEB-OWN-10 | Continuous storytelling, not only four static drawings | Real scroll changes current chapter and continuous SVG trace/progress; mobile swipe on illustration only, forward/back selection, ordinary vertical pan and pinch zoom; reduced motion respected | Implemented in front.js/css, front_browser.py; no visual approval yet |
+| WEB-OWN-11 | Modern HTML5, SVG and JS serve the experience; sophisticated inside, simple outside | Native dialog/details/progress, Pointer Events, Web Animations only on cancellation, frame-coalesced scroll, no external library or continuous JS loop when idle | Targeted implementation; actual performance/accessibility measurements open |

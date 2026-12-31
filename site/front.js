@@ -17,6 +17,7 @@ function setTheme(value){mode=['dark','light','mist'].includes(value)?value:'dar
 function wirePanel(trigger,panel){trigger.addEventListener('click',()=>{if(panel.open)return;panel.showModal();trigger.setAttribute('aria-expanded','true');(panel.querySelector('[aria-pressed=true]')||panel.querySelector('a,button'))?.focus({preventScroll:true});});for(const b of panel.querySelectorAll('[data-close-panel]'))b.addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();});panel.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});}
 const languagePanel=document.getElementById('languagePanel'),themePanel=document.getElementById('themePanel'),menuPanel=document.getElementById('menuPanel');
 wirePanel(language,languagePanel);wirePanel(theme,themePanel);wirePanel(document.getElementById('menu'),menuPanel);wirePanel(document.getElementById('aioTrigger'),document.getElementById('aio'));
+for(const panel of [languagePanel,themePanel,menuPanel])window.ZacteTouch.dismiss(panel,panel.querySelector('.panel-heading'),{enabled:()=>matchMedia('(max-width: 800px)').matches});
 for(const b of languageChoices.children)b.addEventListener('click',()=>{setLanguage(b.dataset.languageChoice);languagePanel.close();});
 for(const b of document.querySelectorAll('[data-theme-choice]'))b.addEventListener('click',()=>{setTheme(b.dataset.themeChoice);themePanel.close();});
 for(const a of menuPanel.querySelectorAll('a'))a.addEventListener('click',()=>menuPanel.close());
@@ -26,12 +27,16 @@ if(video){const clips=['demo/aurora.webm','demo/horizon.webm'];const start=()=>{
 // Narrative follows normal scroll; no intercepted wheel/touch, no locked scroll.
 if(landing){
  const stage=document.querySelector('.story-stage'),steps=[...document.querySelectorAll('[data-story-step]')],picks=[...document.querySelectorAll('[data-story-pick]')],motion=matchMedia('(prefers-reduced-motion: reduce)');
- let active=0,scheduled=false;
+ let active=0,scheduled=false;const progress=document.getElementById('storyProgress');
  function showScene(n){if(active===n)return;active=n;stage.dataset.scene=String(n);stage.querySelector('.story-counter').textContent='0'+n+' / 04';for(const b of picks)b.setAttribute('aria-pressed',String(Number(b.dataset.storyPick)===n));for(const a of steps)a.classList.toggle('story-current',Number(a.dataset.storyStep)===n);}
- function readScroll(){scheduled=false;const rect=stage.getBoundingClientRect();const line=innerWidth<=800?Math.min(innerHeight-90,Math.max(innerHeight*.55,rect.bottom+35)):innerHeight*.48;let nearest=steps[0],distance=Infinity;for(const a of steps){const r=a.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-line);if(d<distance){nearest=a;distance=d;}}showScene(Number(nearest.dataset.storyStep));}
+ function readingLine(){const rect=stage.getBoundingClientRect();return innerWidth<=800?Math.min(innerHeight-60,Math.max(innerHeight*.55,rect.bottom+35)):innerHeight*.5;}
+ function readScroll(){scheduled=false;const line=readingLine();let nearest=steps[0],distance=Infinity;for(const a of steps){const r=a.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-line);if(d<distance){nearest=a;distance=d;}}const n=Number(nearest.dataset.storyStep),r=nearest.getBoundingClientRect();showScene(n);const within=Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height)));progress.value=n-1+within;stage.style.setProperty('--story-draw',String(motion.matches?0:1-Math.min(1,within*2.25)));}
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(readScroll);}}
+ function chooseScene(n){n=Math.max(1,Math.min(steps.length,n));showScene(n);const r=steps[n-1].getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height/2-readingLine(),behavior:motion.matches?'instant':'smooth'});}
  stage.querySelector('.story-steps').hidden=false;
- for(const b of picks)b.addEventListener('click',()=>{const n=Number(b.dataset.storyPick);showScene(n);document.getElementById('story-'+n).scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});});
+ for(const b of picks)b.addEventListener('click',()=>chooseScene(Number(b.dataset.storyPick)));
+ window.ZacteTouch.gesture(stage.querySelector('.story-art'),{axis:'x',finish:delta=>chooseScene(active+(delta<0?1:-1)*(document.documentElement.dir==='rtl'?-1:1))});
+ motion.addEventListener?.('change',schedule);
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});showScene(1);schedule();
  // Opt-in sonic identity. Try only a running context on arrival; never queue a delayed sound.
  const toggle=document.getElementById('brandSound'),replay=document.getElementById('brandReplay'),glyph=document.getElementById('brandSoundGlyph');let brandEnabled=false,brandContext=null;
