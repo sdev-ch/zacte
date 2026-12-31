@@ -71,4 +71,5 @@ public class RemoteProtocolTest {
   assertFalse(ConnectDiscovery.validAddress(InetAddress.getByName("127.0.0.1"),PairingCode.PORT));
   assertFalse(ConnectDiscovery.validAddress(InetAddress.getByName("192.168.1.20"),80));
  }
+ @Test public void activeCastReceiptSurvivesListenerReplacementButNotRevocation(){String id="0123456789abcdef0123456789abcdef",pending="abcdef0123456789abcdef0123456789";CastProgress shared=new CastProgress();assertTrue(shared.start(id,0));shared.update(id,"loading",1);shared.update(id,"frame",2);assertTrue(shared.start(pending,3));shared.retainActive(id,90000);shared.retainActive(pending,90000);assertEquals("frame",shared.status(id,130000));assertEquals("unknown",shared.status(pending,130000));assertFalse(shared.start(id,130001));shared.update(id,"cancelled",130002);shared.retainActive(id,200000);assertEquals("unknown",shared.status(id,250003));assertEquals("unknown",new CastProgress().status(id,130001));}
 }

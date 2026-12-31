@@ -27,9 +27,10 @@ final class CompanionServer implements AutoCloseable {
  void setCastReceiver(Receiver r){castReceiver=r;}
  interface TrackedReceiver {void cast(String id,String url);}
  private volatile TrackedReceiver trackedReceiver=(id,url)->castProgress(id,"failed");
- private final org.zapnoria.remote.CastProgress progress=new org.zapnoria.remote.CastProgress();
+ private final org.zapnoria.remote.CastProgress progress;
  void setTrackedReceiver(TrackedReceiver r){trackedReceiver=r;}
  void castProgress(String id,String state){progress.update(id,state,android.os.SystemClock.elapsedRealtime());}
+ void retainCastReceipt(String id){progress.retainActive(id,android.os.SystemClock.elapsedRealtime());}
  interface LibraryReceiver {void add(String cmd,String url);}
  private volatile LibraryReceiver libraryReceiver=(cmd,url)->{};
  void setLibraryReceiver(LibraryReceiver r){libraryReceiver=r;}
@@ -39,8 +40,9 @@ final class CompanionServer implements AutoCloseable {
  private volatile Socket active;
  private final Thread thread;
  CompanionServer(InetAddress ip,Receiver r)throws IOException{this(ip,r,null,()->{});}
- CompanionServer(InetAddress ip,Receiver r,String saved,Runnable onPaired)throws IOException{
-  this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();link=new org.zapnoria.remote.PairingLink(code);
+ CompanionServer(InetAddress ip,Receiver r,String saved,Runnable onPaired)throws IOException{this(ip,r,saved,onPaired,new org.zapnoria.remote.CastProgress());}
+ CompanionServer(InetAddress ip,Receiver r,String saved,Runnable onPaired,org.zapnoria.remote.CastProgress progress)throws IOException{
+  this.progress=java.util.Objects.requireNonNull(progress);this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();link=new org.zapnoria.remote.PairingLink(code);
   if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
   address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);listener.setSoTimeout(1000);
   // The public Chrome/Brave extension transport is retired in 0.1.5.
