@@ -37,8 +37,10 @@ let navs = makeNavs();
 const podcastMarks=Object.create(null);try{const raw=JSON.parse(localStorage.getItem('zacte-podcast-positions-v1')||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const [id,pos] of Object.entries(raw).slice(0,500))if(/^[a-z0-9_-]{1,80}$/i.test(id)&&Number.isFinite(pos)&&pos>=0&&pos<=604800)podcastMarks[id]=pos;}catch{}
 let podcastMarkSaved=0;
 function podcastPosition(id){return Math.max(0,Number(podcastMarks[id])||0);}
+function flushPodcastMarks(){try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));podcastMarkSaved=Date.now();}catch{}}
 function savePodcastPosition(id,seconds){if(demoMode||channel(id)?.media!=='podcast'||!Number.isFinite(seconds)||seconds<0||seconds>604800)return;podcastMarks[id]=Math.floor(seconds);if(seconds===0||Date.now()-podcastMarkSaved>=5000){try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));podcastMarkSaved=Date.now();}catch{}}}
 window.zapPodcastPosition=(id,ms)=>savePodcastPosition(id,ms/1000);
+window.addEventListener('pagehide',flushPodcastMarks);
 function podcastTime(seconds){return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');}
 function podcastPage(){
  const rows=visible().filter(c=>c.media==='podcast'),tr=podcastText;
@@ -366,7 +368,7 @@ function leavePlayerFullscreen(){playerFullscreen=false;syncFullscreen();if(owns
 $('#full').onclick=async()=>{if(playerFullscreen){leavePlayerFullscreen();return;}playerFullscreen=true;syncFullscreen();if(document.fullscreenElement)return;try{if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();if(!playerFullscreen||!dialog.open){await document.exitFullscreen?.();return;}ownsFullscreen=true;}}catch{/* CSS viewport fallback for unsupported or denied browser fullscreen */}};
 document.addEventListener('fullscreenchange',()=>{if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;playerFullscreen=false;syncFullscreen();}});
 
-dialog.addEventListener('close', () => { if(dialog.open)return;leavePlayerFullscreen();resetWall();if(hls||tsPlayer||dashPlayer||video.hasAttribute('src')||!video.paused)stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
+dialog.addEventListener('close', () => { if(dialog.open)return;flushPodcastMarks();leavePlayerFullscreen();resetWall();if(hls||tsPlayer||dashPlayer||video.hasAttribute('src')||!video.paused)stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
     Array.from(app.querySelectorAll('[data-action=play]')).find(x => x.dataset.id === activeBefore.dataset.id)?.focus(); });
 function edit(id) { const c = channel(id); if (!c)
     return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }

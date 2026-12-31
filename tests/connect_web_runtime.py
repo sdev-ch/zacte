@@ -15,8 +15,8 @@ try:
    browser=engine.launch(headless=True)
    a,b=browser.new_page(),browser.new_page()
    for page in [a,b]:
-    page.goto(url+'connect-web.js')
-    page.set_content('<html><body>Connect test</body></html>')
+    page.route(url+'connect-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>Connect test</body></html>'))
+    page.goto(url+'connect-test.html')
     page.add_script_tag(url=url+'connect-web.js')
     assert page.evaluate('ZacteLocalConnect.available()')
     page.evaluate(setup)
@@ -52,8 +52,8 @@ try:
    # Actual Connect dialog and transport, isolated UI harness; playback is stubbed.
    x,y=browser.new_page(),browser.new_page()
    for page in [x,y]:
-    page.goto(url+'connect-web.js')
-    page.set_content('<html><body><button id="launch">Launch</button></body></html>')
+    page.route(url+'connect-ui-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body><button id="launch">Launch</button></body></html>'))
+    page.goto(url+'connect-ui-test.html')
     page.add_script_tag(url=url+'connect-web.js')
     page.add_script_tag(content="""window.ZI18n={language:()=> 'en'};window.toast=()=>{};window.dialog={open:false};window.demoMode=false;window.playMediaAddress=u=>window.openedMedia=u;window.ensureDialog=id=>{let d=document.getElementById(id);if(!d){d=document.createElement('dialog');d.id=id;document.body.append(d)}return d}""")
     page.add_script_tag(url=url+'connect-web-ui.js')
