@@ -20,3 +20,6 @@ Lifecycle: offer -> received -> accepted/declined -> loading -> first-frame or f
 ## Security and release
 Threats: malicious LAN/discovery, MITM, replay, stolen pairing material, compromised trusted device, hostile URLs/redirects and exhaustion. Per-peer scoped grants, user confirmation for persistent collection writes, expiry/revocation, rate and memory bounds, no secrets/signed URI in logs/history. No automatic re-fetch of expired credentials. No TLS interception or network permission bypass. Security review and independent endpoints before deployment. Existing acceptance gates remain open; no claim of superiority without reproducible evidence.
 References: https://www.rfc-editor.org/rfc/rfc8446 ; https://www.rfc-editor.org/rfc/rfc8831 ; https://www.rfc-editor.org/rfc/rfc8445 ; https://www.rfc-editor.org/rfc/rfc6763 ; https://www.rfc-editor.org/rfc/rfc8259 . Existing ../CONNECT-WEB-0.1.5.md and ../BROWSER-RECEIVER-PROOF.md .
+
+## Private registry extension (draft)
+See [private replicated library](PRIVATE-REPLICATION.md) and [intelligent Remote/Player UX](REMOTE-AND-PLAYER-UX.md). Membership is distinct from playback pairing; use bounded authenticated delta/snapshot transport and explicit sync grants. No blockchain, central relay, or public catalogue required. Local-only compatibility remains unchanged.

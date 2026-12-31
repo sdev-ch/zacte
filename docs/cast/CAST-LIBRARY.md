@@ -21,3 +21,6 @@ Receiver authority, bounded proposed batch (20), local list maximum 200 for init
 3. Reconnect/restart preserves user-approved list order and local preferences; revocation stops write access, deletion removes record; stale revision and replay do not duplicate.
 4. Unavailable source, network change and invalid decoder show honest status; no automatic substitution or automatic next. Test actual receiver progress, first-frame/audio and failure.
 5. Compare cold/warm switching p50/p95 and stalls with fixed fixture. Bounded prefetch research only, off by default, no all-stream downloads. Never imply recorded media. Existing Cast/Player/Remote and privacy gates remain open.
+
+## Authorized private replication follow-up
+Local lists may optionally join a private user-owned replica circle. After explicit membership and scope consent, authorized Players automatically synchronize when reachable. Remote editing and private copy/backup are distinct from shared-scope sync. Initial receiver-owned model remains the local-only baseline; see [private replication](PRIVATE-REPLICATION.md) and [Player/Remote UX](REMOTE-AND-PLAYER-UX.md). No automatic history/credential sharing or public ledger.
