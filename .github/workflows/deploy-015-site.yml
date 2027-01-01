@@ -2,7 +2,10 @@ name: Deploy validated Zacte 0.1.5 website
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy-015-site.yml']
+    paths:
+      - '.github/workflows/deploy-015-site.yml'
+      - 'scripts/publish-landing-downloads.py'
+      - 'scripts/check-consumer-landing.py'
   workflow_dispatch:
 permissions:
   contents: read
