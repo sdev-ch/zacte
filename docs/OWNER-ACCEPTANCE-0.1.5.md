@@ -67,3 +67,5 @@ Current code revision `4a99f1924f8820e1bde8784b2442f4e7725e35df`: targeted icon/
 > Zacte ne cherche pas à maximiser le temps passé sur ses applications, mais à maximiser la valeur du temps que l’utilisateur choisit d’y consacrer.
 
 WEB-OWN-13: Preserve the approved notification-to-chosen-time SVG scene and narrative landing. Research belongs in dedicated GitHub documentation, not a bibliography in the landing. See [evidence](research/ATTENTION.md), [French notes](research/ATTENTION.fr.md), and [evaluation](research/EVALUATION.md). Do not treat time spent as an engagement optimization target. Documentation added; empirical product evaluation remains open.
+
+- REL-OWN-01 (01 Jan): reproduced browser-level missing click after a completed touch drag locally. Scoped touchstart cancellation on noninteractive dismiss handles only, retaining exact immediate-reopen acceptance test. Minimal reproduction passed after fix; full application gates not yet confirmed. Public site remains previous revision until validated promotion.

@@ -16,6 +16,13 @@
  }
  function dismiss(panel,handle,{axis='y',direction=()=>1,enabled=()=>true}={}){
   if(!handle)return;let settle=null;
+  // Chromium can suppress the next independent tap after a touch drag even
+  // when pointer events completed normally. Cancel compatibility mouse
+  // synthesis on this dedicated non-interactive handle only. Never cancel
+  // the close button, form controls, content scrolling or story gestures.
+  handle.addEventListener('touchstart',e=>{
+   if(panel.open&&enabled()&&e.touches.length===1&&!e.target.closest(interactive)&&e.cancelable)e.preventDefault();
+  },{passive:false});
   const clear=()=>{if(settle){settle.cancel();settle=null;}panel.style.removeProperty('translate');panel.classList.remove('touch-dragging');};
   function restore(){const offset=panel.style.translate;clear();if(offset&&!reduced()&&panel.open&&panel.animate){settle=panel.animate([{translate:offset},{translate:'0px 0px'}],{duration:180,easing:'cubic-bezier(.2,.75,.25,1)'});settle.onfinish=()=>{settle=null;};}}
   gesture(handle,{axis,enabled:()=>panel.open&&enabled(),accept:a=>a*direction()>0,move:a=>{if(reduced())return;if(settle){settle.cancel();settle=null;}panel.classList.add('touch-dragging');const dist=Math.min(Math.abs(a),axis==='y'?panel.clientHeight:panel.clientWidth)*direction();panel.style.translate=axis==='y'?'0px '+dist+'px':dist+'px 0px';},finish:()=>{requestAnimationFrame(()=>{clear();if(panel.open)panel.close();});},cancel:restore});

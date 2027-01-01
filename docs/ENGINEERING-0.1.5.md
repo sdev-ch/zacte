@@ -103,3 +103,6 @@ Podcasts primary on mobile, Media stays in Home and More. Bounded RSS2 preview, 
 
 ### RESEARCH-01 — attention sovereignty
 Seven targeted scientific references, bilingual evidence register and proposed evaluation protocol added under docs/research. Founding principle approved by owner. No landing, Player or deployment workflow changes in this documentation-only commit. No claim of systematic review, clinical efficacy or completed evaluation. Previous Web validation 53059551613 failed; publication not established.
+
+### REL-WEB — reproduce the touch reopen failure before patching
+53059551613 failed pulse_browser.py:155; main promotion 53059652025 failed, not published. Local Chromium/CDP minimal native dialog reproduced the same failure without Zacte: pointerdown/up and touchstart/end delivered to the next button but no click. A scoped non-passive touchstart preventDefault on the dedicated noninteractive drag handle restored the immediate next tap in that minimal reproduction. Apply only to dismiss handles, not interactive children or story horizontal swipe; preserve original no-delay reopen regression and add diagnostic event trace on failure. Full project CI still required. No waiting workaround or test suppression.

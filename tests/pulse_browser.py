@@ -151,8 +151,13 @@ with sync_playwright() as pw:
  swipe(p,sheet.locator('.drawer-heading'),0,115)
  sheet.wait_for(state='hidden')
  p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
+ p.evaluate("""()=>{window.__reopenEvents=[];for(const type of ['pointerdown','pointerup','touchstart','touchend','click','close'])document.addEventListener(type,e=>{if(window.__reopenEvents.length<100)window.__reopenEvents.push({type,target:e.target.id||e.target.closest('[data-action]')?.dataset.action||e.target.tagName,open:document.querySelector('#moreNavigation').open,prevented:e.defaultPrevented});},true)}""")
  p.locator('nav [data-action=more]').tap()
- p.locator('#moreNavigation').wait_for(state='visible')
+ try:
+  p.locator('#moreNavigation').wait_for(state='visible',timeout=5000)
+ except Exception:
+  print('Immediate reopen diagnostic:',p.evaluate("()=>window.__reopenEvents"))
+  raise
  p.locator('#moreClose').tap();assert not p.locator('#moreNavigation').is_visible();p.wait_for_function("()=>document.querySelector('nav [data-action=more]').getAttribute('aria-expanded')==='false'")
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=settings]').tap();p.locator('[data-tab=appearance]').click()
