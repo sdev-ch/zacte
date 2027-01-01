@@ -86,8 +86,13 @@ def player_geometry_matrix(browser):
     pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-fullscreen.png'),animations='disabled')
     pg.locator('#full').click()
     pg.wait_for_function("()=>!document.querySelector('#player').classList.contains('player-expanded')&&!document.fullscreenElement")
-   assert not pg.locator('[data-wall-count="4"]').is_visible()
+   assert pg.locator('[data-wall-count="4"]').is_visible() and pg.locator('[data-wall-count="4"]').is_enabled()
+   assert pg.locator('#demoWallLimit').is_hidden()
+   pg.locator('[data-wall-count="4"]').click()
    assert pg.locator('#demoWallLimit').is_visible()
+   assert pg.locator('#wallStage video').count()==1
+   assert pg.locator('[data-wall-count="1"]').get_attribute('aria-pressed')=='true'
+   player_density(pg,w,h,theme,'single')
    if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-single.png'),animations='disabled')
    pg.locator('[data-wall-count="2"]').click()
    pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
@@ -112,7 +117,9 @@ def player_geometry_matrix(browser):
    if w<=760 and h>w:
     assert abs(rects[0]['width']-rects[1]['width'])<2 and rects[1]['top']>=rects[0]['bottom'],rects
    else:assert abs(rects[0]['top']-rects[1]['top'])<2,rects
-   pg.evaluate('setWall(4)');assert pg.locator('#wallStage video').count()==2
+   pg.locator('[data-wall-count="4"]').click();assert pg.locator('#demoWallLimit').is_visible();assert pg.locator('#wallStage video').count()==2
+   assert pg.locator('[data-wall-count="2"]').get_attribute('aria-pressed')=='true'
+   if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-demo-quad-notice.png'),animations='disabled')
    if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-dual.png'),animations='disabled')
    pg.locator('#closePlayer').click()
    choose(pg,'live');pg.locator('.tile[data-action=play]').first.click()
@@ -166,9 +173,9 @@ def visual_matrix(browser):
     assert contrast and min(x['ratio'] for x in contrast)>=4.5,(w,theme,contrast)
     records[-1]['multiViewContrast']=contrast
     pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-dual.png'),animations='disabled')
-    assert not pg.locator('[data-wall-count="4"]').is_visible()
+    assert pg.locator('[data-wall-count="4"]').is_visible() and pg.locator('[data-wall-count="4"]').is_enabled()
+    pg.locator('[data-wall-count="4"]').click()
     assert pg.locator('#demoWallLimit').is_visible()
-    pg.evaluate('setWall(4)')
     assert pg.locator('#wallStage video').count()==2
     pg.locator('#closePlayer').click()
     pg.evaluate("()=>{const rows=cfg.channels.map(c=>({...c,source:'quad-test'}));exitDemo(false);cfg.channels=rows;nav('live');startPlayer(rows[0].id)}")

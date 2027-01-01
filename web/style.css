@@ -817,3 +817,27 @@ html[data-theme][data-device] #player.player-expanded.audio-presentation #radioS
  html[data-theme][data-device] #player:not(.player-expanded) .playerbar #channelDrawerBtn{grid-area:channels}
  html[data-theme][data-device] #player:not(.player-expanded) .playerbar .wall-switch{grid-area:modes}
 }
+
+/* PLAYER-CONTRACT-07: discoverable demo limit; no persistent extra chrome. */
+html[data-theme][data-device] #player:not(.player-expanded) .playerbar{
+ position:relative;z-index:2;grid-template-areas:"back title last channels modes full";
+}
+html[data-theme][data-device] #player:not(.player-expanded) .playerbar #demoWallLimit:not([hidden]){
+ position:absolute;z-index:8;grid-area:auto;inset-block-start:calc(100% + 5px);inset-inline-start:8px;inset-inline-end:8px;
+ width:max-content;max-width:calc(100% - 16px);margin-inline:auto;padding:9px 12px;border-radius:10px;
+ background:rgba(24,24,26,.94);color:#fff;border:1px solid #ffffff38;box-shadow:0 6px 20px #0004;
+ backdrop-filter:blur(16px);font-size:12px;line-height:1.4;text-align:center;pointer-events:none;white-space:normal;
+}
+@media(max-width:760px){
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar{grid-template-areas:"back title full" "last modes channels"}
+}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar,
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar:has(#demoWallLimit[hidden]){
+ grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"back title full" "last modes channels";
+ }
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar .wall-switch{justify-self:center}
+}
+@media(prefers-reduced-transparency:reduce){
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar #demoWallLimit:not([hidden]){background:#18181a;backdrop-filter:none}
+}
