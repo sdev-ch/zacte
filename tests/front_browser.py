@@ -21,6 +21,8 @@ with sync_playwright() as p:
  page.locator('h1').wait_for()
  assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your entertainment. Your freedom.'
  assert page.locator('svg.hero-mark path').count()==2
+ assert page.locator('svg.hero-mark path[pathLength="1"]').count()==2
+ assert page.locator('svg.hero-mark .hook-a').evaluate("e=>getComputedStyle(e).animationName")== 'none' # reduced motion
  assert page.locator('header .brand img').get_attribute('src')=='brand/form-mark-2.svg'
  assert page.locator('#suite article').count()==4
  assert page.locator('#philosophy h2').inner_text().replace('\n',' ')=='THE END OF ENDLESS SCROLLING.'
