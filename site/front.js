@@ -54,17 +54,19 @@ if(landing){
  function showScene(n){if(active===n)return;active=n;stage.dataset.scene=String(n);stage.querySelector('.story-counter').textContent='0'+n+' / 04';for(const b of picks)b.setAttribute('aria-pressed',String(Number(b.dataset.storyPick)===n));for(const a of steps)a.classList.toggle('story-current',Number(a.dataset.storyStep)===n);}
  function readingLine(){const rect=stage.getBoundingClientRect();return innerWidth<=800?Math.min(innerHeight-60,Math.max(innerHeight*.55,rect.bottom+35)):innerHeight*.5;}
  const heroSection=document.querySelector('.editorial-hero'),heroArt=heroSection.querySelector('.hero-film'),heroParts=[...heroArt.querySelectorAll('.hero-fragment')],heroTime=heroArt.querySelector('#hero-time'),heroMark=heroArt.querySelector('#hero-identity-film'),heroArc=heroArt.querySelector('#hero-arc'),heroHand=heroArt.querySelector('#hero-hand');
+ const heroEntryStart=performance.now();let heroEntryDone=false;
  function paintHero(){
   const r=heroSection.getBoundingClientRect(),top=document.querySelector('.top').getBoundingClientRect().bottom;
-  const p=motion.matches?1:clamp((top-r.top)/Math.max(1,r.height*.72));const q=ease(p);
-  heroParts.forEach((el,i)=>{const angle=i*Math.PI/4-Math.PI/2;const r=mix(166,124,q);const x=260+Math.cos(angle+q*.72)*r,y=210+Math.sin(angle+q*.72)*r;place(el,x,y,mix(1,.28,q),1-q);el.querySelector('.hero-alert-dot').setAttribute('opacity',(1-q).toFixed(3));});
+  const p=motion.matches?1:clamp((top-r.top)/Math.max(1,r.height*.72));const q=ease(p);const arrival=motion.matches||heroEntryDone?1:ease(clamp((performance.now()-heroEntryStart)/1100));
+  heroParts.forEach((el,i)=>{const angle=i*Math.PI/4-Math.PI/2;const r=mix(mix(218,166,arrival),124,q);const x=260+Math.cos(angle+q*.72+(1-arrival)*.44)*r,y=210+Math.sin(angle+q*.72+(1-arrival)*.44)*r;place(el,x,y,mix(.65,1,arrival)*mix(1,.28,q),(.30+.70*arrival)*(1-q));el.querySelector('.hero-alert-dot').setAttribute('opacity',(1-q).toFixed(3));});
   place(heroTime,260,210,mix(1,.72,q),1-between(p,.35,.85));place(heroMark,260,210,mix(.65,1,q),between(p,.25,.88));
-  heroArc.setAttribute('stroke-dashoffset',(1-q).toFixed(3));heroHand.setAttribute('transform','rotate('+(-45*q).toFixed(2)+')');heroArt.dataset.heroProgress=p.toFixed(3);
+  heroArc.setAttribute('stroke-dashoffset',(1-q).toFixed(3));heroHand.setAttribute('transform','rotate('+(-45*q-65*(1-arrival)).toFixed(2)+')');heroArt.dataset.heroProgress=p.toFixed(3);
  }
  function readScroll(){scheduled=false;paintHero();const line=readingLine();let nearest=steps[0],distance=Infinity;for(const a of steps){const r=a.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-line);if(d<distance){nearest=a;distance=d;}}const n=Number(nearest.dataset.storyStep),r=nearest.getBoundingClientRect();showScene(n);const within=Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height)));const first=steps[0].getBoundingClientRect(),last=steps[steps.length-1].getBoundingClientRect();const timeline=4*clamp((line-first.top)/Math.max(1,last.bottom-first.top));progress.value=timeline;paintFilm(motion.matches?[.12,1.8,2.92,4][n-1]:timeline);stage.style.setProperty('--story-p',String(motion.matches?1:within));stage.style.setProperty('--story-draw',String(motion.matches?0:1-Math.min(1,within*2.25)));}
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(readScroll);}}
  function chooseScene(n){n=Math.max(1,Math.min(steps.length,n));showScene(n);const r=steps[n-1].getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height/2-readingLine(),behavior:motion.matches?'instant':'smooth'});}
  stage.querySelector('.story-steps').hidden=false;
+ function enterHero(){if(motion.matches||performance.now()-heroEntryStart>=1100||scrollY>40){heroEntryDone=true;paintHero();return;}paintHero();requestAnimationFrame(enterHero);}requestAnimationFrame(enterHero);
  for(const b of picks)b.addEventListener('click',()=>chooseScene(Number(b.dataset.storyPick)));
  window.ZacteTouch.gesture(stage.querySelector('.story-art'),{axis:'x',finish:delta=>chooseScene(active+(delta<0?1:-1)*(document.documentElement.dir==='rtl'?-1:1))});
  motion.addEventListener?.('change',schedule);
