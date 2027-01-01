@@ -145,6 +145,59 @@ try:
     assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'cleared'});return false}catch{return true}}",key)
     x.close();y.close()
    print('PASS: '+engine.name+' negotiated checkpoint transfer, clear, stale event, counter rejection and legacy fallback')
+   # Persistent identity proof over fresh real WebRTC sessions.
+   # Vaults are provisioned explicitly by the harness; no production pairing UI.
+   def proof_page():
+    page=browser.new_page()
+    page.route(url+'proof-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>Proof test</body></html>'))
+    page.goto(url+'proof-test.html')
+    for name in ('connect-checkpoint-register.js','connect-vault.js','connect-web.js'):page.add_script_tag(url=url+name)
+    return page
+   x,y=proof_page(),proof_page()
+   a=x.evaluate('ZacteConnectVault.create()');b=y.evaluate('ZacteConnectVault.create()')
+   def prepare(page,local,remote):
+    return page.evaluate("""async ([a,b,k])=>{const V=ZacteConnectVault;a=await V.pinPeer(a,b.identity.publicKey,await V.fingerprint(b.identity.publicKey));a=await V.authorize(a,b.identity.id,k);a=await V.localWrite(a,b.identity.id,k,{state:'cleared'});return V.seal(a,'test only passphrase 2027')}""",[local,remote,key])
+   ax=prepare(x,a,b);by=prepare(y,b,a)
+   x.close();y.close()
+   def restored(blob,remote):
+    page=proof_page()
+    page.evaluate("""async ([blob,id])=>{const vault=await ZacteConnectVault.open(blob,'test only passphrase 2027');window.events=[];window.peer=new ZacteLocalConnect.Peer({paired:{vault,peerId:id},onState:s=>window.state=s,onCheckpoint:r=>events.push(r)});peer.emit()}""",[blob,remote])
+    return page
+   def exchange(x,y):
+    invitation=x.evaluate('peer.makeOffer()')
+    answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+    x.evaluate('(o)=>peer.acceptAnswer(o)',answer)
+    return invitation,answer
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   invitation,answer=exchange(x,y)
+   for page in (x,y):page.wait_for_function('state.pairedAuthenticated && state.checkpointReady',timeout=25000)
+   assert x.evaluate('state.code')==y.evaluate('state.code')
+   assert x.evaluate("()=>{try{peer.confirm();return false}catch{return true}}")
+   assert x.evaluate('(k)=>peer.checkpointState(k).state',key)=='cleared'
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:7000,durationMs:18000})",key)
+   y.wait_for_function('events.length===1')
+   assert y.evaluate('events[0].seq')==2
+   assert y.evaluate('events[0].writer')==a['identity']['id']
+   old_hash=x.evaluate('peer.hash')
+   # Capture a legitimate proof for the old transcript; it must fail in a fresh one.
+   old_proof=x.evaluate("""async ([blob,id,hash])=>ZacteConnectVault.prove(await ZacteConnectVault.open(blob,'test only passphrase 2027'),id,hash,'offer')""",[ax,b['identity']['id'],old_hash])
+   x.close();y.close()
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   x.evaluate("""proof=>{ZacteLocalConnect.Peer.prototype.tryVerify=function(){if(this.hash&&this.channel?.readyState==='open'&&!this.proofStarted){this.proofStarted=true;this.write({type:'paired-proof',proof});}}}""",old_proof)
+   exchange(x,y)
+   y.wait_for_function('state.closed',timeout=25000)
+   assert not y.evaluate('state.pairedAuthenticated')
+   x.close();y.close()
+   # A removed paired capability must not silently revert to manual confirmation.
+   import json
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   invitation=x.evaluate('peer.makeOffer()')
+   answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+   stripped=json.loads(answer);stripped.pop('paired')
+   assert x.evaluate("""async raw=>{try{await peer.acceptAnswer(raw);return false}catch{return true}}""",json.dumps(stripped))
+   assert not x.evaluate('state.ready')
+   x.close();y.close()
+   print('PASS: '+engine.name+' restored identity, fresh mutual proof, prior checkpoint, replay rejection and downgrade rejection')
    browser.close()
    print('PASS: '+engine.name+' real WebRTC, mutual confirmation, exact URL, refusal, receipt and close')
 finally:server.shutdown()
