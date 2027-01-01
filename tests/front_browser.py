@@ -189,6 +189,9 @@ with sync_playwright() as p:
  assert page.locator('nav [data-action=settings],nav [data-action=more]').count()>0
  page.get_by_role('button',name='Watch now').click()
  page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=12000)
+ assert page.locator('#video').evaluate("v=>getComputedStyle(v).filter==='none'"),'demo video visually filtered'
+ assert page.locator('#video').evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;let colored=0;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>30)colored++;return colored>a.length/4*.35;}"""),'decoded Player lacks color'
+ page.screenshot(path=str(out/'Zacte-Demo-Color-Playback.png'),animations='disabled')
  mute=page.locator('#mute')
  assert mute.locator('svg').get_attribute('data-form-icon')=='volume'
  mute.click()
