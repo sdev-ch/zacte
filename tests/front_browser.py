@@ -32,6 +32,16 @@ with sync_playwright() as p:
  page.locator('#aio').wait_for(state='hidden')
  assert page.locator('.hero img.product-capture').count()==0
  assert page.locator('.hero svg.opening-art').count()==1
+ assert page.locator('.hero-film .hero-fragment').count()==8
+ page.emulate_media(reduced_motion='no-preference')
+ page.evaluate("()=>scrollTo(0,0)")
+ page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)<.1")
+ page.evaluate("()=>scrollTo(0,document.querySelector('.editorial-hero').offsetHeight*.65)")
+ page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)>.55")
+ assert float(page.locator('#hero-identity-film').get_attribute('opacity'))>.5
+ page.evaluate("()=>scrollTo(0,0)")
+ page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)<.1")
+ page.emulate_media(reduced_motion='reduce')
  proof=page.locator('details.runtime-evidence')
  assert proof.count()==1 and proof.get_attribute('open') is None
  proof.locator('summary').click()
@@ -148,6 +158,9 @@ with sync_playwright() as p:
  assert page.locator('.demo-experiences a').first.get_attribute('href')=='player.html?showcase=1'
  page.locator('.demo-experiences a').first.click()
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
+ assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
+ assert page.locator('.topbar [data-action=settings]').count()==0
+ assert page.locator('nav [data-action=settings],nav [data-action=more]').count()>0
  page.get_by_role('button',name='Watch now').click()
  page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=12000)
  mute=page.locator('#mute')
