@@ -14,3 +14,7 @@ Read [the engineering ledger](docs/ENGINEERING-0.1.5.md) before work. Every owne
 
 ## Owner acceptance — no selective interpretation
 Read [the owner acceptance register](docs/OWNER-ACCEPTANCE-0.1.5.md) before editing UI, presentation or sound. Preserve every recorded requirement; distinguish implemented, tested, visually reviewed, physically verified and owner accepted. Every new report becomes a traceable item, and unresolved details must be explicitly reported. Do not substitute aesthetic assertions or generic summaries for individual control inspection.
+
+
+## Public identity and optional settings
+Use Zacte with final E everywhere. GO ZACTE. is the international signature; French Zactez-le. is the cultural imperative. No retired branding in public labels, new filenames or marketing. Preserve immutable history and compatibility identifiers until tested migration. Optional filtering and sounds default off for new users; choices are reversible; never simulate a feature. Original or authorized test media only. See docs/PROJECT.md.
