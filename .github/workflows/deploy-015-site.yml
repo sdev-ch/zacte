@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53062983947'
-  WEB_RUN: '53062983942'
-  SOURCE_SHA: 'e610043b5aa23f7fd08ed9033e4ce539dfd7c6cb'
+  SOURCE_RUN: '53063573477'
+  WEB_RUN: '53063573499'
+  SOURCE_SHA: '5667819889ceca6cf3125efa2e352e1a87502f5f'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -162,6 +162,8 @@ jobs:
               library.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
               assert library.locator('nav [data-action=podcasts]').is_visible()
               assert library.locator('#podcastFeedForm').count()==1
+              assert library.locator('#podcastLibraryTitle').is_visible()
+              assert library.locator('.podcast-library').evaluate("el=>Boolean(el.compareDocumentPosition(document.querySelector('.podcast-source-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)")
               assert library.locator('#podcastReferenceForm').count()==1
               library.screenshot(path='Zacte-Public-Podcasts.png',animations='disabled')
               library.close()
