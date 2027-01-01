@@ -24,6 +24,7 @@ jobs:
           path: |
             web/demo/*.webm
             web/demo/art/*.jpg
+            web/demo/sounds/*.wav
           if-no-files-found: error
   suite:
     needs: media

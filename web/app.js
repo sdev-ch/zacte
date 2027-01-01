@@ -146,7 +146,7 @@ function publishRemoteLibrary(){if(!(native?.remoteLibrary&&tvMode)&&!desktopPai
 const choiceWords={"en":["Make it yours","Optional sounds are off unless you choose them. You can change this in Appearance.","Interface sounds","Startup sound","Enable all","Keep off","Save choices"],"fr":["À vous de choisir","Les sons facultatifs sont désactivés tant que vous ne les choisissez pas. Modifiez-les dans Apparence.","Sons d’interface","Son de démarrage","Tout activer","Tout refuser","Enregistrer mes choix"],"de":["Deine Wahl","Optionale Töne sind aus, bis du sie auswählst. Änderungen sind jederzeit möglich.","Oberflächentöne","Startton","Alle aktivieren","Alle ablehnen","Auswahl speichern"],"es":["Tú eliges","Los sonidos opcionales están desactivados hasta que los elijas.","Sonidos de interfaz","Sonido de inicio","Activar todo","Rechazar todo","Guardar opciones"],"pt":["Tu escolhes","Os sons opcionais estão desativados até os escolheres.","Sons da interface","Som inicial","Ativar tudo","Recusar tudo","Guardar escolhas"],"it":["Scegli tu","I suoni facoltativi sono disattivati finché non li scegli.","Suoni interfaccia","Suono di avvio","Attiva tutto","Rifiuta tutto","Salva scelte"],"ar":["الاختيار لك","الأصوات الاختيارية معطّلة حتى تختارها.","أصوات الواجهة","صوت البدء","تفعيل الكل","رفض الكل","حفظ الاختيارات"],"zh":["由你选择","可选声音默认关闭，直到你主动选择。","界面声音","启动声音","全部启用","全部拒绝","保存选择"],"ja":["自分で選ぶ","オプションの音は選択するまで無効です。","操作音","起動音","すべて有効","すべて拒否","選択を保存"],"ru":["Ваш выбор","Необязательные звуки выключены до вашего выбора.","Звуки интерфейса","Звук запуска","Включить всё","Отклонить всё","Сохранить выбор"],"hi":["आपकी पसंद","वैकल्पिक ध्वनियाँ आपकी अनुमति तक बंद हैं।","इंटरफ़ेस ध्वनि","स्टार्टअप ध्वनि","सभी चालू करें","सभी अस्वीकार करें","चयन सहेजें"]};
 const choiceWord=i=>(choiceWords[ZI18n.language()]||choiceWords.en)[i];
 function choiceSetupPanel(){if(choiceSetupDone||demoMode||native||desktop)return '';return '<section class="panel choice-setup" aria-labelledby="choiceSetupTitle"><h2 id="choiceSetupTitle">'+e(choiceWord(0))+'</h2><p>'+e(choiceWord(1))+'</p><div class="choice-setup-options"><label><input id="choiceUiSound" type="checkbox" '+(prefs.sound?'checked':'')+'>'+e(choiceWord(2))+'</label><label><input id="choiceIntroSound" type="checkbox" '+(prefs.introSound?'checked':'')+'>'+e(choiceWord(3))+'</label></div><div class="actions">'+btn(choiceWord(4),'choiceAll','','secondary')+btn(choiceWord(5),'choiceNone','','secondary')+btn(choiceWord(6),'choiceSave','','secondary')+'</div></section>';}
-function applyChoiceSetup(mode){prefs.sound=mode==='all'||(mode==='save'&&!!$('#choiceUiSound')?.checked);prefs.introSound=mode==='all'||(mode==='save'&&!!$('#choiceIntroSound')?.checked);choiceSetupDone=true;try{localStorage.setItem('zacte-choice-setup-v1','1');}catch{}savePrefs();render();}
+function applyChoiceSetup(mode){prefs.sound=mode==='all'||(mode==='save'&&!!$('#choiceUiSound')?.checked);prefs.introSound=mode==='all'||(mode==='save'&&!!$('#choiceIntroSound')?.checked);if(!prefs.sound&&!prefs.introSound)stopUiTones();choiceSetupDone=true;try{localStorage.setItem('zacte-choice-setup-v1','1');}catch{}savePrefs();render();}
 function render() { publishRemoteLibrary();const priorFocus=document.activeElement;const focusKey=priorFocus?.dataset?.action?{action:priorFocus.dataset.action,id:priorFocus.dataset.id,tab:priorFocus.dataset.tab,lang:priorFocus.dataset.lang,group:priorFocus.dataset.group,theme:priorFocus.dataset.theme}:null;document.documentElement.lang = ZI18n.language(); ZI18n.applyStatic();if(typeof refreshCommandIcons==='function')refreshCommandIcons(); native?.setLanguage?.(ZI18n.language());native?.setNavigationSounds?.(!!prefs.sound); desktop?.setLanguage?.(ZI18n.language()); document.documentElement.dataset.theme = ['aurora', 'light', 'mist'].includes(prefs.theme) ? prefs.theme : 'aurora'; native?.setTheme?.(document.documentElement.dataset.theme); app.innerHTML = `${t("<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><img class=\"brand\" src=\"icon.svg\" width=\"46\" height=\"46\" alt=\"Zacte\">")}${navigationItems().map(([p, t, i]) => `<button class="navbtn ${page === p ? 'active' : ''}" data-action="${p}" ${page === p ? 'aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}${moreNav()}</nav><main class="main"><header class="topbar"><div class="wordmark"><img class="header-brand" src="icon.svg" width="28" height="28" alt=""><span>Zacte</span></div><span class="version">0.1.5</span><button class="by-aio about-link aio-label" data-action="about" aria-label="${e(t("About Zapnoria"))} — AIO">${aioSignature()}</button><div class="spacer"></div><span class="status"><span class="dot"></span>${native ? (tvMode?'ANDROID TV':'ANDROID MOBILE') : desktop ? 'WINDOWS' : t("WEB MODE")}</span><span class="clock" id="clock"></span>${btn(ZI18n.language() === 'fr' ? 'EN' : 'FR', 'language', '', 'secondary', `data-lang="${ZI18n.language() === 'fr' ? 'en' : 'fr'}" aria-label="${ZI18n.language() === 'fr' ? 'English' : 'Français'}"`)}${btn(prefs.sound ? t("Sound on") : t("Sound off"), 'sound', prefs.sound?'volume':'muted', 'soundbtn', 'aria-pressed="'+Boolean(prefs.sound)+'"')}${demoMode ? btn(t("Exit demo"), 'exitDemo', '', 'secondary') : ''}${page==='home'&&!native&&!desktop?'':t("<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">")+I('settings')+"</button>"}</header>${showcaseMode?(page==='home'?showcaseStory():'<p class="demo-catalog-note">'+e(formCopy('Demo library · example channels and recorded audio','Bibliothèque démo · chaînes exemples et audio enregistré'))+' · <a href="demo/credits.html" target="_blank" rel="noopener">'+e(formCopy('Sources and licenses','Sources et licences'))+'</a></p>'):''}${page === 'home' ? (choiceSetupPanel()+(mobileProfile ? mobileHome() : home())) : page === 'settings' ? settings() : page === 'guide' ? guide() : page==='media'?mediaPage():page==='podcasts'?podcastPage():library()}${signatureFooter()}</main></div>`; clock();if(tvMode&&$('#spotName'))refreshSpotlight(filtered().find(c=>c.id===cfg.recent[0])||filtered()[0]); const guideFile=$('#epgFile');if(guideFile)guideFile.accept='.xml,.gz,application/gzip';const guideLabel=app.querySelector('label[for="epgUrl"]');if(guideLabel)guideLabel.textContent=t('XMLTV URL (.xml / .xml.gz)'); if(page==='settings'){const remember=$('#sourceRemember');if(remember)remember.checked=true;const label=remember?.parentElement;if(label&&native?.saveLibrary)label.lastChild.textContent=' '+t('Save this playlist on this Android device (encrypted)');applySettingsTabs();} if(focusKey&&(tvMode||focusKey.action==='theme')){const matching=[...app.querySelectorAll('[data-action]')].find(el=>el.dataset.action===focusKey.action&&el.dataset.id===focusKey.id&&el.dataset.tab===focusKey.tab&&el.dataset.lang===focusKey.lang&&el.dataset.group===focusKey.group&&el.dataset.theme===focusKey.theme&&el.getClientRects().length);if(matching)matching.focus({preventScroll:true});} }
 let req = 0;
 const pending = new Map();
@@ -274,7 +274,7 @@ function stop() { if(webResume){webResume.abort();webResume=null;}castPlaybackPr
     hls = null;
 } stopSyncWatch();video.pause(); video.removeAttribute('src'); video.load(); releaseSignalAudio(); }
 function startPlayer(id,replay=false) { resetWall();const c = channel(id); if (!c)
-    return; if(!native&&!startupCuePlayed&&prefs.introSound)chime('brand');else chime('play'); const pool = c.media==='podcast'?[c]:visible().filter(x=>(c.media==='movie'||c.media==='series')?x.media===c.media:isRadio(c)?isRadio(x):x.media!=='movie'&&x.media!=='series'&&x.media!=='podcast'&&!isRadio(x)); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id);previousWebChannel=-1; saveRecent(c); if (native?.play && !demoMode) {
+    return; if(!native||demoMode){if(!startupCuePlayed&&prefs.introSound)chime('brand');else chime('play');} const pool = c.media==='podcast'?[c]:visible().filter(x=>(c.media==='movie'||c.media==='series')?x.media===c.media:isRadio(c)?isRadio(x):x.media!=='movie'&&x.media!=='series'&&x.media!=='podcast'&&!isRadio(x)); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id);previousWebChannel=-1; saveRecent(c); if (native?.play && !demoMode) {
     native.play(JSON.stringify(playing.map(x => ({ id:x.id, name: x.name, url: x.url, kind: x.kind, group:x.group, media:x.media, logo:x.logo||'', program:program(x)?.title||'',resumeMs:x.media==='podcast'&&!replay?Math.round(podcastPosition(x.id)*1000):0 }))), pi);
     return;
 } activeBefore = document.activeElement; if (!dialog.open)
@@ -305,9 +305,9 @@ else {
     video.play().catch(() => { status.textContent = t("Press Play or check the stream format."); });
 } }
 let previousWebChannel=-1;
-function changeWebChannel(index){if(index<0||index>=playing.length||(wallSlots.length&&!wallCompatible(playing[index])))return;if(wallActive>0){const slot=wallSlots[wallActive-1];if(!slot||slot.index===index)return;slot.previous=slot.index;loadWallSlot(slot,index);syncWallHeader();return;}if(index===pi)return;previousWebChannel=pi;pi=index;tune();if(wallSlots.length)syncWallHeader();}
+function changeWebChannel(index){if(index<0||index>=playing.length||(wallSlots.length&&!wallCompatible(playing[index])))return;if(wallActive>0){const slot=wallSlots[wallActive-1];if(!slot||slot.index===index)return;chime('transition');slot.previous=slot.index;loadWallSlot(slot,index);syncWallHeader();return;}if(index===pi)return;chime('transition');previousWebChannel=pi;pi=index;tune();if(wallSlots.length)syncWallHeader();}
 function zap(step) { if (!playing.length)
-    return; chime('nav'); changeWebChannel((activeWallIndex() + step + playing.length) % playing.length); }
+    return; changeWebChannel((activeWallIndex() + step + playing.length) % playing.length); }
 // A cast receipt confirms what the receiver actually renders, not a play() request.
 let castPlaybackProof=null;
 function currentCast(v,id){return !!id&&id===trackedDesktopCast&&v===video&&playing[pi]?.id==='cast-session';}
@@ -401,7 +401,7 @@ function openSignal(){if(!dialog.open)return;const d=ensureDialog('signalDialog'
 $('#signalBtn').onclick=openSignal;
 $('#retry').onclick = () => {if(wallActive){const s=wallSlots[wallActive-1];loadWallSlot(s,s.index);syncWallHeader();}else{const c=playing[pi];const vod=c&&(['movie','series'].includes(c.media)||/\.(mp4|webm|mkv|mov|m4v)(?:$|[?#])/i.test(c.url)||c.id==='local');const at=vod&&Number.isFinite(video.duration)?video.currentTime:null;tune(at);}};
 $('#mute').onclick = () => {const v=wallSlots.length?([video,...wallSlots.map(s=>s.video)][wallActive]||video):video;if(v.volume===0){v.volume=.5;if(wallSlots.length){wallMuted=false;applyWallAudio();}else v.muted=false;}else if(wallSlots.length){wallMuted=!wallMuted;applyWallAudio();}else video.muted=!video.muted;refreshCommandIcons();syncRadioControls();};
-function closeWebPlayer(){reportDesktopCast(trackedDesktopCast,'cancelled');trackedDesktopCast=null;leavePlayerFullscreen();resetWall();applyPicture(0);stop();dialog.close();if(playing[pi]?.id==='cast-session'){playing=[];pi=0;}if(desktopPairActive)publishRemoteLibrary();}
+function closeWebPlayer(){if(dialog.open)chime('close');reportDesktopCast(trackedDesktopCast,'cancelled');trackedDesktopCast=null;leavePlayerFullscreen();resetWall();applyPicture(0);stop();dialog.close();if(playing[pi]?.id==='cast-session'){playing=[];pi=0;}if(desktopPairActive)publishRemoteLibrary();}
 $('#closePlayer').onclick = closeWebPlayer;
 $('#next').onclick = () => zap(1);
 $('#prev').onclick = () => zap(-1);
@@ -418,7 +418,7 @@ dialog.addEventListener('close', () => { if(dialog.open)return;flushPodcastMarks
 function edit(id) { const c = channel(id); if (!c)
     return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }
 app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]'); if (!b)
-    return; const a = b.dataset.action, id = b.dataset.id, g = b.dataset.group; if (a !== 'sound')
+    return; const a = b.dataset.action, id = b.dataset.id, g = b.dataset.group; if (!['sound','introSound','choiceAll','choiceNone','choiceSave','play','podcastReplay'].includes(a)&&!navs.some(x=>x[0]===a))
     chime('tap'); if (navs.some(x => x[0] === a))
     return nav(a); switch (a) {
     case 'more':openMoreNavigation();break;
@@ -478,13 +478,14 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
         applyChoiceSetup(a==='choiceAll'?'all':a==='choiceNone'?'none':'save');break;
     case 'sound':
         prefs.sound = !prefs.sound;
+        if(!prefs.sound)stopUiTones();
         savePrefs();
         if (prefs.sound)
             chime('play');
         render();
         break;
     case 'introSound':
-        prefs.introSound=!prefs.introSound;savePrefs();if(prefs.introSound){startupCuePlayed=false;chime('brand');}render();break;
+        prefs.introSound=!prefs.introSound;if(!prefs.introSound)stopUiTones();savePrefs();if(prefs.introSound){startupCuePlayed=false;chime('brand');}render();break;
     case 'theme':
         if(!['aurora','light','mist'].includes(b.dataset.theme))break;
         prefs.theme = b.dataset.theme;
@@ -727,16 +728,17 @@ function savePrefs() { try {
 }
 catch { } }
 // Original, short synthesized UI cues. No media sampling, external audio or forced playback.
-let lastChime=-Infinity,startupCuePlayed=false;
+let lastChime=-Infinity,startupCuePlayed=false;const activeUiTones=new Set();
+function stopUiTones(){for(const tone of activeUiTones){try{tone.stop();}catch{}}activeUiTones.clear();}
 function chime(kind) { const brand=kind==='brand';if(brand?(!prefs.introSound||startupCuePlayed):!prefs.sound)return;try {
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC)return;
     if(kind==='nav'&&performance.now()-lastChime<90)return;
     audioCtx ||= new AC();
     const requested=performance.now();const emit=()=>{if((brand?(!prefs.introSound||startupCuePlayed):!prefs.sound)||audioCtx.state!=='running'||performance.now()-requested>450)return;lastChime=performance.now();if(brand)startupCuePlayed=true;
-      const notes=brand?[[523.25,0,.40],[783.99,.09,.49],[1046.50,.19,.40]]:kind==='play'?[[587.33,0,.10],[783.99,.055,.13]]:kind==='nav'?[[523.25,0,.065]]:[[392,0,.085]];
+      const notes=brand?[[523.25,0,.40],[783.99,.09,.49],[1046.50,.19,.40]]:kind==='play'?[[587.33,0,.10],[783.99,.055,.13]]:kind==='close'?[[659.25,0,.095],[440,.05,.14]]:kind==='transition'?[[523.25,0,.065],[659.25,.035,.075]]:kind==='nav'?[[523.25,0,.065]]:[[392,0,.085]];
       const now=audioCtx.currentTime;
-      for(const [hz,delay,duration] of notes){const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=now+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(brand?.021:.018,at+(brand?.022:.009));g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g).connect(audioCtx.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(at);o.stop(at+duration+.01);}
+      for(const [hz,delay,duration] of notes){const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=now+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(brand?.021:.018,at+(brand?.022:.009));g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g).connect(audioCtx.destination);activeUiTones.add(o);o.onended=()=>{activeUiTones.delete(o);o.disconnect();g.disconnect();};o.start(at);o.stop(at+duration+.01);}
     };
     if(audioCtx.state==='running')emit();else if(navigator.userActivation?.isActive)audioCtx.resume().then(emit).catch(()=>{});
 } catch {} }
@@ -899,7 +901,7 @@ function startShowcase(external=false){
  }
  refreshShowcaseGuide();nav('home');
 }
-function openLocalVideo(file){if(!file||dialog.open)return;resetWall();if(localVideoUrl)URL.revokeObjectURL(localVideoUrl);localVideoUrl=URL.createObjectURL(file);playing=[{id:'local',name:file.name,url:localVideoUrl,group:'Local media',kind:'auto'}];pi=0;activeBefore=document.activeElement;dialog.showModal();tune();}
+function openLocalVideo(file){if(!file||dialog.open)return;chime('play');resetWall();if(localVideoUrl)URL.revokeObjectURL(localVideoUrl);localVideoUrl=URL.createObjectURL(file);playing=[{id:'local',name:file.name,url:localVideoUrl,group:'Local media',kind:'auto'}];pi=0;activeBefore=document.activeElement;dialog.showModal();tune();}
 
 /* Device-specific settings navigation. Keep inactive forms mounted so changing tabs does not erase input. */
 function mediaOptions(selected,auto=true){return (auto?['auto','live','radio','movie']:['live','radio','movie']).map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+e(t(({auto:'Automatic',live:'TV',radio:'Radio',movie:'Movies'})[k]))+'</option>').join('');}

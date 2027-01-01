@@ -2,7 +2,8 @@
 Generate once for shared native builds; independent Web validation uses the same manifest.
 Respect Commons throttling; do not retry a 429 aggressively.
 """
-import hashlib,json,pathlib,subprocess,tempfile,time,urllib.request,urllib.parse,urllib.error,sys
+import hashlib,json,pathlib,subprocess,tempfile,time,urllib.request,urllib.parse,urllib.error,sys,math,wave,array,shutil
+from demo_sound import write_score,write_cues
 root=pathlib.Path(__file__).resolve().parents[1]
 out=root/'web'/'demo';art=out/'art';art.mkdir(parents=True,exist_ok=True)
 manifest=json.loads((out/'media-sources.json').read_text(encoding='utf-8'))
@@ -45,7 +46,15 @@ def cover(src,idx,at=None):
  if not dst.is_file() or dst.stat().st_size<2048:raise RuntimeError('No decoded cover: '+str(src))
 def clip(src,name,start,duration):
  dst=out/(name+'.webm')
- ff('-ss',start,'-i',src,'-t',duration,'-an','-vf',scale+',fps=24','-c:v','libvpx-vp9','-b:v','0','-crf','30','-deadline','good','-cpu-used','4','-pix_fmt','yuv420p',dst)
+ with tempfile.TemporaryDirectory(prefix='zacte-score-') as temp:
+  audio=pathlib.Path(temp)/'score.wav';write_score(audio,name,duration)
+  ff('-ss',start,'-i',src,'-i',audio,'-map','0:v:0','-map','1:a:0','-t',duration,'-shortest','-vf',scale+',fps=24','-c:v','libvpx-vp9','-b:v','0','-crf','30','-deadline','good','-cpu-used','4','-pix_fmt','yuv420p','-c:a','libopus','-b:a','80k',dst)
+  proof=subprocess.check_output(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=codec_name,channels','-of','json',str(dst)],text=True)
+  streams=json.loads(proof)['streams'];assert streams and streams[0]['codec_name']=='opus' and streams[0]['channels']==2,dst
+  # Decode the actual compressed soundtrack, not just its stream metadata.
+  pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(dst),'-map','0:a:0','-f','s16le','-ac','1','-ar','16000','-']);samples=array.array('h');samples.frombytes(pcm)
+  assert len(samples)>16000 and max(abs(v) for v in samples)>400,dst
+  print('PASS: decoded stereo audio',name,flush=True)
  return dst
 def verify():
  for i in range(17):
@@ -54,6 +63,7 @@ def verify():
  for name in ['aurora','horizon','orbit','city']+[d['output'] for d in manifest['documentaries']]:
   f=out/(name+'.webm');assert f.stat().st_size>4096 and f.read_bytes()[:4]==bytes.fromhex('1a45dfa3'),f
 if '--verify' not in sys.argv:
+ write_cues(out/'sounds')
  with tempfile.TemporaryDirectory(prefix='zacte-demo-') as tmp:
   cache=pathlib.Path(tmp)
   for i,item in enumerate(manifest['video']):
@@ -65,4 +75,7 @@ if '--verify' not in sys.argv:
   for item in manifest['covers']:
    cover(fetch(item,cache),int(item['id'].removeprefix('showcase')),item.get('start'))
 verify()
-print('PASS: 17 photographic covers and seven color footage clips')
+for name in ('open','close','transition'):
+ with wave.open(str(out/'sounds'/(name+'.wav')),'rb') as w:
+  assert w.getframerate()==48000 and w.getnchannels()==1 and w.getnframes()>1000
+print('PASS: 17 photographic covers, seven audiovisual clips and three interface cues')
