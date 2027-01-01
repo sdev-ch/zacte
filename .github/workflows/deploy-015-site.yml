@@ -15,9 +15,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53205163490'
-  WEB_RUN: '53205163530'
-  SOURCE_SHA: '84dc84520f88cc437c8ae684c0c58f872a8cda6b'
+  SOURCE_RUN: '53209261623'
+  WEB_RUN: '53209261626'
+  SOURCE_SHA: '37b6a829fe6699cf3089f1389f8437ac6ae72711'
   INSTALLER_RUN: '53182615658'
   INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
@@ -130,7 +130,7 @@ jobs:
               for theme in ('aurora','mist','light'):
                   for state in ('single','dual','ended'):
                       assert (root/'screenshots'/f'Zacte-Player-{w}-{theme}-{state}.png').stat().st_size>1024
-          assert 'demoWallLimit' in html and 'PLAYER-CONTRACT-04' in (root/'style.css').read_text()
+          assert 'demoWallLimit' in html and 'PLAYER-CONTRACT-05' in (root/'style.css').read_text() and 'class="player-controls"' in html
           # Pin local script and CSS URLs so a cached previous stylesheet cannot mix with the new markup.
           html=re.sub(r'((?:src|href)=")([^"?:]+\.(?:js|css))(")',lambda m:m[1]+m[2]+'?v='+sha[:12]+m[3],html)
           (root/'player.html').write_text(html)
@@ -363,6 +363,8 @@ jobs:
               assert not page.locator('[data-wall-count="4"]').is_visible()
               assert page.locator('#demoWallLimit').is_visible()
               assert page.evaluate("()=>{const a=document.querySelector('#prev').getBoundingClientRect(),b=document.querySelector('#next').getBoundingClientRect();return Math.abs(a.width-b.width)<1&&Math.abs(a.y-b.y)<1}")
+              assert page.locator('.player-controls').is_visible()
+              assert page.locator('#player').evaluate("p=>{const r=e=>e.getBoundingClientRect();return r(p.querySelector('.playerbar')).height<=110&&r(p.querySelector('.player-controls')).height<=106&&r(p.querySelector('#video')).height/p.scrollHeight>=.49}")
               page.screenshot(path='Zacte-Public-Full-Player.png',animations='disabled')
               page.locator('[data-wall-count="2"]').click()
               page.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
@@ -370,6 +372,10 @@ jobs:
               assert page.locator('#wallStage video').count()==2
               page.screenshot(path='Zacte-Public-Dual-Player.png',animations='disabled')
               page.locator('[data-wall-count="1"]').click()
+              page.wait_for_function("()=>Number.isFinite(video.duration)&&video.duration>0&&video.readyState>=2")
+              page.evaluate("()=>{video.currentTime=Math.max(0,video.duration-.15);video.play().catch(()=>{})}")
+              page.locator('#showcaseEnd').wait_for(state='visible',timeout=15000)
+              page.screenshot(path='Zacte-Public-Ended-Player.png',animations='disabled')
               page.go_back(wait_until='domcontentloaded')
               page.locator('#demoVideo').wait_for()
               page.locator('#playPause').click()
