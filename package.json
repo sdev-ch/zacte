@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/public-source-boundary.test.cjs tests/connect-checkpoint-register.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/public-source-boundary.test.cjs tests/connect-checkpoint-register.test.cjs tests/connect-vault.test.cjs",
     "vendor": "node scripts/vendor.cjs",
     "start": "node scripts/serve.cjs",
     "preview": "node scripts/standalone.cjs",
