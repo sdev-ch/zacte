@@ -92,9 +92,47 @@ def visual_matrix(browser):
   ctx.close()
  print('PASS VISUAL-RECIPE-02: five viewport sizes, three themes, measured control text contrast and decoded MultiView')
 
+def assert_card_geometry(pg,w,theme,screen,layout):
+ pg.wait_for_function("""()=>[...document.querySelectorAll('.media-card .tilelogo img')].every(i=>i.complete&&i.naturalWidth>0)""",timeout=15000)
+ problems=pg.locator('.media-card').evaluate_all("""cards=>{const fail=[];const rect=e=>e.getBoundingClientRect();const hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;const inside=(a,b)=>a.left>=b.left-1&&a.top>=b.top-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;for(const card of cards){const nodes=['.tilelogo','.tiletitle','.tilemeta','.tileprogress','.favbtn'].map(k=>[k,card.querySelector(k)]).filter(x=>x[1]);const label=card.querySelector('.tiletitle')?.textContent;const outer=rect(card);for(const [k,n] of nodes){const r=rect(n);if(!inside(r,outer)||r.width<=0||r.height<=0)fail.push({label,issue:'outside/zero '+k,rect:r.toJSON(),card:outer.toJSON()});if((k==='.tiletitle'||k==='.tilemeta')&&(n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1))fail.push({label,issue:'clipped '+k});}for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)if(hit(rect(nodes[i][1]),rect(nodes[j][1])))fail.push({label,issue:'collision '+nodes[i][0]+' / '+nodes[j][0],a:rect(nodes[i][1]).toJSON(),b:rect(nodes[j][1]).toJSON()});const star=rect(card.querySelector('.favbtn'));if(star.width<44||star.height<44)fail.push({label,issue:'favorite target too small'});const art=rect(card.querySelector('.tilelogo'));const title=rect(card.querySelector('.tiletitle'));if(card.closest('.listview')?title.left<art.right+5:title.top<art.bottom+5)fail.push({label,issue:'missing separation between artwork and text'});}return fail}""")
+ if problems:
+  pg.screenshot(path=str(out/f'Zacte-Geometry-FAIL-{w}-{theme}-{screen}-{layout}.png'),animations='disabled',full_page=True)
+  raise AssertionError(json.dumps({'width':w,'theme':theme,'screen':screen,'layout':layout,'defects':problems},ensure_ascii=False))
+ assert not read(pg)['overflow'],(w,theme,screen,layout,'page overflow')
+ return pg.locator('.media-card').count()
+
+def card_geometry_matrix(browser):
+ report=[]
+ for w,h in ((320,640),(360,800),(390,844),(412,915),(844,390),(768,1024),(1280,800),(1920,1080)):
+  ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)
+  pg=ctx.new_page();pg.route('**/*',router(False))
+  pg.goto('https://zacte.test/zacte/player.html?showcase=1')
+  pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
+  for theme in ('aurora','mist','light'):
+   choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click()
+   pg.locator('[data-action=theme][data-theme='+theme+']').click()
+   for layout in ('grid','list'):
+    if pg.evaluate("()=>prefs.layout")!=layout:
+     pg.locator('[data-settings-page=appearance] [data-action=layout]').click()
+    assert pg.evaluate("()=>prefs.layout")==layout
+    for screen in ('home','live','radio','movies','favorites','search'):
+     choose(pg,screen)
+     n=assert_card_geometry(pg,w,theme,screen,layout)
+     assert n>0,(w,theme,screen,layout,'empty fixture')
+     if screen=='home':
+      assert pg.locator('.media-shelf .tilelogo').first.bounding_box()['y']<h,(w,theme,layout,'first media below fold')
+     report.append({'width':w,'height':h,'theme':theme,'screen':screen,'layout':layout,'cards':n,'collisions':0})
+     if screen in ('home','movies') and w in (360,390,768,1280):
+      pg.screenshot(path=str(out/f'Zacte-Geometry-{w}-{theme}-{screen}-{layout}.png'),animations='disabled',full_page=True)
+    choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click()
+   (out/'Zacte-Geometry-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+  ctx.close()
+ print('PASS CARD CONTRACT: 288 viewport/theme/layout/screen combinations; no overlap, bounds or clipping')
+
 report=[]
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ card_geometry_matrix(browser)
  # Execute baseline first for each dimension; distinguish previous fixes from remaining defects.
  for before in (True,False):
   phase='Before' if before else 'After'

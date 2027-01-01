@@ -41,3 +41,6 @@ The [engineering ledger](ENGINEERING-0.1.5.md) tracks the current milestone inde
 
 ## Visual acceptance — VISUAL-RECIPE-02 candidate
 In addition to functional checks, require actual candidate screenshots at five viewport sizes in dark/intermediate/light themes, scoped measured text contrast, no home overflow, visible first media, actual dual/quad decoded frames and in-player native evidence (not launcher after exit). Keep every prior control and source. Review captures before claiming graphical acceptance. Emulator evidence is not physical Android/TV, and scoped contrast checks are not an exhaustive WCAG audit.
+
+## Card layout contract (mandatory)
+Use explicit artwork/copy zones and a separate favorite control in normal flow for both list and grid. Every visible title, metadata, progress, thumbnail and favorite rectangle must be nonempty, contained by its own card, and pairwise nonintersecting (1 CSS px rounding tolerance); title separated from art by at least 5 CSS px, controls at least 44 CSS px, no text clipping or page overflow. Fail before lengthy integration tests. Matrix: 320/360/390/412/768/844 landscape/1280/1920 × three themes × list/grid × home/live/radio/movies/favorites/search. Review physical device screenshots; no self-certification from DOM tests alone.
