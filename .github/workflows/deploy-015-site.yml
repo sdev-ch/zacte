@@ -15,9 +15,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53209261623'
-  WEB_RUN: '53209261626'
-  SOURCE_SHA: '37b6a829fe6699cf3089f1389f8437ac6ae72711'
+  SOURCE_RUN: '53210801016'
+  WEB_RUN: '53210801015'
+  SOURCE_SHA: '63714e7fb6ba154b0fb243bf9f1f9462cb8f639f'
   INSTALLER_RUN: '53182615658'
   INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
@@ -130,7 +130,12 @@ jobs:
               for theme in ('aurora','mist','light'):
                   for state in ('single','dual','ended'):
                       assert (root/'screenshots'/f'Zacte-Player-{w}-{theme}-{state}.png').stat().st_size>1024
-          assert 'demoWallLimit' in html and 'PLAYER-CONTRACT-05' in (root/'style.css').read_text() and 'class="player-controls"' in html
+          assert 'demoWallLimit' in html and 'PLAYER-CONTRACT-06' in (root/'style.css').read_text() and 'class="player-controls"' in html
+          for w in (390,1280):
+              for theme in ('aurora','mist','light'):
+                  for state in ('glass','fullscreen'):
+                      assert (root/'screenshots'/f'Zacte-Player-{w}-{theme}-{state}.png').stat().st_size>1024
+          assert (root/'screenshots/Zacte-Mobile-Immersive-Fallback.png').stat().st_size>1024
           # Pin local script and CSS URLs so a cached previous stylesheet cannot mix with the new markup.
           html=re.sub(r'((?:src|href)=")([^"?:]+\.(?:js|css))(")',lambda m:m[1]+m[2]+'?v='+sha[:12]+m[3],html)
           (root/'player.html').write_text(html)
@@ -371,6 +376,18 @@ jobs:
               page.evaluate('setWall(4)')
               assert page.locator('#wallStage video').count()==2
               page.screenshot(path='Zacte-Public-Dual-Player.png',animations='disabled')
+              page.locator('#full').click()
+              page.wait_for_function("()=>document.querySelector('#player').classList.contains('player-expanded')")
+              assert page.locator('#player').evaluate("p=>{const r=p.getBoundingClientRect(),s=p.querySelector('#wallStage').getBoundingClientRect();return r.width>=innerWidth-2&&r.height>=innerHeight-2&&s.height>=r.height-2}")
+              page.locator('#channelDrawerBtn').click()
+              drawer=page.locator('#webChannelsDialog')
+              assert drawer.is_visible() and drawer.locator('[aria-current=true]').count()==1
+              assert drawer.locator('.drawer-pagination button:visible').count()==0
+              page.screenshot(path='Zacte-Public-Glass-Drawer.png',animations='disabled')
+              drawer.locator('#webDrawerClose').click()
+              page.screenshot(path='Zacte-Public-Immersive-Player.png',animations='disabled')
+              page.locator('#full').click()
+              page.wait_for_function("()=>!document.querySelector('#player').classList.contains('player-expanded')&&!document.fullscreenElement")
               page.locator('[data-wall-count="1"]').click()
               page.wait_for_function("()=>Number.isFinite(video.duration)&&video.duration>0&&video.readyState>=2")
               page.evaluate("()=>{video.currentTime=Math.max(0,video.duration-.15);video.play().catch(()=>{})}")
