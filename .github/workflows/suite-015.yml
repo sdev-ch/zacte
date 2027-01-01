@@ -56,7 +56,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zacte-front-suite-diagnostics
-          path: ${{ runner.temp }}/zacte-pulse/Zacte-*.png
+          path: |
+            ${{ runner.temp }}/zacte-pulse/Zacte-*.png
+            ${{ runner.temp }}/zacte-pulse/Zacte-*.json
           if-no-files-found: ignore
       - run: node scripts/site.cjs
       - run: node scripts/check-distribution.cjs --online
@@ -65,6 +67,10 @@ jobs:
       - run: |
           mkdir -p public-site/screenshots
           cp "$RUNNER_TEMP/zacte-pulse/"Zacte-*.png public-site/screenshots/
+          for report in Zacte-Recipe-Report.json Zacte-Visual-Matrix.json Zacte-Geometry-Report.json; do
+            test -s "$RUNNER_TEMP/zacte-pulse/$report"
+            cp "$RUNNER_TEMP/zacte-pulse/$report" public-site/screenshots/
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: zacte-015-site-development

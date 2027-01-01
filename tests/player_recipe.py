@@ -109,7 +109,13 @@ def card_geometry_matrix(browser):
   pg.goto('https://zacte.test/zacte/player.html?showcase=1')
   pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
   for theme in ('aurora','mist','light'):
-   choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click()
+   print(f'CARD GEOMETRY {w}x{h} / {theme}',flush=True)
+   try:choose(pg,'settings')
+   except Exception:
+    pg.screenshot(path=str(out/f'Zacte-Geometry-FAIL-{w}-{theme}-navigation.png'),animations='disabled')
+    print(pg.locator('nav button').evaluate_all("els=>els.map(e=>({action:e.dataset.action,rect:e.getBoundingClientRect().toJSON()}))"),flush=True)
+    raise
+   pg.locator('.settings-tab[data-tab=appearance]').click()
    pg.locator('[data-action=theme][data-theme='+theme+']').click()
    for layout in ('grid','list'):
     if pg.evaluate("()=>prefs.layout")!=layout:
@@ -122,6 +128,7 @@ def card_geometry_matrix(browser):
      if screen=='home':
       assert pg.locator('.media-shelf .tilelogo').first.bounding_box()['y']<h,(w,theme,layout,'first media below fold')
      report.append({'width':w,'height':h,'theme':theme,'screen':screen,'layout':layout,'cards':n,'collisions':0})
+     (out/'Zacte-Geometry-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
      if screen in ('home','movies') and w in (360,390,768,1280):
       pg.screenshot(path=str(out/f'Zacte-Geometry-{w}-{theme}-{screen}-{layout}.png'),animations='disabled',full_page=True)
     choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click()
