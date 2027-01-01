@@ -136,6 +136,42 @@ with sync_playwright() as p:
    report.append(row)
    (out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
    ctx.close()
+ # Controlled network/codec failure and real recovery on the same source.
+ recovery=browser.new_context(viewport={'width':1280,'height':800},reduced_motion='reduce')
+ pg=recovery.new_page();pg.route('**/*',router(False));failed={'value':True}
+ def recover_route(r):
+  if failed['value']:r.fulfill(status=503,body='Unavailable',content_type='text/plain')
+  else:r.fulfill(status=200,path=str(site/'demo/aurora.webm'),content_type='video/webm')
+ pg.route('**/recovery.webm',recover_route)
+ pg.goto('https://zacte.test/zacte/player.html')
+ pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ pg.locator('[data-action=choiceNone]').click()
+ choose(pg,'guide');pg.locator('[data-action=configureGuide]').click()
+ assert pg.locator('[data-tab=guide]').get_attribute('aria-selected')=='true'
+ pg.evaluate("""()=>{addM3u('#EXTM3U\\n#EXTINF:-1 group-title="Actualité",Écran de récupération\\nhttps://zacte.test/zacte/recovery.webm\\n#EXTINF:-1 group-title="Actualité",Second écran\\nhttps://zacte.test/zacte/demo/horizon.webm','Recovery','','',true,'m3u','live');persist()}""")
+ choose(pg,'live')
+ pg.locator('#searchInput').fill('  ecran DE RECUPERATION  ')
+ assert pg.locator('.tile[data-action=play]').count()==1
+ pg.locator('#searchInput').fill('no-match-12345');assert pg.locator('[data-action=clearLibraryFilters]').is_visible()
+ pg.locator('[data-action=clearLibraryFilters]').click();assert pg.locator('.tile[data-action=play]').count()==2
+ pg.locator('.tile[data-action=play]').filter(has_text='Écran de récupération').click()
+ pg.wait_for_function("()=>document.querySelector('#video').error&&document.querySelector('#playerStatus').textContent.includes('unavailable')")
+ snapshot(pg,'After',1280,'network-error')
+ failed['value']=False
+ pg.locator('#retry').click()
+ pg.wait_for_function("()=>document.querySelector('#video').currentTime>.2&&document.querySelector('#video').webkitAudioDecodedByteCount>0&&document.querySelector('#playerStatus').textContent==='Playing'",timeout=15000)
+ snapshot(pg,'After',1280,'network-recovery')
+ # Keep one old play promise pending, switch using a real control, and reject
+ # the old request only after the new media has actually started decoding.
+ pg.evaluate("""()=>{const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){HTMLMediaElement.prototype.play=original;return new Promise((resolve,reject)=>{window.rejectOldPlay=reject;});};}""")
+ pg.locator('#retry').click()
+ pg.wait_for_function("()=>typeof window.rejectOldPlay==='function'")
+ pg.locator('#next').click()
+ pg.wait_for_function("()=>document.querySelector('#playingName').textContent==='Second écran'&&document.querySelector('#video').currentTime>.2&&document.querySelector('#playerStatus').textContent==='Playing'",timeout=15000)
+ assert pg.evaluate("""async()=>{window.rejectOldPlay(new Error('stale request'));await Promise.resolve();await Promise.resolve();return document.querySelector('#playerStatus').textContent==='Playing'}""")
+ pg.locator('#closePlayer').click()
+ assert not pg.locator('#player').is_visible()
+ recovery.close()
  browser.close()
 (out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PASS WEB-RECIPE-01: baseline/candidate captures, three viewports, offline local radio, guide, More, empty states, French, version')

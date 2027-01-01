@@ -352,3 +352,5 @@ Object.assign(window.ZFrench,{
   "Worlds · 1 · Blue planet": "Mondes · 1 · Planète bleue",
   "Worlds · 2 · Afterglow": "Mondes · 2 · Dernières lueurs"
 });
+
+Object.assign(window.ZFrench,{"Configure TV guide":"Configurer le guide TV","NOW":"MAINTENANT"});
