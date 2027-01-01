@@ -10,7 +10,7 @@
     },
     {
       "file": "Slovenia Kamnik–Savinja Alps.webm",
-      "author": "Hribi in gore",
+      "author": "BEAUTIFUL NATURE",
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "start": 40,
       "output": "horizon",
@@ -63,28 +63,6 @@
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Microphone_studio.jpg"
     },
     {
-      "file": "Big.Buck.Bunny.-.Frank.png",
-      "author": "Blender Foundation / www.bigbuckbunny.org",
-      "license": "https://creativecommons.org/licenses/by/3.0/",
-      "id": "showcase8",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Big.Buck.Bunny.-.Frank.png"
-    },
-    {
-      "file": "Sintel 1920x1080.png",
-      "author": "Blender Foundation / www.sintel.org",
-      "license": "https://creativecommons.org/licenses/by/3.0/",
-      "id": "showcase9",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Sintel_1920x1080.png"
-    },
-    {
-      "file": "Elaphants Dream.ogv",
-      "author": "Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
-      "license": "https://creativecommons.org/licenses/by/2.5/",
-      "id": "showcase10",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Elaphants_Dream.ogv",
-      "start": 25
-    },
-    {
       "file": "Tears of Steel frame 03 1a.jpg",
       "author": "Blender Foundation / Project Mango",
       "license": "https://creativecommons.org/licenses/by/3.0/",
@@ -111,6 +89,26 @@
       "license": "Public domain (NASA; see source)",
       "id": "showcase14",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_lands_at_the_end_of_STS-1.jpg"
+    }
+  ],
+  "documentaries": [
+    {
+      "id": 8,
+      "source": 0,
+      "output": "coast-documentary",
+      "start": 0
+    },
+    {
+      "id": 9,
+      "source": 1,
+      "output": "alpine-documentary",
+      "start": 10
+    },
+    {
+      "id": 10,
+      "source": 3,
+      "output": "city-documentary",
+      "start": 0
     }
   ]
 }

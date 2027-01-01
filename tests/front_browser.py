@@ -182,7 +182,7 @@ with sync_playwright() as p:
  assert page.locator('.podcast-art img').count()==3
  assert page.locator('a[href="demo/catalog-podcasts.xml"]').is_visible()
  assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>c.url.endsWith('.mp3'))")
- assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live'&&c.media!=='series').every(c=>c.url.startsWith('https://upload.wikimedia.org/')&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
+ assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live'&&c.media!=='series').every(c=>(c.url.startsWith('https://upload.wikimedia.org/')||/\/demo\/(coast|alpine|city)-documentary\.webm$/.test(c.url))&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
  page.locator('nav [data-action=home]').click()
  assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
  assert page.locator('.topbar [data-action=settings]').count()==0

@@ -54,7 +54,7 @@ function podcastPage(){
 }
 function podcastSourcesPanel(){
  const tr=podcastText,feeds=cfg.podcastFeeds||[],refs=cfg.podcastReferences||[],draft=podcastDraft;
- if(showcaseMode)return '<p class="fine"><a href="demo/catalog-podcasts.xml">RSS · Space archives</a> · <a href="https://www.youtube.com/watch?v=YE7VzlLtp-4" target="_blank" rel="noopener noreferrer">Big Buck Bunny · YouTube ↗</a> · <a href="demo/credits.html" target="_blank" rel="noopener">'+e(formCopy('Sources and licenses','Sources et licences'))+'</a></p>';
+ if(showcaseMode)return '<p class="fine"><a href="demo/catalog-podcasts.xml">RSS · Space archives</a> · <a href="demo/credits.html" target="_blank" rel="noopener">'+e(formCopy('Sources and licenses','Sources et licences'))+'</a></p>';
  if(demoMode)return '<p class="fine">'+e(tr('Exit demo to build your library.','Quittez la démo pour créer votre bibliothèque.','اخرج من العرض لإنشاء مكتبتك.'))+'</p>';
  const saved=feeds.map((x,i)=>'<div class="podcast-source-row"><span>'+e(x.name)+'</span>'+btn(tr('Browse','Consulter','استعراض'),'podcastFeedOpen','refresh','secondary','data-index="'+i+'"')+btn(tr('Remove feed','Retirer le flux','إزالة الخلاصة'),'podcastFeedRemove','close','secondary','data-index="'+i+'"')+'</div>').join('');
  const references=refs.map((x,i)=>'<div class="podcast-source-row"><a href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">'+e(x.name)+' ↗</a>'+btn(tr('Remove','Retirer','إزالة'),'podcastReferenceRemove','close','secondary','data-index="'+i+'"')+'</div>').join('');

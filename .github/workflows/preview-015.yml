@@ -11,10 +11,30 @@ concurrency:
   group: zacte-015-preview-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python scripts/make-demo.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-photographic-media
+          path: |
+            web/demo/*.webm
+            web/demo/art/*.jpg
+          if-no-files-found: error
   suite:
+    needs: media
     uses: ./.github/workflows/suite-015.yml
+    with:
+      shared-media: true
   player:
+    needs: media
     uses: ./.github/workflows/zacte-tv-receiver.yml
+    with:
+      shared-media: true
     secrets: inherit
   browser:
     uses: ./.github/workflows/gecko-physical.yml

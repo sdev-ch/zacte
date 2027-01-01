@@ -1,6 +1,10 @@
 name: Zacte 0.1.5 suite integration
 on:
   workflow_call:
+    inputs:
+      shared-media:
+        type: boolean
+        default: false
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +25,16 @@ jobs:
       - run: python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_web_runtime.py
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
+      - uses: actions/download-artifact@v4
+        if: inputs.shared-media
+        with:
+          name: zacte-photographic-media
+          path: web/demo
+      - name: Verify shared photographic media
+        if: inputs.shared-media
+        run: python scripts/make-demo.py --verify
       - name: Generate original color sample media
+        if: ${{ !inputs.shared-media }}
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -70,7 +83,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: inputs.shared-media
+        with:
+          name: zacte-photographic-media
+          path: web/demo
+      - name: Verify shared photographic media on Windows
+        if: inputs.shared-media
+        run: python scripts/make-demo.py --verify
       - name: Build the same color demo media for Windows
+        if: ${{ !inputs.shared-media }}
         shell: pwsh
         run: |
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
