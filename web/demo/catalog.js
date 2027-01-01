@@ -1,0 +1,185 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
+// Explicit demo only. External assets retain their respective licenses; no live broadcaster or provider catalog.
+window.ZDemoCatalog=Object.freeze([
+  {
+    "name": "Demo TV 1 · Light",
+    "group": "Example TV",
+    "url": "demo/aurora.webm",
+    "media": "live",
+    "author": "Zacte / AIO original demo animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase0",
+    "logo": "demo/catalog-live.svg",
+    "tvgId": "zacte-demo-1"
+  },
+  {
+    "name": "Demo TV 2 · Form",
+    "group": "Example TV",
+    "url": "demo/horizon.webm",
+    "media": "live",
+    "author": "Zacte / AIO original demo animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase1",
+    "logo": "demo/catalog-live.svg",
+    "tvgId": "zacte-demo-2"
+  },
+  {
+    "name": "Demo TV 3 · Horizon",
+    "group": "Example TV",
+    "url": "demo/aurora.webm?channel=3",
+    "media": "live",
+    "author": "Zacte / AIO original demo animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase2",
+    "logo": "demo/catalog-live.svg",
+    "tvgId": "zacte-demo-3"
+  },
+  {
+    "name": "Demo TV 4 · Studio",
+    "group": "Example TV",
+    "url": "demo/horizon.webm?channel=4",
+    "media": "live",
+    "author": "Zacte / AIO original demo animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase3",
+    "logo": "demo/catalog-live.svg",
+    "tvgId": "zacte-demo-4"
+  },
+  {
+    "name": "Demo Radio 1 · Lamentation",
+    "group": "Radio · recorded music",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Lamentation_%28ISRC_USUAN1100607%29.mp3",
+    "media": "radio",
+    "author": "Kevin MacLeod (incompetech.com)",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Lamentation_(ISRC_USUAN1100607).mp3",
+    "id": "showcase4",
+    "logo": "demo/catalog-radio.svg",
+    "tvgId": "zacte-demo-5"
+  },
+  {
+    "name": "Demo Radio 2 · Cipher",
+    "group": "Radio · recorded music",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Cipher_%28ISRC_USUAN1100844%29.mp3",
+    "media": "radio",
+    "author": "Kevin MacLeod (incompetech.com)",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Cipher_(ISRC_USUAN1100844).mp3",
+    "id": "showcase5",
+    "logo": "demo/catalog-radio.svg",
+    "tvgId": "zacte-demo-6"
+  },
+  {
+    "name": "Demo Radio 3 · Light Thought var 2",
+    "group": "Radio · recorded music",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Light_Thought_var_2_%28ISRC_USUAN1200007%29.mp3",
+    "media": "radio",
+    "author": "Kevin MacLeod (incompetech.com)",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Light_Thought_var_2_(ISRC_USUAN1200007).mp3",
+    "id": "showcase6",
+    "logo": "demo/catalog-radio.svg",
+    "tvgId": "zacte-demo-7"
+  },
+  {
+    "name": "Demo Radio 4 · Blue Feather",
+    "group": "Radio · recorded music",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Blue_Feather_%28ISRC_USUAN1100524%29.mp3",
+    "media": "radio",
+    "author": "Kevin MacLeod (incompetech.com)",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_Feather_(ISRC_USUAN1100524).mp3",
+    "id": "showcase7",
+    "logo": "demo/catalog-radio.svg",
+    "tvgId": "zacte-demo-8"
+  },
+  {
+    "name": "Big Buck Bunny",
+    "group": "Open cinema",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm",
+    "media": "movie",
+    "author": "Blender Foundation",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm",
+    "id": "showcase8",
+    "logo": "demo/catalog-movie.svg",
+    "tvgId": "zacte-demo-9"
+  },
+  {
+    "name": "Sintel · excerpt",
+    "group": "Open cinema",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Sintel_webm_extract.webm",
+    "media": "movie",
+    "author": "Blender Foundation",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Sintel_webm_extract.webm",
+    "id": "showcase9",
+    "logo": "demo/catalog-movie.svg",
+    "tvgId": "zacte-demo-10"
+  },
+  {
+    "name": "Elephants Dream",
+    "group": "Open cinema",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Elephants_Dream%28HQ%29.webm",
+    "media": "movie",
+    "author": "Blender Foundation / Netherlands Media Art Institute",
+    "license": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Elephants_Dream(HQ).webm",
+    "id": "showcase10",
+    "logo": "demo/catalog-movie.svg",
+    "tvgId": "zacte-demo-11"
+  },
+  {
+    "name": "Tears of Steel",
+    "group": "Open cinema",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Tears_of_Steel_1080p.webm",
+    "media": "movie",
+    "author": "Blender Foundation",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_1080p.webm",
+    "id": "showcase11",
+    "logo": "demo/catalog-movie.svg",
+    "tvgId": "zacte-demo-12"
+  },
+  {
+    "name": "STS-1 · Air-to-ground 21",
+    "group": "Space archives · STS-1",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/STS-001-1-21.ogg",
+    "media": "podcast",
+    "author": "NASA · STS-1 air-to-ground audio; Commons CC0 contributor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-21.ogg",
+    "id": "showcase12",
+    "logo": "demo/catalog-podcast.svg",
+    "tvgId": "zacte-demo-13"
+  },
+  {
+    "name": "STS-1 · Air-to-ground 436",
+    "group": "Space archives · STS-1",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/STS-001-1-436.ogg",
+    "media": "podcast",
+    "author": "NASA · STS-1 air-to-ground audio; Commons CC0 contributor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-436.ogg",
+    "id": "showcase13",
+    "logo": "demo/catalog-podcast.svg",
+    "tvgId": "zacte-demo-14"
+  },
+  {
+    "name": "STS-1 · Air-to-ground 453",
+    "group": "Space archives · STS-1",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/STS-001-1-453.ogg",
+    "media": "podcast",
+    "author": "NASA · STS-1 air-to-ground audio; Commons CC0 contributor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-453.ogg",
+    "id": "showcase14",
+    "logo": "demo/catalog-podcast.svg",
+    "tvgId": "zacte-demo-15"
+  }
+]);
