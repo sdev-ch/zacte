@@ -1,6 +1,6 @@
 # Zacte
 
-**Zap And Control Time & Entertainment.** An open-source suite for chosen entertainment, built by AIO. Your media, your screens, your decisions.
+**Zap And Control Time & Entertainment.** An open-source suite for chosen entertainment, built by AIO. **GO ZACTE. — LESS NOISE. MORE CHOICE.** Choose your media, keep what matters, stop whenever you want.
 
 ## 0.1.5 — development preview
 
@@ -11,7 +11,7 @@ Zacte Browser (phone, TV and PC target), Zacte Player (phone, TV, PC and web), Z
 
 [Roadmap and acceptance gates](docs/RELEASE-0.1.5.md) · [Suite manifest](suite.json) · [Public releases](https://github.com/sdev-ch/zacte/releases) · [Website](https://sdev-ch.github.io/zacte/) · [AIO](https://aio.sdev.ch/)
 
-The 0.1.5 branch is development, not a certified or published release. Windows Browser requires a separate Gecko implementation; TV Browser requires D-pad and leanback adaptation. See LICENSE and LICENSES for component licensing and attribution.
+The 0.1.5 branch provides development previews, not a certified stable release. Windows Browser requires a separate Gecko implementation; TV Browser requires D-pad and leanback adaptation. See LICENSE and LICENSES for component licensing and attribution.
 
 ## Research and design foundations
 
