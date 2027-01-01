@@ -112,3 +112,6 @@ Seven targeted scientific references, bilingual evidence register and proposed e
 
 ### AUDIO-03 — library-first mobile presentation
 Public revision e610043 passed Web validation 53062983942 and deployment 53063028386, including live mobile Podcasts navigation, RSS and external references. Preserve that validated release. Move saved episodes before source management; add local title/show search, clear, result count and distinct empty state, accent-insensitive matching and no requests. Compact mobile spacing with touch targets retained and TV sizing separate. Regression test verifies library order and zero network requests while filtering. Further revision not yet certified, visual acceptance remains open.
+
+### UX-OWN-14 — color content and icon-first Player
+Implemented source changes for the owner-approved content/UI separation. See owner acceptance register for scope and exact checks; retain the previous public revision until the new independent Web, suite and public promotion gates pass. Native packaging must generate the four media assets before build. Actual device visual acceptance remains open.

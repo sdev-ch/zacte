@@ -21,7 +21,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_web_runtime.py
       - run: mkdir -p "$RUNNER_TEMP/zacte-pulse"
-      - name: Generate monochrome sample media
+      - name: Generate original color sample media
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -67,6 +67,24 @@ jobs:
       - run: npm install --prefix desktop
       - run: npm test --prefix desktop
       - run: node scripts/brand-assets.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the same color demo media for Windows
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+            $env:PATH = "$env:ChocolateyInstall\bin;$env:PATH"
+          }
+          python -m pip install numpy
+          if ($LASTEXITCODE -ne 0) { throw 'NumPy installation failed' }
+          python scripts/make-demo.py
+          if ($LASTEXITCODE -ne 0) { throw 'Demo media generation failed' }
+          foreach ($name in @('aurora','horizon','orbit','city')) {
+            if (-not (Test-Path "web/demo/$name.webm")) { throw "Missing demo media $name" }
+          }
       - run: npm run build:windows --prefix desktop
       - name: Windows package integrity
         shell: pwsh

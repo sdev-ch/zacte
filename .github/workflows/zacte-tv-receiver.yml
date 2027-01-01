@@ -32,6 +32,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
           mkdir -p web/demo/qa-av
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 15 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -sc_threshold 0 -c:a aac -b:a 64k -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename web/demo/qa-av/part%02d.ts web/demo/qa-av/stream.m3u8
+      - name: Build the same color demo media for Android
+        run: |
+          python -m pip install numpy
+          python scripts/make-demo.py
+          for name in aurora horizon orbit city; do test -s "web/demo/$name.webm"; done
       - name: Build and lint Player
         env:
           PREVIEW_KEYSTORE_B64: ${{ secrets.ZAP_PREVIEW_KEYSTORE_BASE64 }}

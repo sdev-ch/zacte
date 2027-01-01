@@ -66,3 +66,6 @@ for(const [kind,count,file] of [['live',4,'tv'],['radio',4,'radio'],['movie',4,'
 assert.equal(demoRows.filter(x=>x.media==='podcast').length,3);
 for(const row of demoRows.filter(x=>x.media!=='live'&&x.media!=='series')){assert(row.url.startsWith('https://upload.wikimedia.org/'));assert(row.license.startsWith('https://creativecommons.org/'));assert(row.sourcePage.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.sourcePage));}
 console.log('PASS: isolated 17-item licensed demo catalog, M3U metadata, artwork and credits');
+
+assert.equal(new Set(demoRows.map(x=>x.logo)).size,17,'Each demo item needs distinct artwork');
+for(const row of demoRows){const art=fs.readFileSync('web/'+row.logo,'utf8');assert(/#[0-9A-F]{6}/i.test(art));assert(art.includes('illustrative cover'));}

@@ -164,9 +164,14 @@ with sync_playwright() as p:
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
  assert page.evaluate("()=>cfg.channels.length===17&&cfg.channels.filter(c=>c.media==='series').length===2&&cfg.channels.filter(c=>c.media==='live').length===4&&cfg.channels.filter(c=>c.media==='radio').length===4&&cfg.channels.filter(c=>c.media==='movie').length===4&&cfg.channels.filter(c=>c.media==='podcast').length===3&&cfg.channels.every(c=>c.logo)&&cfg.favorites.length===3")
  assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
+ assert page.locator('.media-shelf').count()==5
+ assert page.locator('.media-shelf .tilewrap[data-media=series] img').count()==2
+ page.wait_for_function("()=>[...document.querySelectorAll('.media-shelf img')].filter(i=>i.complete&&i.naturalWidth>0).length>=4")
+ page.screenshot(path=str(out/'Zacte-Demo-Color-Desktop.png'),animations='disabled',full_page=True)
  page.locator('nav [data-action=guide]').click()
  assert page.locator('.guide-row:not(.header)').count()==4
  assert page.locator('.guide-row .current strong').count()==4
+ assert page.locator('.guide-channel img').count()==4
  page.locator('nav [data-action=radio]').click()
  assert page.locator('.tile[data-action=play]').count()==4
  page.locator('nav [data-action=movies]').click()
@@ -174,6 +179,7 @@ with sync_playwright() as p:
  assert page.locator('.tilewrap[data-media=series]').count()==2
  page.locator('nav [data-action=podcasts]').click()
  assert page.locator('.podcast-row').count()==3
+ assert page.locator('.podcast-art img').count()==3
  assert page.locator('a[href="demo/catalog-podcasts.xml"]').is_visible()
  assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>c.url.endsWith('.mp3'))")
  assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live'&&c.media!=='series').every(c=>c.url.startsWith('https://upload.wikimedia.org/')&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
@@ -257,6 +263,9 @@ with sync_playwright() as p:
  m.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='1'")
  m.screenshot(path=str(out/'Zacte-Story-Touch.png'),animations='disabled')
  m.goto('https://zacte.test/zacte/player.html?showcase=1')
+ m.wait_for_function("()=>demoMode&&showcaseMode&&cfg.channels.length===17")
+ assert m.locator('.media-shelf').count()==5
+ m.screenshot(path=str(out/'Zacte-Demo-Color-Mobile.png'),animations='disabled',full_page=True)
  m.get_by_role('button',name='Watch now').tap()
  m.wait_for_function("()=>document.querySelector('#video').currentTime>.2",timeout=12000)
  m.locator('#channelDrawerBtn').tap()
