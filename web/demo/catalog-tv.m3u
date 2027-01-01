@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="zacte-demo-1" tvg-name="Demo TV 1 · Light" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-live.svg" group-title="Example TV",Demo TV 1 · Light
+https://sdev-ch.github.io/zacte/demo/aurora.webm
+#EXTINF:-1 tvg-id="zacte-demo-2" tvg-name="Demo TV 2 · Form" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-live.svg" group-title="Example TV",Demo TV 2 · Form
+https://sdev-ch.github.io/zacte/demo/horizon.webm
+#EXTINF:-1 tvg-id="zacte-demo-3" tvg-name="Demo TV 3 · Horizon" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-live.svg" group-title="Example TV",Demo TV 3 · Horizon
+https://sdev-ch.github.io/zacte/demo/aurora.webm?channel=3
+#EXTINF:-1 tvg-id="zacte-demo-4" tvg-name="Demo TV 4 · Studio" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-live.svg" group-title="Example TV",Demo TV 4 · Studio
+https://sdev-ch.github.io/zacte/demo/horizon.webm?channel=4
