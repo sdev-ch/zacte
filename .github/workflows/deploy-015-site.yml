@@ -268,7 +268,7 @@ jobs:
               page.locator('#demoVideo').wait_for()
               page.locator('#playPause').click()
               page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=15000)
-              assert page.locator('#demoVideo').evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}""")
+              assert page.locator('#demoVideo').evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;let colored=0;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>30)colored++;return colored>a.length/4*.35;}""")
               page.locator('#stop').click()
               assert page.locator('#demoVideo').evaluate('(v)=>v.paused&&v.currentTime<.1')
               page.screenshot(path='Zacte-Public-Demo.png',animations='disabled')
