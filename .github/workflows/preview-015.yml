@@ -54,9 +54,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: incoming
+      - name: Require reviewed component license and corresponding-source inventory
+        run: |
+          python3 - <<'PY'
+          import json,subprocess,pathlib
+          p='quality/license-distribution-approval.json'
+          assert pathlib.Path(p).is_file(), 'License inventory and clearance pending: no new binary publication'
+          approval=json.loads(pathlib.Path(p).read_text())
+          assert approval.get('approved') is True
+          sha=approval['reviewed_commit']
+          assert len(sha)==40 and all(c in '0123456789abcdef' for c in sha)
+          subprocess.check_call(['git','merge-base','--is-ancestor',sha,'HEAD'])
+          assert subprocess.check_output(['git','diff','--name-only',sha,'HEAD']).decode().splitlines()==[p], 'New source changes require new review'
+          PY
       - name: Check and assemble exact-revision preview
         shell: bash
         run: bash scripts/assemble-preview-015.sh

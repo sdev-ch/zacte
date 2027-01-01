@@ -11,6 +11,7 @@ cp incoming/zacte-015-remote-development/Zacte-0.1.5-Remote-Android.apk distribu
 cp incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Setup.exe incoming/zacte-015-windows-player-development/Zacte-0.1.5-Windows-x64-Portable.exe incoming/zacte-015-windows-player-development/WINDOWS-SIGNATURES.txt distribution/
 cp incoming/zacte-browser-arm64/Zacte-0.1.5-Browser-Mobile-arm64.apk incoming/zacte-browser-arm64/Zacte-0.1.5-source.zip incoming/zacte-browser-arm64/APK-SIZE-REPORT.txt incoming/zacte-browser-arm64/GPL-3.0.txt incoming/zacte-browser-arm64/Apache-2.0.txt distribution/
 cp incoming/zacte-browser-arm64/Zacte-0.1.5-Browser-TV-{arm64,x86_64}.apk distribution/
+cp LICENSES/AGPL-3.0-only.txt COPYRIGHT.md LICENSING-POLICY.md distribution/
 # Same-run emulator evidence, not fabricated UI screenshots.
 mkdir -p incoming/zacte-015-site-development/screenshots
 cp incoming/gecko-browser-tv-evidence/tv-browser-ux/tv-home.png incoming/zacte-015-site-development/screenshots/Browser-TV-015.png
@@ -49,6 +50,6 @@ Separate Android TV and Mobile applications: remote/keyboard-first TV, touch-fir
 
 This is an experimental test preview, not a stable release, store certification or physical-device acceptance. Same-revision builds, lint, unit, emulator and web/receiver integration tests must succeed before this workflow publishes. Windows Gecko Browser remains unavailable. Direct NAS discovery and cloud connectors remain future scope. Android APKs are preview-signed; verify hashes and Windows signature status. Do not disable OS security.
 
-Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The landing page accepts only a published asset set matching its exact build commit; historical fallback links are explicitly marked. Form 2.0 catalogs and finite demonstration are included. Source, license texts and filter notices are provided.
+Web Preview ZIP contains the staged landing and Player Web. Extract and serve locally; public production Pages is not changed. The landing page accepts only a published asset set matching its exact build commit; historical fallback links are explicitly marked. Form 2.0 catalogs and finite demonstration are included. Source, AGPLv3, preserved historical license texts, AIO copyright and filter notices are provided. Contact: aio@sdev.ch.
 EOF
 printf '\nSource: `%s`\n\nCI: https://github.com/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> preview-notes.md

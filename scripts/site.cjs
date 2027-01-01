@@ -12,4 +12,4 @@ if(process.env.GITHUB_ACTIONS==='true'&&!process.env.ZAP_OUT&&captureDir){
   }
  }
 }
-require('./public-source-boundary.cjs').assertPublicSources(out);console.log('Pages site staged: landing at /, player at /player.html; no bundled provider sources');
+fs.mkdirSync(path.join(out,'licenses'),{recursive:true});for(const p of ['LICENSE','COPYRIGHT.md','LICENSING-POLICY.md'])fs.copyFileSync(path.join(root,p),path.join(out,'licenses',p));for(const p of ['AGPL-3.0-only.txt','GPL-3.0.txt','Apache-2.0.txt','README.md'])fs.copyFileSync(path.join(root,'LICENSES',p),path.join(out,'licenses',p));const player=path.join(out,'player.html');const html=fs.readFileSync(player,'utf8');fs.writeFileSync(player,html.replace('</body>','<footer class="legal-source-notice" style="padding:8px;text-align:center;font-size:12px"><a href="https://github.com/sdev-ch/zacte/tree/'+(process.env.GITHUB_SHA||'release/0.1.5')+'">Source · AIO</a> · <a href="licenses/LICENSE">AGPLv3</a></footer></body>'));require('./public-source-boundary.cjs').assertPublicSources(out);console.log('Pages site staged: landing at /, player at /player.html; no bundled provider sources');

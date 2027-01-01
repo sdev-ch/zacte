@@ -1,7 +1,21 @@
 # Licensing and provenance
 
-Zacte continues Zapnoria at version 0.1.4. The original Apache-2.0 grant is preserved in [Apache-2.0.txt](Apache-2.0.txt) and Git history. Existing file-level notices and third-party terms remain in force. Previously granted rights are not revoked.
+Current original Zacte code newly licensed by AIO: AGPL-3.0-only
+(see [LICENSE](../LICENSE)). Effective in the current 0.1.5 development
+line and continuing through 1.4.0 and later unless explicitly changed.
 
-New original Zacte contributions are offered under GPL-3.0-or-later, unless explicitly marked otherwise. The project intends to distribute GPL-covered combined works under GPLv3-compatible terms, retaining notices of inherited Apache-2.0 components. Apache-2.0 is compatible with GPLv3, not GPLv2-only.
+The historical Apache-2.0 and GPL-3.0-or-later grants remain effective,
+including applicable file-level grants. [Apache-2.0](Apache-2.0.txt),
+[GPLv3](GPL-3.0.txt) and [AGPLv3](AGPL-3.0-only.txt) texts are preserved.
+No historical release is retroactively relicensed exclusively. Keep all
+third-party licenses, attribution and provenance. Existing SPDX notices
+must not be silently removed; audit file/component scope and preserve
+earlier permissions. Original contributions after the effective revision
+use AGPL-3.0-only unless a documented component exception applies.
 
-Before new executable distribution, verify the actual dependency and license inventory, attribution, corresponding source and installation/build obligations. Do not represent prior Apache releases as retroactively relicensed. GeckoView and older Player/Remote/Cast components need separate dependency assessment, including proprietary SDK terms. Full GPLv3 text: [../LICENSE](../LICENSE), copied verbatim from GNU Emacs COPYING. References: https://www.gnu.org/licenses/gpl-3.0.html and https://www.gnu.org/licenses/license-list.html#apache2.0.
+AIO — https://aio.sdev.ch/ · aio@sdev.ch.
+See [policy](../LICENSING-POLICY.md) and [attribution](../COPYRIGHT.md).
+Before distributing a newly licensed binary, complete actual dependency,
+corresponding source, installation and notice checks (including browser
+engine, native libraries, filters, proprietary SDKs and demo media).
+No blanket assertion of compatibility or legal clearance.

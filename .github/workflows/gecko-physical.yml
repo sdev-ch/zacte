@@ -115,7 +115,7 @@ jobs:
           cat handset/APK-SIZE-REPORT.txt
           python gecko-lab/check-apk-size.py handset/Zacte-0.1.5-Browser-TV-arm64.apk arm64-v8a handset/Zacte-0.1.5-Browser-TV-x86_64.apk x86_64 >> handset/APK-SIZE-REPORT.txt
           (cd handset && sha256sum *.apk > SHA256SUMS.txt)
-          cp LICENSE handset/GPL-3.0.txt
+          cp LICENSES/GPL-3.0.txt handset/GPL-3.0.txt
           cp LICENSES/Apache-2.0.txt handset/Apache-2.0.txt
           git archive --format=zip --output=handset/Zacte-0.1.5-source.zip HEAD
           mkdir -p handset/filter-build-evidence

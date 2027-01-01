@@ -18,3 +18,6 @@ Read [the owner acceptance register](docs/OWNER-ACCEPTANCE-0.1.5.md) before edit
 
 ## Public identity and optional settings
 Use Zacte with final E everywhere. GO ZACTE. is the international signature; French Zactez-le. is the cultural imperative. No retired branding in public labels, new filenames or marketing. Preserve immutable history and compatibility identifiers until tested migration. Optional filtering and sounds default off for new users; choices are reversible; never simulate a feature. Original or authorized test media only. See docs/PROJECT.md.
+
+## Authorship and license — mandatory
+Use AIO and aio@sdev.ch publicly, never the civil identity. New original code AGPL-3.0-only. Preserve historical grants and third-party terms. Read LICENSING-POLICY.md and LICENSES/README.md; do not publish new binaries without documented license clearance and corresponding-source/notice obligations.
