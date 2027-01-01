@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53062233337'
-  WEB_RUN: '53062233376'
-  SOURCE_SHA: '197de63e8c9bb075a4f41a9561c691495ee9a39d'
+  SOURCE_RUN: '53062983947'
+  WEB_RUN: '53062983942'
+  SOURCE_SHA: 'e610043b5aa23f7fd08ed9033e4ce539dfd7c6cb'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -156,6 +156,15 @@ jobs:
               assert page.locator('#brandSound').count()==0
               assert page.locator('#culture .culture-decision').count()==3
               assert page.locator('#attention .calm-art svg').count()==1
+              # Check that the actual published Player exposes Podcasts, not only the landing.
+              library=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+              library.goto(os.environ['PAGE_URL'].rstrip('/')+'/player.html?view=podcasts',wait_until='domcontentloaded')
+              library.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+              assert library.locator('nav [data-action=podcasts]').is_visible()
+              assert library.locator('#podcastFeedForm').count()==1
+              assert library.locator('#podcastReferenceForm').count()==1
+              library.screenshot(path='Zacte-Public-Podcasts.png',animations='disabled')
+              library.close()
               assert page.locator('header select').count()==0
               page.locator('#language').click()
               assert page.locator('#languageChoices button').count()==12
