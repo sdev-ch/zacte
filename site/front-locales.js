@@ -88,7 +88,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Sin cuenta ni compromiso. El código abierto invita a participar, no es una condición de uso.",
   "calmTitle": "Tu tiempo, no un flujo de alertas.",
   "calmBody": "Elige cuándo escuchar, aprender o descansar. Tu biblioteca te espera, no reclama tu atención.",
-  "calmNote": "Sin alertas de novedades impuestas. Consulta las actualizaciones cuando quieras. Los avisos necesarios de reproducción, seguridad y conexión siguen disponibles."
+  "calmNote": "Sin alertas de novedades impuestas. Consulta las actualizaciones cuando quieras. Los avisos necesarios de reproducción, seguridad y conexión siguen disponibles.",
+  "examplesKicker": "Tres momentos. Una decisión.",
+  "examplesTitle": "Directo a lo que elegiste.",
+  "examplesLead": "Abre un canal, una radio o un vídeo. Guárdalo en favoritos y vuelve a encontrarlo en este dispositivo.",
+  "examplesTV": "Ve directamente al canal",
+  "examplesRadio": "Escucha tu radio",
+  "examplesVideo": "Encuentra tu vídeo",
+  "examplesNote": "Grabaciones reales del Player Web, sin sonido y con medios de prueba originales. No muestran emisiones en directo ni sincronización entre dispositivos."
  },
  "de": {
   "skip": "Zum Inhalt",
@@ -177,7 +184,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Kein Konto oder Verpflichtung erforderlich. Open Source lädt zur Beteiligung ein, ist aber keine Nutzungsbedingung.",
   "calmTitle": "Deine Zeit, keine Flut von Meldungen.",
   "calmBody": "Entscheide, wann du zuhören, lernen oder entspannen möchtest. Deine Bibliothek wartet auf dich, statt deine Aufmerksamkeit zu fordern.",
-  "calmNote": "Keine aufgezwungenen Neuigkeitsmeldungen. Rufe Updates selbst ab. Notwendige Wiedergabe-, Sicherheits- und Verbindungshinweise bleiben verfügbar."
+  "calmNote": "Keine aufgezwungenen Neuigkeitsmeldungen. Rufe Updates selbst ab. Notwendige Wiedergabe-, Sicherheits- und Verbindungshinweise bleiben verfügbar.",
+  "examplesKicker": "Drei Momente. Eine Entscheidung.",
+  "examplesTitle": "Direkt zu deiner Auswahl.",
+  "examplesLead": "Öffne einen Sender, ein Radio oder ein Video. Speichere es als Favorit und finde es auf diesem Gerät wieder.",
+  "examplesTV": "Direkt zum Sender",
+  "examplesRadio": "Höre dein Radio",
+  "examplesVideo": "Finde dein Video wieder",
+  "examplesNote": "Echte, stumme Web-Player-Aufnahmen mit eigenen Testmedien. Kein Live-Sender und keine geräteübergreifende Synchronisierung dargestellt."
  },
  "pt": {
   "skip": "Ir para o conteúdo",
@@ -266,7 +280,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Sem conta ou compromisso. O código aberto convida à participação, não é condição de uso.",
   "calmTitle": "Seu tempo, não uma sequência de alertas.",
   "calmBody": "Escolha quando ouvir, aprender ou descansar. Sua biblioteca espera por você, sem exigir sua atenção.",
-  "calmNote": "Sem alertas de novidades impostos. Consulte atualizações quando quiser. Avisos necessários de reprodução, segurança e conexão continuam disponíveis."
+  "calmNote": "Sem alertas de novidades impostos. Consulte atualizações quando quiser. Avisos necessários de reprodução, segurança e conexão continuam disponíveis.",
+  "examplesKicker": "Três momentos. Uma decisão.",
+  "examplesTitle": "Diretamente ao que escolheste.",
+  "examplesLead": "Abre um canal, uma rádio ou um vídeo. Guarda-o nos favoritos e encontra-o neste dispositivo.",
+  "examplesTV": "Vai diretamente ao canal",
+  "examplesRadio": "Ouve a tua rádio",
+  "examplesVideo": "Reencontra o teu vídeo",
+  "examplesNote": "Gravações reais do Player Web, sem som, com conteúdos de teste originais. Não mostram emissões em direto nem sincronização entre dispositivos."
  },
  "ja": {
   "skip": "コンテンツへ移動",
@@ -355,7 +376,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "アカウントも契約も不要。オープンソースは参加への招待であり、利用条件ではありません。",
   "calmTitle": "あなたの時間。通知の連続ではなく。",
   "calmBody": "聴く、学ぶ、くつろぐ時間は自分で選びます。ライブラリーはあなたを待ち、注意を要求しません。",
-  "calmNote": "新着通知の強制はありません。必要なときに更新を確認できます。再生、安全性、接続に関する必要な通知は利用できます。"
+  "calmNote": "新着通知の強制はありません。必要なときに更新を確認できます。再生、安全性、接続に関する必要な通知は利用できます。",
+  "examplesKicker": "3つの場面、ひとつの選択。",
+  "examplesTitle": "選んだものへ、直接。",
+  "examplesLead": "チャンネル、ラジオ、動画を開き、お気に入りに保存してこの端末で再び見つけましょう。",
+  "examplesTV": "チャンネルへ直接",
+  "examplesRadio": "ラジオを聴く",
+  "examplesVideo": "選んだ動画を見つける",
+  "examplesNote": "オリジナルのテスト素材を使ったWeb Playerの実画面録画（無音）。ライブ放送や端末間同期の実演ではありません。"
  },
  "ru": {
   "skip": "К содержанию",
@@ -444,7 +472,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Без аккаунта и обязательств. Открытый код приглашает к участию, а не требует его для использования.",
   "calmTitle": "Ваше время, а не поток уведомлений.",
   "calmBody": "Выбирайте, когда слушать, учиться или отдыхать. Ваша библиотека ждёт вас, а не требует внимания.",
-  "calmNote": "Никаких навязанных уведомлений о новинках. Проверяйте обновления сами. Необходимые сообщения о воспроизведении, безопасности и подключении остаются доступными."
+  "calmNote": "Никаких навязанных уведомлений о новинках. Проверяйте обновления сами. Необходимые сообщения о воспроизведении, безопасности и подключении остаются доступными.",
+  "examplesKicker": "Три момента. Одно решение.",
+  "examplesTitle": "Сразу к выбранному.",
+  "examplesLead": "Откройте канал, радио или видео. Добавьте в избранное и найдите снова на этом устройстве.",
+  "examplesTV": "Сразу к каналу",
+  "examplesRadio": "Слушайте своё радио",
+  "examplesVideo": "Найдите выбранное видео",
+  "examplesNote": "Реальные записи Web Player без звука с оригинальными тестовыми материалами. Прямой эфир и синхронизация устройств не демонстрируются."
  },
  "it": {
   "skip": "Vai al contenuto",
@@ -533,7 +568,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Nessun account o impegno richiesto. L’open source invita a partecipare, non è una condizione d’uso.",
   "calmTitle": "Il tuo tempo, non un flusso di avvisi.",
   "calmBody": "Scegli quando ascoltare, imparare o rilassarti. La tua biblioteca ti aspetta, non pretende la tua attenzione.",
-  "calmNote": "Nessun avviso di novità imposto. Consulta gli aggiornamenti quando vuoi. I messaggi necessari di riproduzione, sicurezza e connessione restano disponibili."
+  "calmNote": "Nessun avviso di novità imposto. Consulta gli aggiornamenti quando vuoi. I messaggi necessari di riproduzione, sicurezza e connessione restano disponibili.",
+  "examplesKicker": "Tre momenti. Una decisione.",
+  "examplesTitle": "Direttamente a ciò che hai scelto.",
+  "examplesLead": "Apri un canale, una radio o un video. Salvalo nei preferiti e ritrovalo su questo dispositivo.",
+  "examplesTV": "Vai direttamente al canale",
+  "examplesRadio": "Ascolta la tua radio",
+  "examplesVideo": "Ritrova il tuo video",
+  "examplesNote": "Registrazioni reali del Player Web, senza audio, con contenuti di prova originali. Non mostrano dirette o sincronizzazione tra dispositivi."
  },
  "zh": {
   "skip": "跳转到正文",
@@ -622,7 +664,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "无需账户或承诺。开源邀请你参与，但参与不是使用条件。",
   "calmTitle": "你的时间，而不是连续提醒。",
   "calmBody": "自己决定何时收听、学习或放松。个人媒体库等候你，而不是索取你的注意力。",
-  "calmNote": "不强制推送新内容提醒。按需查看更新。必要的播放、安全与连接信息仍然可用。"
+  "calmNote": "不强制推送新内容提醒。按需查看更新。必要的播放、安全与连接信息仍然可用。",
+  "examplesKicker": "三个时刻，一个决定。",
+  "examplesTitle": "直达你的选择。",
+  "examplesLead": "打开频道、广播或视频，加入收藏，并在此设备上再次找到。",
+  "examplesTV": "直达频道",
+  "examplesRadio": "收听你的广播",
+  "examplesVideo": "再次找到所选视频",
+  "examplesNote": "使用原创测试媒体录制的真实网页播放器画面（无声）。不展示直播或跨设备同步。"
  },
  "id": {
   "skip": "Lewati ke konten",
@@ -711,7 +760,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "Tanpa akun atau komitmen. Sumber terbuka mengundang partisipasi, bukan syarat penggunaan.",
   "calmTitle": "Waktu Anda, bukan arus notifikasi.",
   "calmBody": "Pilih kapan mendengarkan, belajar, atau bersantai. Pustaka menunggu Anda, bukan menuntut perhatian.",
-  "calmNote": "Tanpa notifikasi konten baru yang dipaksakan. Periksa pembaruan saat Anda memilih. Pesan penting pemutaran, keamanan dan koneksi tetap tersedia."
+  "calmNote": "Tanpa notifikasi konten baru yang dipaksakan. Periksa pembaruan saat Anda memilih. Pesan penting pemutaran, keamanan dan koneksi tetap tersedia.",
+  "examplesKicker": "Tiga momen. Satu keputusan.",
+  "examplesTitle": "Langsung ke pilihanmu.",
+  "examplesLead": "Buka saluran, radio, atau video. Simpan ke favorit dan temukan kembali di perangkat ini.",
+  "examplesTV": "Langsung ke saluran",
+  "examplesRadio": "Dengarkan radiomu",
+  "examplesVideo": "Temukan kembali videomu",
+  "examplesNote": "Rekaman layar Player Web asli tanpa suara dengan media uji orisinal. Bukan demonstrasi siaran langsung atau sinkronisasi antarperangkat."
  },
  "hi": {
   "skip": "सामग्री पर जाएँ",
@@ -800,7 +856,14 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureNote": "खाता या प्रतिबद्धता आवश्यक नहीं। ओपन सोर्स भागीदारी का निमंत्रण है, उपयोग की शर्त नहीं।",
   "calmTitle": "आपका समय, अलर्ट का सिलसिला नहीं।",
   "calmBody": "सुनने, सीखने या आराम करने का समय स्वयं चुनें। आपकी लाइब्रेरी आपका इंतज़ार करती है, ध्यान नहीं माँगती।",
-  "calmNote": "नई सामग्री के अनिवार्य अलर्ट नहीं। अपडेट अपनी इच्छा से देखें। प्लेबैक, सुरक्षा और कनेक्शन के ज़रूरी संदेश उपलब्ध रहते हैं।"
+  "calmNote": "नई सामग्री के अनिवार्य अलर्ट नहीं। अपडेट अपनी इच्छा से देखें। प्लेबैक, सुरक्षा और कनेक्शन के ज़रूरी संदेश उपलब्ध रहते हैं।",
+  "examplesKicker": "तीन पल। एक निर्णय।",
+  "examplesTitle": "सीधे अपनी पसंद तक।",
+  "examplesLead": "चैनल, रेडियो या वीडियो खोलें। पसंदीदा में सहेजें और इसी उपकरण पर फिर खोजें।",
+  "examplesTV": "सीधे चैनल पर जाएँ",
+  "examplesRadio": "अपना रेडियो सुनें",
+  "examplesVideo": "अपना चुना वीडियो फिर पाएँ",
+  "examplesNote": "मूल परीक्षण मीडिया के साथ वास्तविक वेब प्लेयर की मूक स्क्रीन रिकॉर्डिंग। लाइव प्रसारण या उपकरणों के बीच सिंक का प्रदर्शन नहीं।"
  }
 });
 globalThis.ZacteFrontLocaleNames=Object.freeze({"en":"English","fr":"Français","ar":"العربية","es":"Español","de":"Deutsch","pt":"Português","ja":"日本語","ru":"Русский","it":"Italiano","zh":"简体中文","id":"Bahasa Indonesia","hi":"हिन्दी"});
