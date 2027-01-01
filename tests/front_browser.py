@@ -19,7 +19,7 @@ with sync_playwright() as p:
  page.route('**/*',route)
  page.goto('https://zacte.test/zacte/')
  page.locator('h1').wait_for()
- assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your chosen stream. Your freedom.'
+ assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your media. Your time.'
  assert page.locator('svg.hero-mark path').count()==2
  assert page.locator('svg.hero-mark path[pathLength="1"]').count()==2
  assert page.locator('svg.hero-mark .hook-a').evaluate("e=>getComputedStyle(e).animationName")== 'none' # reduced motion
@@ -33,6 +33,8 @@ with sync_playwright() as p:
  page.keyboard.press('Escape')
  page.locator('#aio').wait_for(state='hidden')
  assert page.locator('.hero img.product-capture').count()==0
+ assert page.locator('img[src*="Zacte-Pulse-Mobile-Portrait"],img[src*="Zacte-Language-"]').count()==0
+ assert page.locator('[data-copy=localizationNote]').inner_text()=='Website available in 12 languages.'
  assert page.locator('.hero svg.opening-art').count()==1
  assert page.locator('.hero-film .hero-fragment').count()==8
  page.emulate_media(reduced_motion='no-preference')
@@ -80,12 +82,12 @@ with sync_playwright() as p:
   choose_language(language)
   assert page.locator('html').get_attribute('lang')==('zh-Hans' if language=='zh' else language)
   if language!='en':
-   assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your chosen stream. Your freedom.'
+   assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your media. Your time.'
   assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
   assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
   assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
   if language=='fr':
-   assert 'Votre flux choisi.' in page.locator('h1').inner_text()
+   assert 'Vos médias.' in page.locator('h1').inner_text()
   for width in [320,390,768,1024,1440]:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'{language}-{width}')
@@ -103,7 +105,7 @@ with sync_playwright() as p:
  page.keyboard.press('Escape')
  page.locator('#menuPanel').wait_for(state='hidden')
  choose_language('fr')
- assert 'Votre flux choisi.' in page.locator('h1').inner_text()
+ assert 'Vos médias.' in page.locator('h1').inner_text()
  page.locator('#aioTrigger').click()
  assert 'Ingénierie assistée par l’IA' in page.locator('#aioTitle').inner_text()
  page.keyboard.press('Escape')
