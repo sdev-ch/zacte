@@ -21,6 +21,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
       - name: Verify validated Web revision and immutable artifact
         shell: bash
         run: |
@@ -98,6 +99,12 @@ jobs:
                   assert not forbidden.search(p.read_text(encoding='utf-8')),p
           print('Verified immutable Web-only preview',os.environ['SOURCE_SHA'])
           PY
+      - name: Verify public preview assets and add direct download catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.1.5-preview-${SOURCE_SHA:0:12}" > preview-release.json
+          python3 scripts/publish-landing-downloads.py public-site preview-release.json "$SOURCE_SHA" "$SOURCE_RUN"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public-site
@@ -134,6 +141,10 @@ jobs:
                   assert json.loads(get('build.json'))=={'version':'0.1.5','commit':sha}
                   html=get('')
                   assert b'class="hero-mark"' in html and b'href="demo.html"' in html and b'front.css' in html
+                  manifest=json.loads(get('download-manifest.json'))
+                  assert manifest['source_commit']==sha and manifest['tag']=='v0.1.5-preview-'+sha[:12] and len(manifest['assets'])==17
+                  assert len({a['name'] for a in manifest['assets']})==17
+                  assert all(a['url'].encode() in html for a in manifest['assets'])
                   assert b'id="demoVideo"' in get('demo.html')
                   assert b'id="culture"' in get('zacte.html')
                   assert b'id="app"' in get('player.html')
@@ -189,6 +200,15 @@ jobs:
               assert page.locator('img[src*="Zacte-Pulse-Mobile-Portrait"],img[src*="Zacte-Language-"]').count()==0
               assert page.locator('[data-copy=localizationNote]').inner_text()=='Website available in 12 languages.'
               assert page.locator('.zact-definition').count()==0
+              assert page.locator('#download a[data-release-asset]').count()==17
+              assert page.locator('.hero a[href="#download"]').is_visible()
+              for width in (320,390,768,1440):
+                  page.set_viewport_size({'width':width,'height':900})
+                  page.locator('#download').scroll_into_view_if_needed()
+                  assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),width
+                  assert page.locator('#download .preview-download').evaluate_all('els=>els.every(e=>{const r=e.getBoundingClientRect(),a=e.querySelector("strong").getBoundingClientRect(),b=e.querySelector("span").getBoundingClientRect();return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&a.bottom<=b.top+1&&a.right<=r.right&&b.right<=r.right})'),width
+                  page.screenshot(path=f'Zacte-Public-Downloads-{width}.png',animations='disabled')
+              page.set_viewport_size({'width':1440,'height':900})
               assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
               assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
               culture=page.context.new_page()
