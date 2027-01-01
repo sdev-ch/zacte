@@ -24,3 +24,5 @@ patent claim or trademark registration has been made by this policy.
 Free preliminary research: Swissreg (https://www.swissreg.ch/) and
 WIPO Global Brand Database (https://branddb.wipo.int/). Searches do not
 constitute clearance or registration. Evidence protocol: PROVENANCE.md.
+
+The canonical vocabulary and creative expression are recorded in [CREATION-RECORD.md](CREATION-RECORD.md). Preserve the exact reference logo rather than replacing it for evidence.

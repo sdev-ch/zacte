@@ -23,3 +23,5 @@ ownership, originality, a patent, trademark clearance or exclusivity.
 
 Public source baseline: 31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5.
 Experimental Connect baseline: 44b56acebfe60b7a480f337f3f5d42c9c7888615.
+
+The bilingual [creation and identity record](CREATION-RECORD.md) includes the exact product name, proposed verb and definition, signatures, original logo and product philosophy. The evidence artifact includes exact reference-file copies as well as their hashes; retain all files together. The original evidence run 53197578340 remains a separate historical record.

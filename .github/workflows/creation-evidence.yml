@@ -2,7 +2,7 @@ name: Zacte creation evidence (free timestamp)
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/creation-evidence.yml']
+    paths: ['.github/workflows/creation-evidence.yml', 'CREATION-RECORD.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,12 +23,17 @@ jobs:
           import hashlib,json,os,subprocess
           from pathlib import Path
           refs={'source':os.environ['SOURCE_SHA'],'connect':os.environ['CONNECT_SHA'],'policy':os.environ['GITHUB_SHA']}
-          paths={'source':['web/brand/form-mark-2.svg','web/aio-green.svg','design/icons/zacte-icons.svg','docs/PROJECT.md'],'connect':['web/connect-web.js','web/connect-checkpoint-register.js','web/connect-vault.js'],'policy':['COPYRIGHT.md','LICENSING-POLICY.md','BRAND-POLICY.md','LICENSE']}
+          paths={'source':['web/brand/form-mark-2.svg','web/aio-green.svg','design/icons/zacte-icons.svg','docs/PROJECT.md','site/zacte.html','DESIGN.md','design/tokens/colors.json'],'connect':['web/connect-web.js','web/connect-checkpoint-register.js','web/connect-vault.js'],'policy':['COPYRIGHT.md','LICENSING-POLICY.md','BRAND-POLICY.md','LICENSE','CREATION-RECORD.md']}
           def git(*args): return subprocess.check_output(['git',*args])
           def digest(data): return hashlib.sha256(data).hexdigest()
           records={}
           for key,sha in refs.items():
               records[key]={'commit':sha,'tree':git('rev-parse',sha+'^{tree}').decode().strip(),'git_archive_tar_sha256':digest(git('archive','--format=tar',sha)),'files':{p:digest(git('show',sha+':'+p)) for p in paths[key]}}
+          for key,sha in refs.items():
+              for p in paths[key]:
+                  dest=Path('creation-record')/key/p
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(git('show',sha+':'+p))
           Path('evidence.json').write_text(json.dumps({'schema':1,'project':'Zacte','public_author':'AIO','site':'https://aio.sdev.ch/','repository':'https://github.com/sdev-ch/zacte','records':records},sort_keys=True,indent=2)+'\n')
           PY
       - name: Request free independent timestamp
@@ -44,4 +49,5 @@ jobs:
           path: |
             evidence.json
             evidence.json.ots
+            creation-record/
           retention-days: 90
