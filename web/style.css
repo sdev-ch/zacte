@@ -485,3 +485,12 @@ html[data-device=tv] .listview .tile{padding-inline-end:62px}html[data-device=mo
 /* Keep the interface state visible with no extra toolbar on narrow screens. */
 #playerAbout{min-width:44px;min-height:44px}.signature-footer .about-link{flex-basis:44px;width:44px;height:44px}.listview .tile{padding-inline-end:54px}html[data-device=tv] .listview .tile{padding-inline-end:62px}
 @media(max-width:760px){html[data-device=mobile] .guide-row .current::before{content:attr(data-current-label);display:block;color:var(--form-secondaryText);font-size:12px;font-weight:600;margin-bottom:3px}}
+
+/* WEB-RECIPE-02: real captures show title and metadata truncation at 390/1280. */
+html:not([data-device=tv]) .tiletitle,html:not([data-device=tv]) .media-shelf .tiletitle,html:not([data-device=tv]) .listview .tiletitle{display:block;white-space:normal;-webkit-line-clamp:unset;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;max-width:100%;min-width:0}
+html:not([data-device=tv]) .tilemeta>span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0;line-height:1.35}
+html:not([data-device=tv]) .tilemeta{align-items:flex-start}
+html:not([data-device=tv]) .shelf:not(.listview) .tilewrap .tile{height:100%}
+html[data-device=mobile][data-sample=true] .shelf:not(.listview) .favbtn{width:44px;height:44px;right:8px;top:8px;background:rgba(28,28,30,.86);border:1px solid rgba(255,255,255,.35);color:#FFFFFF}
+html[data-device=mobile][data-sample=true] .shelf:not(.listview) .favbtn.on{color:#30D158}
+html[data-device=mobile][data-sample=true] .shelf:not(.listview) .favbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;box-shadow:0 0 0 5px #000000}

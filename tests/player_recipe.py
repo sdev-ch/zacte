@@ -69,6 +69,8 @@ with sync_playwright() as p:
     if not before and key in ('radio','movies'):
      assert pg.locator('.tile[data-action=play]').count()==(4 if key=='radio' else 6)
      assert pg.locator('.tiletitle').first.evaluate("(e)=>getComputedStyle(e).whiteSpace==='normal'")
+     assert pg.locator('.tiletitle').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)"), 'visible media title clipped'
+     assert pg.locator('.tilemeta>span').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)"), 'visible media metadata clipped'
      assert pg.locator('.favbtn').first.evaluate("(e)=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44")
    pg.evaluate("()=>{cfg.favorites=[];render()}")
    snapshot(pg,phase,w,'empty-favorites');row['emptyFavorite']=read(pg)
