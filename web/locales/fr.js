@@ -354,3 +354,5 @@ Object.assign(window.ZFrench,{
 });
 
 Object.assign(window.ZFrench,{"Configure TV guide":"Configurer le guide TV","NOW":"MAINTENANT"});
+
+Object.assign(window.ZFrench,{"Continue watching":"Reprendre la lecture","Continue at ":"Reprendre à ","Playback progress":"Progression de lecture","Start over":"Recommencer","Forget position":"Oublier la position","Remember film positions: off":"Mémoriser la lecture : non","Remember film positions: on":"Mémoriser la lecture : oui","Clear film positions":"Effacer les positions de lecture"});
