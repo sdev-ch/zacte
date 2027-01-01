@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53065308368'
-  WEB_RUN: '53065308259'
-  SOURCE_SHA: '4f2a68955a9af0c154569824321958add0637eee'
+  SOURCE_RUN: '53069176675'
+  WEB_RUN: '53069176682'
+  SOURCE_SHA: 'e6d22c3c400a22fa036b12923ecbd5cb111202d9'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -176,6 +176,12 @@ jobs:
               page.locator('[data-language-choice="en"]').click()
               assert page.locator('.ecosystem-art .vector-link').count()==3
               page.emulate_media(reduced_motion='no-preference')
+              assert page.locator('.hero-film .hero-fragment').count()==8
+              page.evaluate("()=>scrollTo(0,0)")
+              page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)<.1")
+              page.evaluate("()=>scrollTo(0,document.querySelector('.editorial-hero').offsetHeight*.65)")
+              page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)>.55")
+              assert float(page.locator('#hero-identity-film').get_attribute('opacity'))>.5
               assert page.locator('.film-world').is_visible()
               states=[]
               for n in [1,2,3,4,1]:
