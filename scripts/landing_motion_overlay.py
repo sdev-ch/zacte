@@ -41,7 +41,7 @@ def apply(root):
 #attention .attention-film[data-progress] .quiet-notice{opacity:var(--notice-opacity,0)}
 #download .download-film .package-mark{transform:translate(210px,160px)}
 #download .download-film .download-device,#download .download-film .download-route{transition:opacity .22s ease}
-@media(min-width:651px){#download .download-art{position:sticky;top:calc(80px + 4vh)}}
+@media(min-width:651px){#download{min-height:100svh;padding-bottom:clamp(64px,20svh,200px)}#download .download-art{position:sticky;top:calc(80px + 4vh)}}
 @media(max-width:650px){#download .download-art{max-width:290px}#attention .calm-art{max-width:360px}}
 @media(prefers-reduced-motion:reduce){#download .download-film *{transition:none!important}}
 ''',encoding='utf-8')

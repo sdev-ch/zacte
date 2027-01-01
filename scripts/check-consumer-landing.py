@@ -55,7 +55,12 @@ with sync_playwright() as pw:
   assert float(motion.locator('.attention-film').get_attribute('data-progress'))==0
   def at(selector,fraction):
    motion.locator(selector).evaluate("(e,f)=>{const r=e.getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height/2-innerHeight*f,behavior:'instant'})}",fraction)
-   motion.wait_for_function("([s,f])=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs(r.top+r.height/2-innerHeight*f)<4}",arg=[selector,fraction])
+   try:
+    motion.wait_for_function("([s,f])=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs(r.top+r.height/2-innerHeight*f)<4}",arg=[selector,fraction],timeout=5000)
+   except Exception:
+    print('SCENE GEOMETRY',width,height,selector,fraction,motion.locator(selector).evaluate("(e)=>({rect:e.getBoundingClientRect().toJSON(),scrollY,maximum:document.documentElement.scrollHeight-innerHeight})"),flush=True)
+    motion.screenshot(path=f'Zacte-Downloads-Scene-FAIL-{width}.png')
+    raise
   def progress(selector):
    return float(motion.locator(selector).get_attribute('data-progress'))
   for selector,label in [('.attention-film','Attention'),('.download-film','Devices')]:
