@@ -68,3 +68,7 @@
 @media(max-width:380px){.editorial-hero .actions{display:grid;grid-template-columns:1fr}.editorial-hero .actions .button{width:100%}}
 
 .demo-cover-art{display:block;width:100%;height:auto;max-height:300px;color:var(--text)}.demo-option.featured{background:var(--bg);padding:clamp(16px,4vw,32px)}.demo-option.featured .option-content{padding:0}.demo-option .option-cta{font-weight:600}
+
+/* Evidence first: finite, user-initiated product recordings. */
+.choice-examples{padding-block:clamp(35px,6vw,76px)}.choice-examples .section-title{max-width:64ch}.choice-examples h2{font-size:clamp(35px,5vw,61px);letter-spacing:-.055em;line-height:1.04}.choice-films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-block:24px}.choice-film{min-width:0;display:flex;flex-direction:column;gap:10px}.choice-film h3{font-size:clamp(16px,1.7vw,22px);display:flex;gap:10px;align-items:baseline;line-height:1.25;min-height:2.5em}.choice-film h3>span:first-child{font-size:11px;letter-spacing:.1em;color:var(--muted)}.choice-film video{display:block;width:100%;height:clamp(240px,32vw,420px);background:#000;border:1px solid var(--line);border-radius:14px;object-fit:contain}.choice-examples .actions{justify-content:flex-start}.choice-examples .fine{max-width:70ch}
+@media(max-width:700px){.choice-films{grid-template-columns:minmax(0,1fr);gap:28px}.choice-film video{height:clamp(220px,50svh,420px)}.choice-film h3{min-height:0;font-size:20px}.choice-examples h2{font-size:clamp(33px,8vw,47px)}}
