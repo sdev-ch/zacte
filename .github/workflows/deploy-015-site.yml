@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53063573477'
-  WEB_RUN: '53063573499'
-  SOURCE_SHA: '5667819889ceca6cf3125efa2e352e1a87502f5f'
+  SOURCE_RUN: '53065308368'
+  WEB_RUN: '53065308259'
+  SOURCE_SHA: '4f2a68955a9af0c154569824321958add0637eee'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -175,9 +175,23 @@ jobs:
               page.locator('#language').click()
               page.locator('[data-language-choice="en"]').click()
               assert page.locator('.ecosystem-art .vector-link').count()==3
+              page.emulate_media(reduced_motion='no-preference')
+              assert page.locator('.film-world').is_visible()
+              states=[]
+              for n in [1,2,3,4,1]:
+                  page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+                  page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
+                  page.wait_for_timeout(80)
+                  states.append(float(page.locator('.story-stage').get_attribute('data-film-time')))
+              assert states[0]<states[1]<states[2]<states[3] and abs(states[0]-states[4])<.05, states
+              page.emulate_media(reduced_motion='reduce')
+              proof=page.locator('details.runtime-evidence')
+              assert proof.count()==1 and proof.get_attribute('open') is None
+              proof.locator('summary').click()
               for im in page.locator('img.product-capture').all():
                   im.scroll_into_view_if_needed()
                   page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
+              proof.locator('summary').click()
               page.evaluate('()=>window.scrollTo(0,0)')
               page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
               page.set_viewport_size({'width':390,'height':844})
