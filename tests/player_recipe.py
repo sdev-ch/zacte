@@ -200,12 +200,20 @@ with sync_playwright() as p:
  pg.evaluate("()=>{document.querySelector('#video').currentTime=9}")
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>=9&&!document.querySelector('#video').seeking")
  pg.locator('#closePlayer').click()
- pg.locator('.resume-library [data-action=play]').click() if pg.locator('.resume-library [data-action=play]').count() else pg.locator('.tile[data-action=play]').click()
+ choose(pg,'home')
+ pg.locator('.resume-library [data-action=play]').click()
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>=9&&!document.querySelector('#video').seeking")
- pg.evaluate("()=>{const v=document.querySelector('#video');v.currentTime=v.duration-.1}")
- pg.wait_for_function("()=>document.querySelector('#video').ended",timeout=10000)
+ # Play naturally through the remaining duration. A seek to the final
+ # fraction of a second may fall beyond the last decodable WebM keyframe.
+ pg.evaluate("()=>document.querySelector('#video').play()")
+ try:
+  pg.wait_for_function("()=>document.querySelector('#video').ended",timeout=30000)
+ except Exception:
+  print('Completion diagnostics:',pg.locator('#video').evaluate("v=>({time:v.currentTime,duration:v.duration,paused:v.paused,ready:v.readyState,error:v.error?.code,seeking:v.seeking,loop:v.loop,buffered:Array.from({length:v.buffered.length},(_,i)=>[v.buffered.start(i),v.buffered.end(i)])})"),flush=True)
+  snapshot(pg,'After',1280,'completion-failure')
+  raise
  pg.locator('#closePlayer').click()
- assert pg.evaluate("()=>JSON.parse(localStorage.getItem('zacte-movie-positions-v1')||'[]').length===0")
+ pg.wait_for_function("()=>JSON.parse(localStorage.getItem('zacte-movie-positions-v1')||'[]').length===0")
  # Record again for demo isolation and explicit deletion tests.
  choose(pg,'movies');pg.locator('.tile[data-action=play]').click()
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>.2")
