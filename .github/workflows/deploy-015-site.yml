@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53133215445'
-  WEB_RUN: '53133215463'
-  SOURCE_SHA: '62bc4c9f7b113a3e2e4134bb45536df7807ee049'
+  SOURCE_RUN: '53138474352'
+  WEB_RUN: '53138474354'
+  SOURCE_SHA: '9f6c8fcbbb95e79ecd9fdedd45e897766decd0c8'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -68,7 +68,7 @@ jobs:
           for marker in ['class="hero-mark"','Your media.','Your time.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','href="zacte.html"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
           assert 'id="culture"' in (root/'zacte.html').read_text()
-          for p in ['demo/sounds/open.wav','demo/sounds/close.wav','demo/sounds/transition.wav','demo/coast-documentary.webm','demo/alpine-documentary.webm','demo/city-documentary.webm','demo/media-sources.json','demo/orbit.webm','demo/city.webm','demo/catalog-series.m3u','screenshots/Zacte-Demo-Color-Desktop.png','screenshots/Zacte-Demo-Color-Mobile.png']+[f'demo/art/showcase{i}.jpg' for i in range(17)]+['demo/catalog.js','demo/catalog-tv.m3u','demo/catalog-radio.m3u','demo/catalog-films.m3u','demo/catalog-podcasts.xml','demo/credits.html','demo/catalog-live.svg','demo/catalog-radio.svg','demo/catalog-movie.svg','demo/catalog-podcast.svg','zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
+          for p in [f'screenshots/Zacte-Recipe-{phase}-{w}-{screen}.png' for phase in ('Before','After') for w in (390,1280,1920) for screen in ('home','guide','radio','movies','favorites','empty-favorites','fr-search')]+['demo/coast-radio.ogg','demo/alpine-radio.ogg','vendor/hls.min.js','vendor/dash.min.js','vendor/mpegts.js','demo/sounds/open.wav','demo/sounds/close.wav','demo/sounds/transition.wav','demo/coast-documentary.webm','demo/alpine-documentary.webm','demo/city-documentary.webm','demo/media-sources.json','demo/orbit.webm','demo/city.webm','demo/catalog-series.m3u','screenshots/Zacte-Demo-Color-Desktop.png','screenshots/Zacte-Demo-Color-Mobile.png']+[f'demo/art/showcase{i}.jpg' for i in range(17)]+['demo/catalog.js','demo/catalog-tv.m3u','demo/catalog-radio.m3u','demo/catalog-films.m3u','demo/catalog-podcasts.xml','demo/credits.html','demo/catalog-live.svg','demo/catalog-radio.svg','demo/catalog-movie.svg','demo/catalog-podcast.svg','zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
           assert 'id="examples"' in html
           for label in ('TV','Radio','Video'):
@@ -263,6 +263,8 @@ jobs:
               assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
               assert page.evaluate("()=>cfg.channels.every(c=>c.logo.endsWith('.jpg')&&c.artworkSource&&c.artworkLicense)")
               assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='movie').every(c=>!/Big Buck Bunny|Sintel|Elephants Dream/i.test(c.name))")
+              assert page.locator('.version').inner_text()=='0.1.5'
+              assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio'&&c.url.endsWith('.ogg')).length===2")
               page.wait_for_function("()=>[...document.querySelectorAll('.media-shelf img')].some(i=>i.complete&&i.naturalWidth>0)")
               page.get_by_role('button',name='Watch now').click()
               page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=15000)
