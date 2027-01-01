@@ -131,4 +131,6 @@ jobs:
             tv-smoke.log
             tv-logcat.txt
             tv-last.png
+            zacte-native-playback.png
+            zacte-native-dual.png
           if-no-files-found: warn

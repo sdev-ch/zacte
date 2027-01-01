@@ -38,3 +38,6 @@ Physical report: Psychologies.com, 29 Dec 2026, floating recommendation player a
 
 ## 0.1.5 current evidence
 The [engineering ledger](ENGINEERING-0.1.5.md) tracks the current milestone independently of the historical 0.1.4 evidence above. Startup motion, exact final geometry and reduced-motion behavior need visual proof on compiled builds. No new release until the blocking runtime failures and physical acceptance are resolved.
+
+## Visual acceptance — VISUAL-RECIPE-02 candidate
+In addition to functional checks, require actual candidate screenshots at five viewport sizes in dark/intermediate/light themes, scoped measured text contrast, no home overflow, visible first media, actual dual/quad decoded frames and in-player native evidence (not launcher after exit). Keep every prior control and source. Review captures before claiming graphical acceptance. Emulator evidence is not physical Android/TV, and scoped contrast checks are not an exhaustive WCAG audit.

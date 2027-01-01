@@ -30,6 +30,13 @@ public class PulseRuntimeTest {
  static Object field(Object o,String key){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
  static void set(Object o,String key,Object v){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);f.set(o,v);}catch(Exception e){throw new AssertionError(e);}}
  static void call(MainActivity a,String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
+ static void capturePlayback(String name) throws Exception {
+    android.app.Instrumentation inst=InstrumentationRegistry.getInstrumentation();
+    inst.waitForIdleSync();
+    android.graphics.Bitmap bitmap=inst.getUiAutomation().takeScreenshot();
+    assertNotNull("In-player screenshot",bitmap);
+    try{assertTrue(bitmap.getWidth()>0&&bitmap.getHeight()>0);File file=new File(inst.getTargetContext().getFilesDir(),name+".png");try(java.io.FileOutputStream out=new java.io.FileOutputStream(file)){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out));}assertTrue(file.length()>1024);}finally{bitmap.recycle();}
+ }
  static void key(MainActivity a,int code){assertTrue(a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));}
  @Test public void radioPresentationHasStationIdentity() throws Exception {
     try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
@@ -89,6 +96,7 @@ public class PulseRuntimeTest {
           assertEquals("Metadata and transport above command row",android.widget.LinearLayout.VERTICAL,((android.widget.LinearLayout)dock).getOrientation());
           for(int i=0;i<row.getChildCount();i++){View command=row.getChildAt(i);assertTrue("Command focusable",command.isFocusable());assertTrue("Command height",command.getHeight()>=Math.round((tv?56:48)*density));assertTrue("Command within dock",command.getLeft()>=0&&command.getRight()<=row.getWidth());assertNotNull("Command accessible name",command.getContentDescription());}
        });
+       capturePlayback("zacte-native-playback");
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
           key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());View banner=(View)field(a,"zapBanner");assertTrue(banner.getLayoutParams().height<=Math.round(38*a.getResources().getDisplayMetrics().density));key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
@@ -135,6 +143,7 @@ public class PulseRuntimeTest {
           sc.onActivity(a->{java.util.ArrayList<?> extras=(java.util.ArrayList<?>)field(a,"extraPlayers");if(extras.size()!=1)return;ExoPlayer p=(ExoPlayer)extras.get(0);long[] times=(long[])field(a,"tuneStarted");both.set(times[0]==0L&&times[1]==0L&&p.getPlaybackState()==Player.STATE_READY&&p.getCurrentPosition()>0);});SystemClock.sleep(150);
        }
        assertTrue("Both local players must decode, not merely exist",both.get());
+       capturePlayback("zacte-native-dual");
        sc.onActivity(a->{assertEquals(0f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),.001f);call(a,"closePlayer");});
     }
  }

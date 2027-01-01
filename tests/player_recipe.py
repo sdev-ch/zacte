@@ -41,6 +41,57 @@ def snapshot(p,phase,w,label):
  p.screenshot(path=str(out/f'Zacte-Recipe-{phase}-{w}-{label}.png'),animations='disabled',full_page=True)
 def read(p):
  return p.evaluate("""()=>({counts:Object.fromEntries(['live','radio','movie','series','podcast'].map(k=>[k,cfg.channels.filter(c=>c.media===k).length])),profile:document.documentElement.dataset.device,overflow:document.documentElement.scrollWidth>innerWidth,nav:[...document.querySelectorAll('nav button')].map(b=>({action:b.dataset.action,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right})),unnamed:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.innerText.trim()&&!b.getAttribute('aria-label')&&!b.title).map(b=>b.id||b.className),empty:[...document.querySelectorAll('.empty')].map(b=>b.innerText),version:document.querySelector('.version')?.innerText})""")
+"""VISUAL-RECIPE-02: actual DOM geometry, contrast and media playback across themes.
+No claim of human visual or physical device acceptance from automated checks.
+"""
+def visual_matrix(browser):
+ records=[]
+ for w,h in ((320,640),(390,844),(768,1024),(1280,800),(1920,1080)):
+  ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=390,is_mobile=w<=390)
+  pg=ctx.new_page();pg.route('**/*',router(False))
+  pg.goto('https://zacte.test/zacte/player.html?showcase=1')
+  pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
+  for theme in ('aurora','mist','light'):
+   choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click()
+   pg.locator('[data-action=theme][data-theme='+theme+']').click()
+   assert pg.locator('html').get_attribute('data-theme')==theme
+   if w<=390:
+    assert pg.locator('.settings-tab').evaluate_all("els=>els.every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})")
+   # Measure actual computed text and opaque backgrounds on the specific
+   # controls. Transparent layers composite over the ancestor surface.
+   contrast_js="""els=>{const rgb=s=>{const m=s.match(/[\\d.]+/g);return m?m.map(Number):[0,0,0,0]};const mix=(a,b)=>{const q=a[3]??1;return [0,1,2].map(i=>a[i]*q+b[i]*(1-q))};const lum=c=>c.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);return els.filter(e=>e.getClientRects().length).map(e=>{let parents=[],p=e;while(p){parents.unshift(rgb(getComputedStyle(p).backgroundColor));p=p.parentElement}let bg=parents.reduce((b,a)=>mix(a,b),[255,255,255]);let fg=mix(rgb(getComputedStyle(e).color),bg);let l=[lum(fg),lum(bg)].sort((a,b)=>b-a);return {label:e.innerText||e.getAttribute('aria-label'),ratio:(l[0]+.05)/(l[1]+.05),fg,bg}})}"""
+   result=pg.locator('.settings-tab,.themechoice').evaluate_all(contrast_js)
+   assert result and min(x['ratio'] for x in result)>=4.5,(w,theme,result)
+   pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-settings.png'),animations='disabled')
+   choose(pg,'home')
+   pg.wait_for_function("""()=>[...document.querySelectorAll('.media-shelf img')].every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).visibility==='visible')""")
+   assert not read(pg)['overflow'],(w,theme,'home')
+   assert pg.locator('.media-shelf img').first.bounding_box()['y']<h,(w,theme,'media below fold')
+   pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-home.png'),animations='disabled')
+   records.append({'width':w,'height':h,'theme':theme,'settingsContrast':result,'overflow':False})
+   if w in (390,1280):
+    choose(pg,'live');pg.locator('.tile[data-action=play]').first.click()
+    pg.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
+    pg.locator('[data-wall-count="2"]').click()
+    pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
+    assert pg.locator('.wall-pick').count()==2
+    assert pg.locator('.wall-select').last.get_attribute('aria-label')
+    pg.locator('.wall-select').last.click()
+    assert pg.locator('.wall-select').last.get_attribute('aria-pressed')=='true'
+    assert pg.evaluate("()=>[...document.querySelectorAll('#wallStage video')].filter(v=>!v.muted).length===1")
+    contrast=pg.locator('#wallStage .wall-select,#wallStage .wall-pick').evaluate_all(contrast_js)
+    assert contrast and min(x['ratio'] for x in contrast)>=4.5,(w,theme,contrast)
+    records[-1]['multiViewContrast']=contrast
+    pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-dual.png'),animations='disabled')
+    pg.locator('[data-wall-count="4"]').click()
+    pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===4&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
+    pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-quad.png'),animations='disabled')
+    pg.locator('[data-wall-count="1"]').click()
+    pg.locator('#closePlayer').click()
+   (out/'Zacte-Visual-Matrix.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
+  ctx.close()
+ print('PASS VISUAL-RECIPE-02: five viewport sizes, three themes, measured control text contrast and decoded MultiView')
+
 report=[]
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -257,6 +308,7 @@ with sync_playwright() as p:
  assert pg.locator('[data-action=movieResumeToggle]').get_attribute('aria-pressed')=='false'
  assert pg.evaluate("()=>JSON.parse(localStorage.getItem('zacte-movie-positions-v1')).length===0")
  continuity.close()
+ visual_matrix(browser)
  browser.close()
 (out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PASS WEB-RECIPE-01: baseline/candidate captures, three viewports, offline local radio, guide, More, empty states, French, version')

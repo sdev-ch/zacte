@@ -526,3 +526,22 @@ html[data-sample=true] .hero h1{font-size:clamp(27px,4vw,48px)}
 html[data-sample=true] .showcase-story{margin-block:20px 8px}
 html[data-device=mobile] .demo-catalog-links a{min-height:44px}
 @media(max-width:420px){.playback-notice .actions button{flex:1 1 auto}.playback-notice{padding:12px}.playback-notice p{font-size:13px}}
+
+/* VISUAL-RECIPE-02 — readable, compact MultiView and minimum-width surfaces. */
+#player #wallStage:not([data-count="1"]) .wall-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center;padding:3px 6px;background:var(--form-surface);color:var(--form-text);border-top:1px solid var(--form-separator)}
+#player #wallStage:not([data-count="1"]) .wall-select{grid-column:1;grid-row:1;min-height:44px;display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:13px;line-height:1.25;text-align:start;color:var(--form-text);background:var(--form-surface)}
+#player #wallStage:not([data-count="1"]) .wall-select[aria-pressed=true]{color:var(--form-accentText)}
+#player #wallStage:not([data-count="1"]) .wall-pick{grid-column:2;grid-row:1;min-width:44px;min-height:44px;align-self:center}
+#player #wallStage:not([data-count="1"]) .wall-state{grid-column:1/-1;display:block;max-width:none;white-space:normal;overflow-wrap:anywhere;color:var(--form-secondaryText);font-size:12px;line-height:1.3}
+#player #wallStage:not([data-count="1"]) .wall-state[data-routine=true]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#player #wallStage:not([data-count="1"]) .wall-pane{min-width:0;border:1px solid var(--form-controlBorder);box-shadow:none}
+#player #wallStage:not([data-count="1"]) .wall-pane[data-selected=true]{outline:2px solid var(--form-accentText);outline-offset:-2px}
+#player #wallStage:not([data-count="1"]) .wall-select:focus-visible,#player #wallStage:not([data-count="1"]) .wall-pick:focus-visible{outline:2px solid var(--form-focus);outline-offset:-2px}
+html[data-device=tv] #player #wallStage:not([data-count="1"]) :is(.wall-select,.wall-pick){min-height:56px;font-size:16px}
+html[data-device=tv] #player #wallStage:not([data-count="1"]) .wall-state{font-size:15px}
+#playerStatus{color:var(--form-secondaryText);font-size:13px;overflow-wrap:anywhere}
+html[data-device=mobile] .media-shelf .sectionhead{min-width:0;gap:6px}
+html[data-device=mobile] .media-shelf .sectionhead h2{min-width:0;overflow-wrap:anywhere}
+html[data-device=mobile] .media-shelf .sectionhead .linkbtn{flex-shrink:0;min-height:44px}
+html[data-device=mobile] .filters .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){html[data-device=mobile] .settings-workspace .settings-tab{padding:8px;gap:5px;font-size:12px}html[data-device=mobile] #player .playerbar{grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:4px}html[data-device=mobile] #player .wall-switch{grid-column:1/-1;justify-self:center}html[data-device=mobile] #player #wallStage:not([data-count="1"]) .wall-meta{padding-inline:3px;gap:3px}html[data-device=mobile] #player #wallStage:not([data-count="1"]) .wall-select{font-size:12px}}
