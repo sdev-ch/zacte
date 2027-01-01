@@ -7,13 +7,14 @@ root=Path(__file__).resolve().parents[1]
 out=Path(os.environ.get('ZAP_OUT',tempfile.gettempdir()));out.mkdir(parents=True,exist_ok=True)
 subprocess.run(['node',str(root/'scripts/site.cjs')],check=True)
 site=root/'public-site'
+subprocess.run([os.environ.get('PYTHON','python'),str(root/'tests/player_recipe.py')],check=True)
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  def route(r):
   u=urlparse(r.request.url);f=site/(u.path.removeprefix('/zacte/').lstrip('/') or 'index.html')
-  types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.webm':'video/webm','.json':'application/json'}
+  types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.webm':'video/webm','.ogg':'audio/ogg','.jpg':'image/jpeg','.json':'application/json'}
   if u.hostname=='zacte.test' and f.is_file():r.fulfill(status=200,path=str(f),content_type=types.get(f.suffix,'application/octet-stream'))
   else:r.abort()
  page.route('**/*',route)
@@ -181,7 +182,7 @@ with sync_playwright() as p:
  assert page.locator('.podcast-row').count()==3
  assert page.locator('.podcast-art img').count()==3
  assert page.locator('a[href="demo/catalog-podcasts.xml"]').is_visible()
- assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>c.url.endsWith('.mp3'))")
+ assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>/\.(mp3|ogg)$/.test(c.url))&&cfg.channels.filter(c=>c.media==='radio'&&c.url.includes('/demo/')&&c.url.endsWith('.ogg')).length===2")
  assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live'&&c.media!=='series').every(c=>(c.url.startsWith('https://upload.wikimedia.org/')||/\/demo\/(coast|alpine|city)-documentary\.webm$/.test(c.url)||/\/demo\/(coast|alpine)-radio\.ogg$/.test(c.url))&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
  page.locator('nav [data-action=home]').click()
  assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
@@ -422,7 +423,8 @@ with sync_playwright() as p:
    p1.wait_for_timeout(700)
    action={'live':'live','radio':'radio','movie':'movies'}[kind]
    target=p1.locator('nav button[data-action='+action+']')
-   target.click()
+   if target.count():target.click()
+   else:p1.locator('nav [data-action=more]').click();p1.locator('[data-more-page='+action+']').click()
    row=p1.locator('.tile[data-action=play]').first
    row.wait_for();assert title in row.inner_text()
    p1.wait_for_timeout(650)
@@ -435,7 +437,8 @@ with sync_playwright() as p:
    p1.locator('.favbtn').first.click()
    assert p1.evaluate("()=>cfg.favorites.length===1")
    p1.wait_for_timeout(500)
-   p1.locator('nav [data-action=favorites]').click()
+   if p1.locator('nav [data-action=favorites]').count():p1.locator('nav [data-action=favorites]').click()
+   else:p1.locator('nav [data-action=more]').click();p1.locator('[data-more-page=favorites]').click()
    assert title in p1.locator('.tile[data-action=play]').first.inner_text()
    p1.wait_for_timeout(1600)
    favorite_state=ctx.storage_state()
@@ -444,7 +447,8 @@ with sync_playwright() as p:
    verify=browser.new_context(viewport=viewport,has_touch=touch,is_mobile=touch,storage_state=favorite_state,reduced_motion='reduce')
    pv=verify.new_page();pv.route('**/*',choice_route);pv.goto('https://zacte.test/zacte/player.html')
    pv.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
-   pv.locator('nav [data-action=favorites]').click()
+   if pv.locator('nav [data-action=favorites]').count():pv.locator('nav [data-action=favorites]').click()
+   else:pv.locator('nav [data-action=more]').click();pv.locator('[data-more-page=favorites]').click()
    assert title in pv.locator('.tile[data-action=play]').first.inner_text()
    verify.close()
    assert (out/f'Zacte-Choice-{label}.webm').stat().st_size>10000

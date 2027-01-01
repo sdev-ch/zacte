@@ -34,7 +34,7 @@ Zacte is content-neutral: the user's active browser session, account choice and 
 Observed requests are not proof of decoded content; a manifest is not a playable video by itself; a same-frame hint is not exact source identity. Restricted or inaccessible content is not reconstructed. No credential export. Separate ordinary browser playback, candidate eligibility and receiver success.
 
 ## Shared platform
-Version 0.1.4, common compatibility contracts, original AIO signature, Zacte monochrome identity with restrained functional green (see [permanent design charter](../DESIGN.md)) and localization from inception. Preserve installed app identity and pairing protocol until separately validated migration. Do not introduce parallel consumer browser engines. Keep benchmark and test fixtures distinct from production features. Do not market experimental features as released.
+Version 0.1.5 development preview, common compatibility contracts, original AIO signature, Zacte monochrome identity with restrained functional green (see [permanent design charter](../DESIGN.md)) and localization from inception. Preserve installed app identity and pairing protocol until separately validated migration. Do not introduce parallel consumer browser engines. Keep benchmark and test fixtures distinct from production features. Do not market experimental features as released.
 
 ## Delivery
 One public repository and website. Every public downloadable binary has a published release, checksums, source provenance and clearly labeled platform/ABI. CI artifacts are developer diagnostics, not public downloads. Native device, emulator and controlled fixture evidence remain distinct. See [quality gates](QUALITY-GATES.md) and [distribution](DISTRIBUTION.md).

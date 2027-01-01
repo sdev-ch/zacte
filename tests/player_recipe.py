@@ -1,0 +1,126 @@
+"""WEB-RECIPE-01: actual Chromium before/after captures, no mock UI.
+Baseline runtime 62bc4c9 (published by workflow commit 96e0b55).
+External origins are deliberately blocked; local radio and video must decode.
+"""
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+import subprocess,os,tempfile,json,mimetypes,xml.etree.ElementTree as ET
+root=Path(__file__).resolve().parents[1]
+site=root/'public-site';out=Path(os.environ.get('ZAP_OUT',tempfile.gettempdir()));out.mkdir(parents=True,exist_ok=True)
+base='62bc4c9f7b113a3e2e4134bb45536df7807ee049'
+if subprocess.run(['git','cat-file','-e',base+'^{commit}'],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+ subprocess.run(['git','fetch','--depth=1','origin',base],cwd=root,check=True)
+old={}
+for name in ('app.js','style.css','locales/fr.js','demo/catalog.js','demo/catalog-radio.m3u','demo/credits.html'):
+ old[name]=subprocess.check_output(['git','show',base+':web/'+name],cwd=root)
+version=json.loads((root/'package.json').read_text())['version']
+for vendor in ('hls.min.js','dash.min.js','mpegts.js'):
+ assert (site/'vendor'/vendor).stat().st_size>1000
+mime={'.js':'application/javascript','.html':'text/html','.css':'text/css','.webm':'video/webm','.ogg':'audio/ogg','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'}
+def router(before):
+ def route(r):
+  u=urlparse(r.request.url);name=u.path.removeprefix('/zacte/').lstrip('/') or 'index.html';f=site/name
+  if u.hostname!='zacte.test' or not f.is_file():return r.abort()
+  ct=mime.get(f.suffix,mimetypes.guess_type(f)[0] or 'application/octet-stream')
+  if before and name in old:r.fulfill(status=200,body=old[name],content_type=ct)
+  else:r.fulfill(status=200,path=str(f),content_type=ct)
+ return route
+def choose(p,key):
+ b=p.locator('nav [data-action='+key+']')
+ if b.count():
+  b.click()
+ else:
+  p.locator('nav [data-action=more]').click()
+  p.locator('[data-more-page='+key+']').click()
+ p.wait_for_function('(k)=>page===k',arg=key)
+def snapshot(p,phase,w,label):
+ p.screenshot(path=str(out/f'Zacte-Recipe-{phase}-{w}-{label}.png'),animations='disabled',full_page=True)
+def read(p):
+ return p.evaluate("""()=>({counts:Object.fromEntries(['live','radio','movie','series','podcast'].map(k=>[k,cfg.channels.filter(c=>c.media===k).length])),profile:document.documentElement.dataset.device,overflow:document.documentElement.scrollWidth>innerWidth,nav:[...document.querySelectorAll('nav button')].map(b=>({action:b.dataset.action,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right})),unnamed:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.innerText.trim()&&!b.getAttribute('aria-label')&&!b.title).map(b=>b.id||b.className),empty:[...document.querySelectorAll('.empty')].map(b=>b.innerText),version:document.querySelector('.version')?.innerText})""")
+report=[]
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ # Execute baseline first for each dimension; distinguish previous fixes from remaining defects.
+ for before in (True,False):
+  phase='Before' if before else 'After'
+  for w,h in ((390,844),(1280,800),(1920,1080)):
+   ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=w==390,has_touch=w==390,reduced_motion='reduce',accept_downloads=True)
+   pg=ctx.new_page();pg.route('**/*',router(before));errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
+   pg.goto('https://zacte.test/zacte/player.html?showcase=1')
+   pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
+   snapshot(pg,phase,w,'home');row={'phase':phase,'size':[w,h],'home':read(pg)}
+   # Baseline nav buttons can be clipped; invoke same application action for the baseline
+   # so each failing screen can still be captured. The candidate uses real visible controls.
+   def go(k):
+    if before:pg.evaluate('(k)=>nav(k)',k)
+    else:choose(pg,k)
+   for key in ('radio','movies','guide','favorites'):
+    go(key);snapshot(pg,phase,w,key);row[key]=read(pg)
+    if key=='guide':
+     row['guide']['current']=pg.locator('.guide-row .current strong').count()
+     row['guide']['next']=pg.locator('.guide-row:not(.header)>div:last-child strong').count()
+     if not before:
+      assert row['guide']['current']==row['guide']['next']==4
+      assert pg.locator('.next-program').first.is_visible()
+      if w==390:
+       assert pg.locator('.guide-next-label').first.is_visible()
+       assert pg.locator('.next-program').first.bounding_box()['y']>pg.locator('.guide-row .current').first.bounding_box()['y']
+    if not before and key in ('radio','movies'):
+     assert pg.locator('.tile[data-action=play]').count()==(4 if key=='radio' else 6)
+     assert pg.locator('.tiletitle').first.evaluate("(e)=>getComputedStyle(e).whiteSpace==='normal'")
+     assert pg.locator('.favbtn').first.evaluate("(e)=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44")
+   pg.evaluate("()=>{cfg.favorites=[];render()}")
+   snapshot(pg,phase,w,'empty-favorites');row['emptyFavorite']=read(pg)
+   if not before:
+    assert pg.locator('#results .empty [data-action=home]').is_visible()
+    pg.locator('#results .empty [data-action=home]').click()
+    # Actual local radio playback and audio decode.
+    go('radio')
+    for id in ('showcase4','showcase5'):
+     pg.locator('.tile[data-id='+id+']').click()
+     pg.wait_for_function("()=>document.querySelector('#video').currentTime>.2&&document.querySelector('#video').webkitAudioDecodedByteCount>0",timeout=15000)
+     assert pg.locator('#radioStage').is_visible()
+     pg.locator('#closePlayer').click()
+    go('home')
+    assert pg.locator('.version').inner_text()==version
+    assert not pg.locator('#toast').evaluate("(e)=>e.classList.contains('show')") 
+    assert pg.locator('.signature-footer .about-link').get_attribute('aria-label')
+    assert pg.locator('.signature-footer .about-link').evaluate("(e)=>e.getBoundingClientRect().height>=44")
+    if w==390:
+     assert pg.locator('nav [data-action=more]').is_visible()
+     assert pg.evaluate("()=>[...document.querySelectorAll('nav button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})")
+     trigger=pg.locator('nav [data-action=more]');trigger.focus();pg.keyboard.press('Enter')
+     pg.locator('#moreNavigation').wait_for(state='visible')
+     assert set(pg.locator('[data-more-page]').evaluate_all("els=>els.map(e=>e.dataset.morePage)"))=={'movies','media','guide','favorites','search','settings'}
+     pg.keyboard.press('Escape');pg.locator('#moreNavigation').wait_for(state='hidden')
+     pg.wait_for_function("()=>document.activeElement?.dataset.action==='more'")
+     snapshot(pg,phase,w,'mobile-menu-focus')
+    else:
+     sound=pg.locator('.topbar .soundbtn');assert sound.get_attribute('aria-pressed')=='false'
+     assert sound.get_attribute('aria-label')
+     sound.click();assert sound.get_attribute('aria-pressed')=='true'
+     sound.click();assert sound.get_attribute('aria-pressed')=='false'
+    # Download exact relative XMLTV fixture, prove current + future for all four channels.
+    with pg.expect_download() as d:pg.locator('[data-action=demoGuideDownload]').click()
+    xml=ET.parse(d.value.path()).getroot()
+    assert len(xml.findall('channel'))==4 and len(xml.findall('programme'))>=4*2
+   # Use actual language switch and retain demo catalog.
+   pg.locator('.topbar [data-action=language][data-lang=fr]').click()
+   go('search');snapshot(pg,phase,w,'fr-search');row['frSearch']=pg.locator('.pagehead').inner_text()
+   go('radio');row['frRadio']=pg.locator('.main').inner_text()
+   if not before:
+    assert 'DISCOVER' not in row['frSearch']
+    assert 'Radio démo 1' in row['frRadio'] and 'Radio · recorded music' not in row['frRadio']
+    assert not read(pg)['overflow']
+    # Empty ordinary library, not just empty demo filter.
+    pg.goto('https://zacte.test/zacte/player.html')
+    pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&!demoMode")
+    for k in ('radio','movies','favorites'):
+     choose(pg,k)
+     assert pg.locator('#results .empty button').count()>0
+    assert not errors,errors
+   report.append(row);ctx.close()
+ browser.close()
+(out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+print('PASS WEB-RECIPE-01: baseline/candidate captures, three viewports, offline local radio, guide, More, empty states, French, version')

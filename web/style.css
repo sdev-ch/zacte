@@ -481,3 +481,7 @@ html[data-device=tv] .favbtn{width:56px;height:56px}html[data-device=tv] .tileme
 html[data-device=tv] .listview .tile{padding-inline-end:62px}html[data-device=mobile] .rail .navbtn{font-size:11px;min-height:56px;min-width:44px;overflow-wrap:normal}
 .guide-next-label{display:none}.empty .actions{justify-content:center;flex-wrap:wrap;margin-top:12px}.empty .primary,.empty .secondary{min-height:44px}
 @media(max-width:760px){html[data-device=mobile] .guide{max-height:none;overflow:visible}.guide-row{min-width:0;grid-template-columns:minmax(0,1fr);gap:2px;margin-bottom:10px}.guide-row.header{display:none}.guide-row>button{min-height:44px}.guide-row>div{padding:9px 13px}.guide-next-label{display:block;font-size:12px;color:var(--form-secondaryText);font-weight:600;margin-bottom:3px}.guide-row strong{font-size:14px}.guide-row small{font-size:12px}.guide-row .next-program{display:block}.tilemeta{font-size:12px}}
+
+/* Keep the interface state visible with no extra toolbar on narrow screens. */
+#playerAbout{min-width:44px;min-height:44px}.signature-footer .about-link{flex-basis:44px;width:44px;height:44px}.listview .tile{padding-inline-end:54px}html[data-device=tv] .listview .tile{padding-inline-end:62px}
+@media(max-width:760px){html[data-device=mobile] .guide-row .current::before{content:attr(data-current-label);display:block;color:var(--form-secondaryText);font-size:12px;font-weight:600;margin-bottom:3px}}
