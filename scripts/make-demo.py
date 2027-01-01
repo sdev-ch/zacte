@@ -74,7 +74,14 @@ if '--verify' not in sys.argv:
     if d['source']==i:cover(clip(src,d['output'],d['start'],18),d['id'],8)
   for item in manifest['covers']:
    cover(fetch(item,cache),int(item['id'].removeprefix('showcase')),item.get('start'))
+if '--verify' not in sys.argv:
+ for name,source in [('coast-radio','aurora'),('alpine-radio','horizon')]:
+  with tempfile.TemporaryDirectory(prefix='zacte-radio-') as temp:
+   wav=pathlib.Path(temp)/'radio.wav';write_score(wav,source,18)
+   ff('-i',wav,'-c:a','libopus','-b:a','80k',out/(name+'.ogg'))
 verify()
+for name in ('coast-radio','alpine-radio'):
+ f=out/(name+'.ogg');assert f.stat().st_size>4096 and f.read_bytes()[:4]==b'OggS',f
 for name in ('open','close','transition'):
  with wave.open(str(out/'sounds'/(name+'.wav')),'rb') as w:
   assert w.getframerate()==48000 and w.getnchannels()==1 and w.getnframes()>1000

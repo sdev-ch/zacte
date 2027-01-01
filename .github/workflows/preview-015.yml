@@ -23,6 +23,7 @@ jobs:
           name: zacte-photographic-media
           path: |
             web/demo/*.webm
+            web/demo/*.ogg
             web/demo/art/*.jpg
             web/demo/sounds/*.wav
           if-no-files-found: error

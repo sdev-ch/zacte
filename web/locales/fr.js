@@ -315,3 +315,40 @@ Object.assign(window.ZFrench,{"Connect a phone":"Associer un téléphone","On yo
 Object.assign(window.ZFrench,{"WEB RADIO":"WEB RADIO","Show manual code":"Afficher le code manuel"});
 
 Object.assign(window.ZFrench,{"Connect Zacte Browser or Remote on the same local network. Scan the QR code or use the supported manual pairing code.":"Associez Zacte Browser ou Remote sur le même réseau local. Scannez le QR code ou utilisez le code d’association manuel compatible.","Local connection is unavailable in this environment. Use a supported secure browser or a compatible Zacte edition.":"La connexion locale est indisponible dans cet environnement. Utilisez un navigateur sécurisé compatible ou une édition Zacte compatible."});
+
+Object.assign(window.ZFrench,{
+  "PLAY": "LIRE",
+  "MEDIA": "MÉDIAS",
+  "Media showcase": "Bibliothèque de démonstration",
+  "THE RIGHT TO ZAP.": "LE DROIT DE ZACTER.",
+  "No matching media.": "Aucun média ne correspond à la recherche.",
+  "Clear filters": "Effacer les filtres",
+  "Choose a favorite using the star next to a media item.": "Ajoutez un favori en touchant l’étoile à côté d’un média.",
+  "Explore your library": "Explorer la bibliothèque",
+  "Add a radio playlist or try the demo radio stations.": "Ajoutez une liste de radios ou essayez les stations de démonstration.",
+  "Add a film or series, or try the demo films.": "Ajoutez un film ou une série, ou essayez les films de démonstration.",
+  "Add a media source or explore the demo.": "Ajoutez une source multimédia ou explorez la démonstration.",
+  "Up next": "À suivre",
+  "Example TV": "Chaînes de démonstration",
+  "Radio · recorded music": "Radio · musique enregistrée",
+  "Open documentary": "Documentaires libres",
+  "Open cinema": "Cinéma libre",
+  "Space archives · STS-1": "Archives spatiales · STS-1",
+  "Worlds · Example series": "Mondes · Série de démonstration",
+  "Demo TV 1 · Coast": "TV démo 1 · Littoral",
+  "Demo TV 2 · Alpine": "TV démo 2 · Alpes",
+  "Demo TV 3 · Orbit": "TV démo 3 · Orbite",
+  "Demo TV 4 · City": "TV démo 4 · Ville",
+  "Demo Radio 1 · Coast Sessions": "Radio démo 1 · Sessions du littoral",
+  "Demo Radio 2 · Alpine Sessions": "Radio démo 2 · Sessions alpines",
+  "Demo Radio 3 · Light Thought var 2": "Radio démo 3 · Light Thought var 2",
+  "Demo Radio 4 · Blue Feather": "Radio démo 4 · Blue Feather",
+  "South Coast · documentary excerpt": "Littoral sud · Extrait documentaire",
+  "Kamnik–Savinja Alps · documentary excerpt": "Alpes de Kamnik–Savinja · Extrait documentaire",
+  "City in motion · documentary excerpt": "Ville en mouvement · Extrait documentaire",
+  "STS-1 · Air-to-ground 21": "STS-1 · Liaison sol-bord 21",
+  "STS-1 · Air-to-ground 436": "STS-1 · Liaison sol-bord 436",
+  "STS-1 · Air-to-ground 453": "STS-1 · Liaison sol-bord 453",
+  "Worlds · 1 · Blue planet": "Mondes · 1 · Planète bleue",
+  "Worlds · 2 · Afterglow": "Mondes · 2 · Dernières lueurs"
+});

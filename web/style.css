@@ -472,3 +472,12 @@ html[data-sample=true] .tilelogo:has(img){background:var(--form-secondarySurface
 
 /* No title overlays on media. Keep accessible channel selection outside the picture. */
 .showcase-caption{display:none!important}#player .wall-meta,#wallStage .wall-pane[data-selected=true] .wall-meta{background:transparent;padding:2px 5px;font-size:11px;min-height:30px}.wall-meta .wall-select{font-weight:500}.wall-meta .wall-pick{min-width:36px;min-height:32px}html[data-sample=true] .tilelogo:has(img) img{object-fit:cover}html[data-sample=true] .tile-index{display:none}.media-shelf .tiletitle{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Audit WEB-RECIPE-01: responsive access, readable metadata, full focus targets. */
+.tiletitle,.listview .tiletitle{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+.tilemeta,.guide-row small,.pagehead small,.sectionhead small,.signature-footer small,.version{font-size:12px}
+.favbtn{min-width:44px;min-height:44px}.chip,.viewtools button,.soundbtn,.about-link,#playerAbout,.iconbtn{min-height:44px;min-width:44px}
+html[data-device=tv] .favbtn{width:56px;height:56px}html[data-device=tv] .tilemeta,html[data-device=tv] .guide-row small,html[data-device=tv] .guide-row strong,html[data-device=tv] .pagehead small,html[data-device=tv] .sectionhead small{font-size:16px}
+html[data-device=tv] .listview .tile{padding-inline-end:62px}html[data-device=mobile] .rail .navbtn{font-size:11px;min-height:56px;min-width:44px;overflow-wrap:normal}
+.guide-next-label{display:none}.empty .actions{justify-content:center;flex-wrap:wrap;margin-top:12px}.empty .primary,.empty .secondary{min-height:44px}
+@media(max-width:760px){html[data-device=mobile] .guide{max-height:none;overflow:visible}.guide-row{min-width:0;grid-template-columns:minmax(0,1fr);gap:2px;margin-bottom:10px}.guide-row.header{display:none}.guide-row>button{min-height:44px}.guide-row>div{padding:9px 13px}.guide-next-label{display:block;font-size:12px;color:var(--form-secondaryText);font-weight:600;margin-bottom:3px}.guide-row strong{font-size:14px}.guide-row small{font-size:12px}.guide-row .next-program{display:block}.tilemeta{font-size:12px}}
