@@ -35,6 +35,9 @@ def choose(p,key):
   p.locator('[data-more-page='+key+']').click()
  p.wait_for_function('(k)=>page===k',arg=key)
 def snapshot(p,phase,w,label):
+ if phase=='After':
+  p.evaluate("""()=>{for(const i of document.querySelectorAll('.main img[src*="/demo/art/"]'))i.loading='eager'}""")
+  p.wait_for_function("""()=>[...document.querySelectorAll('.main img[src*="/demo/art/"]')].every(i=>i.complete&&i.naturalWidth>0)""",timeout=15000)
  p.screenshot(path=str(out/f'Zacte-Recipe-{phase}-{w}-{label}.png'),animations='disabled',full_page=True)
 def read(p):
  return p.evaluate("""()=>({counts:Object.fromEntries(['live','radio','movie','series','podcast'].map(k=>[k,cfg.channels.filter(c=>c.media===k).length])),profile:document.documentElement.dataset.device,overflow:document.documentElement.scrollWidth>innerWidth,nav:[...document.querySelectorAll('nav button')].map(b=>({action:b.dataset.action,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right})),unnamed:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.innerText.trim()&&!b.getAttribute('aria-label')&&!b.title).map(b=>b.id||b.className),empty:[...document.querySelectorAll('.empty')].map(b=>b.innerText),version:document.querySelector('.version')?.innerText})""")
@@ -50,6 +53,11 @@ with sync_playwright() as p:
    pg.goto('https://zacte.test/zacte/player.html?showcase=1')
    pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
    snapshot(pg,phase,w,'home');row={'phase':phase,'size':[w,h],'home':read(pg)}
+   if not before:
+    assert pg.locator('.media-shelf .tilelogo img').evaluate_all("els=>els.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).visibility==='visible')")
+    assert pg.locator('.media-shelf').first.bounding_box()['y']<h
+    assert pg.locator('.showcase-story').bounding_box()['y']>pg.locator('.media-shelf').last.bounding_box()['y']
+    if w==390:assert pg.locator('.media-shelf .tilelogo img').first.bounding_box()['y']<h-100
    # Baseline nav buttons can be clipped; invoke same application action for the baseline
    # so each failing screen can still be captured. The candidate uses real visible controls.
    def go(k):
@@ -156,10 +164,14 @@ with sync_playwright() as p:
  pg.locator('[data-action=clearLibraryFilters]').click();assert pg.locator('.tile[data-action=play]').count()==2
  pg.locator('.tile[data-action=play]').filter(has_text='Écran de récupération').click()
  pg.wait_for_function("()=>document.querySelector('#video').error&&document.querySelector('#playerStatus').textContent.includes('unavailable')")
+ assert pg.locator('#playbackNotice').is_visible()
+ assert pg.locator('#playbackNoticeRetry').is_visible()
+ assert pg.locator('#playbackNoticeClose').is_visible()
  snapshot(pg,'After',1280,'network-error')
  failed['value']=False
- pg.locator('#retry').click()
+ pg.locator('#playbackNoticeRetry').click()
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>.2&&document.querySelector('#video').webkitAudioDecodedByteCount>0&&document.querySelector('#playerStatus').textContent==='Playing'",timeout=15000)
+ assert not pg.locator('#playbackNotice').is_visible()
  snapshot(pg,'After',1280,'network-recovery')
  # Keep one old play promise pending, switch using a real control, and reject
  # the old request only after the new media has actually started decoding.
@@ -190,6 +202,8 @@ with sync_playwright() as p:
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>=8&&!document.querySelector('#video').seeking",timeout=12000)
  pg.locator('#closePlayer').click()
  pg.locator('.resume-library [data-action=movieRestart]').wait_for(state='visible')
+ assert 'Resume live TV' not in pg.locator('.main').inner_text()
+ assert 'TV worlds' not in pg.locator('.main').inner_text()
  snapshot(pg,'After',1280,'continue-watching')
  pg.locator('.resume-library [data-action=movieRestart]').click()
  pg.wait_for_function("()=>document.querySelector('#video').currentTime>.1&&document.querySelector('#video').currentTime<3")

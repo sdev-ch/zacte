@@ -115,3 +115,6 @@ Public revision e610043 passed Web validation 53062983942 and deployment 5306302
 
 ### UX-OWN-14 — color content and icon-first Player
 Implemented source changes for the owner-approved content/UI separation. See owner acceptance register for scope and exact checks; retain the previous public revision until the new independent Web, suite and public promotion gates pass. Native packaging must generate the four media assets before build. Actual device visual acceptance remains open.
+
+### VISUAL-RECIPE-01 — actual screenshot audit
+Preserve published 508caf6; prioritize observed graphical defects, not new branding. See owner register for fixes and acceptance. Exact candidate tests and native in-play proof pending.
