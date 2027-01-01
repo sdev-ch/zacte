@@ -85,3 +85,6 @@
 
 /* Culture has its own destination; keep the product opening short and evidence close. */
 .culture-page .culture-scene{padding-block:clamp(24px,5vw,70px)}.culture-page .culture-copy h1{font-size:clamp(44px,7vw,86px);line-height:1.04;letter-spacing:-.06em;margin-bottom:14px;text-wrap:balance}.culture-page .culture-copy{grid-column:1;grid-row:1}.culture-page .culture-visual{grid-column:2;grid-row:1}.culture-entry{display:inline-block;margin-top:10px;font-weight:650;text-decoration:underline;text-underline-offset:4px}.editorial-hero{padding-block:clamp(24px,3vw,48px)}.editorial-hero .hero-film{max-height:290px}.choice-examples{padding-top:18px}.fine a{text-decoration:underline;text-underline-offset:3px}@media(max-width:900px){.editorial-hero .hero-film{max-height:124px}.editorial-hero{padding-block:20px 18px}.choice-examples{padding-top:12px}.culture-page .culture-copy,.culture-page .culture-visual{grid-column:1;grid-row:auto}.culture-page .culture-copy{order:-1}}
+
+/* A quiet product promise; technical captures remain secondary. */
+.editorial-hero .intro{max-width:52ch}.editorial-hero .hero-copy h1{letter-spacing:-.045em}.download-grid+.fine{margin-top:16px}.runtime-evidence .visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.runtime-evidence .visual-grid{grid-template-columns:minmax(0,1fr)}}
