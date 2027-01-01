@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53069176675'
-  WEB_RUN: '53069176682'
-  SOURCE_SHA: 'e6d22c3c400a22fa036b12923ecbd5cb111202d9'
+  SOURCE_RUN: '53076177722'
+  WEB_RUN: '53076177756'
+  SOURCE_SHA: '4f965d0ff8f0f47d5d1e2fa6fb23d1060b9c65cc'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -64,6 +64,12 @@ jobs:
               assert marker in html,marker
           for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
+          assert 'id="examples"' in html
+          for label in ('TV','Radio','Video'):
+              clip=root/'demo'/f'Zacte-Choice-{label}.webm'
+              poster=root/'demo'/f'Zacte-Choice-{label}.png'
+              assert clip.stat().st_size>10000 and clip.open('rb').read(4)==bytes.fromhex('1a45dfa3'),clip
+              assert poster.open('rb').read(8)==bytes.fromhex('89504e470d0a1a0a'),poster
           assert all(m in (root/'demo.html').read_bytes() for m in [b'id="demoVideo"',b'id="playPause"',b'id="seek"',b'id="stop"',b'player.html?showcase=1',b'class="demo-experiences"'])
           mark=(root/'brand/form-mark-2.svg').read_text()
           assert set(re.findall(r'#[0-9a-fA-F]{6}',mark))=={'#FFFFFF','#000000'}
@@ -115,7 +121,7 @@ jobs:
                   assert b'id="demoVideo"' in get('demo.html')
                   assert b'id="app"' in get('player.html')
                   assert b'--bg:#000' in get('front.css')
-                  for p in ['demo/aurora.webm','demo/horizon.webm']:
+                  for p in ['demo/aurora.webm','demo/horizon.webm']+[f'demo/Zacte-Choice-{label}.webm' for label in ('TV','Radio','Video')]:
                       assert get(p).startswith(bytes.fromhex('1a45dfa3'))
                   print('Verified public site:',base,sha)
                   break
@@ -153,6 +159,13 @@ jobs:
                   page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
                   page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
               page.screenshot(path='Zacte-Public-Story.png',animations='disabled')
+              films=page.locator('#examples video')
+              assert films.count()==3
+              for film in films.all():
+                  assert film.evaluate('(v)=>!v.autoplay&&!v.loop&&v.paused')
+                  film.evaluate('(v)=>{v.muted=true;return v.play()}')
+                  page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
+                  film.evaluate('(v)=>v.pause()')
               assert page.locator('#brandSound').count()==0
               assert page.locator('#culture .culture-decision').count()==3
               assert page.locator('#attention .calm-art svg').count()==1
