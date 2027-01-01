@@ -4,7 +4,9 @@ window.ZI18n = (() => {
     const supported = ['en','fr','de','es','pt','it','ar','zh','hi','ja','ru'];
     let lang = 'en';
     try { const saved=localStorage.getItem('zapnoria-language'); lang=supported.includes(saved)?saved:'en'; } catch {}
+    const demoWallCopy={"fr":"Quatre écrans dans le Player complet.","de":"Vier Ansichten im vollständigen Player.","es":"Cuatro vistas en el Player completo.","pt":"Quatro vistas no Player completo.","it":"Quattro viste nel Player completo.","ar":"أربع شاشات في المشغّل الكامل.","zh":"完整播放器支持四画面。","hi":"पूर्ण प्लेयर में चार दृश्य उपलब्ध हैं।","ja":"フル版プレーヤーでは4画面に対応。","ru":"Четыре экрана в полной версии Player."};
     const t = key => {
+        if(key==='Four views available in the full Player.')return demoWallCopy[lang]??key;
         const value=lang==='fr'?(window.ZFrench[key]??(key==='Light'?'Clair':key)):(window.ZGlobal?.[lang]?.[key]??key);
         return typeof value==='string'?value.replaceAll('Zapnoria','Zacte').replaceAll('ZAPNORIA','ZACTE').replaceAll('ZAP<span>NORIA</span>','ZAC<span>TE</span>').replaceAll('sdev-ch.github.io/zapnoria','sdev-ch.github.io/zacte'):value;
     };

@@ -44,6 +44,46 @@ def read(p):
 """VISUAL-RECIPE-02: actual DOM geometry, contrast and media playback across themes.
 No claim of human visual or physical device acceptance from automated checks.
 """
+def player_geometry(pg,w,h,theme,state):
+ issues=pg.locator('#player').evaluate("""p=>{const out=[],r=e=>e.getBoundingClientRect(),inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;for(const b of p.querySelectorAll('button[data-command-icon],.wall-pick')){if(!b.getClientRects().length||getComputedStyle(b).display==='none')continue;const x=r(b),s=b.querySelector('svg.command-glyph');if(!s)continue;const y=r(s);if(x.width<43.5||x.height<43.5||!inside(y,x)||Math.abs(x.x+x.width/2-y.x-y.width/2)>1||Math.abs(x.y+x.height/2-y.y-y.height/2)>1)out.push({id:b.id||b.className,button:x.toJSON(),glyph:y.toJSON()});}const prev=r(p.querySelector('#prev')),next=r(p.querySelector('#next')),status=r(p.querySelector('.player-signature'));if(Math.abs(prev.width-next.width)>1||Math.abs(prev.height-next.height)>1||Math.abs(prev.y-next.y)>1||status.width<80)out.push({issue:'transport asymmetry',prev:prev.toJSON(),next:next.toJSON(),status:status.toJSON()});if(p.scrollWidth>p.clientWidth+1)out.push({issue:'horizontal overflow'});return out}""")
+ if issues:
+  pg.screenshot(path=str(out/f'Zacte-Player-FAIL-{w}-{theme}-{state}.png'),animations='disabled')
+  raise AssertionError((w,h,theme,state,issues))
+
+def player_geometry_matrix(browser):
+ for w,h in ((320,640),(390,844),(412,915),(844,390),(768,1024),(1280,800)):
+  ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)
+  pg=ctx.new_page();pg.route('**/*',router(False));pg.goto('https://zacte.test/zacte/player.html?showcase=1')
+  pg.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&showcaseMode")
+  for theme in ('aurora','mist','light'):
+   choose(pg,'settings');pg.locator('.settings-tab[data-tab=appearance]').click();pg.locator('[data-action=theme][data-theme='+theme+']').click()
+   choose(pg,'live');pg.locator('.tile[data-action=play]').first.click()
+   pg.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
+   player_geometry(pg,w,h,theme,'single')
+   assert not pg.locator('[data-wall-count="4"]').is_visible()
+   assert pg.locator('#demoWallLimit').is_visible()
+   if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-single.png'),animations='disabled')
+   pg.locator('[data-wall-count="2"]').click()
+   pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
+   player_geometry(pg,w,h,theme,'dual')
+   rects=pg.locator('#wallStage video').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().toJSON())")
+   if w<=760 and h>w:
+    assert abs(rects[0]['width']-rects[1]['width'])<2 and rects[1]['top']>=rects[0]['bottom'],rects
+   else:assert abs(rects[0]['top']-rects[1]['top'])<2,rects
+   pg.evaluate('setWall(4)');assert pg.locator('#wallStage video').count()==2
+   if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-dual.png'),animations='disabled')
+   pg.locator('#closePlayer').click()
+   choose(pg,'live');pg.locator('.tile[data-action=play]').first.click()
+   pg.wait_for_function("()=>Number.isFinite(video.duration)&&video.duration>0&&video.readyState>=2")
+   pg.evaluate("()=>{video.currentTime=Math.max(0,video.duration-.15);video.play().catch(()=>{})}")
+   pg.locator('#showcaseEnd').wait_for(state='visible',timeout=15000)
+   player_geometry(pg,w,h,theme,'ended')
+   assert pg.locator('#showcaseReplay').is_visible() and pg.locator('#showcaseLeave').is_visible()
+   if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-ended.png'),animations='disabled')
+   pg.locator('#showcaseLeave').click()
+  ctx.close()
+ print('PASS PLAYER-CONTRACT-04: 54 screen/theme/state geometries, centered icons, symmetric transport, demo limit and responsive dual')
+
 def visual_matrix(browser):
  records=[]
  for w,h in ((320,640),(390,844),(768,1024),(1280,800),(1920,1080)):
@@ -83,11 +123,18 @@ def visual_matrix(browser):
     assert contrast and min(x['ratio'] for x in contrast)>=4.5,(w,theme,contrast)
     records[-1]['multiViewContrast']=contrast
     pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-dual.png'),animations='disabled')
+    assert not pg.locator('[data-wall-count="4"]').is_visible()
+    assert pg.locator('#demoWallLimit').is_visible()
+    pg.evaluate('setWall(4)')
+    assert pg.locator('#wallStage video').count()==2
+    pg.locator('#closePlayer').click()
+    pg.evaluate("()=>{const rows=cfg.channels.map(c=>({...c,source:'quad-test'}));exitDemo(false);cfg.channels=rows;nav('live');startPlayer(rows[0].id)}")
     pg.locator('[data-wall-count="4"]').click()
     pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===4&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
     pg.screenshot(path=str(out/f'Zacte-Visual-{w}-{theme}-quad.png'),animations='disabled')
     pg.locator('[data-wall-count="1"]').click()
     pg.locator('#closePlayer').click()
+    pg.evaluate("startShowcase()")
    (out/'Zacte-Visual-Matrix.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
   ctx.close()
  print('PASS VISUAL-RECIPE-02: five viewport sizes, three themes, measured control text contrast and decoded MultiView')
@@ -101,7 +148,8 @@ def assert_card_geometry(pg,w,theme,screen,layout):
  assert not read(pg)['overflow'],(w,theme,screen,layout,'page overflow')
  return pg.locator('.media-card').count()
 
-def card_geometry_matrix(browser):
+def player_geometry_matrix(browser)
+ card_geometry_matrix(browser):
  report=[]
  for w,h in ((320,640),(360,800),(390,844),(412,915),(844,390),(768,1024),(1280,800),(1920,1080)):
   ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)

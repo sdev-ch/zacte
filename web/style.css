@@ -618,3 +618,67 @@ html[data-device=tv] body .shelf.listview .tilewrap.media-card{grid-template-col
 html[data-device=web] .rail,html[data-device=desktop] .rail{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:10px;justify-content:flex-start;max-height:100dvh}
 html[data-device=web] .rail>*,html[data-device=desktop] .rail>*{flex-shrink:0}
 @media(orientation:landscape) and (max-height:540px){html[data-device=mobile] .rail{position:sticky;top:0;bottom:auto;width:76px;height:100dvh;max-height:100dvh;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:4px;gap:2px}html[data-device=mobile] .rail .navbtn{flex:0 0 auto;width:64px;min-height:48px;max-width:64px}html[data-device=mobile] .shell{display:grid;grid-template-columns:76px minmax(0,1fr)}html[data-device=mobile] .main{min-width:0;padding-bottom:24px}}
+
+/* PLAYER-CONTRACT-04 — explicit geometry, no auto-placement of transport or status.
+ * Original AIO additions: AGPL-3.0-only. Preserve previous license grants. */
+html[data-device] #player{background:#000;border:1px solid var(--form-separator);border-radius:16px;max-height:96dvh;overflow:auto;overscroll-behavior:contain}
+html[data-device] #player .playerbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px auto 44px;grid-template-areas:"back title last channels modes full" "limit limit limit limit limit limit";align-items:center;gap:4px 8px;padding:8px 12px;background:#000;border-bottom:1px solid var(--form-separator)}
+html[data-device] #player #closePlayer{grid-area:back}
+html[data-device] #player .player-title{grid-area:title;min-width:0;max-width:100%;width:100%;gap:8px;align-items:center}
+html[data-device] #player #lastChannelBtn{grid-area:last}
+html[data-device] #player #channelDrawerBtn{grid-area:channels}
+html[data-device] #player .wall-switch{grid-area:modes;justify-self:center;align-self:center;display:flex;gap:2px;padding:2px;border:1px solid var(--form-separator);border-radius:10px;max-width:100%;width:max-content}
+html[data-device] #player #full{grid-area:full}
+html[data-device] #player .demo-wall-limit{grid-area:limit;margin:0;text-align:center;font-size:11px;line-height:1.35;color:var(--form-secondaryText);overflow-wrap:normal;white-space:normal}
+html[data-device] #player :is(.demo-wall-limit,[data-wall-count])[hidden]{display:none!important}
+html[data-device] #player .player-title h2{font-size:clamp(14px,2vw,19px);line-height:1.3;margin:0;white-space:normal;overflow-wrap:anywhere;display:block}
+html[data-device] #player .player-title small{display:block;line-height:1.3;font-size:9px;margin:0 0 2px}
+html[data-device] #player #playerArt{flex:0 0 38px;width:38px;height:27px;border-radius:5px}
+html[data-device] #player :is(.playerbar,.playerdetail,.playerfoot) button[data-command-icon],
+html[data-device] #player .wall-pick{display:grid;place-items:center;justify-content:center;align-items:center;gap:0!important;padding:0!important;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;max-height:44px;font-size:0!important;line-height:0;border-radius:10px;margin:0;position:relative;flex:none;box-shadow:none;transform:none}
+html[data-device] #player :is(.playerbar,.playerdetail,.playerfoot) button[data-command-icon] svg.command-glyph,
+html[data-device] #player .wall-pick svg.command-glyph{display:block;width:22px!important;height:22px!important;margin:0;flex:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+html[data-device] #player .wall-switch button[aria-pressed=true]{background:var(--form-raised);border:1px solid var(--form-controlBorder)}
+html[data-device] #player #wallStage{padding:4px;gap:6px;align-items:start;grid-auto-rows:auto;background:#000}
+html[data-device] #player #wallStage .wall-pane{min-width:0;border-radius:9px}
+html[data-device] #player:not(.player-expanded) #wallStage video:not([hidden]){display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:62dvh;object-fit:contain;filter:none}
+html[data-device] #player:not(.player-expanded) #wallStage[data-count="4"] video:not([hidden]){max-height:28dvh}
+html[data-device] #player #wallStage:not([data-count="1"]) .wall-meta{padding:0 6px;gap:0 6px;min-height:44px}
+html[data-device] #player #wallStage:not([data-count="1"]) .wall-select{min-width:0;padding:5px 4px;line-height:1.25}
+html[data-device] #player .playerdetail{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,44px);gap:4px;align-items:center;padding:5px 12px;background:#111;border-top:1px solid var(--form-separator)}
+html[data-device] #player .playerdetail>div{grid-column:1;min-width:0;padding:0}
+html[data-device] #player .playerdetail h3{font-size:13px;font-weight:550;line-height:1.3;margin:2px 0 0;overflow-wrap:anywhere}
+html[data-device] #player .playerdetail small{font-size:10px;line-height:1.25;letter-spacing:.05em}
+html[data-device] #player .playerfoot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"prev status next";align-items:center;gap:8px;padding:5px 12px max(5px,env(safe-area-inset-bottom));background:#000}
+html[data-device] #player #prev{grid-area:prev;order:0}
+html[data-device] #player #next{grid-area:next;order:0}
+html[data-device] #player .player-signature{grid-area:status;order:0;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;min-width:0;width:100%;margin:0;padding:0}
+html[data-device] #player #playerStatus{flex:0 1 auto;min-width:0;max-width:100%;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:normal;word-break:normal;text-align:center}
+html[data-device] #player #playerAbout{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0}
+html[data-device] #player #playerAbout svg{margin:0}
+html[data-device] #player .showcase-end{inset:0;display:grid;place-items:center;background:linear-gradient(0deg,#000b,#0005);padding:8px;color:#fff}
+html[data-device] #player .showcase-end>div{padding:10px 12px;background:#111e;border:1px solid #ffffff35;border-radius:12px;max-width:100%;width:max-content;box-shadow:none}
+html[data-device] #player .showcase-end h2{font-size:clamp(15px,2vw,22px);line-height:1.2;margin:0}
+html[data-device] #player .showcase-end .visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+html[data-device] #player .showcase-end-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+html[data-device] #player .showcase-end-actions button{min-height:44px;font-size:13px;padding:5px 12px;border-radius:8px}
+html[data-device] #player.audio-presentation .wall-switch,html[data-device] #player.audio-presentation #mute{display:none}
+html[data-device] #player.audio-presentation #video{position:absolute;width:1px;height:1px;opacity:0!important}
+@media(max-width:760px){
+ html[data-device] #player:not(.player-expanded){width:min(100%,620px);max-width:100%;border-radius:14px}
+ html[data-device] #player .playerbar{grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"back title full" "last modes channels" "limit limit limit";padding:5px 8px;gap:3px 6px}
+ html[data-device] #player .playerdetail{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 8px;gap:0}
+ html[data-device] #player .playerdetail>div{grid-column:1/-1;min-width:0}
+ html[data-device] #player .playerdetail button[data-command-icon]{justify-self:center}
+ html[data-device] #player .playerfoot{padding:4px 8px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-device] #player #wallStage[data-count="2"]{grid-template-columns:minmax(0,1fr)}
+ html[data-device] #player:not(.player-expanded) #wallStage[data-count="2"] video:not([hidden]){max-height:none;aspect-ratio:16/9}
+ html[data-device] #player.player-expanded #wallStage[data-count="2"]{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-items:stretch}
+}
+html[data-device] #player.player-expanded #wallStage{align-items:stretch;grid-auto-rows:minmax(0,1fr)}
+html[data-device=tv] #player .playerbar{grid-template-columns:56px minmax(0,1fr) 56px 56px auto 56px}
+html[data-device=tv] #player .playerfoot{grid-template-columns:56px minmax(0,1fr) 56px}
+html[data-device=tv] #player .playerdetail{grid-template-columns:minmax(0,1fr) repeat(4,56px)}
+html[data-device=tv] #player :is(.playerbar,.playerdetail,.playerfoot) button[data-command-icon],html[data-device=tv] #player .wall-pick{width:56px;min-width:56px;max-width:56px;height:56px;min-height:56px;max-height:56px}
