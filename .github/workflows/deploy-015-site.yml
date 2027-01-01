@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53115237333'
-  WEB_RUN: '53115237360'
-  SOURCE_SHA: '7e17a16f147f991643daf280657fbab9e2050afe'
+  SOURCE_RUN: '53116719722'
+  WEB_RUN: '53116719681'
+  SOURCE_SHA: '15471a48ab4731d7d92db02caa698e2f5e758934'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -68,7 +68,7 @@ jobs:
           for marker in ['class="hero-mark"','Your media.','Your time.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','href="zacte.html"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
           assert 'id="culture"' in (root/'zacte.html').read_text()
-          for p in ['zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
+          for p in ['demo/catalog.js','demo/catalog-tv.m3u','demo/catalog-radio.m3u','demo/catalog-films.m3u','demo/catalog-podcasts.xml','demo/credits.html','demo/catalog-live.svg','demo/catalog-radio.svg','demo/catalog-movie.svg','demo/catalog-podcast.svg','zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
           assert 'id="examples"' in html
           for label in ('TV','Radio','Video'):
@@ -259,6 +259,8 @@ jobs:
               assert page.locator('.demo-experiences a').count()==3
               page.locator('.demo-experiences a').first.click()
               page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
+              assert page.evaluate("()=>cfg.channels.length===15&&cfg.channels.filter(c=>c.media==='radio').length===4&&cfg.channels.filter(c=>c.media==='podcast').length===3")
+              assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
               page.get_by_role('button',name='Watch now').click()
               page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=15000)
               page.screenshot(path='Zacte-Public-Full-Player.png',animations='disabled')
