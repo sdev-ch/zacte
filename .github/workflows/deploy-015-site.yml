@@ -105,45 +105,11 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.1.5-preview-${SOURCE_SHA:0:12}" > preview-release.json
           python3 scripts/publish-landing-downloads.py public-site preview-release.json "$SOURCE_SHA" "$SOURCE_RUN"
-      - name: Check download layout before publication
+      - name: Check consumer landing before publication
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python - <<'PY'
-          from pathlib import Path
-          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-          from functools import partial
-          from threading import Thread
-          from playwright.sync_api import sync_playwright
-          server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory='public-site'))
-          Thread(target=server.serve_forever,daemon=True).start()
-          with sync_playwright() as pw:
-              browser=pw.chromium.launch(headless=True)
-              page=browser.new_page(reduced_motion='reduce')
-              page.goto('http://127.0.0.1:'+str(server.server_port)+'/')
-              assert page.locator('#download .preview-group').count()==4
-              assert page.locator('#download a[data-release-asset]').count()==17
-              assert page.locator('#download .preview-download').count()==11
-              for lang in ('en','fr','ar','de'):
-                  page.locator('#language').click()
-                  page.locator('[data-language-choice='+lang+']').click()
-                  for theme in ('dark','mist','light'):
-                      page.locator('#theme').click()
-                      page.locator('[data-theme-choice='+theme+']').click()
-                      for w in (320,390,768,1440):
-                          page.set_viewport_size({'width':w,'height':900})
-                          page.locator('#download').scroll_into_view_if_needed()
-                          assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),(lang,theme,w)
-                          result=page.locator('#download .preview-download').evaluate_all("""els=>els.every(e=>{const r=e.getBoundingClientRect(),a=e.querySelector('strong').getBoundingClientRect(),b=e.querySelector('span').getBoundingClientRect(),i=e.querySelector('svg').getBoundingClientRect();const hit=(x,y)=>Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1;return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&a.bottom<=b.top+1&&!hit(a,i)&&!hit(b,i)&&[a,b,i].every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1)})""")
-                          assert result,(lang,theme,w)
-                          if lang in ('en','fr') and w in (390,1440):
-                              page.locator('#download').screenshot(path=f'Zacte-Downloads-{lang}-{theme}-{w}.png',animations='disabled')
-              page.locator('#download details summary').click()
-              assert page.locator('#download details').get_attribute('open') is not None
-              assert page.locator('#download a[href$="SHA256SUMS.txt"]').is_visible()
-              browser.close()
-          server.shutdown()
-          PY
+          python scripts/check-consumer-landing.py public-site
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -187,9 +153,10 @@ jobs:
                   html=get('')
                   assert b'class="hero-mark"' in html and b'href="demo.html"' in html and b'front.css' in html
                   manifest=json.loads(get('download-manifest.json'))
-                  assert manifest['source_commit']==sha and manifest['tag']=='v0.1.5-preview-'+sha[:12] and len(manifest['assets'])==17
-                  assert len({a['name'] for a in manifest['assets']})==17
-                  assert all(a['url'].encode() in html for a in manifest['assets'])
+                  assert manifest['source_commit']==sha and manifest['tag']=='v0.1.5-preview-'+sha[:12] and len(manifest['assets'])==8
+                  assert len({a['name'] for a in manifest['assets']})==8
+                  assert all(a['url'].encode() in html and a['name'].endswith(('.apk','.exe')) for a in manifest['assets'])
+                  assert b'Zacte-0.1.5-source.zip' not in html and b'Zacte-0.1.5-Web-Preview.zip' not in html
                   assert b'id="demoVideo"' in get('demo.html')
                   assert b'id="culture"' in get('zacte.html')
                   assert b'id="app"' in get('player.html')
@@ -245,17 +212,22 @@ jobs:
               assert page.locator('img[src*="Zacte-Pulse-Mobile-Portrait"],img[src*="Zacte-Language-"]').count()==0
               assert page.locator('[data-copy=localizationNote]').inner_text()=='Website available in 12 languages.'
               assert page.locator('.zact-definition').count()==0
-              assert page.locator('#download a[data-release-asset]').count()==17
+              assert page.locator('#download a[data-release-asset]').count()==8
               assert page.locator('.hero a[href="#download"]').is_visible()
+              assert page.locator('#download .platform-choice[open]').count()==0
+              assert page.locator('#download .web-launch[href="player.html"]').is_visible()
               for width in (320,390,768,1440):
                   page.set_viewport_size({'width':width,'height':900})
                   page.locator('#download').scroll_into_view_if_needed()
                   assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),width
-                  assert page.locator('#download .preview-download').evaluate_all('els=>els.every(e=>{const r=e.getBoundingClientRect(),a=e.querySelector("strong").getBoundingClientRect(),b=e.querySelector("span").getBoundingClientRect();return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&a.bottom<=b.top+1&&a.right<=r.right&&b.right<=r.right})'),width
-                  page.screenshot(path=f'Zacte-Public-Downloads-{width}.png',animations='disabled')
+                  for platform in ('android','windows'):
+                      d=page.locator('#download [data-platform='+platform+']')
+                      if d.get_attribute('open') is None:d.locator('summary').click()
+                      assert d.locator('.preview-download:visible').count()==(6 if platform=='android' else 2)
+                      assert page.locator('#download .platform-choice[open]').count()==1
+                      page.screenshot(path=f'Zacte-Public-Downloads-{width}-{platform}.png',animations='disabled')
+                      d.locator('summary').click()
               page.set_viewport_size({'width':1440,'height':900})
-              assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
-              assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
               culture=page.context.new_page()
               culture.goto(os.environ['PAGE_URL'].rstrip('/')+'/zacte.html',wait_until='domcontentloaded')
               assert culture.locator('#culture .culture-decision').count()==3
