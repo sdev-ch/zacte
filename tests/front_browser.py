@@ -19,7 +19,7 @@ with sync_playwright() as p:
  page.route('**/*',route)
  page.goto('https://zacte.test/zacte/')
  page.locator('h1').wait_for()
- assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your entertainment. Your freedom.'
+ assert page.locator('.hero h1').inner_text().replace('\n',' ')=='Your chosen stream. Your freedom.'
  assert page.locator('svg.hero-mark path').count()==2
  assert page.locator('svg.hero-mark path[pathLength="1"]').count()==2
  assert page.locator('svg.hero-mark .hook-a').evaluate("e=>getComputedStyle(e).animationName")== 'none' # reduced motion
@@ -34,9 +34,6 @@ with sync_playwright() as p:
  page.locator('#aio').wait_for(state='hidden')
  assert page.locator('.hero img.product-capture').count()==0
  assert page.locator('.hero svg.opening-art').count()==1
- assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='GO ZACTE.'
- assert page.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
- assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
  assert page.locator('.hero-film .hero-fragment').count()==8
  page.emulate_media(reduced_motion='no-preference')
  page.evaluate("()=>scrollTo(0,0)")
@@ -83,13 +80,12 @@ with sync_playwright() as p:
   choose_language(language)
   assert page.locator('html').get_attribute('lang')==('zh-Hans' if language=='zh' else language)
   if language!='en':
-   assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your entertainment. Your freedom.'
+   assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your chosen stream. Your freedom.'
   assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
-  assert page.locator('#culture [data-copy=cultureTitle]').inner_text()==('Zactez-le.' if language=='fr' else 'GO ZACTE.')
   assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
   assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
   if language=='fr':
-   assert page.locator('.zact-definition').inner_text()=='Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour.'
+   assert 'Votre flux choisi.' in page.locator('h1').inner_text()
   for width in [320,390,768,1024,1440]:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'{language}-{width}')
@@ -102,12 +98,12 @@ with sync_playwright() as p:
  page.keyboard.press('Escape')
  page.locator('#languagePanel').wait_for(state='hidden')
  page.locator('#menu').click()
- assert page.locator('#menuPanel a').count()==6
+ assert page.locator('#menuPanel a').count()==7
  page.screenshot(path=str(out/'Zacte-Menu-Mobile.png'),animations='disabled')
  page.keyboard.press('Escape')
  page.locator('#menuPanel').wait_for(state='hidden')
  choose_language('fr')
- assert 'Votre divertissement.' in page.locator('h1').inner_text()
+ assert 'Votre flux choisi.' in page.locator('h1').inner_text()
  page.locator('#aioTrigger').click()
  assert 'Ingénierie assistée par l’IA' in page.locator('#aioTitle').inner_text()
  page.keyboard.press('Escape')
@@ -145,10 +141,6 @@ with sync_playwright() as p:
  page.wait_for_function("()=>document.querySelector('.story-stage').dataset.scene==='2'")
  assert page.locator('#brandSound').count()==0
  page.locator('#brandReplay').click()
- assert page.locator('#culture .culture-decision').count()==3
- page.locator('#culture').scroll_into_view_if_needed()
- page.wait_for_function("()=>document.querySelector('#culture').classList.contains('entered')")
- page.screenshot(path=str(out/'Zacte-Story-Culture.png'),animations='disabled')
  page.emulate_media(reduced_motion='no-preference')
  scene=page.locator('.ecosystem-graphic')
  assert scene.locator('svg .vector-link').count()==3
@@ -440,6 +432,27 @@ with sync_playwright() as p:
   film.evaluate('(v)=>{v.muted=true;return v.play()}')
   page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
   film.evaluate('(v)=>v.pause()')
+ # Dedicated culture page: same locale, exact definition, all 12 languages and responsive layout.
+ page.goto('https://zacte.test/zacte/zacte.html')
+ for language in ['en','fr','ar','es','de','pt','ja','ru','it','zh','id','hi']:
+  choose_language(language)
+  assert page.locator('#culture h1').inner_text()==('Zactez-le.' if language=='fr' else 'GO ZACTE.')
+  assert page.locator('#culture .culture-decision').count()==3
+  assert page.locator('.zact-definition').inner_text().strip()
+  if language=='fr':
+   assert page.locator('.zact-verb').inner_text().startswith('zacter')
+   assert page.locator('.zact-definition').inner_text()=='Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour.'
+  if language=='en':
+   assert page.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
+   assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
+  for width in [320,390,768,1440]:
+   page.set_viewport_size({'width':width,'height':900})
+   assert_layout(f'culture-{language}-{width}')
+ choose_language('en')
+ page.screenshot(path=str(out/'Zacte-Story-Culture.png'),animations='disabled',full_page=True)
+ page.goto('https://zacte.test/zacte/')
+ assert page.locator('.hero a[href="zacte.html"]').is_visible()
+ assert page.locator('.zact-definition').count()==0
  # Retake the visual evidence only after the actual posters and recordings exist.
  page.goto('https://zacte.test/zacte/')
  choose_language('en')
