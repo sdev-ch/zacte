@@ -31,6 +31,32 @@ public class PulseRuntimeTest {
  static void set(Object o,String key,Object v){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);f.set(o,v);}catch(Exception e){throw new AssertionError(e);}}
  static void call(MainActivity a,String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
  static void key(MainActivity a,int code){assertTrue(a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));}
+ @Test public void finiteMovieNativeResumeAndCompletion() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+      AtomicBoolean pageReady=new AtomicBoolean(false);
+      long deadline=SystemClock.elapsedRealtime()+20000;
+      while(SystemClock.elapsedRealtime()<deadline&&!pageReady.get()){
+        sc.onActivity(a->{android.webkit.WebView w=(android.webkit.WebView)field(a,"web");if(w!=null)w.evaluateJavascript("Boolean(document.documentElement.dataset.ready==='true')",v->pageReady.set("true".equals(v)));});SystemClock.sleep(150);
+      }
+      assertTrue("Trusted local Player page ready",pageReady.get());
+      final JSONObject row=new JSONObject().put("id","native-resume-test").put("name","Finite movie fixture").put("url","asset:///demo/coast-documentary.webm").put("media","movie").put("resumeAllowed",true).put("resumeToken","0123456789abcdef0123456789abcdef").put("resumeMs",6000).put("resumeDurationMs",18000);
+      sc.onActivity(a->{set(a,"lineup",new JSONArray().put(row));set(a,"selectedLocalMedia",Uri.parse(row.optString("url")));set(a,"channelIndex",0);call(a,"openPlayer");});
+      AtomicBoolean resumed=new AtomicBoolean(false);
+      deadline=SystemClock.elapsedRealtime()+25000;
+      while(SystemClock.elapsedRealtime()<deadline&&!resumed.get()){
+        sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");resumed.set(p!=null&&p.getPlaybackState()==Player.STATE_READY&&p.getCurrentPosition()>=6000&&p.getCurrentPosition()<12000&&p.isCurrentMediaItemSeekable());});SystemClock.sleep(100);
+      }
+      assertTrue("Native finite seek resumed within requested interval",resumed.get());
+      sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");p.seekTo(10000);p.play();});
+      AtomicBoolean completed=new AtomicBoolean(false);
+      deadline=SystemClock.elapsedRealtime()+25000;
+      while(SystemClock.elapsedRealtime()<deadline&&!completed.get()){
+        sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");completed.set(p!=null&&p.getPlaybackState()==Player.STATE_ENDED&&row.optLong("resumeMs",-1)==0);});SystemClock.sleep(150);
+      }
+      assertTrue("Actual native completion clears position",completed.get());
+      sc.onActivity(a->call(a,"closePlayer"));
+    }
+ }
  @Test public void radioPresentationHasStationIdentity() throws Exception {
     try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
       sc.onActivity(a->{try{
