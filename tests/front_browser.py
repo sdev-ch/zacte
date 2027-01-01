@@ -162,6 +162,18 @@ with sync_playwright() as p:
  assert page.locator('.demo-experiences a').first.get_attribute('href')=='player.html?showcase=1'
  page.locator('.demo-experiences a').first.click()
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
+ assert page.evaluate("()=>cfg.channels.length===15&&cfg.channels.filter(c=>c.media==='live').length===4&&cfg.channels.filter(c=>c.media==='radio').length===4&&cfg.channels.filter(c=>c.media==='movie').length===4&&cfg.channels.filter(c=>c.media==='podcast').length===3&&cfg.channels.every(c=>c.logo)&&cfg.favorites.length===3")
+ assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
+ page.locator('nav [data-action=guide]').click()
+ assert page.locator('.guide-row:not(.header)').count()==4
+ assert page.locator('.guide-row .current strong').count()==4
+ page.locator('nav [data-action=radio]').click()
+ assert page.locator('.tile[data-action=play]').count()==4
+ page.locator('nav [data-action=movies]').click()
+ assert page.locator('.tile[data-action=play]').count()==4
+ page.locator('nav [data-action=podcasts]').click()
+ assert page.locator('.podcast-row').count()==3
+ page.locator('nav [data-action=home]').click()
  assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
  assert page.locator('.topbar [data-action=settings]').count()==0
  assert page.locator('nav [data-action=settings],nav [data-action=more]').count()>0
