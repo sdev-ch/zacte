@@ -8,6 +8,10 @@ Zacte is a personal, interoperable multimedia environment, not a browser company
 ## Experience contract
 Choose, watch/listen, switch, pause, stop and leave are first-class actions. No infinite feed imposed by Zacte, no added advertising or attention monetization. User-controlled, transparent and reversible filtering and family preferences; no imposed ideology. A calm, accessible interface with optional diagnostics. No account needed for local use. Interoperability and privacy by design.
 
+## Cultural vocabulary — zacter / Zact it
+
+French: **zacter** (verb), « je zacte », « zactez-le », « zacté ». English: **to zact**, **Zact it.** Coined brand vocabulary, combining *zap* and *act*: deliberately choose the media or useful stream you want and leave surrounding noise behind, preserving time and attention. It is not a demand to reject advertising, creators or platforms. Respect content creators and authorized access; reduce visual clutter and unwanted tracking where technically possible. Ads inherent to the chosen content are not automatically removed. User-selected filtering, source identification, direct playback and private organization are distinct capabilities; never promise universal media extraction, tracker blocking, ad removal or cross-device synchronization without evidence. No new button or compulsory behavior is implied by this cultural expression.
+
 ## Products and responsibilities
 | Product | Scope | Engineering direction |
 | --- | --- | --- |
