@@ -706,7 +706,7 @@ desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(co
 performance.mark?.('zapnoria:render-start');
 render();
 const webBrandStart=performance.now();
-requestAnimationFrame(()=>requestAnimationFrame(()=>{performance.mark?.('zapnoria:ui-ready');performance.measure?.('zapnoria:first-render','zapnoria:render-start','zapnoria:ui-ready');document.documentElement.dataset.ready='true';if(!native)chime('brand');const splash=$('#startup');if(splash){const dismiss=()=>{splash.classList.add('startup-exit');setTimeout(()=>splash.remove(),180);};if(native||desktop||matchMedia('(prefers-reduced-motion: reduce)').matches)dismiss();else {const remaining=Math.max(0,740-(performance.now()-webBrandStart));setTimeout(dismiss,remaining);}}native?.uiReady?.();}));
+requestAnimationFrame(()=>requestAnimationFrame(()=>{performance.mark?.('zapnoria:ui-ready');performance.measure?.('zapnoria:first-render','zapnoria:render-start','zapnoria:ui-ready');document.documentElement.dataset.ready='true';if(!native)chime('brand');const splash=$('#startup');if(splash){const dismiss=()=>{splash.classList.add('startup-exit');setTimeout(()=>splash.remove(),180);};if(native||matchMedia('(prefers-reduced-motion: reduce)').matches)dismiss();else {const remaining=Math.max(0,740-(performance.now()-webBrandStart));setTimeout(dismiss,remaining);}}native?.uiReady?.();}));
 // Do not rewrite an existing encrypted library during the critical first paint.
 if(!savedDevice&&!deviceReadFailed){const saveInitial=()=>persist();if(window.requestIdleCallback)requestIdleCallback(saveInitial,{timeout:1500});else setTimeout(saveInitial,50);}
 if(tvMode)requestAnimationFrame(()=>($('.main .tile, .main .primary')||$('.navbtn.active'))?.focus());
