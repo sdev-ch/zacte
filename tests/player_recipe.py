@@ -60,6 +60,13 @@ def player_density(pg,w,h,theme,state):
  assert metrics['header']<=110 and metrics['footer']<=106 and ratio>=minimum and not metrics['overflow'],(w,theme,state,metrics,ratio)
  assert max(metrics['ys'])-min(metrics['ys'])<=1,(w,theme,state,metrics)
 
+def assert_immersive(pg,w,h,theme,state):
+ metrics=pg.locator('#player').evaluate("""p=>{const r=e=>e.getBoundingClientRect(),a=r(p),s=r(p.querySelector('#wallStage')),f=r(p.querySelector('#full'));return {w:innerWidth,h:innerHeight,dialog:a.toJSON(),stage:s.toJSON(),button:f.toJSON(),mode:p.dataset.fullscreenMode,footer:getComputedStyle(p.querySelector('.player-controls')).display}}""")
+ assert metrics['dialog']['width']>=metrics['w']-2 and metrics['dialog']['height']>=metrics['h']-2,(w,h,theme,state,metrics)
+ assert metrics['stage']['width']>=metrics['dialog']['width']-2 and metrics['stage']['height']>=metrics['dialog']['height']-2,(w,h,theme,state,metrics)
+ assert metrics['button']['width']>=44 and metrics['button']['right']<=metrics['w']+1 and metrics['footer']=='none',metrics
+ assert metrics['mode'] in ('viewport','native'),metrics
+
 def player_geometry_matrix(browser):
  for w,h in ((320,640),(390,844),(412,915),(844,390),(768,1024),(1280,800)):
   ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)
@@ -71,6 +78,14 @@ def player_geometry_matrix(browser):
    pg.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
    player_geometry(pg,w,h,theme,'single')
    player_density(pg,w,h,theme,'single')
+   if w in (390,1280):
+    # Actual user gesture, native Fullscreen API or explicit viewport fallback.
+    pg.locator('#full').click()
+    pg.wait_for_function("()=>document.querySelector('#player').classList.contains('player-expanded')")
+    assert_immersive(pg,w,h,theme,'single')
+    pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-fullscreen.png'),animations='disabled')
+    pg.locator('#full').click()
+    pg.wait_for_function("()=>!document.querySelector('#player').classList.contains('player-expanded')&&!document.fullscreenElement")
    assert not pg.locator('[data-wall-count="4"]').is_visible()
    assert pg.locator('#demoWallLimit').is_visible()
    if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-single.png'),animations='disabled')
@@ -78,6 +93,21 @@ def player_geometry_matrix(browser):
    pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
    player_geometry(pg,w,h,theme,'dual')
    player_density(pg,w,h,theme,'dual')
+   if w in (390,1280):
+    pg.locator('#full').click()
+    pg.wait_for_function("()=>document.querySelector('#player').classList.contains('player-expanded')")
+    assert_immersive(pg,w,h,theme,'dual')
+    pg.locator('#channelDrawerBtn').click()
+    drawer=pg.locator('#webChannelsDialog')
+    assert drawer.is_visible()
+    assert drawer.locator('[aria-current=true]').count()==1
+    assert drawer.locator('.drawer-pagination button:visible').count()==0
+    assert drawer.evaluate("""e=>{const r=e.getBoundingClientRect(),rows=[...e.querySelectorAll('.drawer-channel')];return r.height<innerHeight-10&&r.width<innerWidth&&rows.every(b=>b.getBoundingClientRect().height>=44&&b.querySelector('.drawer-art').getBoundingClientRect().width===48)}""")
+    pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-glass.png'),animations='disabled')
+    drawer.locator('#webDrawerClose').click()
+    assert pg.locator('#player').is_visible()
+    pg.locator('#full').click()
+    pg.wait_for_function("()=>!document.querySelector('#player').classList.contains('player-expanded')&&!document.fullscreenElement")
    rects=pg.locator('#wallStage video').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().toJSON())")
    if w<=760 and h>w:
     assert abs(rects[0]['width']-rects[1]['width'])<2 and rects[1]['top']>=rects[0]['bottom'],rects

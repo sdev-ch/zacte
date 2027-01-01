@@ -719,3 +719,101 @@ html[data-device] #player.audio-presentation:not(.player-expanded) #wallStage #v
  html[data-device] #player.audio-presentation .playerbar{grid-template-areas:"back title title full" "last limit limit channels"}
  html[data-device] #player.audio-presentation .playerbar:has(#demoWallLimit[hidden]){grid-template-areas:"back title title full" "last . . channels"}
 }
+
+/* PLAYER-CONTRACT-06 — compact glass selector and immersive stage.
+ * Copyright 2027 AIO; new original additions AGPL-3.0-only. */
+html[data-theme][data-device] #webChannelsDialog[open]{
+ position:fixed;inset-block:0;inset-inline-start:8px;inset-inline-end:auto;
+ margin-block:auto;margin-inline:0;width:min(370px,calc(100vw - 24px));
+ height:fit-content;max-height:min(620px,calc(100dvh - 24px));min-height:0;
+ display:flex;flex-direction:column;gap:6px;padding:10px;
+ background:rgba(20,20,22,.92);color:#fff;color-scheme:dark;
+ --form-text:#fff;--form-secondaryText:#d1d1d6;--form-surface:#28282b;--form-hover:#414145;--form-focus:#fff;--form-separator:#ffffff26;
+ border:1px solid #ffffff30;border-radius:16px;box-shadow:0 14px 48px #0005;overflow:hidden;
+ backdrop-filter:blur(22px) saturate(115%);-webkit-backdrop-filter:blur(22px) saturate(115%);
+}
+html[data-theme][data-device] #webChannelsDialog::backdrop{background:#0002;backdrop-filter:none}
+html[data-theme][data-device] #webChannelsDialog .drawer-heading{min-height:44px;flex:none;margin:0;padding:0 3px;background:transparent;gap:6px}
+html[data-theme][data-device] #webChannelsDialog .drawer-heading h2{font-size:17px;font-weight:600;line-height:1.25;margin:0}
+html[data-theme][data-device] #webDrawerClose{width:44px;height:44px;min-width:44px;padding:0;background:transparent;color:#fff}
+#webDrawerClose svg{display:block;width:20px;height:20px}
+html[data-theme][data-device] #webChannelsDialog #drawerSearch{flex:none;margin:0;width:100%;min-height:44px;height:44px;padding:0 11px;background:#ffffff0b;color:#fff;border:1px solid #ffffff30;border-radius:9px;font-size:14px}
+html[data-theme][data-device] #webChannelsDialog #drawerSearch::placeholder{color:#d1d1d6}
+html[data-theme][data-device] #webChannelsDialog .drawer-filter{flex:0 1 auto;margin:0;background:transparent;border-color:#ffffff26;min-height:44px}
+html[data-theme][data-device] #webChannelsDialog .drawer-filter summary{min-height:44px;padding:6px 10px}
+html[data-theme][data-device] #webDrawerRows{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:unset;gap:2px;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel{
+ display:grid;grid-template-columns:26px 48px minmax(0,1fr) 20px!important;
+ flex:0 0 auto;align-items:center;gap:7px;min-height:48px;padding:4px 5px;
+ border:1px solid transparent;border-radius:8px;background:transparent;color:#fff;
+ text-align:start;box-shadow:none;transform:none;
+}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel>span:first-child{font-size:10px;font-variant-numeric:tabular-nums;text-align:center;color:#d1d1d6}
+html[data-theme][data-device] #webChannelsDialog .drawer-art{width:48px;height:32px;border-radius:5px;background:#ffffff0b;overflow:hidden}
+html[data-theme][data-device] #webChannelsDialog .drawer-art img{inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+html[data-sample=true] #webChannelsDialog .drawer-art img{object-fit:cover}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel strong{font-size:13px;line-height:1.25;font-weight:500;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html[data-theme][data-device] #webChannelsDialog .drawer-category{display:none}
+html[data-theme][data-device] #webChannelsDialog .drawer-current{display:grid;place-items:center;width:20px;height:24px;visibility:hidden}
+#webChannelsDialog .drawer-current svg{width:16px;height:16px}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel[aria-current=true]{background:#ffffff16;border-color:#ffffff30;color:#fff;box-shadow:none}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel[aria-current=true] .drawer-current{visibility:visible}
+html[data-theme][data-device] #webChannelsDialog .drawer-channel:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media(hover:hover){html[data-theme][data-device] #webChannelsDialog .drawer-channel:not([aria-current=true]):hover{background:#ffffff0d}}
+html[data-theme][data-device] #webChannelsDialog .drawer-pagination{display:flex;align-items:center;justify-content:center;flex:none;gap:8px;margin:0;padding:0;min-height:44px;color:#d1d1d6;font-size:11px}
+html[data-theme][data-device] #webChannelsDialog .drawer-pagination button{width:44px;height:44px;padding:0;min-width:44px;min-height:44px;background:transparent;border-color:#ffffff30;color:#fff}
+html[data-theme][data-device] #webChannelsDialog .drawer-pagination.single-page{min-height:20px}
+html[data-theme][data-device] #webChannelsDialog .drawer-pagination.single-page button{display:none}
+html[data-theme][data-device=tv] #webChannelsDialog[open]{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);backdrop-filter:none;background:#202022}
+html[data-theme][data-device=tv] #webChannelsDialog .drawer-channel{min-height:56px}
+@media(prefers-reduced-transparency:reduce){html[data-theme][data-device] #webChannelsDialog[open]{background:#202022;backdrop-filter:none}}
+/* Immersive mode uses the entire available viewport even when a host browser
+   denies the Fullscreen API. The picture retains its aspect ratio. */
+html[data-theme][data-device] #player.player-expanded[open]{
+ position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+ min-width:0;min-height:0;box-sizing:border-box;padding:0;border:0;border-radius:0;box-shadow:none;
+ background:#000;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;
+}
+html[data-theme][data-device] #player.player-expanded #wallStage{
+ grid-area:1/1;position:relative;inset:auto;width:100%;height:100%;min-height:0;max-height:none;
+ padding:0;gap:4px;align-items:stretch;grid-auto-rows:minmax(0,1fr);overflow:hidden;
+}
+html[data-theme][data-device] #player.player-expanded #wallStage .wall-pane{min-height:0;max-height:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+html[data-theme][data-device] #player.player-expanded #wallStage[data-count="1"] .wall-pane{border:0}
+html[data-theme][data-device] #player.player-expanded:not(.audio-presentation) #wallStage video:not([hidden]){
+ flex:1 1 0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;aspect-ratio:auto;object-fit:contain;
+}
+html[data-theme][data-device] #player.player-expanded .playerbar{
+ position:absolute;inset:0 0 auto 0;z-index:5;display:grid;
+ grid-template-columns:44px minmax(0,1fr) 44px 44px;grid-template-areas:"back title channels full";
+ padding:max(4px,env(safe-area-inset-top)) 8px 4px;gap:5px;
+ background:linear-gradient(180deg,#000c,#0000);border:0;pointer-events:none;
+}
+html[data-theme][data-device] #player.player-expanded .playerbar>*{pointer-events:auto}
+html[data-theme][data-device] #player.player-expanded .playerbar #closePlayer{grid-area:back}
+html[data-theme][data-device] #player.player-expanded .playerbar .player-title{grid-area:title;pointer-events:none}
+html[data-theme][data-device] #player.player-expanded .playerbar #channelDrawerBtn{grid-area:channels}
+html[data-theme][data-device] #player.player-expanded .playerbar #full{grid-area:full}
+html[data-theme][data-device] #player.player-expanded .playerbar #lastChannelBtn,
+html[data-theme][data-device] #player.player-expanded .playerbar .wall-switch,
+html[data-theme][data-device] #player.player-expanded .playerbar .demo-wall-limit,
+html[data-theme][data-device] #player.player-expanded .player-controls{display:none!important}
+html[data-theme][data-device] #player.player-expanded .playerbar .player-title small{display:none}
+html[data-theme][data-device] #player.player-expanded .playerbar .player-title h2{color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+html[data-theme][data-device] #player.player-expanded .playerbar button[data-command-icon]{background:#171719b8;color:#fff;border:1px solid #ffffff35}
+html[data-theme][data-device] #player.player-expanded #playbackNotice:not([hidden]){position:absolute;z-index:6;top:60px;left:8px;right:8px}
+html[data-theme][data-device] #player.player-expanded.audio-presentation #wallStage #video{position:absolute;width:1px;height:1px;opacity:0!important;pointer-events:none}
+html[data-theme][data-device] #player.player-expanded.audio-presentation #radioStage:not([hidden]){flex:1 1 auto;display:flex;justify-content:center;min-height:0;overflow:auto;padding-top:60px}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar{padding-block:2px}
+ html[data-theme][data-device] #player:not(.player-expanded) .player-controls{padding-top:1px;padding-bottom:max(1px,env(safe-area-inset-bottom))}
+ html[data-theme][data-device] #player:not(.player-expanded) #wallStage[data-count="2"]{gap:2px;padding-block:1px}
+ html[data-theme][data-device] #player:not(.player-expanded) #wallStage[data-count="2"] .wall-meta{padding-block:0}
+ /* Override old numeric placements with the explicit named grid. */
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar #closePlayer{grid-area:back}
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar .player-title{grid-area:title}
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar #full{grid-area:full}
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar #lastChannelBtn{grid-area:last}
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar #channelDrawerBtn{grid-area:channels}
+ html[data-theme][data-device] #player:not(.player-expanded) .playerbar .wall-switch{grid-area:modes}
+}
