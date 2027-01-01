@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53112197145'
-  WEB_RUN: '53112197094'
-  SOURCE_SHA: '437ed19f982d97eacdac2734501e07276b3715b7'
+  SOURCE_RUN: '53114197889'
+  WEB_RUN: '53114197839'
+  SOURCE_SHA: 'c4c60930ce69a326b9ed06759e6aa28142a3159d'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -65,9 +65,10 @@ jobs:
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['class="hero-mark"','Your entertainment.','Your freedom.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','id="culture"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
+          for marker in ['class="hero-mark"','Your chosen stream.','Your freedom.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','href="zacte.html"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
-          for p in ['demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
+          assert 'id="culture"' in (root/'zacte.html').read_text()
+          for p in ['zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
           assert 'id="examples"' in html
           for label in ('TV','Radio','Video'):
@@ -124,6 +125,7 @@ jobs:
                   html=get('')
                   assert b'class="hero-mark"' in html and b'href="demo.html"' in html and b'front.css' in html
                   assert b'id="demoVideo"' in get('demo.html')
+                  assert b'id="culture"' in get('zacte.html')
                   assert b'id="app"' in get('player.html')
                   assert b'--bg:#000' in get('front.css')
                   for p in ['demo/aurora.webm','demo/horizon.webm']+[f'demo/Zacte-Choice-{label}.webm' for label in ('TV','Radio','Video')]:
@@ -172,12 +174,24 @@ jobs:
                   page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
                   film.evaluate('(v)=>v.pause()')
               assert page.locator('#brandSound').count()==0
-              assert page.locator('#culture .culture-decision').count()==3
-              assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='GO ZACTE.'
+              assert page.locator('.hero a[href="zacte.html"]').is_visible()
+              assert page.locator('.zact-definition').count()==0
               assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
               assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
-              assert page.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
-              assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
+              culture=page.context.new_page()
+              culture.goto(os.environ['PAGE_URL'].rstrip('/')+'/zacte.html',wait_until='domcontentloaded')
+              assert culture.locator('#culture .culture-decision').count()==3
+              assert culture.locator('#culture h1').inner_text()=='GO ZACTE.'
+              assert culture.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
+              assert 'where the tools allow it' in culture.locator('.zact-respect').inner_text()
+              culture.locator('#language').click()
+              culture.locator('[data-language-choice="fr"]').click()
+              assert culture.locator('#culture h1').inner_text()=='Zactez-le.'
+              assert culture.locator('.zact-definition').inner_text()=='Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour.'
+              culture.locator('#language').click()
+              culture.locator('[data-language-choice="en"]').click()
+              culture.screenshot(path='Zacte-Public-Culture.png',animations='disabled',full_page=True)
+              culture.close()
               assert page.locator('#attention .calm-art svg').count()==1
               # Check that the actual published Player exposes Podcasts, not only the landing.
               library=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
