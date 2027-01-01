@@ -26,3 +26,7 @@ A clear/finished event is a tombstone, not physical deletion of sync state. Keep
 6. Keep existing 288-case graphical acceptance and all media/transport tests. No protocol or security claim before exact integration evidence.
 
 The prototype unit tests use synthetic IDs/positions only. No real media or network.
+
+## Experimental WebRTC session extension
+
+This candidate now connects the register to the existing WebRTC Peer only when both sides explicitly supply an authorized opaque media-key list. New invitation capability includes an ephemeral writer ID; both capabilities and IDs enter the mutual-verification transcript. Legacy clients use the unchanged transcript and do not send checkpoints. A single-sided opt-in is not consent. No UI, durable identity, key distribution or persistence is introduced. Keys are provisioned by the test harness only. Session state is capped at 32 keys, 256 events and a maximum forward sequence jump of 64; invalid frames close the connection. The existing 8 KiB frame limit remains. No automatic seek or playback. State is erased on close. This is not a durable sync protocol; direct two-peer session tests cannot establish cross-device, offline or multi-device security. Existing real Chromium/Firefox transfer and UI tests remain, plus negotiated bidirectional checkpoints, clear, stale event, excessive counter and legacy fallback. The dedicated candidate workflow is non-publishing.

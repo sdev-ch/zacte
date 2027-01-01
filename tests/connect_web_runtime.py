@@ -97,6 +97,54 @@ try:
    y.locator('#connectClose').click()
    assert y.locator('#launch').evaluate('(el)=>document.activeElement===el')
    x.locator('#connectClose').click();x.close();y.close()
+   # Experimental session-only checkpoint transport. Explicit opaque media key
+   # supplied independently to both peers, never a URL or provider identifier.
+   key='a'*32
+   def checkpoint_pair(left=True,right=True):
+    pages=[browser.new_page(),browser.new_page()]
+    for page,enabled in zip(pages,(left,right)):
+     page.route(url+'checkpoint-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>Checkpoint test</body></html>'))
+     page.goto(url+'checkpoint-test.html')
+     page.add_script_tag(url=url+'connect-checkpoint-register.js')
+     page.add_script_tag(url=url+'connect-web.js')
+     page.evaluate("""keys=>{window.events=[];window.peer=new ZacteLocalConnect.Peer({checkpointKeys:keys,onState:s=>window.state=s,onCheckpoint:r=>events.push(r)});peer.emit()}""",[key] if enabled else [])
+    x,y=pages
+    invitation=x.evaluate('peer.makeOffer()')
+    answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+    x.evaluate('(o)=>peer.acceptAnswer(o)',answer)
+    for page in pages:page.wait_for_function('state.connected && state.code',timeout=25000)
+    assert x.evaluate('state.code')==y.evaluate('state.code')
+    assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'position',atMs:6000,durationMs:18000});return false}catch{return true}}",key)
+    x.evaluate('peer.confirm()');y.evaluate('peer.confirm()')
+    for page in pages:page.wait_for_function('state.ready',timeout=8000)
+    return x,y
+   x,y=checkpoint_pair()
+   assert x.evaluate('peer.checkpointReady()') and y.evaluate('peer.checkpointReady()')
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:6000,durationMs:18000})",key)
+   y.wait_for_function('events.length===1')
+   assert y.evaluate('events[0].atMs')==6000
+   assert set(y.evaluate('Object.keys(events[0])'))=={'v','key','writer','seq','state','atMs','durationMs'}
+   y.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:3000,durationMs:18000})",key)
+   x.wait_for_function('events.length===1')
+   assert x.evaluate('events[0].atMs')==3000
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'cleared'})",key)
+   y.wait_for_function('events.length===2')
+   assert y.evaluate('events[1].state')=='cleared'
+   assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'cleared'});return false}catch{return true}}",'b'*32)
+   # Reject an attempted replay of stale positions; no callback or resurrection.
+   x.evaluate("""k=>peer.write({type:'checkpoint',id:'1'.repeat(32),record:{v:1,key:k,writer:peer.checkpointWriter,seq:1,state:'position',atMs:6000,durationMs:18000}})""",key)
+   y.wait_for_function('peer.seen.has("1".repeat(32))')
+   assert y.evaluate('events.length')==2 and y.evaluate('(k)=>peer.checkpointState(k).state',key)=='cleared'
+   # A malicious peer cannot exhaust the logical counter or impersonate a writer.
+   x.evaluate("""k=>peer.write({type:'checkpoint',id:'2'.repeat(32),record:{v:1,key:k,writer:peer.checkpointWriter,seq:2147483647,state:'cleared',atMs:0,durationMs:0}})""",key)
+   y.wait_for_function('state.closed',timeout=10000)
+   x.close();y.close()
+   for flags in [(True,False),(False,True)]:
+    x,y=checkpoint_pair(*flags)
+    assert not x.evaluate('peer.checkpointReady()') and not y.evaluate('peer.checkpointReady()')
+    assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'cleared'});return false}catch{return true}}",key)
+    x.close();y.close()
+   print('PASS: '+engine.name+' negotiated checkpoint transfer, clear, stale event, counter rejection and legacy fallback')
    browser.close()
    print('PASS: '+engine.name+' real WebRTC, mutual confirmation, exact URL, refusal, receipt and close')
 finally:server.shutdown()
