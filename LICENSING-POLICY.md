@@ -38,3 +38,20 @@ Preserve existing copyright, license, attribution and modification notices as re
 - Obtain qualified legal review before offering a commercial license or changing terms.
 
 References: https://www.fedlex.admin.ch/eli/cc/1993/1798_1798_1798/en ; https://www.ige.ch/fr/proteger-votre-pi/droit-dauteur/proteger-une-oeuvre/prouver-la-paternite ; https://spdx.org/licenses/AGPL-3.0-only ; https://spdx.org/licenses/GPL-3.0-only ; https://opensource.org/osd ; https://www.qt.io/development/qt-framework/qt-licensing .
+
+## GitHub hosting and commercial separation (reviewed 1 January 2027)
+
+The applicable GitHub account agreement and product terms remain binding independently of Zacte's software license. Under the public GitHub Terms of Service, section D.3 preserves ownership of content; D.4 grants GitHub and affiliates rights to host, copy, analyze and improve services, including specified AI/ML training uses; D.5 permits viewing and forking public repositories through GitHub functionality. These grants are not paid and may survive removal for existing forks. D.7 retains moral rights subject to the service-related waiver stated there. Zacte's license does not cancel these contractual grants. Check the actual account agreement and applicable law before treating this summary as exhaustive.
+
+A public fork or compliant commercial distribution is not itself infringement. For actual unauthorized copying, omitted required notices or noncompliant distribution, preserve dated evidence, identify the applicable release/file license, seek correction, and obtain legal advice before using GitHub's DMCA process. Do not file complaints against lawful forks. Keep private copies of original development history and release digests, enable account MFA, use a public AIO identity and GitHub's noreply commit address, verify actual commit and signing metadata, and keep credentials, identity proof and confidential commercial contracts outside public repositories. Existing history may still contain identifiers; no anonymity or retroactive removal is promised.
+
+GitHub Pages remains a consumer-oriented open-source project site and preview distribution portal. No payment processing, commercial SaaS operation, or site primarily facilitating commercial transactions on Pages. If AIO later offers paid licensing, support, hardware or commercial remote-access services, host the commercial activity separately on infrastructure whose terms permit it. The future optional VPN/remote-access feature must not turn Pages into a commercial relay or backend. Use only authorized code/media and comply with API limits, third-party licenses, security and acceptable-use policies. No commercial service is activated by this document.
+
+Official references:
+- https://docs.github.com/en/site-policy/github-terms/github-terms-of-service (sections B, D, F, H)
+- https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
+- https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy
+- https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address
+- https://spdx.org/licenses/AGPL-3.0-only.html
+- https://opensource.org/osd
