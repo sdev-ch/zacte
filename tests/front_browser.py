@@ -332,6 +332,68 @@ with sync_playwright() as p:
  m.locator('#closePlayer').tap()
  m.screenshot(path=str(out/'Zacte-Mobile-Podcasts.png'),animations='disabled')
  mobile.close()
+ # Record actual user journeys using a new isolated library and local original media.
+ # No live provider, account, physical-device or cross-device-sync claim.
+ fixtures=[
+  ('TV','live','Selected channel','demo/aurora.webm',{'width':960,'height':600}),
+  ('Radio','radio','Selected radio','radio-fixture.wav',{'width':390,'height':844}),
+  ('Video','movie','Selected video','demo/horizon.webm',{'width':390,'height':844}),
+ ]
+ def choice_route(r):
+  if urlparse(r.request.url).path.endswith('/radio-fixture.wav'):
+   r.fulfill(status=200,body=buf.getvalue(),content_type='audio/wav')
+  else:route(r)
+ for label,kind,title,media,viewport in fixtures:
+  touch=viewport['width']<500
+  seed=browser.new_context(viewport=viewport,has_touch=touch,is_mobile=touch)
+  p0=seed.new_page();p0.route('**/*',choice_route);p0.goto('https://zacte.test/zacte/player.html')
+  p0.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+  # Seed only the example source; all navigation, playback and favorite actions in the film use actual controls.
+  p0.evaluate("""([title,media,kind])=>{addM3u('#EXTM3U\\n#EXTINF:-1 group-title="Example",'+title+'\\nhttps://zacte.test/zacte/'+media,'Example','','',true,'m3u',kind);persist()}""",[title,media,kind])
+  saved=seed.storage_state();seed.close()
+  with tempfile.TemporaryDirectory() as rec:
+   ctx=browser.new_context(viewport=viewport,has_touch=touch,is_mobile=touch,storage_state=saved,record_video_dir=rec,record_video_size=viewport,reduced_motion='reduce')
+   p1=ctx.new_page();p1.route('**/*',choice_route);p1.on('pageerror',lambda e:errors.append(str(e)))
+   recording=p1.video
+   p1.goto('https://zacte.test/zacte/player.html')
+   p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+   p1.wait_for_timeout(700)
+   action={'live':'live','radio':'radio','movie':'movies'}[kind]
+   target=p1.locator(('.mobile-destination' if touch else 'nav button')+'[data-action='+action+']')
+   target.click()
+   row=p1.locator('.tile[data-action=play]').first
+   row.wait_for();assert title in row.inner_text()
+   p1.wait_for_timeout(650)
+   row.click()
+   p1.wait_for_function("()=>document.querySelector('#video').currentTime>.25",timeout=12000)
+   if kind=='radio':assert p1.locator('#radioStage').is_visible()
+   p1.screenshot(path=str(out/f'Zacte-Choice-{label}.png'),animations='disabled')
+   p1.wait_for_timeout(1400)
+   p1.locator('#closePlayer').click()
+   p1.locator('.favbtn').first.click()
+   assert p1.evaluate("()=>cfg.favorites.length===1")
+   p1.wait_for_timeout(500)
+   if touch:
+    p1.locator('nav [data-action=home]').click()
+    p1.locator('.mobile-destination[data-action=favorites]').click()
+   else:p1.locator('nav [data-action=favorites]').click()
+   assert title in p1.locator('.tile[data-action=play]').first.inner_text()
+   p1.wait_for_timeout(900)
+   p1.reload();p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
+   ctx.close();recording.save_as(str(out/f'Zacte-Choice-{label}.webm'))
+   assert (out/f'Zacte-Choice-{label}.webm').stat().st_size>10000
+ # Verify the actual landing can play the generated recordings from its staged media paths.
+ import shutil
+ for label,_,_,_,_ in fixtures:
+  for ext in ('png','webm'):shutil.copyfile(out/f'Zacte-Choice-{label}.{ext}',site/'demo'/f'Zacte-Choice-{label}.{ext}')
+ page.goto('https://zacte.test/zacte/')
+ films=page.locator('#examples video')
+ assert films.count()==3
+ for film in films.all():
+  assert film.evaluate('(v)=>!v.autoplay&&!v.loop&&v.paused')
+  film.evaluate('(v)=>v.play()')
+  page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
+  film.evaluate('(v)=>v.pause()')
  assert not errors,errors
  browser.close()
 print('PASS: new landing, responsive layout, themes, FR/AR, real finite demo and clean personal Player')
