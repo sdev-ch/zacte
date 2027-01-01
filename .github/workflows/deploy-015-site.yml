@@ -17,7 +17,7 @@ env:
 jobs:
   stage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -30,15 +30,20 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .head_branch=="release/0.1.5"'
           done
           # Await only the two pinned Web gates; never publish a failed or superseded build.
-          for attempt in $(seq 1 48); do
+          # Hosted runners can take longer to start or install browsers than the former 12-minute polling budget.
+          max_attempts=150
+          for attempt in $(seq 1 "$max_attempts"); do
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" > suite-jobs.json
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN/jobs?per_page=100" > web-jobs.json
             suite=$(jq -r '.jobs[]|select(.name=="suite / suite")|.conclusion // "pending"' suite-jobs.json)
             web=$(jq -r '.jobs[]|select(.name=="validate")|.conclusion // "pending"' web-jobs.json)
             printf 'Pinned Web gates: suite=%s web=%s\n' "$suite" "$web"
-            case "$suite:$web" in *failure*|*cancelled*|*timed_out*|*skipped*) exit 1;; esac
+            case "$suite:$web" in *failure*|*cancelled*|*timed_out*|*skipped*) echo "::error::Pinned Web gate unsuccessful (suite=$suite, web=$web)"; exit 1;; esac
             if [[ "$suite" == success && "$web" == success ]]; then break; fi
-            if [[ "$attempt" == 48 ]]; then exit 1; fi
+            if [[ "$attempt" == "$max_attempts" ]]; then
+              echo "::error::Pinned Web gates did not finish within the promotion polling budget (suite=$suite, web=$web). Re-run this promotion against the same source; no unvalidated artifact was deployed."
+              exit 1
+            fi
             sleep 15
           done
           jq -e '.jobs | any(.name=="suite / suite" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))' suite-jobs.json
