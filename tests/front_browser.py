@@ -32,6 +32,9 @@ with sync_playwright() as p:
  page.locator('#aio').wait_for(state='hidden')
  assert page.locator('.hero img.product-capture').count()==0
  assert page.locator('.hero svg.opening-art').count()==1
+ assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='Zact it.'
+ assert 'surrounding noise' in page.locator('.zact-definition').inner_text()
+ assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
  assert page.locator('.hero-film .hero-fragment').count()==8
  page.emulate_media(reduced_motion='no-preference')
  page.evaluate("()=>scrollTo(0,0)")
