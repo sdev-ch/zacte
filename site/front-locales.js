@@ -85,7 +85,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Conecta solo lo que elijas.",
   "cultureChoice3": "Conserva la libertad de irte.",
   "cultureJoin": "Explora el proyecto de código abierto",
-  "cultureNote": "Sin cuenta ni compromiso. El código abierto invita a participar, no es una condición de uso."
+  "cultureNote": "Sin cuenta ni compromiso. El código abierto invita a participar, no es una condición de uso.",
+  "calmTitle": "Tu tiempo, no un flujo de alertas.",
+  "calmBody": "Elige cuándo escuchar, aprender o descansar. Tu biblioteca te espera, no reclama tu atención.",
+  "calmNote": "Sin alertas de novedades impuestas. Consulta las actualizaciones cuando quieras. Los avisos necesarios de reproducción, seguridad y conexión siguen disponibles."
  },
  "de": {
   "skip": "Zum Inhalt",
@@ -171,7 +174,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Verbinde nur, was du möchtest.",
   "cultureChoice3": "Behalte die Freiheit, zu gehen.",
   "cultureJoin": "Open-Source-Projekt entdecken",
-  "cultureNote": "Kein Konto oder Verpflichtung erforderlich. Open Source lädt zur Beteiligung ein, ist aber keine Nutzungsbedingung."
+  "cultureNote": "Kein Konto oder Verpflichtung erforderlich. Open Source lädt zur Beteiligung ein, ist aber keine Nutzungsbedingung.",
+  "calmTitle": "Deine Zeit, keine Flut von Meldungen.",
+  "calmBody": "Entscheide, wann du zuhören, lernen oder entspannen möchtest. Deine Bibliothek wartet auf dich, statt deine Aufmerksamkeit zu fordern.",
+  "calmNote": "Keine aufgezwungenen Neuigkeitsmeldungen. Rufe Updates selbst ab. Notwendige Wiedergabe-, Sicherheits- und Verbindungshinweise bleiben verfügbar."
  },
  "pt": {
   "skip": "Ir para o conteúdo",
@@ -257,7 +263,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Conecte só o que escolher.",
   "cultureChoice3": "Mantenha a liberdade de sair.",
   "cultureJoin": "Explore o projeto de código aberto",
-  "cultureNote": "Sem conta ou compromisso. O código aberto convida à participação, não é condição de uso."
+  "cultureNote": "Sem conta ou compromisso. O código aberto convida à participação, não é condição de uso.",
+  "calmTitle": "Seu tempo, não uma sequência de alertas.",
+  "calmBody": "Escolha quando ouvir, aprender ou descansar. Sua biblioteca espera por você, sem exigir sua atenção.",
+  "calmNote": "Sem alertas de novidades impostos. Consulte atualizações quando quiser. Avisos necessários de reprodução, segurança e conexão continuam disponíveis."
  },
  "ja": {
   "skip": "コンテンツへ移動",
@@ -343,7 +352,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "選んだものだけを接続する。",
   "cultureChoice3": "離れる自由を保つ。",
   "cultureJoin": "オープンソースプロジェクトを見る",
-  "cultureNote": "アカウントも契約も不要。オープンソースは参加への招待であり、利用条件ではありません。"
+  "cultureNote": "アカウントも契約も不要。オープンソースは参加への招待であり、利用条件ではありません。",
+  "calmTitle": "あなたの時間。通知の連続ではなく。",
+  "calmBody": "聴く、学ぶ、くつろぐ時間は自分で選びます。ライブラリーはあなたを待ち、注意を要求しません。",
+  "calmNote": "新着通知の強制はありません。必要なときに更新を確認できます。再生、安全性、接続に関する必要な通知は利用できます。"
  },
  "ru": {
   "skip": "К содержанию",
@@ -429,7 +441,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Подключайте только выбранное.",
   "cultureChoice3": "Сохраняйте свободу уйти.",
   "cultureJoin": "Изучить проект с открытым кодом",
-  "cultureNote": "Без аккаунта и обязательств. Открытый код приглашает к участию, а не требует его для использования."
+  "cultureNote": "Без аккаунта и обязательств. Открытый код приглашает к участию, а не требует его для использования.",
+  "calmTitle": "Ваше время, а не поток уведомлений.",
+  "calmBody": "Выбирайте, когда слушать, учиться или отдыхать. Ваша библиотека ждёт вас, а не требует внимания.",
+  "calmNote": "Никаких навязанных уведомлений о новинках. Проверяйте обновления сами. Необходимые сообщения о воспроизведении, безопасности и подключении остаются доступными."
  },
  "it": {
   "skip": "Vai al contenuto",
@@ -515,7 +530,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Collega solo ciò che scegli.",
   "cultureChoice3": "Mantieni la libertà di uscire.",
   "cultureJoin": "Scopri il progetto open source",
-  "cultureNote": "Nessun account o impegno richiesto. L’open source invita a partecipare, non è una condizione d’uso."
+  "cultureNote": "Nessun account o impegno richiesto. L’open source invita a partecipare, non è una condizione d’uso.",
+  "calmTitle": "Il tuo tempo, non un flusso di avvisi.",
+  "calmBody": "Scegli quando ascoltare, imparare o rilassarti. La tua biblioteca ti aspetta, non pretende la tua attenzione.",
+  "calmNote": "Nessun avviso di novità imposto. Consulta gli aggiornamenti quando vuoi. I messaggi necessari di riproduzione, sicurezza e connessione restano disponibili."
  },
  "zh": {
   "skip": "跳转到正文",
@@ -601,7 +619,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "只连接你选择的设备。",
   "cultureChoice3": "保留离开的自由。",
   "cultureJoin": "探索开源项目",
-  "cultureNote": "无需账户或承诺。开源邀请你参与，但参与不是使用条件。"
+  "cultureNote": "无需账户或承诺。开源邀请你参与，但参与不是使用条件。",
+  "calmTitle": "你的时间，而不是连续提醒。",
+  "calmBody": "自己决定何时收听、学习或放松。个人媒体库等候你，而不是索取你的注意力。",
+  "calmNote": "不强制推送新内容提醒。按需查看更新。必要的播放、安全与连接信息仍然可用。"
  },
  "id": {
   "skip": "Lewati ke konten",
@@ -687,7 +708,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "Hubungkan hanya yang Anda pilih.",
   "cultureChoice3": "Pertahankan kebebasan untuk pergi.",
   "cultureJoin": "Jelajahi proyek sumber terbuka",
-  "cultureNote": "Tanpa akun atau komitmen. Sumber terbuka mengundang partisipasi, bukan syarat penggunaan."
+  "cultureNote": "Tanpa akun atau komitmen. Sumber terbuka mengundang partisipasi, bukan syarat penggunaan.",
+  "calmTitle": "Waktu Anda, bukan arus notifikasi.",
+  "calmBody": "Pilih kapan mendengarkan, belajar, atau bersantai. Pustaka menunggu Anda, bukan menuntut perhatian.",
+  "calmNote": "Tanpa notifikasi konten baru yang dipaksakan. Periksa pembaruan saat Anda memilih. Pesan penting pemutaran, keamanan dan koneksi tetap tersedia."
  },
  "hi": {
   "skip": "सामग्री पर जाएँ",
@@ -773,7 +797,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "cultureChoice2": "केवल अपने चुने उपकरण जोड़ें।",
   "cultureChoice3": "छोड़ने की स्वतंत्रता रखें।",
   "cultureJoin": "ओपन सोर्स परियोजना जानें",
-  "cultureNote": "खाता या प्रतिबद्धता आवश्यक नहीं। ओपन सोर्स भागीदारी का निमंत्रण है, उपयोग की शर्त नहीं।"
+  "cultureNote": "खाता या प्रतिबद्धता आवश्यक नहीं। ओपन सोर्स भागीदारी का निमंत्रण है, उपयोग की शर्त नहीं।",
+  "calmTitle": "आपका समय, अलर्ट का सिलसिला नहीं।",
+  "calmBody": "सुनने, सीखने या आराम करने का समय स्वयं चुनें। आपकी लाइब्रेरी आपका इंतज़ार करती है, ध्यान नहीं माँगती।",
+  "calmNote": "नई सामग्री के अनिवार्य अलर्ट नहीं। अपडेट अपनी इच्छा से देखें। प्लेबैक, सुरक्षा और कनेक्शन के ज़रूरी संदेश उपलब्ध रहते हैं।"
  }
 });
 globalThis.ZacteFrontLocaleNames=Object.freeze({"en":"English","fr":"Français","ar":"العربية","es":"Español","de":"Deutsch","pt":"Português","ja":"日本語","ru":"Русский","it":"Italiano","zh":"简体中文","id":"Bahasa Indonesia","hi":"हिन्दी"});

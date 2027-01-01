@@ -94,3 +94,6 @@ Previous 4a99f19 Web validation and live deployment 53054657614 succeeded. Add s
 
 ### WEB-08 — culture finale, silent landing and preserved audio transport
 Remove landing sound button and audio entirely. Preserve four-act story and add vector finale inviting adoption of the philosophy, without mandatory account or participation. Animate product/control reveals and original AIO paths on interaction/modal. Retain all twelve locale dictionaries and verify completeness. Preserve podcast seek and duration when replacing generic video controls; add actual local WAV radio acceptance. Owner visual and listening approval remains open; no physical testing claim.
+
+### WEB-09 — chosen moments, not continuous notification pressure
+Add a quiet, animated SVG chapter from stacked alerts to chosen time; all twelve locale dictionaries extended. Product contract prohibits unsolicited new-content alerts and background attention-seeking polling, while preserving necessary status/security feedback. Evidence from notification research informs design but is not proof of cognitive or medical benefit from Zacte. Previous b180969 Web validation failed at More reopening; publication blocked. Podcast RSS remains separate implementation task.
