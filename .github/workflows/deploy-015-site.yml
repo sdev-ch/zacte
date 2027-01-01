@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53162388102'
-  WEB_RUN: '53162388063'
-  SOURCE_SHA: '4447a159aaa8f0efc0a89df6874f0121341f67ff'
+  SOURCE_RUN: '53179354574'
+  WEB_RUN: '53179354566'
+  SOURCE_SHA: 'a9054be219ef608971433932e537496f562ea3cf'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -70,6 +70,16 @@ jobs:
           assert 'id="culture"' in (root/'zacte.html').read_text()
           for p in ['screenshots/Zacte-Visual-Matrix.json']+[f'screenshots/Zacte-Visual-{w}-{theme}-{screen}.png' for w in (320,390,768,1280,1920) for theme in ('aurora','mist','light') for screen in ('home','settings')]+[f'screenshots/Zacte-Visual-{w}-{theme}-{screen}.png' for w in (390,1280) for theme in ('aurora','mist','light') for screen in ('dual','quad')]+['screenshots/Zacte-Recipe-After-1280-continue-watching.png','screenshots/Zacte-Recipe-After-1280-network-error.png','screenshots/Zacte-Recipe-After-1280-network-recovery.png']+[f'screenshots/Zacte-Recipe-{phase}-{w}-{screen}.png' for phase in ('Before','After') for w in (390,1280,1920) for screen in ('home','guide','radio','movies','favorites','empty-favorites','fr-search')]+['demo/coast-radio.ogg','demo/alpine-radio.ogg','vendor/hls.min.js','vendor/dash.min.js','vendor/mpegts.js','demo/sounds/open.wav','demo/sounds/close.wav','demo/sounds/transition.wav','demo/coast-documentary.webm','demo/alpine-documentary.webm','demo/city-documentary.webm','demo/media-sources.json','demo/orbit.webm','demo/city.webm','demo/catalog-series.m3u','screenshots/Zacte-Demo-Color-Desktop.png','screenshots/Zacte-Demo-Color-Mobile.png']+[f'demo/art/showcase{i}.jpg' for i in range(17)]+['demo/catalog.js','demo/catalog-tv.m3u','demo/catalog-radio.m3u','demo/catalog-films.m3u','demo/catalog-podcasts.xml','demo/credits.html','demo/catalog-live.svg','demo/catalog-radio.svg','demo/catalog-movie.svg','demo/catalog-podcast.svg','zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
               assert (root/p).stat().st_size>0,p
+          geometry=json.loads((root/'screenshots/Zacte-Geometry-Report.json').read_text())
+          expected={(w,t,l,s) for w in (320,360,390,412,844,768,1280,1920) for t in ('aurora','mist','light') for l in ('grid','list') for s in ('home','live','radio','movies','favorites','search')}
+          assert len(geometry)==len(expected)==288
+          assert {(r['width'],r['theme'],r['layout'],r['screen']) for r in geometry}==expected
+          assert all(r['collisions']==0 and r['cards']>0 for r in geometry)
+          for w in (360,390,768,1280):
+              for t in ('aurora','mist','light'):
+                  for l in ('grid','list'):
+                      for s in ('home','movies'):
+                          assert (root/f'screenshots/Zacte-Geometry-{w}-{t}-{s}-{l}.png').stat().st_size>1024
           assert 'id="examples"' in html
           for label in ('TV','Radio','Video'):
               clip=root/'demo'/f'Zacte-Choice-{label}.webm'
