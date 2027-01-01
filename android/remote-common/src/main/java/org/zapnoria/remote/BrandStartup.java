@@ -34,12 +34,13 @@ public class BrandStartup extends View {
  private final PathInterpolator wordEase=new PathInterpolator(.25f,.1f,.25f,1f);
  private final boolean motion,autoDismiss;
  private long firstFrame=-1;
- private final Runnable finish=()->{
+ private final Runnable finish=this::fadeAndRemove;
+ private void fadeAndRemove(){
   if(getParent() instanceof ViewGroup){
    if(!motion){remove();return;}
    animate().alpha(0f).setDuration(EXIT_MS).withEndAction(this::remove).start();
   }
- };
+ }
  public BrandStartup(Context context,boolean motion){this(context,motion,false);}
  private BrandStartup(Context context,boolean motion,boolean autoDismiss){
   super(context);this.motion=motion;this.autoDismiss=autoDismiss;
