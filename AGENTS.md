@@ -5,3 +5,6 @@ For every visual, UX, frontend, media-control, icon, chart, documentation or mar
 Before any icon work, read [Zacte Icons](design/icons/README.md), use the [canonical sprite](design/icons/zacte-icons.svg) and search [stable semantic IDs](design/icons/manifest.json). Do not generate replacements for existing symbols. New functions extend the shared library with matching catalog/manifest updates and visual acceptance evidence.
 
 Form design revision 2.0 is authoritative. Use the 76 revised icons first; legacy V1 assets require individual review before new UI use. Connect must be reciprocal (two opposing arrows or curved chain), not a one-way transfer. Preserve existing IDs, palette and official logos. Do not publish internal sources of artistic inspiration. Validate optical size and real input contexts before shipping.
+
+## Authorship and licensing
+Use only the established public AIO signature and https://aio.sdev.ch/ for original project attribution. Never add the author's civil name or private contact identifiers to public files, releases or new commit metadata. Preserve third-party notices and historical grants. Read LICENSING-POLICY.md; no silent relicensing or new royalty conditions. AGPL and commercial licensing are proposals pending owner approval and rights review.

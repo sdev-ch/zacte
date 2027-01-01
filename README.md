@@ -64,4 +64,4 @@ The existing main baseline remains Apache-2.0. New original contributions on the
 
 
 ### Licensing policy and original authorship
-See [LICENSING-POLICY.md](LICENSING-POLICY.md) for the prospective GPLv3 transition and attribution requirements. Existing license grants and notices remain in force.
+Copyright © 2026–2027 [AIO](https://aio.sdev.ch/) for original protectable Zacte contributions. See [LICENSING-POLICY.md](LICENSING-POLICY.md) for authorship, historical grants and proposed future licensing. Existing license grants and third-party notices remain in force.
