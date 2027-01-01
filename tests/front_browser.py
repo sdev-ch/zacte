@@ -335,6 +335,23 @@ with sync_playwright() as p:
  m.locator('#closePlayer').tap()
  m.screenshot(path=str(out/'Zacte-Mobile-Podcasts.png'),animations='disabled')
  mobile.close()
+ # Fresh Web setup: optional sounds off, equal choices and local persistence.
+ setup=browser.new_context(viewport={'width':390,'height':844})
+ sp=setup.new_page();sp.route('**/*',route);sp.goto('https://zacte.test/zacte/player.html')
+ sp.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ assert sp.locator('.choice-setup').is_visible()
+ assert not sp.locator('#choiceUiSound').is_checked() and not sp.locator('#choiceIntroSound').is_checked()
+ sp.locator('#choiceUiSound').check();sp.locator('[data-action=choiceSave]').click()
+ assert sp.evaluate("()=>prefs.sound&&!prefs.introSound")
+ sp.reload();sp.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ assert sp.locator('.choice-setup').count()==0 and sp.evaluate("()=>prefs.sound&&!prefs.introSound")
+ setup.close()
+ for action,expected in [('choiceAll',True),('choiceNone',False)]:
+  setup=browser.new_context();sp=setup.new_page();sp.route('**/*',route);sp.goto('https://zacte.test/zacte/player.html')
+  sp.locator('[data-action='+action+']').click()
+  assert sp.evaluate('()=>prefs.sound===prefs.introSound&&prefs.sound')==expected
+  assert sp.evaluate("()=>localStorage.getItem('zacte-choice-setup-v1')==='1'")
+  setup.close()
  # Record actual user journeys using a new isolated library and local original media.
  # No live provider, account, physical-device or cross-device-sync claim.
  fixtures=[
