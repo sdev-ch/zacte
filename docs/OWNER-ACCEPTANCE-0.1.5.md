@@ -100,3 +100,9 @@ WEB-OWN-13: Preserve the approved notification-to-chosen-time SVG scene and narr
 
 ## Brand and choice contract — 2027-01-01
 GO ZACTE. retains the final E in every language; French Zactez-le. Short definition accepted. Public identity must not contain retired branding; historical downloads, persisted identifiers, app IDs and protocol compatibility require migration testing rather than blind replacement. New Web Player users have explicit opt-in sound controls, equal all/none/save, locally persisted; existing settings preserved. Browser optional blocker onboarding and native first-install controls remain open implementation gates; no universal filtering, synchronized library or unavailable Windows Browser claim. Trademark clearance remains open. Only original/authorized media in official demos.
+
+
+## Publication repair — 2027-01-01
+- Latest brand run 53079061418 failed on obsolete English definition assertion. Replace with exact approved English wording, verify exact French definition and signature in every locale; update independent public live gate too.
+- Earlier art-direction run 53077286021 passed Web tests, and 53077286057 suite passed, but public stage 53077315337 failed because final suite staging had no ZAP_OUT and omitted the three generated WebM recordings. Use exact same-run RUNNER_TEMP capture fallback and test actual staging output against recorded bytes, including the separate CI-step environment. Never publish absent media. Keep existing public revision until new checks pass.
+- Canonical temporary site: https://sdev-ch.github.io/zacte/ . No custom domain deployment or DNS change.
