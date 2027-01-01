@@ -100,3 +100,6 @@ Add a quiet, animated SVG chapter from stacked alerts to chosen time; all twelve
 
 ### AUDIO-02 — manual podcast library
 Podcasts primary on mobile, Media stays in Home and More. Bounded RSS2 preview, explicit episode selection, saved feeds and canonical YouTube/Spotify references (external open only). Public HTTPS without query/signatures; no background updates, push notifications, embed tracking or proxy. Existing configuration persistence and backup retain new fields. Local WAV/RSS selection and reload tests added. Browser CORS and signed feed support remain limits. Replace global click suppression with gesture-local suppression and one-frame close defer, hypothesis for persistent More reopen regression; retain test. New CI and physical acceptance pending.
+
+### RESEARCH-01 — attention sovereignty
+Seven targeted scientific references, bilingual evidence register and proposed evaluation protocol added under docs/research. Founding principle approved by owner. No landing, Player or deployment workflow changes in this documentation-only commit. No claim of systematic review, clinical efficacy or completed evaluation. Previous Web validation 53059551613 failed; publication not established.

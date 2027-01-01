@@ -24,3 +24,9 @@ Use finite user-selected collections, visible end states, deliberate next action
 
 ## Separate Android editions
 TV and Mobile have separate APKs, application IDs and launcher manifests. TV retains the historical package ID for upgrades; Mobile is a new package and does not automatically migrate old private configuration. TV is D-pad/keyboard-first, landscape, left channel rail; Mobile is touch-first, dedicated media start screen, bottom navigation in portrait, swipe/seek/volume/brightness and bottom channel sheet. Common playback, catalog, Connect protocol and identity remain shared. The separation must pass independent emulator and physical tests before publication.
+
+## Founding criterion: value of chosen time
+
+**Zacte does not seek to maximize time spent in its applications, but to maximize the value of the time users choose to spend there.**
+
+See [research foundations](research/ATTENTION.md) and [proposed evaluation](research/EVALUATION.md). The public narrative remains distinct from scientific documentation.

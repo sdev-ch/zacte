@@ -12,3 +12,9 @@ Zacte Browser (phone, TV and PC target), Zacte Player (phone, TV, PC and web), Z
 [Roadmap and acceptance gates](docs/RELEASE-0.1.5.md) · [Suite manifest](suite.json) · [Public releases](https://github.com/sdev-ch/zacte/releases) · [Website](https://sdev-ch.github.io/zacte/) · [AIO](https://aio.sdev.ch/)
 
 The 0.1.5 branch is development, not a certified or published release. Windows Browser requires a separate Gecko implementation; TV Browser requires D-pad and leanback adaptation. See LICENSE and LICENSES for component licensing and attribution.
+
+## Research and design foundations
+
+Zacte does not seek to maximize time spent in its applications, but to maximize the value of the time users choose to spend there.
+
+[Scientific evidence (EN)](docs/research/ATTENTION.md) · [Fondements scientifiques (FR)](docs/research/ATTENTION.fr.md) · [Evaluation protocol](docs/research/EVALUATION.md).
