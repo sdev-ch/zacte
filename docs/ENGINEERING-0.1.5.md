@@ -97,3 +97,6 @@ Remove landing sound button and audio entirely. Preserve four-act story and add 
 
 ### WEB-09 — chosen moments, not continuous notification pressure
 Add a quiet, animated SVG chapter from stacked alerts to chosen time; all twelve locale dictionaries extended. Product contract prohibits unsolicited new-content alerts and background attention-seeking polling, while preserving necessary status/security feedback. Evidence from notification research informs design but is not proof of cognitive or medical benefit from Zacte. Previous b180969 Web validation failed at More reopening; publication blocked. Podcast RSS remains separate implementation task.
+
+### AUDIO-02 — manual podcast library
+Podcasts primary on mobile, Media stays in Home and More. Bounded RSS2 preview, explicit episode selection, saved feeds and canonical YouTube/Spotify references (external open only). Public HTTPS without query/signatures; no background updates, push notifications, embed tracking or proxy. Existing configuration persistence and backup retain new fields. Local WAV/RSS selection and reload tests added. Browser CORS and signed feed support remain limits. Replace global click suppression with gesture-local suppression and one-frame close defer, hypothesis for persistent More reopen regression; retain test. New CI and physical acceptance pending.

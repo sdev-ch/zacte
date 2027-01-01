@@ -123,12 +123,13 @@ with sync_playwright() as pw:
  assert p.locator('nav .navbtn').count()==5
  assert p.locator('.mobile-destination').count()==7
  assert p.locator('.mobile-destination[data-action=podcasts]').is_visible()
+ p.locator('nav [data-action=podcasts]').tap();assert p.locator('#podcastFeedForm').count()==1;p.locator('nav [data-action=home]').tap()
  assert p.locator('.channel-spotlight').count()==0
  p.locator('.mobile-destination[data-action=radio]').tap();assert p.locator('nav [data-action=radio]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=home]').tap();assert p.locator('.mobile-start').is_visible()
  assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
  p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();assert p.locator('nav [data-action=more]').get_attribute('aria-expanded')=='true'
- assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','podcasts','guide','favorites','search','settings'}
+ assert set(p.locator('[data-more-page]').evaluate_all('els=>els.map(e=>e.dataset.morePage)'))=={'movies','media','guide','favorites','search','settings'}
  # Verify a short cancelled drag and a committed touch dismissal on the actual sheet.
  def swipe(page,locator,dx,dy,observe=None):
   # Real Chromium touch input via CDP, not a synthetic DOM pointer event.
@@ -178,7 +179,7 @@ with sync_playwright() as pw:
  assert p.locator('#sourceForm').is_visible()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  p.screenshot(path=str(OUT/'Zacte-Pulse-Mobile-Landscape.png'),animations='disabled')
- p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened');p.locator('#mediaAddress').fill('https://example.test/clip.mp4');p.locator('#mediaAddressForm button').click();p.wait_for_function("()=>window.nativePlayback?.rows?.[0]?.url==='https://example.test/clip.mp4'")
+ p.locator('nav [data-action=more]').tap();p.locator('[data-more-page=media]').tap();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened');p.locator('#mediaAddress').fill('https://example.test/clip.mp4');p.locator('#mediaAddressForm button').click();p.wait_for_function("()=>window.nativePlayback?.rows?.[0]?.url==='https://example.test/clip.mp4'")
  assert not errors,errors
  browser.close()
  print('PASS: TV profile, eight tabs, connected devices, remote-style select, retained playlists after reload, radio, bridge payload, local picker, PIN, mobile portrait and landscape (simulated Android bridge)')

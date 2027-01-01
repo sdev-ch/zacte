@@ -246,6 +246,33 @@ with sync_playwright() as p:
  assert m.locator('#video').evaluate('(v)=>v.paused')
  assert m.locator('#radioPlay svg').get_attribute('data-form-icon')=='play'
  m.screenshot(path=str(out/'Zacte-Mobile-Radio.png'),animations='disabled')
+ m.locator('#closePlayer').tap()
+ m.locator('nav [data-action=podcasts]').tap()
+ rss='<rss version="2.0"><channel><title>Quiet science</title><item><title>One chosen episode</title><enclosure url="https://zacte.test/zacte/radio-fixture.wav" type="audio/wav" length="288000"/></item><item><title>Other episode</title><enclosure url="https://zacte.test/zacte/other.mp3" type="audio/mpeg" length="1"/></item><item><title>Rejected URL</title><enclosure url="javascript:alert(1)" type="audio/mpeg" length="1"/></item></channel></rss>'
+ m.route('**/quiet.xml',lambda route:route.fulfill(status=200,body=rss,content_type='application/rss+xml'))
+ m.locator('.podcast-source-panel summary').first.tap()
+ m.locator('#podcastFeedUrl').fill('https://zacte.test/zacte/quiet.xml')
+ m.locator('#podcastFeedForm button').tap()
+ m.locator('#podcastSelectForm').wait_for()
+ assert m.locator('#podcastSelectForm input[name=episode]').count()==2
+ m.locator('#podcastSelectForm input[name=episode]').first.check()
+ m.locator('#podcastSelectForm button[type=submit]').tap()
+ m.wait_for_function("()=>cfg.channels.filter(c=>c.media==='podcast').length===1&&cfg.podcastFeeds.length===1")
+ assert m.locator('.podcast-row').count()==1
+ m.locator('.podcast-source-panel summary').nth(1).tap()
+ m.locator('#podcastReferenceName').fill('Chosen video')
+ m.locator('#podcastReferenceUrl').fill('https://youtu.be/dQw4w9WgXcQ?si=tracking')
+ m.locator('#podcastReferenceForm button').tap()
+ m.wait_for_function("()=>cfg.podcastReferences.length===1")
+ assert m.evaluate("()=>cfg.podcastReferences[0].url==='https://www.youtube.com/watch?v=dQw4w9WgXcQ'")
+ m.reload();m.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ m.locator('nav [data-action=podcasts]').tap()
+ assert m.locator('.podcast-row').count()==1
+ m.locator('.podcast-row [data-action=play]').tap()
+ m.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
+ assert m.locator('#radioTimeline').is_visible()
+ m.locator('#closePlayer').tap()
+ m.screenshot(path=str(out/'Zacte-Mobile-Podcasts.png'),animations='disabled')
  mobile.close()
  assert not errors,errors
  browser.close()
