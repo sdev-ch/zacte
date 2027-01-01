@@ -71,3 +71,5 @@ WEB-OWN-13: Preserve the approved notification-to-chosen-time SVG scene and narr
 - REL-OWN-01 (01 Jan): reproduced browser-level missing click after a completed touch drag locally. Scoped touchstart cancellation on noninteractive dismiss handles only, retaining exact immediate-reopen acceptance test. Minimal reproduction passed after fix; full application gates not yet confirmed. Public site remains previous revision until validated promotion.
 
 - UX-OWN-03 / REL-OWN-01: touch regression fixed and Pulse passed at 197de63. New actual radio playback test reached pause and exposed asynchronous icon feedback. Immediate synchronization plus media event reconciliation implemented; added resume/external pause/zero volume tests. Public promotion still gated. Podcast rows show programme title. No change to approved landing story.
+
+- REL-OWN-01: e610043 public Web deployment 53063028386 succeeded, with live mobile Podcasts and actual player checks. AUDIO-OWN-01: library-first ordering and local search refinement added; no external search or suggestions. Full regression required before promoting follow-up. Preserve approved storytelling and no-notification philosophy.

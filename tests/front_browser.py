@@ -272,6 +272,22 @@ with sync_playwright() as p:
  m.wait_for_function("()=>cfg.channels.filter(c=>c.media==='podcast').length===1&&cfg.podcastFeeds.length===1")
  assert m.locator('.podcast-row').count()==1
  assert m.locator('.podcast-row .podcast-show').inner_text()=='Quiet science'
+ assert m.locator('.podcast-library').evaluate("(el)=>Boolean(el.compareDocumentPosition(document.querySelector('.podcast-source-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)")
+ search=m.locator('#podcastSearch')
+ requests=[]
+ def track_request(req):requests.append(req.url)
+ m.on('request',track_request)
+ search.fill('QUIET SCIENCE')
+ assert m.locator('.podcast-row:visible').count()==1
+ search.fill('unmatched topic')
+ assert m.locator('.podcast-row:visible').count()==0
+ assert m.locator('#podcastNoMatches').is_visible()
+ assert m.locator('#podcastSearchStatus').inner_text()=='0 / 1'
+ m.locator('#podcastClearSearch').tap()
+ assert search.input_value()==''
+ assert m.locator('.podcast-row:visible').count()==1
+ assert not requests,requests
+ m.remove_listener('request',track_request)
  m.locator('.podcast-source-panel summary').nth(1).tap()
  m.locator('#podcastReferenceName').fill('Chosen video')
  m.locator('#podcastReferenceUrl').fill('https://youtu.be/dQw4w9WgXcQ?si=tracking')
