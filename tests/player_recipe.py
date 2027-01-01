@@ -83,7 +83,8 @@ with sync_playwright() as p:
      assert pg.locator('#radioStage').is_visible()
      pg.locator('#closePlayer').click()
     go('home')
-    assert pg.locator('.version').inner_text()==version
+    assert pg.locator('.version').text_content().strip()==version
+    assert version in pg.locator('.signature-footer').inner_text()
     assert not pg.locator('#toast').evaluate("(e)=>e.classList.contains('show')") 
     assert pg.locator('.signature-footer .about-link').get_attribute('aria-label')
     assert pg.locator('.signature-footer .about-link').evaluate("(e)=>e.getBoundingClientRect().height>=44")
@@ -96,17 +97,27 @@ with sync_playwright() as p:
      pg.keyboard.press('Escape');pg.locator('#moreNavigation').wait_for(state='hidden')
      pg.wait_for_function("()=>document.activeElement?.dataset.action==='more'")
      snapshot(pg,phase,w,'mobile-menu-focus')
-    else:
-     sound=pg.locator('.topbar .soundbtn');assert sound.get_attribute('aria-pressed')=='false'
-     assert sound.get_attribute('aria-label')
-     sound.click();assert sound.get_attribute('aria-pressed')=='true'
-     sound.click();assert sound.get_attribute('aria-pressed')=='false'
+    sound=pg.locator('.topbar .soundbtn')
+    if not sound.is_visible():
+     go('settings');pg.locator('.settings-tab[data-tab=appearance]').click()
+     sound=pg.locator('[data-settings-page=appearance] [data-action=sound]')
+    assert sound.is_visible() and sound.get_attribute('aria-pressed')=='false'
+    assert sound.get_attribute('aria-label') or sound.inner_text().strip()
+    sound.click();assert sound.get_attribute('aria-pressed')=='true'
+    sound.click();assert sound.get_attribute('aria-pressed')=='false'
+    go('home')
     # Download exact relative XMLTV fixture, prove current + future for all four channels.
     with pg.expect_download() as d:pg.locator('[data-action=demoGuideDownload]').click()
     xml=ET.parse(d.value.path()).getroot()
     assert len(xml.findall('channel'))==4 and len(xml.findall('programme'))>=4*2
    # Use actual language switch and retain demo catalog.
-   pg.locator('.topbar [data-action=language][data-lang=fr]').click()
+   language=pg.locator('.topbar [data-action=language][data-lang=fr]')
+   if language.is_visible():language.click()
+   else:
+    go('settings')
+    pg.locator('.settings-tab[data-tab=appearance]').click()
+    pg.locator('.language-grid [data-lang=fr]').click()
+   pg.wait_for_function("()=>document.documentElement.lang==='fr'&&showcaseMode")
    go('search');snapshot(pg,phase,w,'fr-search');row['frSearch']=pg.locator('.pagehead').inner_text()
    go('radio');row['frRadio']=pg.locator('.main').inner_text()
    if not before:
@@ -120,7 +131,9 @@ with sync_playwright() as p:
      choose(pg,k)
      assert pg.locator('#results .empty button').count()>0
     assert not errors,errors
-   report.append(row);ctx.close()
+   report.append(row)
+   (out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+   ctx.close()
  browser.close()
 (out/'Zacte-Recipe-Report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PASS WEB-RECIPE-01: baseline/candidate captures, three viewports, offline local radio, guide, More, empty states, French, version')
