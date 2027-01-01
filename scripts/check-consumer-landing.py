@@ -13,6 +13,9 @@ with sync_playwright() as pw:
  assert page.locator('#download [data-release-asset]').count()==8
  assert page.locator('#download a[href$=".zip"],#download a[href*="SHA256SUMS"],#download a[href*="PROVENANCE"]').count()==0
  assert page.locator('#download .platform-choice[open]').count()==0
+ assert page.locator('.footer-copyright').count()==1
+ assert page.locator('footer a[href="engineering.html"],footer a[href="docs/"]').count()==0
+ assert page.locator('#download .web-demo[href="player.html?showcase=1"]').count()==1
  assert page.locator('#download .web-launch[href="player.html"]').is_visible()
  assert page.locator('#attention svg circle[cx="363"]').count()==0
  locales=('en','fr','ar','de','es','pt','ja','ru','it','zh','id','hi')
@@ -20,6 +23,8 @@ with sync_playwright() as pw:
   page.locator('#language').click();page.locator('[data-language-choice='+lang+']').click()
   assert page.locator('[data-copy=installZacte]').inner_text()
   assert page.locator('[data-copy=quietCaption]').inner_text()
+  assert page.locator('[data-copy=downloadDemo]').inner_text()
+  if lang!='en':assert page.locator('[data-copy=downloadDemo]').inner_text()!='Try the demo'
   if lang!='en':
    assert page.locator('[data-copy=installZacte]').inner_text()!='Install Zacte'
    assert page.locator('[data-copy=quietCaption]').inner_text()!='Your choice. At your own pace.'
@@ -45,11 +50,15 @@ with sync_playwright() as pw:
  motion.goto(url,wait_until='domcontentloaded')
  motion.locator('#attention').scroll_into_view_if_needed()
  motion.wait_for_function("()=>document.querySelector('#attention').classList.contains('entered')")
- motion.wait_for_function("()=>document.querySelector('.quiet-library').getAnimations().some(a=>a.playState==='finished')",timeout=6000)
+ motion.wait_for_function("""()=>[...document.querySelectorAll('.quiet-notice,.quiet-library')].every(e=>e.getAnimations().length>0&&e.getAnimations().every(a=>a.playState==='finished'))""",timeout=8000)
  assert motion.locator('.quiet-notice').evaluate_all("els=>els.every(e=>Number(getComputedStyle(e).opacity)===0)")
+ assert motion.locator('.quiet-library').evaluate("e=>Number(getComputedStyle(e).opacity)===1")
+ motion.locator('#attention').screenshot(path='Zacte-Downloads-Attention-Final.png',animations='disabled')
  motion.locator('#download').scroll_into_view_if_needed()
  motion.wait_for_function("()=>document.querySelector('#download').classList.contains('download-entered')")
- motion.wait_for_function("()=>document.querySelector('.package-mark').getAnimations().some(a=>a.playState==='finished')",timeout=6000)
+ motion.wait_for_function("""()=>[...document.querySelectorAll('.package-mark,.package-lid')].every(e=>e.getAnimations().length>0&&e.getAnimations().every(a=>a.playState==='finished'))""",timeout=8000)
+ assert motion.locator('.package-mark').evaluate("e=>Number(getComputedStyle(e).opacity)===1")
+ motion.locator('#download').screenshot(path='Zacte-Downloads-Package-Final.png',animations='disabled')
  b.close()
 server.shutdown()
 print('PASS: 144 locale/theme/viewport cases; both platform menus, direct Web, no archive links; reduced and normal motion')

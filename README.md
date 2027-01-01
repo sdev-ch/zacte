@@ -61,3 +61,7 @@ The existing main baseline remains Apache-2.0. New original contributions on the
 
 <sub>Human engineering · AI-assisted development · Open source</sub>
 </div>
+
+
+### Licensing policy and original authorship
+See [LICENSING-POLICY.md](LICENSING-POLICY.md) for the prospective GPLv3 transition and attribution requirements. Existing license grants and notices remain in force.
