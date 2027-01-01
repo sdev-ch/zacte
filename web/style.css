@@ -685,3 +685,37 @@ html[data-device=tv] #player :is(.playerbar,.playerdetail,.playerfoot) button[da
 
 /* Preserve audio-only rendering under the explicit video geometry contract. */
 html[data-device] #player.audio-presentation:not(.player-expanded) #wallStage #video:not([hidden]){position:absolute;width:1px;height:1px;max-height:1px;opacity:0!important;pointer-events:none}
+
+/* PLAYER-CONTRACT-05: mobile portrait media-first density. New AIO additions AGPL-3.0-only. */
+#player.player-expanded .player-controls{flex:0 0 auto}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-device] #player .playerbar{grid-template-columns:44px auto minmax(0,1fr) 44px;grid-template-areas:"back title title full" "last modes limit channels";gap:0 5px;padding:4px 6px}
+ html[data-device] #player .playerbar:has(#demoWallLimit[hidden]){grid-template-areas:"back title title full" "last modes modes channels"}
+ html[data-device] #player .wall-switch{justify-self:start;padding:1px;gap:1px}
+ html[data-device] #player .playerbar:has(#demoWallLimit[hidden]) .wall-switch{justify-self:center}
+ html[data-device] #player .demo-wall-limit{font-size:10px;line-height:1.2;text-align:start;align-self:center;margin:0;max-width:100%;overflow-wrap:normal}
+ html[data-device] #player .player-title h2{font-weight:600;font-size:15px}
+ html[data-device] #player .player-title small{font-size:9px;margin-bottom:1px}
+ html[data-device] #player #wallStage{gap:4px;padding:3px}
+ html[data-device] #player .player-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto 44px;gap:0 1px;padding:3px 5px max(3px,env(safe-area-inset-bottom));background:#080808;border-top:1px solid var(--form-separator)}
+ html[data-device] #player .player-controls .playerdetail,html[data-device] #player .player-controls .playerfoot{display:contents}
+ html[data-device] #player .player-controls .playerdetail>div{grid-column:1/4;grid-row:1;min-width:0;align-self:center;padding-inline-start:3px}
+ html[data-device] #player .player-controls .playerdetail small{display:block;letter-spacing:.03em;font-size:10px;line-height:1.2}
+ html[data-device] #player .player-controls .playerdetail h3{margin:2px 0 0;font-weight:550;font-size:12px;line-height:1.2}
+ html[data-device] #player .player-controls .player-signature{grid-area:auto;grid-column:4/7;grid-row:1;justify-content:flex-end;gap:3px;min-height:44px;align-self:center}
+ html[data-device] #player .player-controls #playerStatus{font-size:11px;line-height:1.2;text-align:end;white-space:normal;overflow-wrap:normal}
+ html[data-device] #player .player-controls #playerAbout{width:44px;min-width:44px;flex-basis:44px}
+ html[data-device] #player .player-controls :is(#prev,#enhanceBtn,#signalBtn,#retry,#mute,#next){grid-area:auto;grid-row:2;justify-self:center;align-self:center;background:transparent;border:1px solid transparent}
+ html[data-device] #player .player-controls #prev{grid-column:1}
+ html[data-device] #player .player-controls #enhanceBtn{grid-column:2}
+ html[data-device] #player .player-controls #signalBtn{grid-column:3}
+ html[data-device] #player .player-controls #retry{grid-column:4}
+ html[data-device] #player .player-controls #mute{grid-column:5}
+ html[data-device] #player .player-controls #next{grid-column:6}
+ html[data-device] #player .player-controls :is(#prev,#next){background:var(--form-surface);border-color:var(--form-separator)}
+ html[data-device] #player #wallStage:not([data-count="1"]) #wallPrimary .wall-state{display:none}
+ html[data-device] #player #wallStage:not([data-count="1"]) .wall-meta{padding:0 3px;gap:0 4px}
+ html[data-device] #player #wallStage:not([data-count="1"]) .wall-select{font-size:12px}
+ html[data-device] #player.audio-presentation .playerbar{grid-template-areas:"back title title full" "last limit limit channels"}
+ html[data-device] #player.audio-presentation .playerbar:has(#demoWallLimit[hidden]){grid-template-areas:"back title title full" "last . . channels"}
+}

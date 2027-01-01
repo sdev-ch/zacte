@@ -50,6 +50,16 @@ def player_geometry(pg,w,h,theme,state):
   pg.screenshot(path=str(out/f'Zacte-Player-FAIL-{w}-{theme}-{state}.png'),animations='disabled')
   raise AssertionError((w,h,theme,state,issues))
 
+def player_density(pg,w,h,theme,state):
+ if not (w<=760 and h>w):return
+ metrics=pg.locator('#player').evaluate("""p=>{const rect=e=>e.getBoundingClientRect(),header=rect(p.querySelector('.playerbar')),footer=rect(p.querySelector('.player-controls')),videos=[...p.querySelectorAll('#wallStage video')].filter(e=>e.getClientRects().length).map(rect),meta=[...p.querySelectorAll('.player-controls :is(#prev,#enhanceBtn,#signalBtn,#retry,#mute,#next)')].map(rect);return {chrome:header.height+footer.height,header:header.height,footer:footer.height,media:videos.reduce((n,r)=>n+r.height,0),content:p.scrollHeight,ys:meta.map(r=>r.y),overflow:p.scrollWidth>p.clientWidth}}""")
+ # Measure actual content height rather than viewport clipping. Preserve 44px targets.
+ ratio=metrics['media']/metrics['content']
+ minimum=(.44 if w<=320 else .49) if state!='dual' else .54
+ print('PLAYER DENSITY',w,h,theme,state,round(ratio,3),metrics,flush=True)
+ assert metrics['header']<=110 and metrics['footer']<=106 and ratio>=minimum and not metrics['overflow'],(w,theme,state,metrics,ratio)
+ assert max(metrics['ys'])-min(metrics['ys'])<=1,(w,theme,state,metrics)
+
 def player_geometry_matrix(browser):
  for w,h in ((320,640),(390,844),(412,915),(844,390),(768,1024),(1280,800)):
   ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)
@@ -60,12 +70,14 @@ def player_geometry_matrix(browser):
    choose(pg,'live');pg.locator('.tile[data-action=play]').first.click()
    pg.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
    player_geometry(pg,w,h,theme,'single')
+   player_density(pg,w,h,theme,'single')
    assert not pg.locator('[data-wall-count="4"]').is_visible()
    assert pg.locator('#demoWallLimit').is_visible()
    if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-single.png'),animations='disabled')
    pg.locator('[data-wall-count="2"]').click()
    pg.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
    player_geometry(pg,w,h,theme,'dual')
+   player_density(pg,w,h,theme,'dual')
    rects=pg.locator('#wallStage video').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().toJSON())")
    if w<=760 and h>w:
     assert abs(rects[0]['width']-rects[1]['width'])<2 and rects[1]['top']>=rects[0]['bottom'],rects
@@ -78,6 +90,7 @@ def player_geometry_matrix(browser):
    pg.evaluate("()=>{video.currentTime=Math.max(0,video.duration-.15);video.play().catch(()=>{})}")
    pg.locator('#showcaseEnd').wait_for(state='visible',timeout=15000)
    player_geometry(pg,w,h,theme,'ended')
+   player_density(pg,w,h,theme,'ended')
    assert pg.locator('#showcaseReplay').is_visible() and pg.locator('#showcaseLeave').is_visible()
    if w in (390,1280):pg.screenshot(path=str(out/f'Zacte-Player-{w}-{theme}-ended.png'),animations='disabled')
    pg.locator('#showcaseLeave').click()
