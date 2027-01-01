@@ -7,6 +7,7 @@ on:
       - 'scripts/publish-landing-downloads.py'
       - 'scripts/check-consumer-landing.py'
       - 'scripts/landing_motion_overlay.py'
+      - 'scripts/landing_editorial_overlay.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -247,7 +248,9 @@ jobs:
               page.screenshot(path='Zacte-Public-Story.png',animations='disabled')
               films=page.locator('#examples video')
               assert films.count()==3
-              for film in films.all():
+              for name in ('TV','Radio','Video'):
+                  page.locator('[data-choice='+name+']').click()
+                  film=page.locator('#choice-'+name+' video')
                   assert film.evaluate('(v)=>!v.autoplay&&!v.loop&&v.paused')
                   film.evaluate('(v)=>{v.muted=true;return v.play()}')
                   page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
@@ -256,7 +259,9 @@ jobs:
               assert page.locator('.hero a[href="zacte.html"]').is_visible()
               assert page.locator('img[src*="Zacte-Pulse-Mobile-Portrait"],img[src*="Zacte-Language-"]').count()==0
               assert page.locator('[data-copy=localizationNote]').inner_text()=='Website available in 12 languages.'
-              assert page.locator('.zact-definition').count()==0
+              assert page.locator('.hero .zact-definition').is_visible()
+              assert page.locator('.hero a[href="status.html"]').is_visible()
+              assert page.locator('.hero .choice-film:visible').count()==1
               assert page.locator('#download a[data-release-asset]').count()==8
               assert page.locator('.hero a[href="#download"]').is_visible()
               assert page.locator('#download .platform-choice[open]').count()==0
@@ -308,12 +313,8 @@ jobs:
               page.locator('[data-language-choice="en"]').click()
               assert page.locator('.ecosystem-art .vector-link').count()==3
               page.emulate_media(reduced_motion='no-preference')
-              assert page.locator('.hero-film .hero-fragment').count()==8
-              page.evaluate("()=>scrollTo(0,0)")
-              page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)<.1")
-              page.evaluate("()=>scrollTo(0,document.querySelector('.editorial-hero').offsetHeight*.65)")
-              page.wait_for_function("()=>Number(document.querySelector('.hero-film').dataset.heroProgress)>.55")
-              assert float(page.locator('#hero-identity-film').get_attribute('opacity'))>.5
+              assert page.locator('.hero #examples video').count()==3
+              assert page.locator('.hero-film').count()==0
               assert page.locator('.film-world').is_visible()
               states=[]
               for n in [1,2,3,4,1]:
@@ -323,13 +324,15 @@ jobs:
                   states.append(float(page.locator('.story-stage').get_attribute('data-film-time')))
               assert states[0]<states[1]<states[2]<states[3] and abs(states[0]-states[4])<.05, states
               page.emulate_media(reduced_motion='reduce')
-              proof=page.locator('details.runtime-evidence')
-              assert proof.count()==1 and proof.get_attribute('open') is None
-              proof.locator('summary').click()
-              for im in page.locator('img.product-capture').all():
+              assert page.locator('details.runtime-evidence').count()==0
+              status=context.new_page()
+              status.goto(os.environ['PAGE_URL'].rstrip('/')+'/status.html',wait_until='domcontentloaded')
+              assert status.locator('.status-grid article').count()==3
+              for im in status.locator('img.product-capture').all():
                   im.scroll_into_view_if_needed()
-                  page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
-              proof.locator('summary').click()
+                  status.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
+              status.screenshot(path='Zacte-Public-Project-Status.png',full_page=True,animations='disabled')
+              status.close()
               page.evaluate('()=>window.scrollTo(0,0)')
               page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
               page.set_viewport_size({'width':390,'height':844})

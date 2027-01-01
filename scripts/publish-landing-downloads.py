@@ -180,4 +180,6 @@ manifest={'version':'0.1.5','tag':tag,'source_commit':sha,'web_commit':web_sha,'
 (root/'download-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
 from landing_motion_overlay import apply as apply_motion
 apply_motion(root)
+from landing_editorial_overlay import apply as apply_editorial
+apply_editorial(root)
 print('Published catalogue candidate:',len(names),'assets,',sha)

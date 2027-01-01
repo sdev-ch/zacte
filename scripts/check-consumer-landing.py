@@ -9,7 +9,32 @@ geometry="""els=>els.every(e=>{const r=e.getBoundingClientRect(),parts=[...e.chi
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True)
  page=b.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900})
+ page_errors=[]
+ page.on('pageerror',lambda e:page_errors.append(str(e)))
  page.goto(url,wait_until='domcontentloaded')
+ assert page.locator('.hero #examples video').count()==3
+ assert page.locator('.hero .choice-film:visible').count()==1
+ assert page.locator('.hero .zact-definition').is_visible()
+ assert page.locator('.hero a[href="status.html"]').is_visible()
+ assert page.locator('.hero-film,.control-section,main .runtime-evidence').count()==0
+ for name in ('TV','Radio','Video'):
+  page.locator('[data-choice='+name+']').click()
+  film=page.locator('#choice-'+name+' video')
+  assert film.is_visible() and film.evaluate('(v)=>!v.autoplay&&!v.loop&&v.paused')
+  film.evaluate('(v)=>{v.muted=true;return v.play()}')
+  page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
+  film.evaluate('(v)=>v.pause()')
+ page.locator('[data-choice=TV]').click()
+ status=b.new_page(reduced_motion='reduce',viewport={'width':390,'height':844})
+ status.on('pageerror',lambda e:page_errors.append(str(e)))
+ status.goto(url+'status.html')
+ assert status.locator('.status-grid article').count()==3 and status.locator('details.runtime-evidence').is_visible()
+ assert status.locator('a[href*="164788233025"]').count()==1
+ status.locator('#language').click();status.locator('[data-language-choice=fr]').click()
+ assert status.locator('h1').inner_text()=='État du projet'
+ assert status.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
+ status.screenshot(path='Zacte-Project-Status-FR.png',full_page=True,animations='disabled')
+ status.close()
  assert page.locator('#download [data-release-asset]').count()==8
  assert page.locator('#download a[href$=".zip"],#download a[href*="SHA256SUMS"],#download a[href*="PROVENANCE"]').count()==0
  assert page.locator('#download .platform-choice[open]').count()==0
@@ -23,6 +48,10 @@ with sync_playwright() as pw:
  locales=('en','fr','ar','de','es','pt','ja','ru','it','zh','id','hi')
  for lang in locales:
   page.locator('#language').click();page.locator('[data-language-choice='+lang+']').click()
+  assert page.locator('.hero [data-copy=editorialHeadline]').inner_text()
+  assert page.locator('.hero [data-copy=zactVerb]').inner_text()
+  assert page.locator('.hero [data-copy=projectStatus]').inner_text()
+  if lang=='fr':assert page.locator('.hero .zact-verb').inner_text()=='zacter · verbe · zap + act'
   assert page.locator('[data-copy=installZacte]').inner_text()
   assert page.locator('[data-copy=quietCaption]').inner_text()
   assert page.locator('[data-copy=downloadDemo]').inner_text()
@@ -34,6 +63,8 @@ with sync_playwright() as pw:
    page.locator('#theme').click();page.locator('[data-theme-choice='+theme+']').click()
    for w in (320,390,768,1440):
     page.set_viewport_size({'width':w,'height':900})
+    assert page.locator('.hero .choice-film:visible').count()==1
+    assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),(lang,theme,w,'hero')
     page.locator('#download').scroll_into_view_if_needed()
     assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'),(lang,theme,w)
     assert page.locator('#download .platform-choice summary,#download .web-launch').evaluate_all(geometry),(lang,theme,w,'selector')
@@ -93,6 +124,7 @@ with sync_playwright() as pw:
   motion.wait_for_function("()=>document.querySelector('.download-film').dataset.platform==='web'")
   assert motion.locator('.web-launch').get_attribute('href')=='player.html'
   motion.close()
+ assert not page_errors,page_errors
  b.close()
 server.shutdown()
 print('PASS: 144 locale/theme/viewport cases; both platform menus, direct Web, no archive links; reduced and normal motion')
