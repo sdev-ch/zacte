@@ -1,0 +1,20 @@
+name: Zacte Connect — private VPN lab
+on:
+  push:
+    branches: ['feat/connect-private-vpn']
+permissions:
+  contents: read
+jobs:
+  wireguard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install standard Linux networking tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wireguard-tools iproute2 curl
+      - name: Shell syntax and actual isolated WireGuard lab
+        run: |
+          bash -n tests/connect_vpn_lab.sh
+          sudo bash tests/connect_vpn_lab.sh
