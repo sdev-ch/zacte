@@ -15,9 +15,11 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53182615658'
-  WEB_RUN: '53182615615'
-  SOURCE_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
+  SOURCE_RUN: '53205163490'
+  WEB_RUN: '53205163530'
+  SOURCE_SHA: '84dc84520f88cc437c8ae684c0c58f872a8cda6b'
+  INSTALLER_RUN: '53182615658'
+  INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -103,12 +105,43 @@ jobs:
                   assert not forbidden.search(p.read_text(encoding='utf-8')),p
           print('Verified immutable Web-only preview',os.environ['SOURCE_SHA'])
           PY
+      - name: Verify Web-only distribution and corresponding-source notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Native package publication remains independently blocked by its licensing gate.
+          # Web uses public source at the precise revision and its existing permissive vendor licenses.
+          gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA" | jq -e --arg sha "$SOURCE_SHA" '.sha==$sha'
+          python3 - <<'PY'
+          import pathlib,os,json,re,hashlib
+          root=pathlib.Path('public-site')
+          sha=os.environ['SOURCE_SHA']
+          html=(root/'player.html').read_text()
+          assert f'https://github.com/sdev-ch/zacte/tree/{sha}' in html
+          assert 'href="licenses/LICENSE"' in html
+          assert 'GNU AFFERO GENERAL PUBLIC LICENSE' in (root/'licenses/LICENSE').read_text()
+          assert 'AIO' in (root/'licenses/COPYRIGHT.md').read_text()
+          for name,marker in [('HLS-LICENSE','Apache License'),('MPEGTS-LICENSE','Apache License'),('DASH-LICENSE','BSD License')]:
+              assert marker in (root/'vendor'/name).read_text(),name
+          assert {p.name for p in (root/'vendor').glob('*.js')}=={'hls.min.js','mpegts.js','dash.min.js'}
+          credits=json.loads((root/'demo/media-sources.json').read_text())
+          assert credits['video'] and credits['covers']
+          for w in (390,1280):
+              for theme in ('aurora','mist','light'):
+                  for state in ('single','dual','ended'):
+                      assert (root/'screenshots'/f'Zacte-Player-{w}-{theme}-{state}.png').stat().st_size>1024
+          assert 'demoWallLimit' in html and 'PLAYER-CONTRACT-04' in (root/'style.css').read_text()
+          # Pin local script and CSS URLs so a cached previous stylesheet cannot mix with the new markup.
+          html=re.sub(r'((?:src|href)=")([^"?:]+\.(?:js|css))(")',lambda m:m[1]+m[2]+'?v='+sha[:12]+m[3],html)
+          (root/'player.html').write_text(html)
+          print('Web notices, source revision and actual Player evidence verified; native binaries unchanged.')
+          PY
       - name: Verify public preview assets and add direct download catalogue
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.1.5-preview-${SOURCE_SHA:0:12}" > preview-release.json
-          python3 scripts/publish-landing-downloads.py public-site preview-release.json "$SOURCE_SHA" "$SOURCE_RUN"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.1.5-preview-${INSTALLER_SHA:0:12}" > preview-release.json
+          python3 scripts/publish-landing-downloads.py public-site preview-release.json "$INSTALLER_SHA" "$INSTALLER_RUN" --web-sha "$SOURCE_SHA"
       - name: Check consumer landing before publication
         run: |
           python -m pip install playwright
@@ -157,7 +190,7 @@ jobs:
                   html=get('')
                   assert b'class="hero-mark"' in html and b'href="demo.html"' in html and b'front.css' in html
                   manifest=json.loads(get('download-manifest.json'))
-                  assert manifest['source_commit']==sha and manifest['tag']=='v0.1.5-preview-'+sha[:12] and len(manifest['assets'])==8
+                  assert manifest['web_commit']==sha and manifest['source_commit']==os.environ['INSTALLER_SHA'] and manifest['tag']=='v0.1.5-preview-'+os.environ['INSTALLER_SHA'][:12] and len(manifest['assets'])==8
                   assert len({a['name'] for a in manifest['assets']})==8
                   assert all(a['url'].encode() in html and a['name'].endswith(('.apk','.exe')) for a in manifest['assets'])
                   assert b'Zacte-0.1.5-source.zip' not in html and b'Zacte-0.1.5-Web-Preview.zip' not in html
@@ -327,7 +360,16 @@ jobs:
               assert page.locator('#video').evaluate("v=>getComputedStyle(v).filter==='none'"),'Player video visually filtered'
               assert not page.locator('#showcaseCaption').is_visible()
               assert page.locator('#playingName').inner_text().strip()
+              assert not page.locator('[data-wall-count="4"]').is_visible()
+              assert page.locator('#demoWallLimit').is_visible()
+              assert page.evaluate("()=>{const a=document.querySelector('#prev').getBoundingClientRect(),b=document.querySelector('#next').getBoundingClientRect();return Math.abs(a.width-b.width)<1&&Math.abs(a.y-b.y)<1}")
               page.screenshot(path='Zacte-Public-Full-Player.png',animations='disabled')
+              page.locator('[data-wall-count="2"]').click()
+              page.wait_for_function("()=>document.querySelectorAll('#wallStage video').length===2&&[...document.querySelectorAll('#wallStage video')].every(v=>v.readyState>=2&&v.videoWidth>0)")
+              page.evaluate('setWall(4)')
+              assert page.locator('#wallStage video').count()==2
+              page.screenshot(path='Zacte-Public-Dual-Player.png',animations='disabled')
+              page.locator('[data-wall-count="1"]').click()
               page.go_back(wait_until='domcontentloaded')
               page.locator('#demoVideo').wait_for()
               page.locator('#playPause').click()

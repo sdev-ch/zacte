@@ -3,10 +3,12 @@ Only the landing download/attention sections, hero download link and their CSS/c
 The runtime build.json remains unchanged. Verify public asset metadata and headers.
 """
 import argparse,hashlib,html,json,os,pathlib,re,urllib.request
-p=argparse.ArgumentParser();p.add_argument('root',type=pathlib.Path);p.add_argument('metadata',type=pathlib.Path);p.add_argument('sha');p.add_argument('run');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('root',type=pathlib.Path);p.add_argument('metadata',type=pathlib.Path);p.add_argument('sha');p.add_argument('run');p.add_argument('--web-sha');args=p.parse_args()
 root=args.root;sha=args.sha;tag='v0.1.5-preview-'+sha[:12];base='https://github.com/sdev-ch/zacte/releases/download/'+tag+'/'
 assert re.fullmatch('[a-f0-9]{40}',sha)
-assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':sha}
+web_sha=args.web_sha or sha
+assert re.fullmatch('[a-f0-9]{40}',web_sha)
+assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':web_sha}
 release=json.loads(args.metadata.read_text())
 assert release['tag_name']==tag and release['prerelease'] and not release['draft'] and release['target_commitish']==sha
 groups=[
@@ -99,6 +101,8 @@ page=root/'index.html';original=page.read_text(encoding='utf-8')
 start=original.index('<section id="download" class="section">');end=original.index('</main>',start)
 assert original[start:end].endswith('</section>')
 updated=original[:start]+''.join(section)+original[end:]
+if web_sha!=sha:
+    updated=updated.replace('<div class="platform-menu">','<p class="fine" data-copy="previousInstallers">Installers: previous validated preview.</p><div class="platform-menu">',1)
 calm_start=updated.index('<section class="section calm-section" id="attention">');calm_end=updated.index('<section id="download"',calm_start)
 updated=updated[:calm_start]+attention+updated[calm_end:]
 anchor='<a class="button outline" href="player.html" data-copy="open">Open Web Player</a></div><p class="fine" data-copy="preview">'
@@ -169,9 +173,10 @@ assert front_js.count(needle)==1
 front_js=front_js.replace(needle,"for(const [locale,values] of Object.entries({\"en\":[\"Install Zacte\",\"No installation required.\",\"Your choice. At your own pace.\"],\"fr\":[\"Installer Zacte\",\"Sans installation.\",\"Vos choix. À votre rythme.\"],\"ar\":[\"تثبيت Zacte\",\"لا حاجة إلى التثبيت.\",\"اختياراتك. على وتيرتك.\"],\"es\":[\"Instalar Zacte\",\"Sin instalación.\",\"Tus elecciones. A tu ritmo.\"],\"de\":[\"Zacte installieren\",\"Keine Installation erforderlich.\",\"Deine Auswahl. Dein Tempo.\"],\"pt\":[\"Instalar Zacte\",\"Sem instalação.\",\"As suas escolhas. Ao seu ritmo.\"],\"ja\":[\"Zacte をインストール\",\"インストール不要。\",\"あなたの選択。あなたのペースで。\"],\"ru\":[\"Установить Zacte\",\"Установка не требуется.\",\"Ваш выбор. В вашем ритме.\"],\"it\":[\"Installa Zacte\",\"Nessuna installazione necessaria.\",\"Le tue scelte. Al tuo ritmo.\"],\"zh\":[\"安装 Zacte\",\"无需安装。\",\"你的选择，你的节奏。\"],\"id\":[\"Instal Zacte\",\"Tanpa instalasi.\",\"Pilihan Anda. Sesuai ritme Anda.\"],\"hi\":[\"Zacte इंस्टॉल करें\",\"इंस्टॉल करने की आवश्यकता नहीं।\",\"आपकी पसंद। आपकी अपनी गति।\"]}))translations[locale]={...translations[locale],...Object.fromEntries(['installZacte','webNoInstall','quietCaption'].map((k,i)=>[k,values[i]]))};\n"+needle,1)
 front_js=front_js.replace(needle,"for(const [locale,value] of Object.entries({\"en\":\"Try the demo\",\"fr\":\"Essayer la démo\",\"ar\":\"جرّب العرض التجريبي\",\"es\":\"Prueba la demo\",\"de\":\"Demo ausprobieren\",\"pt\":\"Experimentar a demonstração\",\"ja\":\"デモを試す\",\"ru\":\"Попробовать демо\",\"it\":\"Prova la demo\",\"zh\":\"体验演示\",\"id\":\"Coba demo\",\"hi\":\"डेमो आज़माएँ\"}))translations[locale]={...translations[locale],downloadDemo:value};\n"+needle,1)
 front_js+="\nif(document.body.dataset.frontPage==='landing'){const d=document.getElementById('download');if(d&&'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){d.classList.add('download-entered');observer.disconnect();}},{threshold:.08});observer.observe(d);}else d?.classList.add('download-entered');}\n"
+front_js=front_js.replace(needle,"for(const [locale,value] of Object.entries({\"en\":\"Installers: previous validated preview.\",\"fr\":\"Installateurs : Preview validée précédente.\",\"de\":\"Installationsdateien: vorherige validierte Vorschau.\",\"es\":\"Instaladores: vista previa validada anterior.\",\"pt\":\"Instaladores: prévia validada anterior.\",\"it\":\"Installatori: anteprima convalidata precedente.\",\"ar\":\"ملفات التثبيت: النسخة التجريبية السابقة التي تم التحقق منها.\",\"zh\":\"安装程序：上一已验证的预览版。\",\"ja\":\"インストーラー：前回検証済みのプレビュー版。\",\"ru\":\"Установщики: предыдущая проверенная предварительная версия.\",\"id\":\"Penginstal: pratinjau sebelumnya yang telah divalidasi.\",\"hi\":\"इंस्टॉलर: पिछला सत्यापित पूर्वावलोकन।\"}))translations[locale]={...translations[locale],previousInstallers:value};\n"+needle,1)
 front.write_text(front_js,encoding='utf-8')
 
-manifest={'version':'0.1.5','tag':tag,'source_commit':sha,'workflow_run':args.run,'assets':[{'name':n,'url':base+n,'size':assets[n]['size'],'sha256':sums.get(n,hashlib.sha256(checksum).hexdigest())} for n in install_names]}
+manifest={'version':'0.1.5','tag':tag,'source_commit':sha,'web_commit':web_sha,'workflow_run':args.run,'assets':[{'name':n,'url':base+n,'size':assets[n]['size'],'sha256':sums.get(n,hashlib.sha256(checksum).hexdigest())} for n in install_names]}
 (root/'download-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
 from landing_motion_overlay import apply as apply_motion
 apply_motion(root)
