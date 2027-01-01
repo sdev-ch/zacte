@@ -173,4 +173,6 @@ front.write_text(front_js,encoding='utf-8')
 
 manifest={'version':'0.1.5','tag':tag,'source_commit':sha,'workflow_run':args.run,'assets':[{'name':n,'url':base+n,'size':assets[n]['size'],'sha256':sums.get(n,hashlib.sha256(checksum).hexdigest())} for n in install_names]}
 (root/'download-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+from landing_motion_overlay import apply as apply_motion
+apply_motion(root)
 print('Published catalogue candidate:',len(names),'assets,',sha)

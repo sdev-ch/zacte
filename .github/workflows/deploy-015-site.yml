@@ -6,6 +6,7 @@ on:
       - '.github/workflows/deploy-015-site.yml'
       - 'scripts/publish-landing-downloads.py'
       - 'scripts/check-consumer-landing.py'
+      - 'scripts/landing_motion_overlay.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -160,6 +161,9 @@ jobs:
                   assert len({a['name'] for a in manifest['assets']})==8
                   assert all(a['url'].encode() in html and a['name'].endswith(('.apk','.exe')) for a in manifest['assets'])
                   assert b'Zacte-0.1.5-source.zip' not in html and b'Zacte-0.1.5-Web-Preview.zip' not in html
+                  assert b'landing-motion.js' in html
+                  assert b'quiet-essential' in html and b'download-film' in html
+                  assert b'function progress(svg)' in get('landing-motion.js')
                   assert b'id="demoVideo"' in get('demo.html')
                   assert b'id="culture"' in get('zacte.html')
                   assert b'id="app"' in get('player.html')

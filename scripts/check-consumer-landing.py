@@ -17,6 +17,8 @@ with sync_playwright() as pw:
  assert page.locator('footer a[href="engineering.html"],footer a[href="docs/"]').count()==0
  assert page.locator('#download .web-demo[href="player.html?showcase=1"]').count()==1
  assert page.locator('#download .web-launch[href="player.html"]').is_visible()
+ assert page.locator('#attention .quiet-notice').count()==6
+ assert page.locator('#download .download-device').count()==4
  assert page.locator('#attention svg circle[cx="363"]').count()==0
  locales=('en','fr','ar','de','es','pt','ja','ru','it','zh','id','hi')
  for lang in locales:
@@ -45,20 +47,47 @@ with sync_playwright() as pw:
     if lang in ('fr','en','ar') and theme=='dark' and w in (390,1440):
      page.locator('#download').screenshot(path=f'Zacte-Downloads-{lang}-{theme}-{w}.png',animations='disabled')
      page.locator('#attention').screenshot(path=f'Zacte-Downloads-Attention-{lang}-{w}.png',animations='disabled')
- # Real animation on a fresh page; not a fake progress/completion indication.
- motion=b.new_page(reduced_motion='no-preference',viewport={'width':1280,'height':900})
- motion.goto(url,wait_until='domcontentloaded')
- motion.locator('#attention').scroll_into_view_if_needed()
- motion.wait_for_function("()=>document.querySelector('#attention').classList.contains('entered')")
- motion.wait_for_function("""()=>[...document.querySelectorAll('.quiet-notice,.quiet-library')].every(e=>e.getAnimations().length>0&&e.getAnimations().every(a=>a.playState==='finished'))""",timeout=8000)
- assert motion.locator('.quiet-notice').evaluate_all("els=>els.every(e=>Number(getComputedStyle(e).opacity)===0)")
- assert motion.locator('.quiet-library').evaluate("e=>Number(getComputedStyle(e).opacity)===1")
- motion.locator('#attention').screenshot(path='Zacte-Downloads-Attention-Final.png',animations='disabled')
- motion.locator('#download').scroll_into_view_if_needed()
- motion.wait_for_function("()=>document.querySelector('#download').classList.contains('download-entered')")
- motion.wait_for_function("""()=>[...document.querySelectorAll('.package-mark,.package-lid')].every(e=>e.getAnimations().length>0&&e.getAnimations().every(a=>a.playState==='finished'))""",timeout=8000)
- assert motion.locator('.package-mark').evaluate("e=>Number(getComputedStyle(e).opacity)===1")
- motion.locator('#download').screenshot(path='Zacte-Downloads-Package-Final.png',animations='disabled')
+ # Actual scrolling, not waiting for an animation to run off-screen.
+ for width,height in ((390,844),(1280,900)):
+  motion=b.new_page(reduced_motion='no-preference',viewport={'width':width,'height':height})
+  motion.goto(url,wait_until='domcontentloaded')
+  motion.wait_for_function("()=>document.querySelector('.attention-film').dataset.progress!==undefined")
+  assert float(motion.locator('.attention-film').get_attribute('data-progress'))==0
+  def at(selector,fraction):
+   motion.locator(selector).evaluate("(e,f)=>{const r=e.getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height/2-innerHeight*f,behavior:'instant'})}",fraction)
+   motion.wait_for_function("([s,f])=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs(r.top+r.height/2-innerHeight*f)<4}",arg=[selector,fraction])
+  def progress(selector):
+   return float(motion.locator(selector).get_attribute('data-progress'))
+  for selector,label in [('.attention-film','Attention'),('.download-film','Devices')]:
+   at(selector,.84)
+   motion.wait_for_function("s=>Number(document.querySelector(s).dataset.progress)<.15",arg=selector)
+   p0=progress(selector)
+   motion.screenshot(path=f'Zacte-Downloads-{label}-{width}-0.png')
+   at(selector,.64)
+   motion.wait_for_function("s=>Number(document.querySelector(s).dataset.progress)>.25&&Number(document.querySelector(s).dataset.progress)<.7",arg=selector)
+   p1=progress(selector)
+   motion.screenshot(path=f'Zacte-Downloads-{label}-{width}-50.png')
+   at(selector,.40)
+   motion.wait_for_function("s=>Number(document.querySelector(s).dataset.progress)>.95",arg=selector)
+   p2=progress(selector)
+   motion.screenshot(path=f'Zacte-Downloads-{label}-{width}-100.png')
+   assert p0<p1<p2,(selector,width,p0,p1,p2)
+   if label=='Attention':
+    assert motion.locator('.quiet-notice').evaluate_all("els=>els.every(e=>Number(getComputedStyle(e).opacity)<.01)")
+    assert motion.locator('.quiet-essential').is_visible()
+   at(selector,.64)
+   motion.wait_for_function("s=>Number(document.querySelector(s).dataset.progress)<.7",arg=selector)
+   assert abs(progress(selector)-p1)<.04
+  for platform in ('android','windows'):
+   motion.locator('#download [data-platform='+platform+'] summary').click()
+   motion.wait_for_function("p=>document.querySelector('.download-film').dataset.platform===p",arg=platform)
+   assert motion.locator('.download-device[data-device='+platform+']').evaluate_all("els=>els.every(e=>Number(e.style.opacity)>.9)")
+   assert motion.locator('.download-device:not([data-device='+platform+'])').evaluate_all("els=>els.every(e=>Number(e.style.opacity)<.3)")
+   motion.locator('#download [data-platform='+platform+'] summary').click()
+  motion.locator('.web-launch').focus()
+  motion.wait_for_function("()=>document.querySelector('.download-film').dataset.platform==='web'")
+  assert motion.locator('.web-launch').get_attribute('href')=='player.html'
+  motion.close()
  b.close()
 server.shutdown()
 print('PASS: 144 locale/theme/viewport cases; both platform menus, direct Web, no archive links; reduced and normal motion')
