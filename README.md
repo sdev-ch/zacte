@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://sdev-ch.github.io/zacte/"><img src="docs/brand/zacte-repository.svg" width="640" alt="Zacte — Less noise. More choice."></a>
+  <a href="https://sdev-ch.github.io/zacte/"><img src="docs/brand/zacte-repository.svg" width="540" alt="Zacte — Less noise. More choice."></a>
 </p>
 
 <h3 align="center">Your media. Your time. Your choice.</h3>
@@ -39,7 +39,7 @@ Zacte supplies tools, not a mandatory catalogue. No product-added advertising, i
 | --- | --- | --- |
 | **Zacte Player** | Your media library, playback, guide and MultiView | Web, Android, Android TV, Windows |
 | **Zacte Browser** | Browse, discover compatible media and hand it off to the Player | Android, Android TV; Windows in development |
-| **Zacte Remote** | Control a paired screen from your mobile device | Android; web support under development |
+| **Zacte Remote** | Control a paired screen from your mobile device | Android |
 | **Zacte Connect** | Authorized local device pairing and media handoff | Supported paired devices |
 
 Optional signal enhancement and stream diagnostics are part of Player. Private cross-device playback continuity is under development. See the [platform acceptance record](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/DEVICE-VALIDATION.md) for verified capabilities and remaining device tests.

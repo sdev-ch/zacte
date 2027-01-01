@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="172" viewBox="0 0 720 172" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="172" viewBox="0 0 540 172" role="img" aria-labelledby="title description">
 <!-- Copyright © 2027 AIO. Original Form 2.0 identity. See BRAND-POLICY.md. -->
 <title id="title">Zacte</title><desc id="description">Two independent paths converge to form the original Zacte mark. A precise wordmark follows. Less noise. More choice.</desc>
 <style>
@@ -18,7 +18,7 @@
 @media(prefers-color-scheme:dark){.plate{fill:#FFFFFF}.trace{stroke:#000000}.ink{fill:#FFFFFF}.muted{fill:#AEAEB2}}
 @media(prefers-reduced-motion:reduce){.plate,.trace,.word,.tag,.guide{animation:none!important}.guide{opacity:0}}
 </style>
-<defs><clipPath id="word-window"><rect x="214" y="16" width="490" height="105"/></clipPath></defs>
+<defs><clipPath id="word-window"><rect x="214" y="16" width="310" height="105"/></clipPath></defs>
 <g transform="translate(60 17) scale(1.08)">
 <path class="guide" pathLength="1" stroke-dasharray="1" d="M-10 48V17Q-10-10 17-10H48M80 138H111Q138 138 138 111V80"/>
 <path class="plate" d="M28,3H100Q125,3 125,28V100Q125,125 100,125H28Q3,125 3,100V28Q3,3 28,3Z"/>
