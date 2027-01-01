@@ -44,7 +44,7 @@ public final class RemoteActivity extends ComponentActivity {
  addRow(pad,new String[]{tr("Back","Retour"),"▶ Ⅱ",tr("List","Liste")},new String[]{"BACK","PLAY_PAUSE","MENU"});
  addRow(pad,new String[]{"−15 s","+15 s"},new String[]{"SEEK_BACK","SEEK_FORWARD"});
  addShortcuts(pad,new String[]{"1 ×","2 ×","4 ×"},new String[]{"SINGLE","DUAL","QUAD"},new String[]{"single","dual","quad"});
- addShortcuts(pad,new String[]{tr("Last","Précédente"),tr("Mute","Muet"),tr("Live","Direct"),tr("Controls","Options")},new String[]{"LAST","MUTE","LIVE","INFO"},new String[]{"last","mute","live","settings"});setEnabled(false);restorePairing();
+ addShortcuts(pad,new String[]{tr("Last","Précédente"),tr("Mute","Muet"),tr("Live","Direct"),tr("Controls","Options")},new String[]{"LAST","MUTE","LIVE","INFO"},new String[]{"last","mute","live","settings"});setEnabled(false);restorePairing();if(state==null)BrandStartup.show(this);
  }
  private LinearLayout rocker(boolean volume){LinearLayout rail=new LinearLayout(this);rail.setTag(volume?"volume_rocker":"channel_rocker");rail.setOrientation(LinearLayout.VERTICAL);rail.setGravity(Gravity.CENTER);rail.setBackground(glass(0x66636366,0x442c2c2e,22,form.controlBorder));rail.setPadding(0,dp(3),0,dp(3));
   String up=volume?"VOL_UP":"CHANNEL_UP",down=volume?"VOL_DOWN":"CHANNEL_DOWN";
