@@ -28,9 +28,32 @@ if(video){const clips=['demo/aurora.webm','demo/horizon.webm'];const start=()=>{
 if(landing){
  const stage=document.querySelector('.story-stage'),steps=[...document.querySelectorAll('[data-story-step]')],picks=[...document.querySelectorAll('[data-story-pick]')],motion=matchMedia('(prefers-reduced-motion: reduce)');
  let active=0,scheduled=false;const progress=document.getElementById('storyProgress');
+ // One continuous visual world: the same twelve objects move from noise to choice.
+ const film=stage.querySelector('.film-world'),tileNodes=[...film.querySelectorAll('.film-tile')];
+ const ids=['film-clock','film-library','film-browser','film-tv','film-remote','film-choice','film-mark'];
+ const objects=Object.fromEntries(ids.map(id=>[id,film.querySelector('#'+id)]));
+ const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+ function between(t,a,b){return ease(clamp((t-a)/(b-a)));}
+ function place(el,x,y,s,o){el.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+s.toFixed(3)+')');el.setAttribute('opacity',o.toFixed(3));}
+ function paintFilm(t){
+  const calm=between(t,.05,.95),collect=between(t,1.05,1.95),connect=between(t,2.02,2.93),finish=between(t,3.02,3.9);
+  tileNodes.forEach((el,i)=>{const angle=i*Math.PI/6-Math.PI/2;const bx=65+(i%4)*140+(i%2?14:-6),by=65+Math.floor(i/4)*125+(i%3-1)*13;const cx=320+Math.cos(angle)*158,cy=205+Math.sin(angle)*158;const lx=320+(i%4-1.5)*43,ly=205+(Math.floor(i/4)-1)*48;const x=mix(mix(bx,cx,calm),lx,collect),y=mix(mix(by,cy,calm),ly,collect);place(el,x,y,mix(mix(1,.56,calm),.22,collect),(1-.52*calm)*(1-collect));for(const dot of el.querySelectorAll('.film-alert'))dot.setAttribute('opacity',(1-calm).toFixed(3));});
+  place(objects['film-clock'],320,205,mix(.7,1,calm),calm*(1-collect));
+  place(objects['film-library'],320,205,mix(.75,1,collect),collect*(1-connect));
+  place(objects['film-browser'],mix(320,132,connect),mix(205,112,connect),mix(.4,1,connect),connect*(1-.60*finish));
+  place(objects['film-tv'],mix(320,508,connect),mix(205,112,connect),mix(.4,1,connect),connect*(1-.60*finish));
+  place(objects['film-remote'],mix(320,132,connect),mix(205,310,connect),mix(.4,1,connect),connect*(1-.60*finish));
+  place(objects['film-choice'],mix(320,508,connect),mix(205,310,connect),mix(.4,1,connect),connect*(1-.60*finish));
+  place(objects['film-mark'],320,205,mix(.72,1.48,finish),connect);
+  const lines=film.querySelector('#film-lines');lines.setAttribute('opacity',(connect*(1-.65*finish)).toFixed(3));for(const path of lines.querySelectorAll('path')){path.setAttribute('stroke-dasharray','1');path.setAttribute('stroke-dashoffset',(1-connect).toFixed(3));}
+  film.querySelector('#film-grid').setAttribute('opacity',(.12+.13*calm-.12*finish).toFixed(3));
+  stage.dataset.filmTime=t.toFixed(3);
+ }
+ stage.classList.add('film-ready');
+
  function showScene(n){if(active===n)return;active=n;stage.dataset.scene=String(n);stage.querySelector('.story-counter').textContent='0'+n+' / 04';for(const b of picks)b.setAttribute('aria-pressed',String(Number(b.dataset.storyPick)===n));for(const a of steps)a.classList.toggle('story-current',Number(a.dataset.storyStep)===n);}
  function readingLine(){const rect=stage.getBoundingClientRect();return innerWidth<=800?Math.min(innerHeight-60,Math.max(innerHeight*.55,rect.bottom+35)):innerHeight*.5;}
- function readScroll(){scheduled=false;const line=readingLine();let nearest=steps[0],distance=Infinity;for(const a of steps){const r=a.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-line);if(d<distance){nearest=a;distance=d;}}const n=Number(nearest.dataset.storyStep),r=nearest.getBoundingClientRect();showScene(n);const within=Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height)));progress.value=n-1+within;stage.style.setProperty('--story-p',String(motion.matches?1:within));stage.style.setProperty('--story-draw',String(motion.matches?0:1-Math.min(1,within*2.25)));}
+ function readScroll(){scheduled=false;const line=readingLine();let nearest=steps[0],distance=Infinity;for(const a of steps){const r=a.getBoundingClientRect(),d=Math.abs(r.top+r.height*.5-line);if(d<distance){nearest=a;distance=d;}}const n=Number(nearest.dataset.storyStep),r=nearest.getBoundingClientRect();showScene(n);const within=Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height)));const first=steps[0].getBoundingClientRect(),last=steps[steps.length-1].getBoundingClientRect();const timeline=4*clamp((line-first.top)/Math.max(1,last.bottom-first.top));progress.value=timeline;paintFilm(motion.matches?[.12,1.8,2.92,4][n-1]:timeline);stage.style.setProperty('--story-p',String(motion.matches?1:within));stage.style.setProperty('--story-draw',String(motion.matches?0:1-Math.min(1,within*2.25)));}
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(readScroll);}}
  function chooseScene(n){n=Math.max(1,Math.min(steps.length,n));showScene(n);const r=steps[n-1].getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height/2-readingLine(),behavior:motion.matches?'instant':'smooth'});}
  stage.querySelector('.story-steps').hidden=false;
