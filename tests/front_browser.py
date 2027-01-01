@@ -86,6 +86,8 @@ with sync_playwright() as p:
    assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your entertainment. Your freedom.'
   assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
   assert page.locator('#culture [data-copy=cultureTitle]').inner_text()==('Zactez-le.' if language=='fr' else 'GO ZACTE.')
+  assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
+  assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
   if language=='fr':
    assert page.locator('.zact-definition').inner_text()=='Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour.'
   for width in [320,390,768,1024,1440]:
@@ -373,6 +375,9 @@ with sync_playwright() as p:
   seed=browser.new_context(viewport=viewport,has_touch=touch,is_mobile=touch)
   p0=seed.new_page();p0.route('**/*',choice_route);p0.goto('https://zacte.test/zacte/player.html')
   p0.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+  # Explicitly decline optional sounds in the isolated setup before recording.
+  p0.locator('[data-action=choiceNone]').click()
+  assert p0.evaluate("()=>localStorage.getItem('zacte-choice-setup-v1')==='1'&&!prefs.sound&&!prefs.introSound")
   # Seed only the example source; all navigation, playback and favorite actions in the film use actual controls.
   p0.evaluate("""([title,media,kind])=>{addM3u('#EXTM3U\\n#EXTINF:-1 group-title="Example",'+title+'\\nhttps://zacte.test/zacte/'+media,'Example','','',true,'m3u',kind);persist()}""",[title,media,kind])
   saved=seed.storage_state();seed.close()
@@ -400,9 +405,16 @@ with sync_playwright() as p:
    p1.wait_for_timeout(500)
    p1.locator('nav [data-action=favorites]').click()
    assert title in p1.locator('.tile[data-action=play]').first.inner_text()
-   p1.wait_for_timeout(900)
-   p1.reload();p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
+   p1.wait_for_timeout(1600)
+   favorite_state=ctx.storage_state()
    ctx.close();recording.save_as(str(out/f'Zacte-Choice-{label}.webm'))
+   # Verify persistence separately: the film ends on the completed user action.
+   verify=browser.new_context(viewport=viewport,has_touch=touch,is_mobile=touch,storage_state=favorite_state,reduced_motion='reduce')
+   pv=verify.new_page();pv.route('**/*',choice_route);pv.goto('https://zacte.test/zacte/player.html')
+   pv.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
+   pv.locator('nav [data-action=favorites]').click()
+   assert title in pv.locator('.tile[data-action=play]').first.inner_text()
+   verify.close()
    assert (out/f'Zacte-Choice-{label}.webm').stat().st_size>10000
  # Exercise the actual staging script, not an artificial manual copy.
  env={**os.environ,'ZAP_OUT':str(out)}
