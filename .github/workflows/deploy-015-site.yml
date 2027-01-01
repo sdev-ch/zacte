@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53079061421'
-  WEB_RUN: '53079061418'
-  SOURCE_SHA: '43c70905c731f8e179d52133f66ebead7a66f6e6'
+  SOURCE_RUN: '53080200952'
+  WEB_RUN: '53080200884'
+  SOURCE_SHA: 'd3a5b5436b9da45f85c37575c197b4fd2de1a3e1'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -169,7 +169,7 @@ jobs:
               assert page.locator('#brandSound').count()==0
               assert page.locator('#culture .culture-decision').count()==3
               assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='GO ZACTE.'
-              assert 'surrounding noise' in page.locator('.zact-definition').inner_text()
+              assert page.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
               assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
               assert page.locator('#attention .calm-art svg').count()==1
               # Check that the actual published Player exposes Podcasts, not only the landing.
