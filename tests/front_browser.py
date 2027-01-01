@@ -173,6 +173,9 @@ with sync_playwright() as p:
  assert page.locator('.tile[data-action=play]').count()==4
  page.locator('nav [data-action=podcasts]').click()
  assert page.locator('.podcast-row').count()==3
+ assert page.locator('a[href="demo/catalog-podcasts.xml"]').is_visible()
+ assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>c.url.endsWith('.mp3'))")
+ assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live').every(c=>c.url.startsWith('https://upload.wikimedia.org/')&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
  page.locator('nav [data-action=home]').click()
  assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
  assert page.locator('.topbar [data-action=settings]').count()==0
