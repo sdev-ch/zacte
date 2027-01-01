@@ -8,9 +8,14 @@ Zacte is a personal, interoperable multimedia environment, not a browser company
 ## Experience contract
 Choose, watch/listen, switch, pause, stop and leave are first-class actions. No infinite feed imposed by Zacte, no added advertising or attention monetization. User-controlled, transparent and reversible filtering and family preferences; no imposed ideology. A calm, accessible interface with optional diagnostics. No account needed for local use. Interoperability and privacy by design.
 
-## Cultural vocabulary — zacter / Zact it
+## Cultural vocabulary — GO ZACTE.
 
-French: **zacter** (verb), « je zacte », « zactez-le », « zacté ». English: **to zact**, **Zact it.** Coined brand vocabulary, combining *zap* and *act*: deliberately choose the media or useful stream you want and leave surrounding noise behind, preserving time and attention. It is not a demand to reject advertising, creators or platforms. Respect content creators and authorized access; reduce visual clutter and unwanted tracking where technically possible. Ads inherent to the chosen content are not automatically removed. User-selected filtering, source identification, direct playback and private organization are distinct capabilities; never promise universal media extraction, tracker blocking, ad removal or cross-device synchronization without evidence. No new button or compulsory behavior is implied by this cultural expression.
+**Zacte** (final E invariant in every language), **GO ZACTE.**, **LESS NOISE. MORE CHOICE.** French: **zacter**, « je zacte », « Zactez-le. », « zacté ». Definition: « Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour. » English: take the stream you choose, without having to put up with everything around it. Zacte combines zap + act. Use the name for a concrete user-directed action or an invitation to explore, with descriptive action labels. It is not a claim that every source can be extracted, every ad removed, or all tracking prevented.
+
+## User choice and first installation
+
+No optional filtering or sounds enabled by default for new installations. Offer equally easy accept-all, refuse-all and individual choices for supported optional controls; permit skipping. Persist choices locally, let users revise them in settings, and never make optional filters a condition for playback. Browser blocking (ads, tracking, popups and other distractions) must be discreet, independently configurable and reversible; retain essential browser security protections and respect authorized access. Never create a nonfunctional control or bypass content protection. Official demonstrations use only original or lawfully authorized media. This is a normative product contract; implementation and acceptance are tracked separately.
+
 
 ## Products and responsibilities
 | Product | Scope | Engineering direction |
