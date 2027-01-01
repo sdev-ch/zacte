@@ -61,8 +61,8 @@ for(const path of ['android/app/src/main/java/org/zapnoria/tv/StartupMark.java',
 // The public demo is curated independently from the user's personal provider catalog.
 const demoCtx={window:{}};require('node:vm').runInNewContext(fs.readFileSync('web/demo/catalog.js','utf8'),demoCtx);
 const demoRows=demoCtx.window.ZDemoCatalog;
-assert.equal(demoRows.length,15);assert.equal(new Set(demoRows.map(x=>x.id)).size,15);assert.equal(new Set(demoRows.map(x=>x.url)).size,15);
-for(const [kind,count,file] of [['live',4,'tv'],['radio',4,'radio'],['movie',4,'films']]){const rows=demoRows.filter(x=>x.media===kind);assert.equal(rows.length,count);const playlist=fs.readFileSync('web/demo/catalog-'+file+'.m3u','utf8');assert.equal((playlist.match(/^#EXTINF:/gm)||[]).length,count);for(const row of rows){assert(playlist.includes('tvg-id="'+row.tvgId+'"'));assert(playlist.includes(row.url));assert(fs.existsSync('web/'+row.logo));}}
+assert.equal(demoRows.length,17);assert.equal(new Set(demoRows.map(x=>x.id)).size,17);assert.equal(new Set(demoRows.map(x=>x.url)).size,17);
+for(const [kind,count,file] of [['live',4,'tv'],['radio',4,'radio'],['movie',4,'films'],['series',2,'series']]){const rows=demoRows.filter(x=>x.media===kind);assert.equal(rows.length,count);const playlist=fs.readFileSync('web/demo/catalog-'+file+'.m3u','utf8');assert.equal((playlist.match(/^#EXTINF:/gm)||[]).length,count);for(const row of rows){assert(playlist.includes('tvg-id="'+row.tvgId+'"'));assert(playlist.includes(row.url));assert(fs.existsSync('web/'+row.logo));}}
 assert.equal(demoRows.filter(x=>x.media==='podcast').length,3);
-for(const row of demoRows.filter(x=>x.media!=='live')){assert(row.url.startsWith('https://upload.wikimedia.org/'));assert(row.license.startsWith('https://creativecommons.org/'));assert(row.sourcePage.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.sourcePage));}
-console.log('PASS: isolated 15-item licensed demo catalog, M3U metadata, artwork and credits');
+for(const row of demoRows.filter(x=>x.media!=='live'&&x.media!=='series')){assert(row.url.startsWith('https://upload.wikimedia.org/'));assert(row.license.startsWith('https://creativecommons.org/'));assert(row.sourcePage.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.sourcePage));}
+console.log('PASS: isolated 17-item licensed demo catalog, M3U metadata, artwork and credits');

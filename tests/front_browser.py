@@ -162,7 +162,7 @@ with sync_playwright() as p:
  assert page.locator('.demo-experiences a').first.get_attribute('href')=='player.html?showcase=1'
  page.locator('.demo-experiences a').first.click()
  page.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&demoMode&&showcaseMode")
- assert page.evaluate("()=>cfg.channels.length===15&&cfg.channels.filter(c=>c.media==='live').length===4&&cfg.channels.filter(c=>c.media==='radio').length===4&&cfg.channels.filter(c=>c.media==='movie').length===4&&cfg.channels.filter(c=>c.media==='podcast').length===3&&cfg.channels.every(c=>c.logo)&&cfg.favorites.length===3")
+ assert page.evaluate("()=>cfg.channels.length===17&&cfg.channels.filter(c=>c.media==='series').length===2&&cfg.channels.filter(c=>c.media==='live').length===4&&cfg.channels.filter(c=>c.media==='radio').length===4&&cfg.channels.filter(c=>c.media==='movie').length===4&&cfg.channels.filter(c=>c.media==='podcast').length===3&&cfg.channels.every(c=>c.logo)&&cfg.favorites.length===3")
  assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
  page.locator('nav [data-action=guide]').click()
  assert page.locator('.guide-row:not(.header)').count()==4
@@ -170,12 +170,13 @@ with sync_playwright() as p:
  page.locator('nav [data-action=radio]').click()
  assert page.locator('.tile[data-action=play]').count()==4
  page.locator('nav [data-action=movies]').click()
- assert page.locator('.tile[data-action=play]').count()==4
+ assert page.locator('.tile[data-action=play]').count()==6
+ assert page.locator('.tilewrap[data-media=series]').count()==2
  page.locator('nav [data-action=podcasts]').click()
  assert page.locator('.podcast-row').count()==3
  assert page.locator('a[href="demo/catalog-podcasts.xml"]').is_visible()
  assert page.evaluate("()=>cfg.channels.filter(c=>c.media==='radio').every(c=>c.url.endsWith('.mp3'))")
- assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live').every(c=>c.url.startsWith('https://upload.wikimedia.org/')&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
+ assert page.evaluate("()=>cfg.channels.filter(c=>c.media!=='live'&&c.media!=='series').every(c=>c.url.startsWith('https://upload.wikimedia.org/')&&c.sourcePage&&c.license.startsWith('https://creativecommons.org/'))")
  page.locator('nav [data-action=home]').click()
  assert page.evaluate("()=>I('music').includes('data-form-icon=\"music\"') && I('radio').includes('data-form-icon=\"radio\"')")
  assert page.locator('.topbar [data-action=settings]').count()==0
@@ -201,7 +202,7 @@ with sync_playwright() as p:
  choose_language('en')
  page.locator('#playPause').click()
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
- assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}"""),'sample video is chromatic'
+ assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;let colored=0;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>30)colored++;return colored>a.length/4*.35;}"""),'sample video lacks real color'
  page.locator('#playPause').click()
  assert v.evaluate('(v)=>v.paused')
  page.locator('#stop').click()
@@ -211,7 +212,7 @@ with sync_playwright() as p:
  assert v.evaluate('(v)=>v.paused')
  page.locator('#replay').click()
  page.wait_for_function('()=>document.querySelector("#demoVideo").currentTime>.2',timeout=12000)
- assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>4)return false;return true;}"""),'sample video is chromatic'
+ assert v.evaluate("""v=>{const c=document.createElement('canvas');c.width=64;c.height=36;const g=c.getContext('2d');g.drawImage(v,0,0,64,36);const a=g.getImageData(0,0,64,36).data;let colored=0;for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>30)colored++;return colored>a.length/4*.35;}"""),'sample video lacks real color'
  page.wait_for_function('()=>document.querySelector("#demoVideo").ended',timeout=20000)
  assert 'Playback complete.' in page.locator('#demoStatus').inner_text()
  assert v.get_attribute('src')=='demo/horizon.webm'

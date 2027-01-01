@@ -1,53 +1,52 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 'use strict';
-// Explicit demo only. External assets retain their respective licenses; no live broadcaster or provider catalog.
 window.ZDemoCatalog=Object.freeze([
   {
-    "name": "Demo TV 1 · Light",
+    "name": "Demo TV 1 · Coast",
     "group": "Example TV",
     "url": "demo/aurora.webm",
     "media": "live",
-    "author": "Zacte / AIO original demo animation",
+    "author": "Zacte / AIO original animation",
     "license": "Project original demo media",
     "sourcePage": "https://github.com/sdev-ch/zacte",
     "id": "showcase0",
-    "logo": "demo/catalog-live.svg",
+    "logo": "demo/art/showcase0.svg",
     "tvgId": "zacte-demo-1"
   },
   {
-    "name": "Demo TV 2 · Form",
+    "name": "Demo TV 2 · Alpine",
     "group": "Example TV",
     "url": "demo/horizon.webm",
     "media": "live",
-    "author": "Zacte / AIO original demo animation",
+    "author": "Zacte / AIO original animation",
     "license": "Project original demo media",
     "sourcePage": "https://github.com/sdev-ch/zacte",
     "id": "showcase1",
-    "logo": "demo/catalog-live.svg",
+    "logo": "demo/art/showcase1.svg",
     "tvgId": "zacte-demo-2"
   },
   {
-    "name": "Demo TV 3 · Horizon",
+    "name": "Demo TV 3 · Orbit",
     "group": "Example TV",
-    "url": "demo/aurora.webm?channel=3",
+    "url": "demo/orbit.webm",
     "media": "live",
-    "author": "Zacte / AIO original demo animation",
+    "author": "Zacte / AIO original animation",
     "license": "Project original demo media",
     "sourcePage": "https://github.com/sdev-ch/zacte",
     "id": "showcase2",
-    "logo": "demo/catalog-live.svg",
+    "logo": "demo/art/showcase2.svg",
     "tvgId": "zacte-demo-3"
   },
   {
-    "name": "Demo TV 4 · Studio",
+    "name": "Demo TV 4 · City",
     "group": "Example TV",
-    "url": "demo/horizon.webm?channel=4",
+    "url": "demo/city.webm",
     "media": "live",
-    "author": "Zacte / AIO original demo animation",
+    "author": "Zacte / AIO original animation",
     "license": "Project original demo media",
     "sourcePage": "https://github.com/sdev-ch/zacte",
     "id": "showcase3",
-    "logo": "demo/catalog-live.svg",
+    "logo": "demo/art/showcase3.svg",
     "tvgId": "zacte-demo-4"
   },
   {
@@ -59,7 +58,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Lamentation_(ISRC_USUAN1100607).mp3",
     "id": "showcase4",
-    "logo": "demo/catalog-radio.svg",
+    "logo": "demo/art/showcase4.svg",
     "tvgId": "zacte-demo-5"
   },
   {
@@ -71,7 +70,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Cipher_(ISRC_USUAN1100844).mp3",
     "id": "showcase5",
-    "logo": "demo/catalog-radio.svg",
+    "logo": "demo/art/showcase5.svg",
     "tvgId": "zacte-demo-6"
   },
   {
@@ -83,7 +82,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Light_Thought_var_2_(ISRC_USUAN1200007).mp3",
     "id": "showcase6",
-    "logo": "demo/catalog-radio.svg",
+    "logo": "demo/art/showcase6.svg",
     "tvgId": "zacte-demo-7"
   },
   {
@@ -95,7 +94,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_Feather_(ISRC_USUAN1100524).mp3",
     "id": "showcase7",
-    "logo": "demo/catalog-radio.svg",
+    "logo": "demo/art/showcase7.svg",
     "tvgId": "zacte-demo-8"
   },
   {
@@ -107,7 +106,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm",
     "id": "showcase8",
-    "logo": "demo/catalog-movie.svg",
+    "logo": "demo/art/showcase8.svg",
     "tvgId": "zacte-demo-9"
   },
   {
@@ -119,7 +118,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Sintel_webm_extract.webm",
     "id": "showcase9",
-    "logo": "demo/catalog-movie.svg",
+    "logo": "demo/art/showcase9.svg",
     "tvgId": "zacte-demo-10"
   },
   {
@@ -131,7 +130,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by-sa/2.5/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Elephants_Dream(HQ).webm",
     "id": "showcase10",
-    "logo": "demo/catalog-movie.svg",
+    "logo": "demo/art/showcase10.svg",
     "tvgId": "zacte-demo-11"
   },
   {
@@ -143,7 +142,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_1080p.webm",
     "id": "showcase11",
-    "logo": "demo/catalog-movie.svg",
+    "logo": "demo/art/showcase11.svg",
     "tvgId": "zacte-demo-12"
   },
   {
@@ -155,7 +154,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-21.ogg",
     "id": "showcase12",
-    "logo": "demo/catalog-podcast.svg",
+    "logo": "demo/art/showcase12.svg",
     "tvgId": "zacte-demo-13"
   },
   {
@@ -167,7 +166,7 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-436.ogg",
     "id": "showcase13",
-    "logo": "demo/catalog-podcast.svg",
+    "logo": "demo/art/showcase13.svg",
     "tvgId": "zacte-demo-14"
   },
   {
@@ -179,7 +178,31 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-453.ogg",
     "id": "showcase14",
-    "logo": "demo/catalog-podcast.svg",
+    "logo": "demo/art/showcase14.svg",
     "tvgId": "zacte-demo-15"
+  },
+  {
+    "name": "Worlds · 1 · Blue planet",
+    "group": "Worlds · Example series",
+    "url": "demo/orbit.webm?episode=1",
+    "media": "series",
+    "author": "Zacte / AIO original animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase15",
+    "tvgId": "zacte-demo-16",
+    "logo": "demo/art/showcase15.svg"
+  },
+  {
+    "name": "Worlds · 2 · Afterglow",
+    "group": "Worlds · Example series",
+    "url": "demo/city.webm?episode=2",
+    "media": "series",
+    "author": "Zacte / AIO original animation",
+    "license": "Project original demo media",
+    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "id": "showcase16",
+    "tvgId": "zacte-demo-17",
+    "logo": "demo/art/showcase16.svg"
   }
 ]);

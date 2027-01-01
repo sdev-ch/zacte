@@ -137,3 +137,6 @@ Canonical geometry stays in `branding/icons.json`. The owner-approved Web Player
 
 ### Mobile navigation refinement
 Keep primary navigation stable. Group secondary destinations by intent (watch/listen, collection, settings); use compact list rows rather than repeated framed buttons. Preserve explicit close, swipe dismissal, current destination semantics and focus restoration. Mobile home exposes podcasts beside radio without removing any existing destination. For TV use a separate remote-first focus review. Do not claim visual completion before real screenshots and usability checks.
+
+## Owner-approved content contrast — 2027-01-01
+The interface, brand, icons and controls remain monochrome; chosen media and illustrative demo covers are exempt and must retain their natural color. Use distinct, licensed or original covers for each item, never grayscale the media itself. Controls use existing semantic Form V2 glyphs with accessible labels, not unlabeled decoration. Example series are explicit collections, not an implied external service.
