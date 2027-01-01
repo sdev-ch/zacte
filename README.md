@@ -68,3 +68,7 @@ Current original development is newly licensed under AGPL-3.0-only; historical A
 ## Authorship and licensing
 
 © 2026–2027 **[AIO](https://aio.sdev.ch/)** — [aio@sdev.ch](mailto:aio@sdev.ch). Original code newly licensed under [AGPL-3.0-only](LICENSE); earlier grants remain valid. [Attribution](COPYRIGHT.md) · [Licensing policy](LICENSING-POLICY.md) · [Brand identification](BRAND-POLICY.md) · [Creation evidence](PROVENANCE.md).
+
+
+## Core product first (owner decision 2027-01-01)
+See [core scope and distribution decision](docs/CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.

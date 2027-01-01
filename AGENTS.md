@@ -12,3 +12,7 @@ Use only the established public AIO signature and https://aio.sdev.ch/ for origi
 
 ## Authorship and license — mandatory
 Use AIO and aio@sdev.ch as public attribution/contact, never civil identity. New original code AGPL-3.0-only; preserve prior grants and third-party notices. Follow LICENSING-POLICY.md, COPYRIGHT.md and LICENSES/README.md; no executable distribution before license inventory and source/notice obligations are cleared. Keep GitHub Pages noncommercial project hosting.
+
+
+## Core product first (owner decision 2027-01-01)
+See [core scope and distribution decision](docs/CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.
