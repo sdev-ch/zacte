@@ -30,8 +30,15 @@ with sync_playwright() as p:
  assert 'AI-assisted engineering' in page.locator('#aioTitle').inner_text()
  page.keyboard.press('Escape')
  page.locator('#aio').wait_for(state='hidden')
+ assert page.locator('.hero img.product-capture').count()==0
+ assert page.locator('.hero svg.opening-art').count()==1
+ proof=page.locator('details.runtime-evidence')
+ assert proof.count()==1 and proof.get_attribute('open') is None
+ proof.locator('summary').click()
  for im in page.locator('img.product-capture').all():
   im.scroll_into_view_if_needed();page.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
+ proof.locator('summary').click()
+ assert proof.get_attribute('open') is None
  page.evaluate('()=>window.scrollTo(0,0)')
  def assert_layout(label):
   # Capture the actual failing layout and identify overflowing elements; no hidden overflow fix.
@@ -103,6 +110,13 @@ with sync_playwright() as p:
   page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
   page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
   assert story.locator(f'[data-story-pick="{n}"]').get_attribute('aria-pressed')=='true'
+ # Verify visible geometry, not just chapter labels or a progress counter.
+ def position_chapter(fraction):
+  page.locator('#story-1').evaluate("(e,f)=>{const r=e.getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height*f-innerHeight*.5,behavior:'instant'})}",fraction)
+  page.wait_for_function(f"()=>Math.abs(Number(document.querySelector('.story-stage').style.getPropertyValue('--story-p'))-{fraction})<.08")
+  return story.locator('.story-feed').evaluate("(e)=>({opacity:Number(getComputedStyle(e).opacity),transform:getComputedStyle(e).transform})")
+ early=position_chapter(.35);late=position_chapter(.65)
+ assert late['opacity']<early['opacity'] and late['transform']!=early['transform'],(early,late)
  page.screenshot(path=str(out/'Zacte-Story-Control.png'),animations='allow')
  page.emulate_media(reduced_motion='reduce')
  story.locator('[data-story-pick="2"]').click()
