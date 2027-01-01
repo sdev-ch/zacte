@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert page.locator('.hero img.product-capture').count()==0
  assert page.locator('.hero svg.opening-art').count()==1
  assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='GO ZACTE.'
- assert 'surrounding noise' in page.locator('.zact-definition').inner_text()
+ assert page.locator('.zact-definition').inner_text()=='Take the stream you choose, without having to put up with everything around it.'
  assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
  assert page.locator('.hero-film .hero-fragment').count()==8
  page.emulate_media(reduced_motion='no-preference')
@@ -83,6 +83,9 @@ with sync_playwright() as p:
   if language!='en':
    assert page.locator('.hero h1').inner_text().replace('\n',' ')!='Your entertainment. Your freedom.'
   assert page.locator('html').get_attribute('dir')==('rtl' if language=='ar' else 'ltr')
+  assert page.locator('#culture [data-copy=cultureTitle]').inner_text()==('Zactez-le.' if language=='fr' else 'GO ZACTE.')
+  if language=='fr':
+   assert page.locator('.zact-definition').inner_text()=='Prendre le flux qu’on a choisi, sans subir ce qu’il y a autour.'
   for width in [320,390,768,1024,1440]:
    page.set_viewport_size({'width':width,'height':900})
    assert_layout(f'{language}-{width}')
@@ -399,10 +402,21 @@ with sync_playwright() as p:
    p1.reload();p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
    ctx.close();recording.save_as(str(out/f'Zacte-Choice-{label}.webm'))
    assert (out/f'Zacte-Choice-{label}.webm').stat().st_size>10000
- # Verify the actual landing can play the generated recordings from its staged media paths.
- import shutil
+ # Exercise the actual staging script, not an artificial manual copy.
+ env={**os.environ,'ZAP_OUT':str(out)}
+ subprocess.run(['node',str(root/'scripts/site.cjs')],env=env,check=True)
  for label,_,_,_,_ in fixtures:
-  for ext in ('png','webm'):shutil.copyfile(out/f'Zacte-Choice-{label}.{ext}',site/'demo'/f'Zacte-Choice-{label}.{ext}')
+  for ext in ('png','webm'):
+   staged=site/'demo'/f'Zacte-Choice-{label}.{ext}'
+   assert staged.read_bytes()==(out/staged.name).read_bytes(),str(staged)
+ # Reproduce the separate CI step without ZAP_OUT on a clean runner-like directory.
+ if os.environ.get('RUNNER_TEMP') and out==Path(os.environ['RUNNER_TEMP'])/'zacte-pulse':
+  env.pop('ZAP_OUT',None)
+  subprocess.run(['node',str(root/'scripts/site.cjs')],env=env,check=True)
+  for label,_,_,_,_ in fixtures:
+   for ext in ('png','webm'):
+    staged=site/'demo'/f'Zacte-Choice-{label}.{ext}'
+    assert staged.read_bytes()==(out/staged.name).read_bytes(),str(staged)
  page.set_viewport_size({'width':1440,'height':900})
  page.goto('https://zacte.test/zacte/')
  films=page.locator('#examples video')
