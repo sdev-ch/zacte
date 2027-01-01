@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53114197889'
-  WEB_RUN: '53114197839'
-  SOURCE_SHA: 'c4c60930ce69a326b9ed06759e6aa28142a3159d'
+  SOURCE_RUN: '53115237333'
+  WEB_RUN: '53115237360'
+  SOURCE_SHA: '7e17a16f147f991643daf280657fbab9e2050afe'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -65,7 +65,7 @@ jobs:
               z.extractall(root)
           assert json.loads((root/'build.json').read_text())=={'version':'0.1.5','commit':os.environ['SOURCE_SHA']}
           html=(root/'index.html').read_text()
-          for marker in ['class="hero-mark"','Your chosen stream.','Your freedom.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','href="zacte.html"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
+          for marker in ['class="hero-mark"','Your media.','Your time.','id="philosophy"','<dialog id="aio"','AI-assisted engineering','class="story-stage"','href="zacte.html"','id="attention"','href="demo.html"','href="player.html"','id="suite"','front.css','brand/form-mark-2.svg']:
               assert marker in html,marker
           assert 'id="culture"' in (root/'zacte.html').read_text()
           for p in ['zacte.html','demo.html','front.css','front.js','engineering.html','player.html','icon.svg','brand/startup.svg','brand/form-mark-2.svg','demo/aurora.webm','demo/horizon.webm','screenshots/Zacte-Front-en-1440.png','screenshots/Zacte-Front-fr-390.png','screenshots/Zacte-Front-Demo.png','front-locales.js','screenshots/Zacte-Language-Desktop.png','screenshots/Zacte-Language-Mobile.png','screenshots/Zacte-Menu-Mobile.png','screenshots/Zacte-Story-Control.png','screenshots/Zacte-Story-Touch.png','screenshots/Zacte-Story-Culture.png','screenshots/Zacte-Mobile-Playback.png','screenshots/Zacte-Mobile-Radio.png','screenshots/Zacte-Mobile-Podcasts.png','interaction.js','screenshots/Zacte-Prism-MultiView.png','screenshots/Zacte-Pulse-TV-Library.png','screenshots/Zacte-Pulse-Mobile-Portrait.png']:
@@ -148,7 +148,8 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as pw:
               b=pw.chromium.launch(headless=True)
-              page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+              context=b.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
+              page=context.new_page()
               page.goto(os.environ['PAGE_URL'],wait_until='domcontentloaded')
               page.locator('.hero-mark').wait_for()
               assert page.locator('svg.hero-mark path').count()==2
@@ -175,6 +176,8 @@ jobs:
                   film.evaluate('(v)=>v.pause()')
               assert page.locator('#brandSound').count()==0
               assert page.locator('.hero a[href="zacte.html"]').is_visible()
+              assert page.locator('img[src*="Zacte-Pulse-Mobile-Portrait"],img[src*="Zacte-Language-"]').count()==0
+              assert page.locator('[data-copy=localizationNote]').inner_text()=='Website available in 12 languages.'
               assert page.locator('.zact-definition').count()==0
               assert 'Zacte Browser Desktop' in page.locator('[data-copy=olderBuild]').inner_text()
               assert 'gecko' not in page.locator('[data-copy=olderBuild]').inner_text().lower()
