@@ -148,8 +148,7 @@ def assert_card_geometry(pg,w,theme,screen,layout):
  assert not read(pg)['overflow'],(w,theme,screen,layout,'page overflow')
  return pg.locator('.media-card').count()
 
-def player_geometry_matrix(browser)
- card_geometry_matrix(browser):
+def card_geometry_matrix(browser):
  report=[]
  for w,h in ((320,640),(360,800),(390,844),(412,915),(844,390),(768,1024),(1280,800),(1920,1080)):
   ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',has_touch=w<=412,is_mobile=w<=412)
@@ -187,6 +186,7 @@ def player_geometry_matrix(browser)
 report=[]
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ player_geometry_matrix(browser)
  card_geometry_matrix(browser)
  # Execute baseline first for each dimension; distinguish previous fixes from remaining defects.
  for before in (True,False):

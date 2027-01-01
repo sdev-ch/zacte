@@ -682,3 +682,6 @@ html[data-device=tv] #player .playerbar{grid-template-columns:56px minmax(0,1fr)
 html[data-device=tv] #player .playerfoot{grid-template-columns:56px minmax(0,1fr) 56px}
 html[data-device=tv] #player .playerdetail{grid-template-columns:minmax(0,1fr) repeat(4,56px)}
 html[data-device=tv] #player :is(.playerbar,.playerdetail,.playerfoot) button[data-command-icon],html[data-device=tv] #player .wall-pick{width:56px;min-width:56px;max-width:56px;height:56px;min-height:56px;max-height:56px}
+
+/* Preserve audio-only rendering under the explicit video geometry contract. */
+html[data-device] #player.audio-presentation:not(.player-expanded) #wallStage #video:not([hidden]){position:absolute;width:1px;height:1px;max-height:1px;opacity:0!important;pointer-events:none}
