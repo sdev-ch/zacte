@@ -38,7 +38,7 @@ for(const [n,t] of [['dark',form.themes.dark],['light',form.themes.light]]){cons
 // Preserve baseline icon identities/variants and integration of shared native graphic code.
 const preserve=require('../quality/ux-preservation-015.json');const iconCatalog=require('../design/icons/manifest.json');const currentIcons=new Map(iconCatalog.icons.map(i=>[i.id,i]));assert.equal(currentIcons.size,iconCatalog.icons.length);
 for(const previous of preserve.iconIds){const now=currentIcons.get(previous.id);assert(now,'Missing baseline icon: '+previous.id);assert.equal(now.symbolId,previous.symbolId,'Changed symbol ID: '+previous.id);for(const v of previous.variants)assert(now.variant.includes(v),'Missing '+v+' variant: '+previous.id);}
-const geckoGradle=fs.readFileSync('gecko-lab/build.gradle','utf8');for(const source of ['FormColors.java','FormGlyph.java','FormFields.java'])assert(geckoGradle.includes('org/zapnoria/remote/'+source),'Missing Gecko shared source '+source);assert(/implementation\s+'androidx\.core:core:[0-9.]+(?:-[^']+)?'/.test(geckoGradle),'Explicit AndroidX core required for FormGlyph');
+const geckoGradle=fs.readFileSync('gecko-lab/build.gradle','utf8');for(const source of ['FormColors.java','FormGlyph.java','FormFields.java','BrandStartup.java'])assert(geckoGradle.includes('org/zapnoria/remote/'+source),'Missing Gecko shared source '+source);assert(/implementation\s+'androidx\.core:core:[0-9.]+(?:-[^']+)?'/.test(geckoGradle),'Explicit AndroidX core required for FormGlyph');
 assert(acceptance.gates.some(g=>g.id==='UX-12'&&g.priority==='P0'));console.log('PASS: pinned icon inventory and Gecko Form dependency contract');
 
 // Validate complete base/variant inventory, not merely the Web subset.
@@ -46,3 +46,14 @@ const sprite=fs.readFileSync('design/icons/zacte-icons.svg','utf8');const symbol
 
 // The completed Form candidate inventory must remain intact; this is not optical certification.
 assert.equal(iconCatalog.formV2Count,258);assert.equal(iconCatalog.legacyCount,0);assert.equal(iconCatalog.smallVariants.length,258);assert(iconCatalog.icons.every(i=>i.artwork==='form-v2'&&i.variant.includes('small')));console.log('PASS: all 258 base symbols have Form candidates and compact variants');
+
+// Startup visual contract: keep the approved Web geometry, timing and native adapters aligned.
+const motionSource=fs.readFileSync('android/remote-common/src/main/java/org/zapnoria/remote/BrandStartup.java','utf8');
+const webArrival=fs.readFileSync('web/style.css','utf8'),siteArrival=fs.readFileSync('site/front.css','utf8');
+for(const d of require('../branding/icons.json').brand.shapes.map(s=>s[2].map(([op,...xy])=>op+xy.join(',')).join(' '))){
+ assert(motionSource.includes(d),'Native startup path differs from canonical brand');
+ assert(fs.readFileSync('web/index.html','utf8').includes(d),'Web startup path differs');
+}
+for(const css of [webArrival,siteArrival])for(const token of ['620ms','55ms','translate(11px,-9px) rotate(-12deg)','translate(-11px,9px) rotate(12deg)'])assert(css.includes(token),'Startup motion mismatch '+token);
+assert(motionSource.includes('HOOK_MS=620, LOWER_DELAY_MS=55, WORD_DELAY_MS=150, WORD_MS=480'));
+for(const path of ['android/app/src/main/java/org/zapnoria/tv/StartupMark.java','gecko-lab/src/main/java/org/zapnoria/geckolab/GeckoBrowserActivity.java','android/remote/src/main/java/org/zapnoria/remote/RemoteActivity.java'])assert(fs.readFileSync(path,'utf8').includes('BrandStartup'),path+' does not use shared brand motion');
