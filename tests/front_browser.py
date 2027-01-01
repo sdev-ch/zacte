@@ -359,7 +359,7 @@ with sync_playwright() as p:
    p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
    p1.wait_for_timeout(700)
    action={'live':'live','radio':'radio','movie':'movies'}[kind]
-   target=p1.locator(('.mobile-destination' if touch else 'nav button')+'[data-action='+action+']')
+   target=p1.locator('nav button[data-action='+action+']')
    target.click()
    row=p1.locator('.tile[data-action=play]').first
    row.wait_for();assert title in row.inner_text()
@@ -373,10 +373,7 @@ with sync_playwright() as p:
    p1.locator('.favbtn').first.click()
    assert p1.evaluate("()=>cfg.favorites.length===1")
    p1.wait_for_timeout(500)
-   if touch:
-    p1.locator('nav [data-action=home]').click()
-    p1.locator('.mobile-destination[data-action=favorites]').click()
-   else:p1.locator('nav [data-action=favorites]').click()
+   p1.locator('nav [data-action=favorites]').click()
    assert title in p1.locator('.tile[data-action=play]').first.inner_text()
    p1.wait_for_timeout(900)
    p1.reload();p1.wait_for_function("()=>document.documentElement.dataset.ready==='true'&&cfg.favorites.length===1")
@@ -386,14 +383,31 @@ with sync_playwright() as p:
  import shutil
  for label,_,_,_,_ in fixtures:
   for ext in ('png','webm'):shutil.copyfile(out/f'Zacte-Choice-{label}.{ext}',site/'demo'/f'Zacte-Choice-{label}.{ext}')
+ page.set_viewport_size({'width':1440,'height':900})
  page.goto('https://zacte.test/zacte/')
  films=page.locator('#examples video')
  assert films.count()==3
  for film in films.all():
   assert film.evaluate('(v)=>!v.autoplay&&!v.loop&&v.paused')
-  film.evaluate('(v)=>v.play()')
+  film.evaluate('(v)=>{v.muted=true;return v.play()}')
   page.wait_for_function('(v)=>v.currentTime>.15',arg=film.element_handle(),timeout=15000)
   film.evaluate('(v)=>v.pause()')
+ # Retake the visual evidence only after the actual posters and recordings exist.
+ page.goto('https://zacte.test/zacte/')
+ choose_language('en')
+ page.screenshot(path=str(out/'Zacte-Front-en-1440.png'),animations='disabled',full_page=True)
+ page.set_viewport_size({'width':390,'height':844})
+ choose_language('fr')
+ assert page.locator('.choice-tabs').is_visible()
+ assert page.locator('.choice-film:visible').count()==1
+ for label in ['Radio','Video','TV']:
+  page.locator('[data-choice='+label+']').click()
+  assert page.locator('#choice-'+label).is_visible()
+  assert page.locator('.choice-film:visible').count()==1
+  assert page.locator('[data-choice='+label+']').get_attribute('aria-pressed')=='true'
+ assert_layout('fr-choice-mobile')
+ page.evaluate('()=>scrollTo(0,0)')
+ page.screenshot(path=str(out/'Zacte-Front-fr-390.png'),animations='disabled',full_page=True)
  assert not errors,errors
  browser.close()
 print('PASS: new landing, responsive layout, themes, FR/AR, real finite demo and clean personal Player')
