@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53076177722'
-  WEB_RUN: '53076177756'
-  SOURCE_SHA: '4f965d0ff8f0f47d5d1e2fa6fb23d1060b9c65cc'
+  SOURCE_RUN: '53077286057'
+  WEB_RUN: '53077286021'
+  SOURCE_SHA: '201f3fe3596f722274871c3ef6cfb88dfd353451'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -215,6 +215,13 @@ jobs:
               page.screenshot(path='Zacte-Public-Desktop.png',full_page=True,animations='disabled')
               page.set_viewport_size({'width':390,'height':844})
               assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
+              assert page.locator('.choice-tabs').is_visible()
+              assert page.locator('.choice-film:visible').count()==1
+              for label in ['Radio','Video','TV']:
+                  page.locator('[data-choice='+label+']').click()
+                  assert page.locator('#choice-'+label).is_visible()
+                  assert page.locator('.choice-film:visible').count()==1
+              page.evaluate('()=>scrollTo(0,0)')
               page.screenshot(path='Zacte-Public-Mobile.png',full_page=True,animations='disabled')
               page.locator('.hero a[href="demo.html"]').click()
               assert page.locator('.demo-experiences a').count()==3
