@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53122184962'
-  WEB_RUN: '53122184951'
-  SOURCE_SHA: 'ce47a30aa37a81dc9bb4715777af0fcdcd3096a4'
+  SOURCE_RUN: '53123303351'
+  WEB_RUN: '53123303363'
+  SOURCE_SHA: 'def644e8cd787bb71bab7e9c720adb4be91265d1'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -263,6 +263,7 @@ jobs:
               assert page.locator('.demo-catalog-links a[href="demo/catalog-radio.m3u"]').is_visible()
               page.get_by_role('button',name='Watch now').click()
               page.wait_for_function('()=>document.querySelector("#video").currentTime>.2',timeout=15000)
+              assert page.locator('#video').evaluate("v=>getComputedStyle(v).filter==='none'"),'Player video visually filtered'
               page.screenshot(path='Zacte-Public-Full-Player.png',animations='disabled')
               page.go_back(wait_until='domcontentloaded')
               page.locator('#demoVideo').wait_for()
