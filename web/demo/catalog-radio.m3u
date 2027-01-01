@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="zacte-demo-5" tvg-name="Demo Radio 1 · Lamentation" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-radio.svg" group-title="Radio · recorded music",Demo Radio 1 · Lamentation
+https://upload.wikimedia.org/wikipedia/commons/f/f1/Lamentation_%28ISRC_USUAN1100607%29.mp3
+#EXTINF:-1 tvg-id="zacte-demo-6" tvg-name="Demo Radio 2 · Cipher" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-radio.svg" group-title="Radio · recorded music",Demo Radio 2 · Cipher
+https://upload.wikimedia.org/wikipedia/commons/f/f4/Cipher_%28ISRC_USUAN1100844%29.mp3
+#EXTINF:-1 tvg-id="zacte-demo-7" tvg-name="Demo Radio 3 · Light Thought var 2" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-radio.svg" group-title="Radio · recorded music",Demo Radio 3 · Light Thought var 2
+https://upload.wikimedia.org/wikipedia/commons/d/d3/Light_Thought_var_2_%28ISRC_USUAN1200007%29.mp3
+#EXTINF:-1 tvg-id="zacte-demo-8" tvg-name="Demo Radio 4 · Blue Feather" tvg-logo="https://sdev-ch.github.io/zacte/demo/catalog-radio.svg" group-title="Radio · recorded music",Demo Radio 4 · Blue Feather
+https://upload.wikimedia.org/wikipedia/commons/5/5a/Blue_Feather_%28ISRC_USUAN1100524%29.mp3
