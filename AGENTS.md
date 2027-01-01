@@ -21,3 +21,7 @@ Use Zacte with final E everywhere. GO ZACTE. is the international signature; Fre
 
 ## Authorship and license — mandatory
 Use AIO and aio@sdev.ch publicly, never the civil identity. New original code AGPL-3.0-only. Preserve historical grants and third-party terms. Read LICENSING-POLICY.md and LICENSES/README.md; do not publish new binaries without documented license clearance and corresponding-source/notice obligations.
+
+
+## Core product first (owner decision 2027-01-01)
+See [core scope and distribution decision](docs/CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.

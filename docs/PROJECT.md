@@ -40,3 +40,7 @@ Version 0.1.5 development preview, common compatibility contracts, original AIO 
 One public repository and website. Every public downloadable binary has a published release, checksums, source provenance and clearly labeled platform/ABI. CI artifacts are developer diagnostics, not public downloads. Native device, emulator and controlled fixture evidence remain distinct. See [quality gates](QUALITY-GATES.md) and [distribution](DISTRIBUTION.md).
 
 AIO — human engineering, AI-assisted development, open source.
+
+
+## Core product first (owner decision 2027-01-01)
+See [core scope and distribution decision](CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.

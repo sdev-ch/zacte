@@ -121,3 +121,7 @@ Preserve published 508caf6; prioritize observed graphical defects, not new brand
 
 ## NATIVE-RECIPE-02 — resume on the validated graphical baseline
 3d8f7b9 passed 288 geometry cases, independent Web 53180280386, all 13 suite jobs 53180280488 and public deployment 53180327067. Reapply only native continuity changes from d9dc5db via exact line-context merge; retain geometry, contrast and all previous tests. Source identity remains in memory only; reject stale tokens, changed URLs and private sources; invalidate incompatible duration marks and flush/close session after native zapping. Test actual decoder seek/completion plus isolated JS bridge fixture for acceptance/rejection and deletion. The bridge fixture is not a physical device end-to-end playback test. No cross-device sync implemented, no UI redesign, no final acceptance gate closed. Requires actual new Android and Web runs.
+
+
+## Core product first (owner decision 2027-01-01)
+See [core scope and distribution decision](CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.
