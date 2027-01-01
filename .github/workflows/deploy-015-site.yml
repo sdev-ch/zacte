@@ -11,9 +11,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53077705875'
-  WEB_RUN: '53077705902'
-  SOURCE_SHA: '9a28e21d0d6afc4462ef621274cdb18d1fde7738'
+  SOURCE_RUN: '53079061421'
+  WEB_RUN: '53079061418'
+  SOURCE_SHA: '43c70905c731f8e179d52133f66ebead7a66f6e6'
 jobs:
   stage:
     runs-on: ubuntu-24.04
@@ -168,7 +168,7 @@ jobs:
                   film.evaluate('(v)=>v.pause()')
               assert page.locator('#brandSound').count()==0
               assert page.locator('#culture .culture-decision').count()==3
-              assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='Zact it.'
+              assert page.locator('#culture [data-copy=cultureTitle]').inner_text()=='GO ZACTE.'
               assert 'surrounding noise' in page.locator('.zact-definition').inner_text()
               assert 'where the tools allow it' in page.locator('.zact-respect').inner_text()
               assert page.locator('#attention .calm-art svg').count()==1
