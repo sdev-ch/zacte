@@ -1,9 +1,9 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="zacte-demo-9" tvg-name="Big Buck Bunny" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase8.svg" group-title="Open cinema",Big Buck Bunny
+#EXTINF:-1 tvg-id="zacte-demo-9" tvg-name="Big Buck Bunny" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase8.jpg" group-title="Open cinema",Big Buck Bunny
 https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm
-#EXTINF:-1 tvg-id="zacte-demo-10" tvg-name="Sintel · excerpt" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase9.svg" group-title="Open cinema",Sintel · excerpt
+#EXTINF:-1 tvg-id="zacte-demo-10" tvg-name="Sintel · excerpt" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase9.jpg" group-title="Open cinema",Sintel · excerpt
 https://upload.wikimedia.org/wikipedia/commons/2/25/Sintel_webm_extract.webm
-#EXTINF:-1 tvg-id="zacte-demo-11" tvg-name="Elephants Dream" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase10.svg" group-title="Open cinema",Elephants Dream
+#EXTINF:-1 tvg-id="zacte-demo-11" tvg-name="Elephants Dream" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase10.jpg" group-title="Open cinema",Elephants Dream
 https://upload.wikimedia.org/wikipedia/commons/0/02/Elephants_Dream%28HQ%29.webm
-#EXTINF:-1 tvg-id="zacte-demo-12" tvg-name="Tears of Steel" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase11.svg" group-title="Open cinema",Tears of Steel
+#EXTINF:-1 tvg-id="zacte-demo-12" tvg-name="Tears of Steel" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase11.jpg" group-title="Open cinema",Tears of Steel
 https://upload.wikimedia.org/wikipedia/commons/c/cb/Tears_of_Steel_1080p.webm

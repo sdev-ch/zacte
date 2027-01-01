@@ -1,51 +1,57 @@
-"""Original six-second colour animations for the isolated Zacte demo."""
-import numpy as np, subprocess, pathlib
-W,H=640,360
-X,Y=np.meshgrid(np.linspace(0,1,W),np.linspace(0,1,H))
-out=pathlib.Path(__file__).resolve().parents[1]/'web'/'demo';out.mkdir(exist_ok=True)
-def mix(a,b,w):return np.asarray(a)*(1-w[...,None])+np.asarray(b)*w[...,None]
-def layer(f,c,m):return np.where(m[...,None],np.asarray(c),f)
-def sun(f,x,y,r,col):
- d=np.sqrt((X-x)**2+((Y-y)*H/W)**2)
- return layer(mix(f,col,np.exp(-(d/r)**2)*.5),col,d<r*.36)
-def ridge(t,s,h,k):return h+k*(.58*np.sin(X*9+s+t*.16)+.24*np.sin(X*23+s*2)+.15*np.cos(X*47+s))
-def frame(name,t):
- if name=='aurora':
-  f=sun(mix([18,78,133],[248,188,119],np.clip(Y*1.4,0,1)),.72,.35,.09,[255,229,162])
-  for s,h,c in [(1,.50,[78,113,143]),(3,.57,[35,89,113]),(5,.65,[17,67,76])]:f=layer(f,c,Y>ridge(t,s,h,.095))
-  w=mix([33,155,158],[8,70,100],np.clip((Y-.68)*3.5,0,1))
-  w=layer(w,[159,225,209],(np.sin(110*Y+6*np.sin(X*7+t*4)-t*13)>.95)&(Y>.72))
-  f=np.where((Y>.69)[...,None],w,f)
-  f=layer(f,[248,198,125],Y>.96+.018*np.sin(X*20+t*3))
-  bx=.28+.09*t;by=.80+.006*np.sin(t*12)
-  f=layer(f,[234,236,221],(X>bx)&(X<bx+.035)&(Y>by-.12)&(Y<by-(X-bx)*2.7))
-  f=layer(f,[221,76,56],(X<bx)&(X>bx-.028)&(Y>by-.10)&(Y<by-(bx-X)*3.3))
-  f=layer(f,[55,32,31],(abs(X-bx)<.043)&(abs(Y-by)<.008))
- elif name=='horizon':
-  f=sun(mix([52,104,174],[246,184,155],np.clip(Y*1.4,0,1)),.25,.28,.08,[255,220,150])
-  for s,h,c in [(2,.49,[130,141,179]),(5,.57,[79,111,146]),(9,.68,[42,96,110]),(4,.81,[23,76,64])]:
-   r=ridge(t,s,h,.16);f=layer(f,c,Y>r)
-   if s==5:f=layer(f,[234,244,247],(Y>r)&(Y<r+.035)&(r<.54))
-  f=layer(f,[101,200,209],(np.abs(X-(.49+.10*np.sin(Y*16+t*.4)))<(.006+np.clip(Y-.72,0,1)*.23))&(Y>.73))
- elif name=='orbit':
-  f=layer(mix([9,20,53],[37,18,66],Y),[218,232,255],np.sin(X*1271+Y*2433)*np.sin(X*3111-Y*1911)>.997)
-  dx=(X-.51-.025*np.sin(t*3))*W/H;dy=Y-.48;r=np.sqrt(dx*dx+dy*dy)
-  s=np.sin(dx*16+t*2)*np.cos(dy*19)+.35*np.sin(dx*34+dy*24)
-  planet=mix([32,103,180],[96,174,95],np.clip((s+.1)*1.4,0,1))
-  planet=planet*np.clip(.30+1.1*np.sqrt(np.clip(1-(r/.31)**2,0,1))-.65*dx,0,1)[...,None]
-  f=np.where((r<.31)[...,None],planet,f)
-  f=layer(f,[117,206,249],(r>.306)&(r<.317))
-  f=layer(f,[188,181,199],np.sqrt(((X-(.15+.06*t))*W/H)**2+(Y-.21)**2)<.046)
- else:
-  f=sun(mix([50,36,112],[248,147,93],Y),.72,.32,.12,[255,196,115])
-  for j,c in enumerate(([76,65,126],[43,51,88],[24,35,61])):
-   grid=X*(18+9*j)+.15*t*(j+1);idx=np.floor(grid);top=.42+j*.13+.12*np.sin(idx*2.4+j*3);body=(Y>top)&(np.mod(grid,1)<.80)
-   f=layer(f,c,body)
-   f=layer(f,[250,199,106],(np.mod(grid*4,1)<.28)&(np.mod(Y*29,1)<.25)&body&(np.sin(idx*12+np.floor(Y*29))>.1))
-  f=layer(f,[34,61,94],Y>.86)
-  f=layer(f,[245,180,105],(Y>.86)&(np.sin(190*X+Y*50+t*4)>.96))
- return np.clip(f,0,255).astype(np.uint8)
+"""Build finite photographic demo assets from explicitly licensed, attributed Commons sources.
+No downloader runs on end-user devices. Fail closed rather than publish placeholder art.
+Requires Python 3 and FFmpeg. Download originals from Commons, create short silent clips
+and JPEG covers. See web/demo/credits.html and media-sources.json for licenses.
+"""
+import hashlib,json,pathlib,subprocess,tempfile,time,urllib.request,urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+root=pathlib.Path(__file__).resolve().parents[1]
+out=root/'web'/'demo'
+art=out/'art';art.mkdir(parents=True,exist_ok=True)
+manifest=json.loads((out/'media-sources.json').read_text(encoding='utf-8'))
+ua='ZacteDemo/0.1.5 (https://github.com/sdev-ch/zacte; licensed media build)'
+def fetch(item,cache):
+ name=item['file'].replace(' ','_');h=hashlib.md5(name.encode()).hexdigest()
+ dst=cache/(h+pathlib.Path(name).suffix)
+ url='https://upload.wikimedia.org/wikipedia/commons/'+h[0]+'/'+h[:2]+'/'+urllib.parse.quote(name)
+ for attempt in range(3):
+  try:
+   with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':ua}),timeout=75) as r, dst.open('wb') as f:
+    size=0
+    while True:
+     chunk=r.read(1024*1024)
+     if not chunk:break
+     size+=len(chunk)
+     if size>160*1024*1024:raise ValueError('source exceeds size limit')
+     f.write(chunk)
+   if dst.stat().st_size<1024:raise ValueError('source too small')
+   return dst
+  except Exception as e:
+   print('Source retrieval failed:',item['file'],attempt+1,e,flush=True)
+   dst.unlink(missing_ok=True)
+   if attempt==2:raise
+   time.sleep(3*(attempt+1))
+def ff(*args):
+ subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)
+scale='scale=640:360:force_original_aspect_ratio=increase,crop=640:360,setsar=1'
+def cover(src,idx,at=0):
+ ff('-ss',at,'-i',src,'-vf',scale,'-frames:v','1','-q:v','3',art/('showcase'+str(idx)+'.jpg'))
+def video(item,idx,cache):
+ src=fetch(item,cache);dst=out/(item['output']+'.webm')
+ ff('-ss',item['start'],'-i',src,'-t','6','-an','-vf',scale+',fps=24','-c:v','libvpx-vp9','-b:v','0','-crf','30','-deadline','good','-cpu-used','4','-pix_fmt','yuv420p',dst)
+ cover(dst,idx,2)
+ if idx in (2,3):cover(dst,idx+13,4)
+ return dst
+def photo(item,cache):
+ src=fetch(item,cache);cover(src,int(item['id'].removeprefix('showcase')),item.get('start',0))
+with tempfile.TemporaryDirectory(prefix='zacte-demo-') as tmp:
+ cache=pathlib.Path(tmp)
+ with ThreadPoolExecutor(max_workers=3) as pool:
+  jobs=[pool.submit(video,item,i,cache) for i,item in enumerate(manifest['video'])]+[pool.submit(photo,item,cache) for item in manifest['covers']]
+  for j in jobs:j.result()
+for i in range(17):
+ f=art/('showcase'+str(i)+'.jpg')
+ assert f.stat().st_size>2048 and f.read_bytes()[:2]==b'\xff\xd8',f
 for name in ('aurora','horizon','orbit','city'):
- p=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate','24','-i','-','-c:v','libvpx-vp9','-b:v','0','-crf','28','-deadline','good','-cpu-used','4','-pix_fmt','yuv420p',str(out/(name+'.webm'))],stdin=subprocess.PIPE)
- for i in range(144):p.stdin.write(frame(name,i/143).tobytes())
- p.stdin.close();assert p.wait()==0
+ assert (out/(name+'.webm')).stat().st_size>4096
+print('PASS: 17 photographic covers and four finite licensed footage clips')

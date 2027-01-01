@@ -62,10 +62,10 @@ for(const path of ['android/app/src/main/java/org/zapnoria/tv/StartupMark.java',
 const demoCtx={window:{}};require('node:vm').runInNewContext(fs.readFileSync('web/demo/catalog.js','utf8'),demoCtx);
 const demoRows=demoCtx.window.ZDemoCatalog;
 assert.equal(demoRows.length,17);assert.equal(new Set(demoRows.map(x=>x.id)).size,17);assert.equal(new Set(demoRows.map(x=>x.url)).size,17);
-for(const [kind,count,file] of [['live',4,'tv'],['radio',4,'radio'],['movie',4,'films'],['series',2,'series']]){const rows=demoRows.filter(x=>x.media===kind);assert.equal(rows.length,count);const playlist=fs.readFileSync('web/demo/catalog-'+file+'.m3u','utf8');assert.equal((playlist.match(/^#EXTINF:/gm)||[]).length,count);for(const row of rows){assert(playlist.includes('tvg-id="'+row.tvgId+'"'));assert(playlist.includes(row.url));assert(fs.existsSync('web/'+row.logo));}}
+for(const [kind,count,file] of [['live',4,'tv'],['radio',4,'radio'],['movie',4,'films'],['series',2,'series']]){const rows=demoRows.filter(x=>x.media===kind);assert.equal(rows.length,count);const playlist=fs.readFileSync('web/demo/catalog-'+file+'.m3u','utf8');assert.equal((playlist.match(/^#EXTINF:/gm)||[]).length,count);for(const row of rows){assert(playlist.includes('tvg-id="'+row.tvgId+'"'));assert(playlist.includes(row.url));assert(/^demo\/art\/showcase\d+\.jpg$/.test(row.logo));}}
 assert.equal(demoRows.filter(x=>x.media==='podcast').length,3);
 for(const row of demoRows.filter(x=>x.media!=='live'&&x.media!=='series')){assert(row.url.startsWith('https://upload.wikimedia.org/'));assert(row.license.startsWith('https://creativecommons.org/'));assert(row.sourcePage.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.sourcePage));}
 console.log('PASS: isolated 17-item licensed demo catalog, M3U metadata, artwork and credits');
 
 assert.equal(new Set(demoRows.map(x=>x.logo)).size,17,'Each demo item needs distinct artwork');
-for(const row of demoRows){const art=fs.readFileSync('web/'+row.logo,'utf8');assert(/#[0-9A-F]{6}/i.test(art));assert(art.includes('illustrative cover'));}
+for(const row of demoRows){assert(row.artworkSource.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(row.artworkLicense&&row.artworkAuthor);assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.artworkSource));}

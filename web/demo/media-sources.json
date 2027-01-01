@@ -1,0 +1,116 @@
+{
+  "video": [
+    {
+      "file": "DJI 0147 Soothing South Coast Waves.webm",
+      "author": "The No Nonsense Group / Ulric Algar",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "start": 3,
+      "output": "aurora",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:DJI_0147_Soothing_South_Coast_Waves.webm"
+    },
+    {
+      "file": "Slovenia Kamnik–Savinja Alps.webm",
+      "author": "Hribi in gore",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "start": 40,
+      "output": "horizon",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Slovenia_Kamnik%E2%80%93Savinja_Alps.webm"
+    },
+    {
+      "file": "Earth Views from the International Space Station.webm",
+      "author": "NASA",
+      "license": "Public domain (NASA; see source)",
+      "start": 35,
+      "output": "orbit",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Earth_Views_from_the_International_Space_Station.webm"
+    },
+    {
+      "file": "City Timelapse - Free video.webm",
+      "author": "Free Videos",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "start": 5,
+      "output": "city",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm"
+    }
+  ],
+  "covers": [
+    {
+      "file": "Small Bedroom Recording Studio (46873514981).jpg",
+      "author": "Dejan Krsmanovic",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "id": "showcase4",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Small_Bedroom_Recording_Studio_(46873514981).jpg"
+    },
+    {
+      "file": "Music production on couch.jpg",
+      "author": "SplitShire",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "id": "showcase5",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Music_production_on_couch.jpg"
+    },
+    {
+      "file": "PianoKeyboard4.jpg",
+      "author": "See Commons source",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "id": "showcase6",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:PianoKeyboard4.jpg"
+    },
+    {
+      "file": "Microphone studio.jpg",
+      "author": "Zzubnik",
+      "license": "Public domain (author dedication)",
+      "id": "showcase7",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Microphone_studio.jpg"
+    },
+    {
+      "file": "Big.Buck.Bunny.-.Frank.png",
+      "author": "Blender Foundation / www.bigbuckbunny.org",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "id": "showcase8",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Big.Buck.Bunny.-.Frank.png"
+    },
+    {
+      "file": "Sintel 1920x1080.png",
+      "author": "Blender Foundation / www.sintel.org",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "id": "showcase9",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Sintel_1920x1080.png"
+    },
+    {
+      "file": "Elaphants Dream.ogv",
+      "author": "Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+      "license": "https://creativecommons.org/licenses/by/2.5/",
+      "id": "showcase10",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Elaphants_Dream.ogv",
+      "start": 25
+    },
+    {
+      "file": "Tears of Steel frame 03 1a.jpg",
+      "author": "Blender Foundation / Project Mango",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "id": "showcase11",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_03_1a.jpg"
+    },
+    {
+      "file": "Space Shuttle Columbia at Launch Pad 39A on launch day.jpg",
+      "author": "NASA",
+      "license": "Public domain (NASA; see source)",
+      "id": "showcase12",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_at_Launch_Pad_39A_on_launch_day.jpg"
+    },
+    {
+      "file": "Columbia STS-1 training.jpg",
+      "author": "NASA",
+      "license": "Public domain (NASA; see source)",
+      "id": "showcase13",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Columbia_STS-1_training.jpg"
+    },
+    {
+      "file": "Space Shuttle Columbia lands at the end of STS-1.jpg",
+      "author": "NASA",
+      "license": "Public domain (NASA; see source)",
+      "id": "showcase14",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_lands_at_the_end_of_STS-1.jpg"
+    }
+  ]
+}

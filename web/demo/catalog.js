@@ -6,48 +6,60 @@ window.ZDemoCatalog=Object.freeze([
     "group": "Example TV",
     "url": "demo/aurora.webm",
     "media": "live",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "The No Nonsense Group / Ulric Algar",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:DJI_0147_Soothing_South_Coast_Waves.webm",
     "id": "showcase0",
-    "logo": "demo/art/showcase0.svg",
-    "tvgId": "zacte-demo-1"
+    "logo": "demo/art/showcase0.jpg",
+    "tvgId": "zacte-demo-1",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:DJI_0147_Soothing_South_Coast_Waves.webm",
+    "artworkLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "artworkAuthor": "The No Nonsense Group / Ulric Algar"
   },
   {
     "name": "Demo TV 2 · Alpine",
     "group": "Example TV",
     "url": "demo/horizon.webm",
     "media": "live",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "Hribi in gore",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Slovenia_Kamnik%E2%80%93Savinja_Alps.webm",
     "id": "showcase1",
-    "logo": "demo/art/showcase1.svg",
-    "tvgId": "zacte-demo-2"
+    "logo": "demo/art/showcase1.jpg",
+    "tvgId": "zacte-demo-2",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Slovenia_Kamnik%E2%80%93Savinja_Alps.webm",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Hribi in gore"
   },
   {
     "name": "Demo TV 3 · Orbit",
     "group": "Example TV",
     "url": "demo/orbit.webm",
     "media": "live",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "NASA",
+    "license": "Public domain (NASA; see source)",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Earth_Views_from_the_International_Space_Station.webm",
     "id": "showcase2",
-    "logo": "demo/art/showcase2.svg",
-    "tvgId": "zacte-demo-3"
+    "logo": "demo/art/showcase2.jpg",
+    "tvgId": "zacte-demo-3",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Earth_Views_from_the_International_Space_Station.webm",
+    "artworkLicense": "Public domain (NASA; see source)",
+    "artworkAuthor": "NASA"
   },
   {
     "name": "Demo TV 4 · City",
     "group": "Example TV",
     "url": "demo/city.webm",
     "media": "live",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "Free Videos",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm",
     "id": "showcase3",
-    "logo": "demo/art/showcase3.svg",
-    "tvgId": "zacte-demo-4"
+    "logo": "demo/art/showcase3.jpg",
+    "tvgId": "zacte-demo-4",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Free Videos"
   },
   {
     "name": "Demo Radio 1 · Lamentation",
@@ -58,8 +70,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Lamentation_(ISRC_USUAN1100607).mp3",
     "id": "showcase4",
-    "logo": "demo/art/showcase4.svg",
-    "tvgId": "zacte-demo-5"
+    "logo": "demo/art/showcase4.jpg",
+    "tvgId": "zacte-demo-5",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Small_Bedroom_Recording_Studio_(46873514981).jpg",
+    "artworkLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "artworkAuthor": "Dejan Krsmanovic"
   },
   {
     "name": "Demo Radio 2 · Cipher",
@@ -70,8 +85,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Cipher_(ISRC_USUAN1100844).mp3",
     "id": "showcase5",
-    "logo": "demo/art/showcase5.svg",
-    "tvgId": "zacte-demo-6"
+    "logo": "demo/art/showcase5.jpg",
+    "tvgId": "zacte-demo-6",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Music_production_on_couch.jpg",
+    "artworkLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "artworkAuthor": "SplitShire"
   },
   {
     "name": "Demo Radio 3 · Light Thought var 2",
@@ -82,8 +100,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Light_Thought_var_2_(ISRC_USUAN1200007).mp3",
     "id": "showcase6",
-    "logo": "demo/art/showcase6.svg",
-    "tvgId": "zacte-demo-7"
+    "logo": "demo/art/showcase6.jpg",
+    "tvgId": "zacte-demo-7",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:PianoKeyboard4.jpg",
+    "artworkLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "artworkAuthor": "See Commons source"
   },
   {
     "name": "Demo Radio 4 · Blue Feather",
@@ -94,8 +115,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue_Feather_(ISRC_USUAN1100524).mp3",
     "id": "showcase7",
-    "logo": "demo/art/showcase7.svg",
-    "tvgId": "zacte-demo-8"
+    "logo": "demo/art/showcase7.jpg",
+    "tvgId": "zacte-demo-8",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Microphone_studio.jpg",
+    "artworkLicense": "Public domain (author dedication)",
+    "artworkAuthor": "Zzubnik"
   },
   {
     "name": "Big Buck Bunny",
@@ -106,8 +130,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm",
     "id": "showcase8",
-    "logo": "demo/art/showcase8.svg",
-    "tvgId": "zacte-demo-9"
+    "logo": "demo/art/showcase8.jpg",
+    "tvgId": "zacte-demo-9",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Big.Buck.Bunny.-.Frank.png",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Blender Foundation / www.bigbuckbunny.org"
   },
   {
     "name": "Sintel · excerpt",
@@ -118,8 +145,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Sintel_webm_extract.webm",
     "id": "showcase9",
-    "logo": "demo/art/showcase9.svg",
-    "tvgId": "zacte-demo-10"
+    "logo": "demo/art/showcase9.jpg",
+    "tvgId": "zacte-demo-10",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Sintel_1920x1080.png",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Blender Foundation / www.sintel.org"
   },
   {
     "name": "Elephants Dream",
@@ -130,8 +160,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by-sa/2.5/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Elephants_Dream(HQ).webm",
     "id": "showcase10",
-    "logo": "demo/art/showcase10.svg",
-    "tvgId": "zacte-demo-11"
+    "logo": "demo/art/showcase10.jpg",
+    "tvgId": "zacte-demo-11",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Elaphants_Dream.ogv",
+    "artworkLicense": "https://creativecommons.org/licenses/by/2.5/",
+    "artworkAuthor": "Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org"
   },
   {
     "name": "Tears of Steel",
@@ -142,8 +175,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/licenses/by/3.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_1080p.webm",
     "id": "showcase11",
-    "logo": "demo/art/showcase11.svg",
-    "tvgId": "zacte-demo-12"
+    "logo": "demo/art/showcase11.jpg",
+    "tvgId": "zacte-demo-12",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_03_1a.jpg",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Blender Foundation / Project Mango"
   },
   {
     "name": "STS-1 · Air-to-ground 21",
@@ -154,8 +190,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-21.ogg",
     "id": "showcase12",
-    "logo": "demo/art/showcase12.svg",
-    "tvgId": "zacte-demo-13"
+    "logo": "demo/art/showcase12.jpg",
+    "tvgId": "zacte-demo-13",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_at_Launch_Pad_39A_on_launch_day.jpg",
+    "artworkLicense": "Public domain (NASA; see source)",
+    "artworkAuthor": "NASA"
   },
   {
     "name": "STS-1 · Air-to-ground 436",
@@ -166,8 +205,11 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-436.ogg",
     "id": "showcase13",
-    "logo": "demo/art/showcase13.svg",
-    "tvgId": "zacte-demo-14"
+    "logo": "demo/art/showcase13.jpg",
+    "tvgId": "zacte-demo-14",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Columbia_STS-1_training.jpg",
+    "artworkLicense": "Public domain (NASA; see source)",
+    "artworkAuthor": "NASA"
   },
   {
     "name": "STS-1 · Air-to-ground 453",
@@ -178,31 +220,40 @@ window.ZDemoCatalog=Object.freeze([
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourcePage": "https://commons.wikimedia.org/wiki/File:STS-001-1-453.ogg",
     "id": "showcase14",
-    "logo": "demo/art/showcase14.svg",
-    "tvgId": "zacte-demo-15"
+    "logo": "demo/art/showcase14.jpg",
+    "tvgId": "zacte-demo-15",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_lands_at_the_end_of_STS-1.jpg",
+    "artworkLicense": "Public domain (NASA; see source)",
+    "artworkAuthor": "NASA"
   },
   {
     "name": "Worlds · 1 · Blue planet",
     "group": "Worlds · Example series",
     "url": "demo/orbit.webm?episode=1",
     "media": "series",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "NASA",
+    "license": "Public domain (NASA; see source)",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Earth_Views_from_the_International_Space_Station.webm",
     "id": "showcase15",
     "tvgId": "zacte-demo-16",
-    "logo": "demo/art/showcase15.svg"
+    "logo": "demo/art/showcase15.jpg",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:Earth_Views_from_the_International_Space_Station.webm",
+    "artworkLicense": "Public domain (NASA; see source)",
+    "artworkAuthor": "NASA"
   },
   {
     "name": "Worlds · 2 · Afterglow",
     "group": "Worlds · Example series",
     "url": "demo/city.webm?episode=2",
     "media": "series",
-    "author": "Zacte / AIO original animation",
-    "license": "Project original demo media",
-    "sourcePage": "https://github.com/sdev-ch/zacte",
+    "author": "Free Videos",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm",
     "id": "showcase16",
     "tvgId": "zacte-demo-17",
-    "logo": "demo/art/showcase16.svg"
+    "logo": "demo/art/showcase16.jpg",
+    "artworkSource": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm",
+    "artworkLicense": "https://creativecommons.org/licenses/by/3.0/",
+    "artworkAuthor": "Free Videos"
   }
 ]);

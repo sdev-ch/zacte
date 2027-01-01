@@ -1,5 +1,5 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="zacte-demo-16" tvg-name="Worlds · 1 · Blue planet" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase15.svg" group-title="Worlds · Example series",Worlds · 1 · Blue planet
+#EXTINF:-1 tvg-id="zacte-demo-16" tvg-name="Worlds · 1 · Blue planet" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase15.jpg" group-title="Worlds · Example series",Worlds · 1 · Blue planet
 https://sdev-ch.github.io/zacte/demo/orbit.webm?episode=1
-#EXTINF:-1 tvg-id="zacte-demo-17" tvg-name="Worlds · 2 · Afterglow" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase16.svg" group-title="Worlds · Example series",Worlds · 2 · Afterglow
+#EXTINF:-1 tvg-id="zacte-demo-17" tvg-name="Worlds · 2 · Afterglow" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase16.jpg" group-title="Worlds · Example series",Worlds · 2 · Afterglow
 https://sdev-ch.github.io/zacte/demo/city.webm?episode=2

@@ -1,9 +1,9 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="zacte-demo-1" tvg-name="Demo TV 1 · Coast" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase0.svg" group-title="Example TV",Demo TV 1 · Coast
+#EXTINF:-1 tvg-id="zacte-demo-1" tvg-name="Demo TV 1 · Coast" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase0.jpg" group-title="Example TV",Demo TV 1 · Coast
 https://sdev-ch.github.io/zacte/demo/aurora.webm
-#EXTINF:-1 tvg-id="zacte-demo-2" tvg-name="Demo TV 2 · Alpine" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase1.svg" group-title="Example TV",Demo TV 2 · Alpine
+#EXTINF:-1 tvg-id="zacte-demo-2" tvg-name="Demo TV 2 · Alpine" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase1.jpg" group-title="Example TV",Demo TV 2 · Alpine
 https://sdev-ch.github.io/zacte/demo/horizon.webm
-#EXTINF:-1 tvg-id="zacte-demo-3" tvg-name="Demo TV 3 · Orbit" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase2.svg" group-title="Example TV",Demo TV 3 · Orbit
+#EXTINF:-1 tvg-id="zacte-demo-3" tvg-name="Demo TV 3 · Orbit" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase2.jpg" group-title="Example TV",Demo TV 3 · Orbit
 https://sdev-ch.github.io/zacte/demo/orbit.webm
-#EXTINF:-1 tvg-id="zacte-demo-4" tvg-name="Demo TV 4 · City" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase3.svg" group-title="Example TV",Demo TV 4 · City
+#EXTINF:-1 tvg-id="zacte-demo-4" tvg-name="Demo TV 4 · City" tvg-logo="https://sdev-ch.github.io/zacte/demo/art/showcase3.jpg" group-title="Example TV",Demo TV 4 · City
 https://sdev-ch.github.io/zacte/demo/city.webm

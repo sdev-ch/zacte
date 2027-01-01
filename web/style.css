@@ -469,3 +469,6 @@ html[data-sample=true] .tilelogo:has(img){background:var(--form-secondarySurface
 .media-shelf .shelf:not(.listview){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.media-shelf .shelf:not(.listview){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.media-shelf .shelf:not(.listview){grid-template-columns:repeat(2,minmax(0,1fr))}.guide-art{width:36px}}
+
+/* No title overlays on media. Keep accessible channel selection outside the picture. */
+.showcase-caption{display:none!important}#player .wall-meta,#wallStage .wall-pane[data-selected=true] .wall-meta{background:transparent;padding:2px 5px;font-size:11px;min-height:30px}.wall-meta .wall-select{font-weight:500}.wall-meta .wall-pick{min-width:36px;min-height:32px}html[data-sample=true] .tilelogo:has(img) img{object-fit:cover}html[data-sample=true] .tile-index{display:none}.media-shelf .tiletitle{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
