@@ -245,6 +245,18 @@ with sync_playwright() as p:
  m.locator('#radioPlay').tap()
  assert m.locator('#video').evaluate('(v)=>v.paused')
  assert m.locator('#radioPlay svg').get_attribute('data-form-icon')=='play'
+ assert m.locator('#radioPlay').get_attribute('aria-pressed')=='false'
+ assert m.locator('#radioStage .radio-rhythm').get_attribute('data-playing')=='false'
+ m.locator('#radioPlay').tap()
+ m.wait_for_function("()=>!document.querySelector('#video').paused&&document.querySelector('#radioPlay svg').dataset.formIcon==='pause'")
+ # A native media event (rather than the button) must also synchronize.
+ m.locator('#video').evaluate('(v)=>v.pause()')
+ m.wait_for_function("()=>document.querySelector('#radioPlay svg').dataset.formIcon==='play'")
+ m.locator('#video').evaluate('(v)=>{v.volume=0}')
+ m.wait_for_function("()=>document.querySelector('#radioMute svg').dataset.formIcon==='mute'")
+ m.locator('#radioMute').tap()
+ assert m.locator('#video').evaluate('(v)=>!v.muted&&v.volume>0')
+ assert m.locator('#radioMute svg').get_attribute('data-form-icon')=='volume'
  m.screenshot(path=str(out/'Zacte-Mobile-Radio.png'),animations='disabled')
  m.locator('#closePlayer').tap()
  m.locator('nav [data-action=podcasts]').tap()
@@ -259,6 +271,7 @@ with sync_playwright() as p:
  m.locator('#podcastSelectForm button[type=submit]').tap()
  m.wait_for_function("()=>cfg.channels.filter(c=>c.media==='podcast').length===1&&cfg.podcastFeeds.length===1")
  assert m.locator('.podcast-row').count()==1
+ assert m.locator('.podcast-row .podcast-show').inner_text()=='Quiet science'
  m.locator('.podcast-source-panel summary').nth(1).tap()
  m.locator('#podcastReferenceName').fill('Chosen video')
  m.locator('#podcastReferenceUrl').fill('https://youtu.be/dQw4w9WgXcQ?si=tracking')

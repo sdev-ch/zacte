@@ -46,7 +46,7 @@ let podcastDraft=null;
 function podcastPage(){
  const rows=visible().filter(c=>c.media==='podcast'),tr=podcastText;
  return head('AUDIO',tr('Your podcasts','Vos podcasts','البودكاست الخاص بك'),tr('Listen at your pace. Keep only what you choose.','Écoutez à votre rythme. Gardez uniquement ce que vous choisissez.','استمع على وتيرتك واحتفظ بما تختار.'))+
- podcastSourcesPanel()+'<section class="podcast-collection">'+(rows.length?rows.map(c=>{const at=podcastPosition(c.id);return '<article class="podcast-row"><div class="podcast-art" aria-hidden="true">'+I('podcast')+'</div><div class="podcast-copy"><strong>'+e(c.name)+'</strong><small>'+e(at?tr('Continue at ','Reprendre à ','متابعة عند ')+podcastTime(at):tr('Ready to listen','Prêt à écouter','جاهز للاستماع'))+'</small></div><div class="podcast-actions">'+btn(at?tr('Resume','Reprendre','متابعة'):tr('Play','Écouter','استماع'),'play','play','primary','data-id="'+e(c.id)+'"')+btn(tr('Replay','Réécouter','إعادة الاستماع'),'podcastReplay','refresh','secondary','data-id="'+e(c.id)+'"')+btn(tr('Remove','Retirer','إزالة'),'podcastRemove','close','secondary','data-id="'+e(c.id)+'"')+'</div></article>';}).join(''):'<p class="podcast-empty">'+e(tr('Add a direct episode link below.','Ajoutez un lien direct vers un épisode.','أضف رابط حلقة مباشراً.'))+'</p>')+'</section>'+
+ podcastSourcesPanel()+'<section class="podcast-collection">'+(rows.length?rows.map(c=>{const at=podcastPosition(c.id);return '<article class="podcast-row"><div class="podcast-art" aria-hidden="true">'+I('podcast')+'</div><div class="podcast-copy"><strong>'+e(c.name)+'</strong>'+(c.group&&c.group!=='Podcasts'?'<span class="podcast-show">'+e(c.group)+'</span>':'')+'<small>'+e(at?tr('Continue at ','Reprendre à ','متابعة عند ')+podcastTime(at):tr('Ready to listen','Prêt à écouter','جاهز للاستماع'))+'</small></div><div class="podcast-actions">'+btn(at?tr('Resume','Reprendre','متابعة'):tr('Play','Écouter','استماع'),'play','play','primary','data-id="'+e(c.id)+'"')+btn(tr('Replay','Réécouter','إعادة الاستماع'),'podcastReplay','refresh','secondary','data-id="'+e(c.id)+'"')+btn(tr('Remove','Retirer','إزالة'),'podcastRemove','close','secondary','data-id="'+e(c.id)+'"')+'</div></article>';}).join(''):'<p class="podcast-empty">'+e(tr('Add an episode or choose one from an RSS feed.','Ajoutez un épisode ou choisissez-le dans un flux RSS.','أضف حلقة أو اخترها من خلاصة RSS.'))+'</p>')+'</section>'+
  '<section class="panel podcast-add"><h2>'+e(tr('Add an episode','Ajouter un épisode','إضافة حلقة'))+'</h2><form id="podcastForm"><label for="podcastName">'+e(tr('Title','Titre','العنوان'))+'</label><input id="podcastName" maxlength="160" required><label for="podcastUrl">'+e(tr('Direct audio link','Lien audio direct','رابط صوت مباشر'))+'</label><input id="podcastUrl" type="url" required maxlength="4096" autocomplete="off" placeholder="https://…"><button type="submit" class="primary">'+I('plus')+e(tr('Save episode','Enregistrer','حفظ الحلقة'))+'</button></form><p>'+e(tr('Use a stable public audio URL. Temporary or signed links can be opened in Media without saving.','Utilisez un lien audio public stable. Les liens temporaires ou signés peuvent être ouverts dans Médias sans enregistrement.','استخدم رابطاً صوتياً عاماً ثابتاً. يمكن فتح الروابط المؤقتة في الوسائط دون حفظ.'))+'</p></section>';
 }
 function podcastSourcesPanel(){
@@ -345,7 +345,7 @@ function sampleCastProof(v){
  }
 }
 function bindPrimary(v){
- for(const event of ['playing','pause','waiting','ended','emptied','error','seeking'])v.addEventListener(event,()=>{if(v===video){syncRadioRhythm(event==='playing');syncRadioControls();}});
+ for(const event of ['play','playing','pause','waiting','ended','emptied','error','seeking'])v.addEventListener(event,()=>{if(v===video){if(event!=='play')syncRadioRhythm(event==='playing');syncRadioControls();}});
  v.addEventListener('playing',()=>{v.classList.remove('awaiting-frame');beginCastProof(v);if(wallActive===0)$('#playerStatus').textContent=t('Playing');startSyncWatch();});
  for(const event of ['loadedmetadata','durationchange','seeked','timeupdate'])v.addEventListener(event,()=>{if(v===video)syncRadioControls();});
  v.addEventListener('timeupdate',()=>{sampleCastProof(v);if(v===video&&dialog.open&&playing[pi]?.media==='podcast'&&Number.isFinite(v.duration)&&v.readyState>=2&&!webResume){savePodcastPosition(playing[pi].id,v.currentTime);}});
@@ -358,7 +358,15 @@ function bindPrimary(v){
  v.addEventListener('pause',()=>{if(v===video)stopSyncWatch();});
 }
 bindPrimary(video);
-$('#radioPlay').onclick=()=>{if(video.paused||video.ended)video.play().catch(()=>{$('#playerStatus').textContent=t('Press Play.');});else video.pause();};
+$('#radioPlay').onclick=()=>{
+ const v=video;
+ if(v.paused||v.ended){
+  v.play().then(()=>{if(v===video)syncRadioControls();}).catch(()=>{if(v===video){$('#playerStatus').textContent=t('Press Play.');syncRadioControls();}});
+ }else{v.pause();syncRadioRhythm(false);}
+ // paused changes synchronously; the media event is queued on the event loop.
+ // Update the visible action immediately, then reconcile on media events.
+ syncRadioControls();
+};
 $('#radioMute').onclick=()=>{if(video.muted||video.volume===0){if(video.volume===0)video.volume=.5;video.muted=false;}else video.muted=true;syncRadioControls();refreshCommandIcons();};
 $('#radioVolume').oninput=ev=>{video.volume=Number(ev.target.value);if(video.volume>0)video.muted=false;syncRadioControls();refreshCommandIcons();};
 $('#radioSeek').oninput=ev=>{if(!ev.target.disabled)video.currentTime=Number(ev.target.value);};
