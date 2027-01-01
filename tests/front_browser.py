@@ -110,13 +110,15 @@ with sync_playwright() as p:
   page.locator(f'#story-{n}').evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
   page.wait_for_function(f"()=>document.querySelector('.story-stage').dataset.scene==='{n}'")
   assert story.locator(f'[data-story-pick="{n}"]').get_attribute('aria-pressed')=='true'
- # Verify visible geometry, not just chapter labels or a progress counter.
+ # Observe actual persistent SVG geometry as scroll moves forward and backward.
  def position_chapter(fraction):
   page.locator('#story-1').evaluate("(e,f)=>{const r=e.getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height*f-innerHeight*.5,behavior:'instant'})}",fraction)
   page.wait_for_function(f"()=>Math.abs(Number(document.querySelector('.story-stage').style.getPropertyValue('--story-p'))-{fraction})<.08")
-  return story.locator('.story-feed').evaluate("(e)=>({opacity:Number(getComputedStyle(e).opacity),transform:getComputedStyle(e).transform})")
- early=position_chapter(.35);late=position_chapter(.65)
+  return story.locator('.film-tile').first.evaluate("(e)=>({opacity:Number(e.getAttribute('opacity')),transform:e.getAttribute('transform')})")
+ assert story.locator('.film-world').is_visible()
+ early=position_chapter(.30);late=position_chapter(.70);back=position_chapter(.30)
  assert late['opacity']<early['opacity'] and late['transform']!=early['transform'],(early,late)
+ assert back['transform']==early['transform'] or abs(back['opacity']-early['opacity'])<.02,(early,back)
  page.screenshot(path=str(out/'Zacte-Story-Control.png'),animations='allow')
  page.emulate_media(reduced_motion='reduce')
  story.locator('[data-story-pick="2"]').click()
