@@ -18,3 +18,7 @@ The 0.1.5 branch provides development previews, not a certified stable release. 
 Zacte does not seek to maximize time spent in its applications, but to maximize the value of the time users choose to spend there.
 
 [Scientific evidence (EN)](docs/research/ATTENTION.md) · [Fondements scientifiques (FR)](docs/research/ATTENTION.fr.md) · [Evaluation protocol](docs/research/EVALUATION.md).
+
+## Authorship and licensing
+
+© 2026–2027 [AIO](https://aio.sdev.ch/) · [aio@sdev.ch](mailto:aio@sdev.ch). Original code newly licensed under [AGPL-3.0-only](LICENSE); prior grants remain valid. [Policy](LICENSING-POLICY.md) · [Attribution](COPYRIGHT.md).

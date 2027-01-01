@@ -2,7 +2,7 @@
   "name": "zacte",
   "version": "0.1.5",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "test": "node --test tests/core.test.cjs tests/public-source-boundary.test.cjs tests/connect-checkpoint-register.test.cjs tests/connect-vault.test.cjs",
     "vendor": "node scripts/vendor.cjs",
@@ -18,7 +18,8 @@
   "description": "Zacte — intentional open-source multimedia and personal television",
   "author": {
     "name": "AIO",
-    "url": "https://aio.sdev.ch"
+    "email": "aio@sdev.ch",
+    "url": "https://aio.sdev.ch/"
   },
   "homepage": "https://github.com/sdev-ch/zacte",
   "repository": {

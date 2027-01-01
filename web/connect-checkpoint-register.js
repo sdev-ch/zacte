@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: Apache-2.0 OR AGPL-3.0-only
+ * Copyright © 2026–2027 AIO — https://aio.sdev.ch/
+ * Earlier Apache-2.0 grant preserved; AGPL grant added 2027-01-01. */
 'use strict';
 // Transport-independent prototype. A caller MUST supply an authenticated peer
 // identity and an explicitly authorized, randomly assigned shared media key.
