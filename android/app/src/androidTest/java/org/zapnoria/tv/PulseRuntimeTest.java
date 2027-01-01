@@ -38,6 +38,48 @@ public class PulseRuntimeTest {
     try{assertTrue(bitmap.getWidth()>0&&bitmap.getHeight()>0);File file=new File(inst.getTargetContext().getFilesDir(),name+".png");try(java.io.FileOutputStream out=new java.io.FileOutputStream(file)){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out));}assertTrue(file.length()>1024);}finally{bitmap.recycle();}
  }
  static void key(MainActivity a,int code){assertTrue(a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));}
+ @Test public void movieCheckpointBridgeRejectsStaleAndPrivateEvents() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+      AtomicBoolean ready=new AtomicBoolean(false);
+      long deadline=SystemClock.elapsedRealtime()+20000;
+      while(SystemClock.elapsedRealtime()<deadline&&!ready.get()){
+        sc.onActivity(a->{android.webkit.WebView w=(android.webkit.WebView)field(a,"web");if(w!=null)w.evaluateJavascript("Boolean(document.documentElement.dataset.ready==='true')",v->ready.set("true".equals(v)));});SystemClock.sleep(150);
+      }
+      assertTrue("Local page ready",ready.get());
+      java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);
+      java.util.concurrent.atomic.AtomicReference<String> result=new java.util.concurrent.atomic.AtomicReference<>();
+      String js="(()=>{const id='native-bridge-fixture',url='https://example.invalid/movie.webm',token='0123456789abcdef0123456789abcdef';const prior=cfg.channels,oldPref=prefs.resumeMovies,oldDemo=demoMode,oldDirty=movieMarksDirty,oldMark=movieMarks.get(id),oldRaw=localStorage.getItem(movieMarkKey);try{demoMode=false;prefs.resumeMovies=true;cfg.channels=[...prior.filter(c=>c.id!==id),{id,url,media:'movie',source:'native-bridge-fixture',logo:''}];nativeMovieToken=token;nativeMovieIds=new Map([[id,url]]);movieMarks.delete(id);zapNativeMovieProgress('bad',id,8000,18000,false,true);if(movieMarks.has(id))return false;zapNativeMovieProgress(token,id,8000,18000,false,true);if(movieMarks.get(id)?.at!==8)return false;cfg.channels.find(c=>c.id===id).url='https://example.invalid/changed.webm';zapNativeMovieProgress(token,id,12000,18000,false,true);if(movieMarks.get(id)?.at!==8)return false;cfg.channels.find(c=>c.id===id).url=url;privateSources.add('native-bridge-fixture');zapNativeMovieProgress(token,id,12000,18000,false,true);if(movieMarks.get(id)?.at!==8)return false;privateSources.delete('native-bridge-fixture');zapNativeMovieInvalidated(token,id);if(movieMarks.has(id))return false;zapNativeMovieProgress(token,id,8000,18000,false,true);zapNativeMovieProgress(token,id,18000,18000,true,true);return !movieMarks.has(id);}finally{cfg.channels=prior;prefs.resumeMovies=oldPref;demoMode=oldDemo;privateSources.delete('native-bridge-fixture');invalidateNativeMovieSession();movieMarks.delete(id);if(oldMark)movieMarks.set(id,oldMark);movieMarksDirty=oldDirty;if(oldRaw===null)localStorage.removeItem(movieMarkKey);else localStorage.setItem(movieMarkKey,oldRaw);}})()";
+      sc.onActivity(a->{android.webkit.WebView w=(android.webkit.WebView)field(a,"web");w.evaluateJavascript(js,v->{result.set(v);done.countDown();});});
+      assertTrue("Checkpoint bridge callback returned",done.await(10,java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals("Reject old token, changed source and private source; clear on invalidation/completion","true",result.get());
+    }
+ }
+ @Test public void finiteMovieNativeResumeAndCompletion() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+      AtomicBoolean pageReady=new AtomicBoolean(false);
+      long deadline=SystemClock.elapsedRealtime()+20000;
+      while(SystemClock.elapsedRealtime()<deadline&&!pageReady.get()){
+        sc.onActivity(a->{android.webkit.WebView w=(android.webkit.WebView)field(a,"web");if(w!=null)w.evaluateJavascript("Boolean(document.documentElement.dataset.ready==='true')",v->pageReady.set("true".equals(v)));});SystemClock.sleep(150);
+      }
+      assertTrue("Trusted local Player page ready",pageReady.get());
+      final JSONObject row=new JSONObject().put("id","native-resume-test").put("name","Finite movie fixture").put("url","asset:///demo/coast-documentary.webm").put("media","movie").put("resumeAllowed",true).put("resumeToken","0123456789abcdef0123456789abcdef").put("resumeMs",6000).put("resumeDurationMs",18000);
+      sc.onActivity(a->{set(a,"lineup",new JSONArray().put(row));set(a,"selectedLocalMedia",Uri.parse(row.optString("url")));set(a,"channelIndex",0);call(a,"openPlayer");});
+      AtomicBoolean resumed=new AtomicBoolean(false);
+      deadline=SystemClock.elapsedRealtime()+25000;
+      while(SystemClock.elapsedRealtime()<deadline&&!resumed.get()){
+        sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");resumed.set(p!=null&&p.getPlaybackState()==Player.STATE_READY&&p.getCurrentPosition()>=6000&&p.getCurrentPosition()<12000&&p.isCurrentMediaItemSeekable());});SystemClock.sleep(100);
+      }
+      assertTrue("Native finite seek resumed within requested interval",resumed.get());
+      sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");p.seekTo(10000);p.play();});
+      AtomicBoolean completed=new AtomicBoolean(false);
+      deadline=SystemClock.elapsedRealtime()+25000;
+      while(SystemClock.elapsedRealtime()<deadline&&!completed.get()){
+        sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");completed.set(p!=null&&p.getPlaybackState()==Player.STATE_ENDED&&row.optLong("resumeMs",-1)==0);});SystemClock.sleep(150);
+      }
+      assertTrue("Actual native completion clears position",completed.get());
+      sc.onActivity(a->call(a,"closePlayer"));
+    }
+ }
  @Test public void radioPresentationHasStationIdentity() throws Exception {
     try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
       sc.onActivity(a->{try{
