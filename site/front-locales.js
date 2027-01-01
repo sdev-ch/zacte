@@ -79,7 +79,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Explorar el concepto",
   "aioShort": "Ingeniería de código abierto dirigida por personas y asistida por IA",
   "cultureKicker": "Una cultura de elección",
-  "cultureTitle": "Una cultura abierta.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Creamos herramientas, no hábitos de dependencia. El código abierto hace visible este compromiso e invita a mejorarlo.",
   "cultureChoice1": "Elige lo que te importa.",
   "cultureChoice2": "Conecta solo lo que elijas.",
@@ -99,7 +99,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "TV",
   "choiceRadio": "Radio",
   "choiceVideo": "Vídeo",
-  "foundingPrinciple": "Zacte no busca maximizar el tiempo de uso de sus aplicaciones, sino el valor del tiempo que los usuarios eligen dedicarles."
+  "foundingPrinciple": "Zacte no busca maximizar el tiempo de uso de sus aplicaciones, sino el valor del tiempo que los usuarios eligen dedicarles.",
+  "zactVerb": "zacter · verbo · zap + act",
+  "zactDefinition": "Elige el contenido que te interesa y deja atrás el ruido que lo rodea. Una decisión activa sobre tu tiempo y atención.",
+  "zactRespect": "Respeta a los creadores. Elige cómo ver o escuchar. Reduce el ruido visual y el seguimiento no deseado cuando las herramientas lo permitan; la publicidad no es el enemigo."
  },
  "de": {
   "skip": "Zum Inhalt",
@@ -179,7 +182,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Konzept entdecken",
   "aioShort": "Menschlich geleitetes, KI-gestütztes Open-Source-Engineering",
   "cultureKicker": "Eine Kultur der Wahl",
-  "cultureTitle": "Eine offene Kultur.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Wir bauen Werkzeuge, keine Abhängigkeiten. Open Source macht dieses Versprechen sichtbar und lädt dazu ein, es zu verbessern.",
   "cultureChoice1": "Wähle, was dir wichtig ist.",
   "cultureChoice2": "Verbinde nur, was du möchtest.",
@@ -199,7 +202,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "TV",
   "choiceRadio": "Radio",
   "choiceVideo": "Video",
-  "foundingPrinciple": "Zacte will nicht die Zeit in seinen Anwendungen maximieren, sondern den Wert der Zeit, die Nutzer ihnen bewusst widmen."
+  "foundingPrinciple": "Zacte will nicht die Zeit in seinen Anwendungen maximieren, sondern den Wert der Zeit, die Nutzer ihnen bewusst widmen.",
+  "zactVerb": "zacter · Verb · zap + act",
+  "zactDefinition": "Wähle die Medien, die dich interessieren, und lass den Lärm darum zurück. Eine bewusste Entscheidung über deine Zeit und Aufmerksamkeit.",
+  "zactRespect": "Respektiere Kreative. Wähle, wie du schaust oder hörst. Reduziere visuelle Reize und unerwünschtes Tracking, soweit die Werkzeuge es ermöglichen; Werbung ist nicht der Feind."
  },
  "pt": {
   "skip": "Ir para o conteúdo",
@@ -279,7 +285,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Explorar o conceito",
   "aioShort": "Engenharia de código aberto liderada por pessoas e assistida por IA",
   "cultureKicker": "Uma cultura de escolha",
-  "cultureTitle": "Uma cultura aberta.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Criamos ferramentas, não hábitos de dependência. O código aberto torna este compromisso visível e convida a melhorá-lo.",
   "cultureChoice1": "Escolha o que importa para você.",
   "cultureChoice2": "Conecte só o que escolher.",
@@ -299,7 +305,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "TV",
   "choiceRadio": "Rádio",
   "choiceVideo": "Vídeo",
-  "foundingPrinciple": "A Zacte não procura maximizar o tempo de utilização das suas aplicações, mas o valor do tempo que os utilizadores escolhem dedicar-lhes."
+  "foundingPrinciple": "A Zacte não procura maximizar o tempo de utilização das suas aplicações, mas o valor do tempo que os utilizadores escolhem dedicar-lhes.",
+  "zactVerb": "zacter · verbo · zap + act",
+  "zactDefinition": "Escolhe os conteúdos que te interessam e deixa para trás o ruído à sua volta. Uma decisão ativa sobre o teu tempo e atenção.",
+  "zactRespect": "Respeita os criadores. Escolhe como ver ou ouvir. Reduz o ruído visual e o rastreio indesejado quando as ferramentas o permitirem; a publicidade não é o inimigo."
  },
  "ja": {
   "skip": "コンテンツへ移動",
@@ -379,7 +388,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "コンセプトを見る",
   "aioShort": "人間主導・AI支援のオープンソース開発",
   "cultureKicker": "選択の文化",
-  "cultureTitle": "開かれた文化。",
+  "cultureTitle": "Zact it.",
   "cultureText": "私たちは依存を生む習慣ではなく、道具をつくります。オープンソースでその約束を明らかにし、改善への参加を歓迎します。",
   "cultureChoice1": "自分にとって大切なものを選ぶ。",
   "cultureChoice2": "選んだものだけを接続する。",
@@ -399,7 +408,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "テレビ",
   "choiceRadio": "ラジオ",
   "choiceVideo": "動画",
-  "foundingPrinciple": "Zacteが最大化を目指すのはアプリの利用時間ではなく、ユーザーが自ら選んで費やす時間の価値です。"
+  "foundingPrinciple": "Zacteが最大化を目指すのはアプリの利用時間ではなく、ユーザーが自ら選んで費やす時間の価値です。",
+  "zactVerb": "zacter · 動詞 · zap + act",
+  "zactDefinition": "興味のあるメディアを選び、周囲の雑音から離れる。自分の時間と注意を主体的に使う選択。",
+  "zactRespect": "クリエイターを尊重し、視聴方法は自分で選ぶ。可能な範囲で視覚的な雑音や望まない追跡を減らす。広告そのものが敵ではない。"
  },
  "ru": {
   "skip": "К содержанию",
@@ -479,7 +491,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Посмотреть концепцию",
   "aioShort": "Открытая разработка под руководством человека с помощью ИИ",
   "cultureKicker": "Культура выбора",
-  "cultureTitle": "Открытая культура.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Мы создаём инструменты, а не зависимость. Открытый код делает это обязательство прозрачным и позволяет вместе его совершенствовать.",
   "cultureChoice1": "Выбирайте важное для вас.",
   "cultureChoice2": "Подключайте только выбранное.",
@@ -499,7 +511,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "ТВ",
   "choiceRadio": "Радио",
   "choiceVideo": "Видео",
-  "foundingPrinciple": "Zacte стремится не увеличивать время использования приложений, а повышать ценность времени, которое пользователи сами решают им уделить."
+  "foundingPrinciple": "Zacte стремится не увеличивать время использования приложений, а повышать ценность времени, которое пользователи сами решают им уделить.",
+  "zactVerb": "zacter · глагол · zap + act",
+  "zactDefinition": "Выбирать интересующие медиа и оставлять окружающий шум позади. Осознанное решение о своём времени и внимании.",
+  "zactRespect": "Уважайте авторов. Выбирайте, как смотреть и слушать. Сокращайте визуальный шум и нежелательное отслеживание, когда инструменты это позволяют; реклама не враг."
  },
  "it": {
   "skip": "Vai al contenuto",
@@ -579,7 +594,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Esplora il concetto",
   "aioShort": "Ingegneria open source guidata dall’uomo e assistita dall’IA",
   "cultureKicker": "Una cultura della scelta",
-  "cultureTitle": "Una cultura aperta.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Costruiamo strumenti, non abitudini di dipendenza. L’open source rende visibile questo impegno e invita a migliorarlo.",
   "cultureChoice1": "Scegli ciò che conta per te.",
   "cultureChoice2": "Collega solo ciò che scegli.",
@@ -599,7 +614,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "TV",
   "choiceRadio": "Radio",
   "choiceVideo": "Video",
-  "foundingPrinciple": "Zacte non cerca di massimizzare il tempo trascorso nelle sue applicazioni, ma il valore del tempo che gli utenti scelgono di dedicarvi."
+  "foundingPrinciple": "Zacte non cerca di massimizzare il tempo trascorso nelle sue applicazioni, ma il valore del tempo che gli utenti scelgono di dedicarvi.",
+  "zactVerb": "zacter · verbo · zap + act",
+  "zactDefinition": "Scegli i contenuti che ti interessano e lascia da parte il rumore che li circonda. Una decisione attiva sul tuo tempo e sulla tua attenzione.",
+  "zactRespect": "Rispetta i creatori. Scegli come guardare o ascoltare. Riduci il rumore visivo e il tracciamento indesiderato quando gli strumenti lo consentono; la pubblicità non è il nemico."
  },
  "zh": {
   "skip": "跳转到正文",
@@ -679,7 +697,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "探索理念",
   "aioShort": "人类主导、AI 辅助的开源工程",
   "cultureKicker": "选择的文化",
-  "cultureTitle": "开放的文化。",
+  "cultureTitle": "Zact it.",
   "cultureText": "我们打造工具，而非依赖习惯。开源让这份承诺公开透明，也欢迎每个人参与改进。",
   "cultureChoice1": "选择对你重要的事物。",
   "cultureChoice2": "只连接你选择的设备。",
@@ -699,7 +717,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "电视",
   "choiceRadio": "广播",
   "choiceVideo": "视频",
-  "foundingPrinciple": "Zacte 不追求延长用户在应用中的停留时间，而是追求提升用户自主选择投入的时间的价值。"
+  "foundingPrinciple": "Zacte 不追求延长用户在应用中的停留时间，而是追求提升用户自主选择投入的时间的价值。",
+  "zactVerb": "zacter · 动词 · zap + act",
+  "zactDefinition": "选择自己感兴趣的媒体，远离周围的噪声。主动决定如何使用自己的时间与注意力。",
+  "zactRespect": "尊重创作者，自主选择观看或收听的方式。在工具允许的范围内减少视觉干扰和不必要的追踪；广告本身不是敌人。"
  },
  "id": {
   "skip": "Lewati ke konten",
@@ -779,7 +800,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "Jelajahi konsep",
   "aioShort": "Rekayasa sumber terbuka dipimpin manusia dan dibantu AI",
   "cultureKicker": "Budaya pilihan",
-  "cultureTitle": "Budaya terbuka.",
+  "cultureTitle": "Zact it.",
   "cultureText": "Kami membuat alat, bukan kebiasaan ketergantungan. Sumber terbuka membuat komitmen ini terlihat dan mengundang perbaikan bersama.",
   "cultureChoice1": "Pilih yang penting bagi Anda.",
   "cultureChoice2": "Hubungkan hanya yang Anda pilih.",
@@ -799,7 +820,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "TV",
   "choiceRadio": "Radio",
   "choiceVideo": "Video",
-  "foundingPrinciple": "Zacte tidak berusaha memaksimalkan waktu penggunaan aplikasinya, melainkan nilai waktu yang dipilih pengguna untuk mereka luangkan."
+  "foundingPrinciple": "Zacte tidak berusaha memaksimalkan waktu penggunaan aplikasinya, melainkan nilai waktu yang dipilih pengguna untuk mereka luangkan.",
+  "zactVerb": "zacter · kata kerja · zap + act",
+  "zactDefinition": "Pilih media yang kamu inginkan dan tinggalkan kebisingan di sekitarnya. Keputusan aktif atas waktu dan perhatianmu.",
+  "zactRespect": "Hormati kreator. Pilih cara menonton atau mendengar. Kurangi gangguan visual dan pelacakan yang tidak diinginkan jika alat memungkinkan; iklan bukan musuh."
  },
  "hi": {
   "skip": "सामग्री पर जाएँ",
@@ -879,7 +903,7 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "storyExplore": "विचार जानें",
   "aioShort": "मानव-निर्देशित, AI-सहायित ओपन सोर्स इंजीनियरिंग",
   "cultureKicker": "चुनाव की संस्कृति",
-  "cultureTitle": "एक खुली संस्कृति।",
+  "cultureTitle": "Zact it.",
   "cultureText": "हम उपकरण बनाते हैं, निर्भरता की आदतें नहीं। ओपन सोर्स इस प्रतिबद्धता को पारदर्शी बनाता है और सुधार में भागीदारी का अवसर देता है।",
   "cultureChoice1": "अपने लिए महत्वपूर्ण चीज़ें चुनें।",
   "cultureChoice2": "केवल अपने चुने उपकरण जोड़ें।",
@@ -899,7 +923,10 @@ globalThis.ZacteFrontLocales=Object.freeze({
   "choiceTV": "टीवी",
   "choiceRadio": "रेडियो",
   "choiceVideo": "वीडियो",
-  "foundingPrinciple": "Zacte अपने ऐप में बिताया समय बढ़ाने के बजाय उस समय का मूल्य बढ़ाना चाहता है जिसे उपयोगकर्ता अपनी इच्छा से देते हैं।"
+  "foundingPrinciple": "Zacte अपने ऐप में बिताया समय बढ़ाने के बजाय उस समय का मूल्य बढ़ाना चाहता है जिसे उपयोगकर्ता अपनी इच्छा से देते हैं।",
+  "zactVerb": "zacter · क्रिया · zap + act",
+  "zactDefinition": "अपनी पसंद का मीडिया चुनें और उसके आसपास का शोर छोड़ दें। अपने समय और ध्यान के बारे में एक सक्रिय निर्णय।",
+  "zactRespect": "रचनाकारों का सम्मान करें। देखने या सुनने का तरीका चुनें। जहाँ उपकरण अनुमति दें, दृश्य अव्यवस्था और अनचाही ट्रैकिंग कम करें; विज्ञापन स्वयं दुश्मन नहीं है।"
  }
 });
 globalThis.ZacteFrontLocaleNames=Object.freeze({"en":"English","fr":"Français","ar":"العربية","es":"Español","de":"Deutsch","pt":"Português","ja":"日本語","ru":"Русский","it":"Italiano","zh":"简体中文","id":"Bahasa Indonesia","hi":"हिन्दी"});
