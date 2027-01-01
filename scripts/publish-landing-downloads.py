@@ -28,6 +28,9 @@ groups=[
 aux=['SHA256SUMS.txt','PROVENANCE.json','WINDOWS-SIGNATURES.txt','APK-SIZE-REPORT.txt','Zacte-0.1.5-Filter-Notices.zip','GPL-3.0.txt','Apache-2.0.txt']
 names=[n for _,_,rows in groups for _,_,n in rows]+aux
 assets={a['name']:a for a in release['assets']}
+# New legally cleared previews carry the actual AGPL text and attribution.
+if 'AGPL-3.0-only.txt' in assets:
+ names+=['AGPL-3.0-only.txt','COPYRIGHT.md','LICENSING-POLICY.md']
 assert len(assets)==len(release['assets']) and set(names)==set(assets),sorted(assets)
 for n in names:
  a=assets[n];assert a['state']=='uploaded' and a['size']>0 and a['browser_download_url']==base+n,n

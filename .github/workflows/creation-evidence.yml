@@ -1,0 +1,47 @@
+name: Zacte creation evidence (free timestamp)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/creation-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create immutable evidence manifest
+        env:
+          SOURCE_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
+          CONNECT_SHA: '44b56acebfe60b7a480f337f3f5d42c9c7888615'
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          refs={'source':os.environ['SOURCE_SHA'],'connect':os.environ['CONNECT_SHA'],'policy':os.environ['GITHUB_SHA']}
+          paths={'source':['web/brand/form-mark-2.svg','web/aio-green.svg','design/icons/zacte-icons.svg','docs/PROJECT.md'],'connect':['web/connect-web.js','web/connect-checkpoint-register.js','web/connect-vault.js'],'policy':['COPYRIGHT.md','LICENSING-POLICY.md','BRAND-POLICY.md','LICENSE']}
+          def git(*args): return subprocess.check_output(['git',*args])
+          def digest(data): return hashlib.sha256(data).hexdigest()
+          records={}
+          for key,sha in refs.items():
+              records[key]={'commit':sha,'tree':git('rev-parse',sha+'^{tree}').decode().strip(),'git_archive_tar_sha256':digest(git('archive','--format=tar',sha)),'files':{p:digest(git('show',sha+':'+p)) for p in paths[key]}}
+          Path('evidence.json').write_text(json.dumps({'schema':1,'project':'Zacte','public_author':'AIO','site':'https://aio.sdev.ch/','repository':'https://github.com/sdev-ch/zacte','records':records},sort_keys=True,indent=2)+'\n')
+          PY
+      - name: Request free independent timestamp
+        run: |
+          python3 -m pip install --disable-pip-version-check opentimestamps-client
+          ots stamp evidence.json
+          test -s evidence.json.ots
+          ots info evidence.json.ots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zacte-creation-evidence
+          path: |
+            evidence.json
+            evidence.json.ots
+          retention-days: 90

@@ -8,3 +8,7 @@ Form design revision 2.0 is authoritative. Use the 76 revised icons first; legac
 
 ## Authorship and licensing
 Use only the established public AIO signature and https://aio.sdev.ch/ for original project attribution. Never add the author's civil name or private contact identifiers to public files, releases or new commit metadata. Preserve third-party notices and historical grants. Read LICENSING-POLICY.md; no silent relicensing or new royalty conditions. AGPL and commercial licensing are proposals pending owner approval and rights review.
+
+
+## Authorship and license — mandatory
+Use AIO and aio@sdev.ch as public attribution/contact, never civil identity. New original code AGPL-3.0-only; preserve prior grants and third-party notices. Follow LICENSING-POLICY.md, COPYRIGHT.md and LICENSES/README.md; no executable distribution before license inventory and source/notice obligations are cleared. Keep GitHub Pages noncommercial project hosting.

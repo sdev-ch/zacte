@@ -48,7 +48,7 @@ Zacte is designed around explicit media choice rather than engagement. The produ
 
 [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Release history](CHANGELOG.md) · [Active development](https://github.com/sdev-ch/zacte/pull/10).
 
-The existing main baseline remains Apache-2.0. New original contributions on the Zacte development branch use GNU GPL-3.0-or-later; preserve inherited and third-party terms. [Licensing scope](https://github.com/sdev-ch/zacte/blob/feature/gecko-streams/LICENSES/README.md). All claims distinguish tested functions from planned work.
+Current original development is newly licensed under AGPL-3.0-only; historical Apache/GPL grants and third-party notices remain valid. See [licensing scope](LICENSES/README.md).
 
 <div align="center">
 
@@ -63,5 +63,8 @@ The existing main baseline remains Apache-2.0. New original contributions on the
 </div>
 
 
-### Licensing policy and original authorship
-Copyright © 2026–2027 [AIO](https://aio.sdev.ch/) for original protectable Zacte contributions. See [LICENSING-POLICY.md](LICENSING-POLICY.md) for authorship, historical grants and proposed future licensing. Existing license grants and third-party notices remain in force.
+
+
+## Authorship and licensing
+
+© 2026–2027 **[AIO](https://aio.sdev.ch/)** — [aio@sdev.ch](mailto:aio@sdev.ch). Original code newly licensed under [AGPL-3.0-only](LICENSE); earlier grants remain valid. [Attribution](COPYRIGHT.md) · [Licensing policy](LICENSING-POLICY.md) · [Brand identification](BRAND-POLICY.md) · [Creation evidence](PROVENANCE.md).
