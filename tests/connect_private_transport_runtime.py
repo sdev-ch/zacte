@@ -24,10 +24,10 @@ def page(ctx):
  return p
 def reject(p,fn,arg):
  assert p.evaluate("async arg=>{try{await ("+fn+")(arg);return false}catch{return true}}",arg)
-def prepare(p,peer,role):
- p.evaluate("async ([peerId,key,role])=>{window.link=await ZactePrivateTransportLab.open({store,peerId,key,role,onReceipt:r=>receipts.push(r)})}",[peer,key,role])
-def connect(a,b,ai,bi):
- prepare(a,bi,'sender');prepare(b,ai,'receiver')
+def prepare(p,peer,role,auto=False):
+ p.evaluate("async ([peerId,key,role,deliverPending])=>{window.link=await ZactePrivateTransportLab.open({store,peerId,key,role,deliverPending,onReceipt:r=>receipts.push(r)})}",[peer,key,role,auto])
+def connect(a,b,ai,bi,auto=False):
+ prepare(a,bi,'sender',auto);prepare(b,ai,'receiver')
  ticket=b.evaluate("async ([id,k])=>{window.signal=await ZactePrivateSignalLab.receiver(store,id,k);return signal.ticket}",[ai,key])
  # Wrong destination, changed signed prekey and wrong proof fail before SDP.
  reject(a,"([id,k,t])=>ZactePrivateSignalLab.sender(store,id,k,t)",[ai,key,ticket])
@@ -66,6 +66,24 @@ try:
    a.wait_for_function('receipts.length===1')
    assert a.evaluate('receipts[0]')=={'seq':1,'status':'stored'}
    assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==record
+   # A new authenticated session must not automatically send an ordinary saved
+   # position. Explicitly staged records, however, survive disconnect and send.
+   for p in (a,b):p.evaluate('link.close()')
+   connect(a,b,ai['id'],bi['id'],True)
+   assert a.evaluate('link.sendPending()') is None
+   assert a.evaluate('receipts.length')==1
+   for p in (a,b):p.evaluate('link.close()')
+   a.evaluate("()=>store.stageMedia('c'.repeat(64),{state:'position',atMs:9000,durationMs:20000})")
+   record=a.evaluate("([id,k])=>store.pendingCheckpoint(id,k)",[bi['id'],key])
+   assert record['atMs']==9000
+   # Close/reopen the sender's encrypted store before reconnect.
+   a.evaluate('store.lock()')
+   a.evaluate("async pass=>{window.store=await ZacteConnectStore.unlock(pass)}",password)
+   connect(a,b,ai['id'],bi['id'],True)
+   a.wait_for_function('receipts.length===2')
+   assert a.evaluate("([id,k])=>store.pendingCheckpoint(id,k)",[bi['id'],key]) is None
+   assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==record
+   assert a.evaluate('link.sendPending()') is None
    # Revocation from an independent tab invalidates the established receiver.
    other=cb.new_page();other.goto(url+'lab-fixture.html')
    for name in ('web/connect-checkpoint-register.js','web/connect-vault.js','web/connect-store.js'):
@@ -75,12 +93,12 @@ try:
    a.evaluate("([id,k])=>store.localWrite(id,k,{state:'cleared'})",[bi['id'],key])
    a.evaluate('link.sendStored()')
    b.wait_for_function('link.state().closed')
-   assert a.evaluate('receipts.length')==1
+   assert a.evaluate('receipts.length')==2
    assert other.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==record
    # LAN association is unaffected by WAN revocation.
    assert other.evaluate('store.status()')['peers'][0]['id']==ai['id']
    for p in (a,b):p.evaluate('link.close()')
    for p in (a,b,other):p.evaluate('store.lock()')
    ca.close();cb.close();browser.close()
-   print('PASS '+engine.name+': encrypted one-use signaling, actual data channel, mutual transcript proof, committed receipt, WAN opt-in and cross-tab revocation',flush=True)
+   print('PASS '+engine.name+': encrypted signaling, authenticated reconnect, staged-only delivery, persistent queue, committed receipts and cross-tab revocation',flush=True)
 finally:server.shutdown()

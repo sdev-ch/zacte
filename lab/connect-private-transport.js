@@ -19,10 +19,11 @@
   if(typeof stun!=='string'||stun.length>256||!/^stun:[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$/.test(stun))throw Error('invalid explicit STUN endpoint');
   return {iceServers:[{urls:stun}]};
  }
- async function open({store,peerId,key,role,stun=null,onState=()=>{},onReceipt=()=>{}}){
+ async function open({store,peerId,key,role,stun=null,deliverPending=false,onState=()=>{},onReceipt=()=>{}}){
   if(!root.isSecureContext||!root.RTCPeerConnection||!ID.test(peerId)||!ID.test(key)||!['sender','receiver'].includes(role))throw Error('invalid lab context');
   const identity=await store.publicIdentity();
   if(identity.id===peerId)throw Error('same identity');
+  if(typeof deliverPending!=='boolean'||(deliverPending&&role!=='sender'))throw Error('invalid delivery policy');
   // Receiver must opt in before ICE can even start. Sender must have a bound
   // key, verified again by the signed remote policy before proof.
   if(role==='receiver')await store.remoteGrant(peerId,key);
@@ -85,7 +86,9 @@
     phase='ready';clearTimeout(setupTimer);write({type:'ready',session});emit();return;
    }
    if(role==='sender'&&phase==='awaiting-admission'&&exact(x,['type','session'])&&x.type==='ready'&&x.session===session){
-    phase='ready';clearTimeout(setupTimer);emit();return;
+    phase='ready';clearTimeout(setupTimer);
+    if(deliverPending)await transmit(true);
+    emit();return;
    }
    if(role==='receiver'&&phase==='ready'&&exact(x,['type','seq','session','record'])&&x.type==='checkpoint'){
     const committed=await accepted.receiveCheckpoint({seq:x.seq,session:x.session,record:x.record});
@@ -93,9 +96,25 @@
     write({type:'receipt',session,seq:x.seq,status});return;
    }
    if(role==='sender'&&phase==='ready'&&exact(x,['type','session','seq','status'])&&x.type==='receipt'&&x.session===session&&pending&&x.seq===pending.seq&&['stored','superseded'].includes(x.status)){
-    clearTimeout(pending.timer);pending=null;onReceipt({seq:x.seq,status:x.status});return;
+    const sent=pending;
+    // A receipt refers to the exact reserved record on this authenticated
+    // channel. A newer staged record must survive a delayed receipt.
+    if(sent.staged&&x.status==='stored')await store.acknowledge(peerId,sent.record);
+    if(closed)return;
+    clearTimeout(sent.timer);pending=null;onReceipt({seq:x.seq,status:x.status});return;
    }
    throw Error('unexpected remote frame');
+  }
+  async function transmit(staged){
+   if(role!=='sender'||phase!=='ready'||pending||seq>=256)throw Error('remote send unavailable');
+   const reservation={seq:seq+1,timer:null,record:null,staged};pending=reservation;
+   const record=await (staged?store.pendingCheckpoint(peerId,key):store.checkpoint(peerId,key));
+   if(closed)throw Error('closed');
+   if(staged&&!record){pending=null;return null;}
+   if(!record||record.writer!==identity.id||record.key!==key)throw Error('no local checkpoint');
+   reservation.record=record;seq=reservation.seq;
+   reservation.timer=setTimeout(()=>close('receipt timeout'),15000);
+   write({type:'checkpoint',session,seq,record});return record;
   }
   async function step(fn){try{return await fn();}catch(e){close();throw e;}}
   return Object.freeze({
@@ -120,15 +139,8 @@
     // as soon as setRemoteDescription resolves.
     await bind();await pc.setRemoteDescription(answer);await begin();
    }),
-   sendStored:()=>step(async()=>{
-    if(role!=='sender'||phase!=='ready'||pending||seq>=256)throw Error('remote send unavailable');
-    // Reserve the send before awaiting the vault. No queued arbitrary data.
-    pending={seq:++seq,timer:null};
-    const record=await store.checkpoint(peerId,key);
-    if(closed||!record||record.writer!==identity.id||record.key!==key)throw Error('no local checkpoint');
-    pending.timer=setTimeout(()=>close('receipt timeout'),15000);
-    write({type:'checkpoint',session,seq,record});return record;
-   })
+   sendStored:()=>step(()=>transmit(false)),
+   sendPending:()=>step(()=>transmit(true))
   });
  }
  root.ZactePrivateTransportLab=Object.freeze({open});

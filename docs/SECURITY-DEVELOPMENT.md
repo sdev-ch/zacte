@@ -22,3 +22,6 @@ The security workflow now also exercises real DTLS/SCTP data channels with indep
 
 ### SEC-CON-08 — signaling privacy and authenticity
 Require dedicated signing domain, pinned identity/recipient, current receiver grant, short-lived one-use tickets, separate HKDF-derived AES-GCM keys for both signaling directions and authenticated ciphertext. Reject altered or replayed envelopes before applying SDP. Lab uses ephemeral WebCrypto keys; rendezvous metadata remains visible and no external service is configured. The security workflow exercises the encrypted signaling wrapper around real data channels; production entrypoints remain forbidden. Independent design review still required before exposure.
+
+### SEC-CON-09 — explicit pending delivery
+Automatic laboratory delivery is opt-in and reads only the sealed pending queue after mutual admission. Empty queue sends no frame. Exact-record correlated stored receipts clear only matching staged state; superseded/timeout retains it. Tests reconnect with ordinary and staged positions, reopen the sender vault and check that revocation still rejects writes. No production activation.
