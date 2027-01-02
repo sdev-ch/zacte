@@ -234,6 +234,22 @@
   if(typeof digest!=='string'||!HASH.test(digest)||!ID.test(signer)||!ID.test(recipient)||signer===recipient||!['offer','answer'].includes(role))throw Error('invalid session transcript');
   return encoder().encode(JSON.stringify(['zacte-connect-proof-v1',digest,signer,recipient,role]));
  }
+ // Lab-only library signature domain; never expose the private key.
+ async function signLibraryRecord(state,x,memberIds){
+  const s=await validate(state);
+  if(!exact(x,['v','group','actor','seq','kind','item','media','deleted','label'])||x.v!==1||x.actor!==s.identity.id||![x.group,x.actor,x.item].every(k=>typeof k==='string'&&ID.test(k))||!Number.isSafeInteger(x.seq)||x.seq<1||x.seq>2147483647||!['list','favorite','member'].includes(x.kind)||typeof x.deleted!=='boolean')throw Error('invalid library record');
+  if(x.kind==='member'?typeof x.media!=='string'||!ID.test(x.media)||x.label!=='':x.media!=='')throw Error('invalid library media');
+  if(x.kind==='list'&&!x.deleted){if(typeof x.label!=='string'||x.label.length<1||x.label.length>80||x.label!==x.label.trim()||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(x.label))throw Error('invalid library label');}
+  else if(x.label!=='')throw Error('invalid library label');
+  await libraryMembers(s,memberIds);
+  const data=encoder().encode(JSON.stringify(['zacte-library-record-v1',x.v,x.group,x.actor,x.seq,x.kind,x.item,x.media,x.deleted,x.label]));
+  return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),data));
+ }
+ async function libraryMembers(state,ids){
+  const s=await validate(state);
+  if(!Array.isArray(ids)||ids.length<1||ids.length>16||new Set(ids).size!==ids.length||!ids.includes(s.identity.id)||ids.some(id=>typeof id!=='string'||!ID.test(id)))throw Error('invalid library members');
+  return ids.map(id=>{const p=id===s.identity.id?s.identity:peer(s,id);return {id,publicKey:p.publicKey};});
+ }
  async function prove(state,id,digest,role){
   const s=await validate(state);peer(s,id);
   return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),transcript(digest,s.identity.id,id,role)));
@@ -261,5 +277,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,signRemoteChallenge,verifyRemoteChallenge,receiveRemote,signSignal,verifySignal,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,signRemoteChallenge,verifyRemoteChallenge,receiveRemote,signSignal,verifySignal,libraryMembers,signLibraryRecord,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });

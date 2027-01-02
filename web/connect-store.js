@@ -97,6 +97,8 @@
    verifyRemote:(challenge,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifyRemote(state,challenge,proof);await assertCurrent();return ok;}),
    signRemoteChallenge:challenge=>operation(async()=>{await assertCurrent();const proof=await V.signRemoteChallenge(state,challenge);await assertCurrent();return proof;}),
    verifyRemoteChallenge:(challenge,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifyRemoteChallenge(state,challenge,proof);await assertCurrent();return ok;}),
+   libraryMembers:ids=>operation(async()=>{await assertCurrent();const members=await V.libraryMembers(state,ids);await assertCurrent();return copy(members);}),
+   signLibraryRecord:(record,ids)=>operation(async()=>{await assertCurrent();const proof=await V.signLibraryRecord(state,record,ids);await assertCurrent();return proof;}),
    signSignal:ctx=>operation(async()=>{await assertCurrent();const proof=await V.signSignal(state,ctx);await assertCurrent();return proof;}),
    verifySignal:(ctx,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifySignal(state,ctx,proof);await assertCurrent();return ok;}),
    receiveRemote:(ctx,raw)=>mutate('receiveRemote',[ctx,raw],s=>find(s,ctx.sender).records.find(r=>r.key===ctx.key)),

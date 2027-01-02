@@ -23,6 +23,8 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium firefox
       - name: Exercise encrypted signaling and isolated private transport on actual data channels
         run: python tests/connect_private_transport_runtime.py
+      - name: Exercise encrypted library persistence and trust revocation
+        run: python tests/connect_library_store_runtime.py
       - name: Record exact revision and scope
         run: |
           echo "### Protocol security regression — $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

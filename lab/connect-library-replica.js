@@ -44,10 +44,14 @@
   async function merge(current,incoming){
    if(!Array.isArray(current)||!Array.isArray(incoming)||current.length>MAX||incoming.length>MAX)fail('replica capacity');
    // Validate before returning any result; caller commits the returned snapshot atomically.
-   const candidate=new Map();
+   const candidate=new Map(),seen=new Map();
    for(const raw of [...current,...incoming]){
     const x=await verify(raw),k=key(x.record),old=candidate.get(k);
-    if(!old||compare(x.record,old.record)>0)candidate.set(k,x);
+    const version=[k,x.record.actor,x.record.seq].join(':'),prior=seen.get(version);
+    if(prior&&canonical(prior)!==canonical(x.record))fail('record equivocation');
+    seen.set(version,x.record);
+    const order=old?compare(x.record,old.record):1;
+    if(!old||order>0||(order===0&&x.signature<old.signature))candidate.set(k,x);
     if(candidate.size>MAX)fail('replica capacity; tombstones cannot be silently evicted');
    }
    return Object.freeze([...candidate.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,x])=>x));
@@ -56,7 +60,7 @@
    if(!trusted.has(actor)||!exact(change,['kind','item','media','deleted','label']))fail('invalid local change');
    const verified=await merge([],current),seq=verified.reduce((n,x)=>Math.max(n,x.record.seq),0)+1;
    const record=validate({v:1,group,actor,seq,...change});
-   const signature=hex(await root.crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,bytes(record)));
+   const signature=typeof privateKey==='function'?await privateKey(record):hex(await root.crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,bytes(record)));
    return merge(verified,[{record,signature}]);
   }
   async function view(snapshot){

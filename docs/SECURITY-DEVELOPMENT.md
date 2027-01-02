@@ -28,3 +28,6 @@ Automatic laboratory delivery is opt-in and reads only the sealed pending queue 
 
 ### SEC-CON-10 — library replica candidate
 Require signed canonical records, authenticated local membership map, group separation, strict bounded schema, deterministic conflict resolution and retained tombstones. Tests cover three logical replicas, repeated delivery, stale state, wrong identity, malformed data and equivocation. No network, storage, credential or production UI integration. Membership revocation, counter recovery, encryption, source restore and whole-vault rollback remain open. See [library replication](ZACTE-PROTOCOL-LIBRARY.md).
+
+### SEC-CON-10 — encrypted library persistence
+Dedicated signature domain and pinned membership, fixed explicit group, bounded authenticated records, encrypted local snapshots and CAS persistence. Tests cover wrong passphrase, stale writers, record tampering, reopening and revoked peer. Fail closed on revocation; cross-database race, authenticated epoch changes, rollback protection and full source recovery remain production blockers. Laboratory modules must not load in public Player.
