@@ -17,7 +17,7 @@ key='a'*32
 def setup(page):
     page.route(url+'store-test.html',lambda r:r.fulfill(status=200,content_type='text/html',body='<html><body>Private store test</body></html>'))
     page.goto(url+'store-test.html')
-    for name in ('connect-checkpoint-register.js','connect-vault.js','connect-store.js'):
+    for name in ('connect-checkpoint-register.js','connect-vault.js','connect-store.js','connect-remote-policy.js'):
         page.add_script_tag(url=url+name)
 
 def reject(page,body,args):
@@ -76,6 +76,28 @@ try:
    a=ctx.new_page();setup(a)
    a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
    assert a.evaluate("([id,k])=>store.checkpoint(id,k)",[rid,key])['state']=='cleared'
+   # WAN permission is explicit and receiver-controlled; prove possession of
+   # the pinned sender key without ever exporting the receiver signing key.
+   reject(a,"([id,k])=>ZacteRemotePolicy.challenge(store,id,k,'b'.repeat(64))",[rid,key])
+   a.evaluate("([id,k])=>store.grantRemote(id,k,3600)",[rid,key])
+   assert 'remoteGrants' not in a.evaluate('id=>store.snapshotForPairedTransport(id)',rid)
+   a.evaluate("store.lock()");a.close();a=ctx.new_page();setup(a)
+   a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
+   grant=a.evaluate("([id,k])=>store.remoteGrant(id,k)",[rid,key])
+   assert grant['peerId']==rid and grant['key']==key
+   token=a.evaluate("async ([id,k])=>{window.admission=await ZacteRemotePolicy.challenge(store,id,k,'b'.repeat(64));return admission.token}",[rid,key])
+   proof=a.evaluate("async ([r,identity,k,x])=>{r=await ZacteConnectVault.pinPeer(r,identity.publicKey,identity.fingerprint);r=await ZacteConnectVault.bindMedia(r,identity.id,k,'e'.repeat(64));return ZacteConnectVault.signRemote(r,x)}",[remote,identity,key,token])
+   a.evaluate("async proof=>{window.session=await admission.admit(proof);await session.assertAllowed(admission.token)}",proof)
+   reject(a,"proof=>admission.admit(proof)",proof)
+   reject(a,"()=>session.assertAllowed({...admission.token,transport:'local'})",None)
+   other=ctx.new_page();setup(other)
+   other.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
+   other.evaluate("([id,k])=>store.revokeRemote(id,k)",[rid,key])
+   reject(a,"()=>session.assertAllowed(admission.token)",None)
+   assert other.evaluate("([id,k])=>store.checkpoint(id,k)",[rid,key])['state']=='cleared'
+   reject(other,"([id,k])=>store.remoteGrant(id,k)",[rid,key])
+   other.evaluate("store.lock()");other.close();a.evaluate("store.lock()");a.close()
+   a=ctx.new_page();setup(a);a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
    # Revocation is persisted; delayed frames and future transport snapshots fail.
    a.evaluate("id=>store.revoke(id)",rid)
    a.close();a=ctx.new_page();setup(a)
