@@ -7,7 +7,7 @@
     "name": "AIO",
     "url": "https://aio.sdev.ch"
   },
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -36,6 +36,9 @@
       "web/**/*",
       "assets/icon.png",
       "LICENSE",
+      "LICENSES/**/*",
+      "COPYRIGHT.md",
+      "LICENSING-POLICY.md",
       "package.json",
       "pairing-link.cjs",
       "discovery.cjs",

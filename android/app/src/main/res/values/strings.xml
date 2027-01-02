@@ -18,7 +18,7 @@
   <string name="invalid_stream">Invalid stream URL</string>
   <string name="channel">Channel</string>
   <string name="about">About</string>
-  <string name="about_title">About Zacte · 0.1.4</string>
+  <string name="about_title">About Zacte · 0.1.5</string>
   <string name="about_close">Close</string>
   <string name="about_credits">AIO · AI-assisted design and software engineering in Switzerland. Human-directed open-source development.\n\nTechnology: Java · AndroidX · Media3/ExoPlayer · Android System WebView · HTML5/CSS/JS · HLS.js · XMLTV · Electron/Chromium · Node.js · NSIS · ZXing · Android Keystore · Web Crypto · Chrome MV3 · Gradle · GitHub Actions.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
   <string name="channels">Channels</string>

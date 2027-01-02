@@ -1,0 +1,36 @@
+# Component license review — preliminary inventory, not clearance
+Date: 2027-01-02. Source baseline: 2312255d847ef4d5714b5b982d3bf1aa92461acc.
+AIO original code newly licensed under AGPL-3.0-only. Earlier Apache and GPL grants remain valid; no blanket change of file SPDX identifiers or third-party notices. This review does not certify the packages or authorize publication.
+
+| Declared dependency | Version in baseline | Initial classification / next check |
+| --- | --- | --- |
+| AndroidX Media3 (Player, Browser) | 1.6.1 | Apache-2.0 upstream; preserve license, NOTICE and review resolved AARs/transitive dependencies. |
+| AndroidX WebKit, AppCompat, Activity, Core | 1.12.1, 1.6.1, 1.9.3, 1.13.1 | Apache-family upstream; inspect exact resolved artifacts and notices. |
+| ZXing core / JourneyApps embedded | 3.3.3 / 3.5.3 / 4.3.0 | Apache-2.0 upstream; verify exact artifacts and notices. |
+| Kotlin stdlib / OkHttp DoH | 1.8.22 / 4.12.0 | Apache-2.0 upstream; verify transitives. |
+| Google Cast framework (Remote and legacy Browser) | 21.4.0 | HOLD: SDK/API terms and closed-source binaries; determine combined-work/system-library status, redistribution permission and corresponding-source obligations. Consider removing or isolating optional Cast integration if incompatible; no exception authorized yet. |
+| Mozilla GeckoView (Browser Mobile/TV) | 162.0.20261218144139 | MPL-2.0 and multiple third-party licenses; review exact source revision and binary notices, MPL §3.3 and Exhibit B; no blanket relicensing. |
+| HLS.js / mpegts.js / dash.js | 1.6.13 / 1.8.2 / 5.3.0 | Apache-2.0 / Apache-2.0 / BSD family respectively; copied vendor license texts exist, verify package content, attribution, sources and modifications. |
+| Electron / Chromium | 45.8.2 | Electron MIT, Chromium mixed licenses; inspect bundled license files, exact corresponding sources for applicable components and codecs. |
+| bonjour-service | 1.4.4 | Resolve package license and all transitives; pending. |
+| electron-builder | 26.18.0 | Build tool; inspect installer runtime/NSIS notices and distribution scope. |
+| qrcode.cjs | in-tree | Preserve desktop/QRCODE-LICENSE; confirm provenance and license of exact file. |
+| Media, fonts, images, test fixtures | per artifact | Separate asset rights; verify credits and actual packaged files. |
+
+## Rules
+Apache-2.0 section 4 permits different terms for additions or a derivative whole while keeping original license, notices and modification attribution. GPLv3 and AGPLv3 section 13 allow a combination under their respective grants; GPLv2-only cannot simply be combined with AGPLv3. MPL-2.0 secondary license route is conditional. MIT/BSD-family licenses normally allow incorporation with notices, not removal of upstream rights. No proprietary SDK is declared open source solely because the consuming app is open source.
+
+Remaining before any new native release: resolve complete dependency graphs per variant, capture exact hashes/licenses/NOTICE/source URLs, assess proprietary or incompatible code, identify ownership and historical file grants, verify corresponding source/build instructions and package notices against actual APK/EXE, independently review. Keep existing distribution gate closed until genuine review.
+
+Primary sources:
+- https://www.apache.org/licenses/LICENSE-2.0
+- https://www.apache.org/licenses/GPL-compatibility.html
+- https://www.gnu.org/licenses/agpl-3.0.html
+- https://www.gnu.org/licenses/license-list.html
+- https://www.mozilla.org/en-US/MPL/2.0/
+- https://www.mozilla.org/en-US/MPL/2.0/FAQ/
+- https://developers.google.com/cast/docs/terms/
+- https://developers.google.com/terms/
+- https://developers.google.com/android/guides/opensource
+- https://github.com/androidx/media/blob/release/LICENSE
+- https://github.com/video-dev/hls.js/blob/master/LICENSE

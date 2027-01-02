@@ -12,4 +12,6 @@ fs.rmSync(path.join(__dirname, 'web'), { recursive: true, force: true });
 fs.cpSync(web, path.join(__dirname, 'web'), { recursive: true });
 require('../scripts/public-source-boundary.cjs').assertPublicSources(path.join(__dirname,'web'));
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(__dirname, 'LICENSE'));
+for(const name of ['COPYRIGHT.md','LICENSING-POLICY.md'])fs.copyFileSync(path.join(root,name),path.join(__dirname,name));
+fs.cpSync(path.join(root,'LICENSES'),path.join(__dirname,'LICENSES'),{recursive:true});
 console.log('Staged shared web assets and license for desktop packaging.');

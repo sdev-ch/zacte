@@ -6,6 +6,14 @@ for(const p of ['android/app/build.gradle','android/remote/build.gradle','gecko-
 assert.equal(s.protocol,1);assert.equal(s.publication.lastPublicVersion,'0.1.4');assert(!s.publication.allowUnverifiedArtifacts);
 const html=fs.readFileSync('site/engineering.html','utf8');assert(html.includes('The Form 2.0 build is undergoing validation'));assert(html.includes('id="moment"'));assert(!/releases\/download\/v0\.1\.5/.test(html));assert(!html.includes('data-asset-suffix="Chrome-Extension.zip"'));const front=fs.readFileSync('site/index.html','utf8');assert(front.includes('href="demo.html"')&&front.includes('href="player.html"')&&front.includes('id="suite"'));assert(!front.includes('Chrome-Extension.zip'));
 assert(fs.readFileSync('web/index.html','utf8').includes('id="radioStage"'));assert(fs.readFileSync('web/app.js','utf8').includes('updateRadioStage(c)'));
+assert.equal(require('../desktop/package.json').license,'AGPL-3.0-only');
+assert.equal(require('../package.json').license,'AGPL-3.0-only');
+assert(fs.readFileSync('LICENSE','utf8').includes('GNU AFFERO GENERAL PUBLIC LICENSE'));
+for(const p of ['LICENSES/Apache-2.0.txt','LICENSES/GPL-3.0.txt','LICENSES/AGPL-3.0-only.txt'])assert(fs.statSync(p).size>1000,p);
+for(const p of ['android/remote-common/src/main/java/org/zapnoria/remote/AboutSurface.java','gecko-lab/src/main/java/org/zapnoria/geckolab/GeckoBrowserActivity.java','web/app.js'])assert(fs.readFileSync(p,'utf8').includes('AGPL-3.0-only'),p);
+assert(!fs.readFileSync('android/remote/src/main/java/org/zapnoria/remote/RemoteActivity.java','utf8').includes('community. Apache-2.0.'));
+assert(!fs.readFileSync('web/app.js','utf8').includes('GitHub · Apache-2.0'));
+console.log('PASS: current original-code license display and preservation of historical texts (not distribution clearance)');
 console.log('PASS: suite version, radio UX and verified public download boundary');
 
 require('node:child_process').execFileSync(process.execPath,['scripts/brand-assets.cjs','--check'],{stdio:'inherit'});
