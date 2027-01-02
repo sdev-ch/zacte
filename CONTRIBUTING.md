@@ -1,9 +1,21 @@
-# Contributing to Zacte
+# Contribution policy / Politique de contribution
 
-Zacte — Zap And Control Time & Entertainment. Read [the product charter](docs/PROJECT.md) and [security policy](SECURITY.md).
+## English
 
-Use English for code, commits, issues, and canonical technical documents. Maintain translations and the French user guide. Preserve the original AIO logo geometry and use the shared Zacte identity. Do not change technical protocol identifiers, storage keys or historical release filenames merely to rename a product.
+Zacte is an open-source project led by its original author (AIO). **External code contributions are not accepted at this stage.** This temporary policy protects the vision, quality, security and continuity of a young project. Product direction and official integration decisions remain with the author.
 
-Use a dedicated branch for new features. Keep changes reviewable, include a reproducible test and device/platform context, and document compatibility impacts. Run `npm run check`, `npm test`, `node scripts/check-migration.cjs` and relevant browser/native tests. Screenshots must be regenerated from the tested code and contain no private accounts, tokens, or channel lists. Do not submit signing material. Do not remove working features to make a test pass.
+Ideas, feedback and ordinary bug reports are welcome through [GitHub Issues](https://github.com/sdev-ch/zacte/issues), with no commitment to implement or retain them. External pull requests will be closed without merging. Do not submit patches through issues as a substitute for a pull request.
 
-Follow [quality gates](docs/QUALITY-GATES.md) and [distribution contract](docs/DISTRIBUTION.md). Treat the inherited Apache-2.0 grant and third-party notices as preserved; new original Zacte contributions are GPL-3.0-or-later unless explicitly stated otherwise. Release licensing review remains required.
+Report security vulnerabilities privately according to [SECURITY.md](SECURITY.md), never through a public issue.
+
+This policy governs acceptance into the official repository only. It does not alter any license, copyright notice, prior grant or third-party right. You may use, inspect, modify, fork and redistribute code subject to the applicable licenses. See [LICENSING-POLICY.md](LICENSING-POLICY.md).
+
+## Français
+
+Zacte est un projet open source dirigé par son auteur original (AIO). **Aucune contribution de code externe n'est acceptée pour le moment.** Cette politique temporaire vise à préserver la vision, la qualité, la sécurité et la continuité d'un projet jeune. La direction du produit et les décisions d'intégration officielles restent chez l'auteur.
+
+Les remarques, idées et signalements de bugs ordinaires sont bienvenus via les [issues GitHub](https://github.com/sdev-ch/zacte/issues), sans engagement de les retenir ou de les mettre en œuvre. Les pull requests externes seront fermées sans fusion. Les issues ne doivent pas servir à soumettre des correctifs à la place d'une pull request.
+
+Les failles de sécurité doivent être signalées en privé selon [SECURITY.md](SECURITY.md), jamais dans une issue publique.
+
+Cette politique concerne uniquement l'acceptation dans le dépôt officiel. Elle ne modifie aucune licence, aucun droit déjà accordé ni aucune notice de tiers. L'utilisation, l'inspection, la modification, les forks et la redistribution restent possibles selon les licences applicables. Voir [LICENSING-POLICY.md](LICENSING-POLICY.md).

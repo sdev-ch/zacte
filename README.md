@@ -32,6 +32,12 @@ Zacte supplies tools, not a mandatory catalogue. No product-added advertising, i
 
 > Zacte does not seek to maximize time spent in its applications, but to maximize the value of the time users choose to spend there.
 
+## Our vision / Notre vision
+
+Zacte puts the user first: their choices, freedom, time, attention, well-being and privacy. It is not designed to create dependency or retain attention. Choose meaningful time with media, enjoy it, then stop when you decide. Media and network engineering serve a simple interface, never the other way around.
+
+Zacte place l'utilisateur au centre : ses choix, sa liberté, son temps, son attention, son bien-être et sa vie privée. Il ne cherche ni à créer une dépendance ni à retenir l'attention. Le temps consacré aux médias doit être choisi et de qualité, puis chacun décide de s'arrêter. L'ingénierie média et réseau reste au service d'une interface simple.
+
 ## The ecosystem
 
 | Product | Purpose | Platforms |
@@ -64,7 +70,9 @@ The active implementation is on [release/0.1.5](https://github.com/sdev-ch/zacte
 | [Security](SECURITY.md) | Security scope and reporting information |
 | [Research foundations](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/research/ATTENTION.md) | Attention and user autonomy · [Français](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/research/ATTENTION.fr.md) |
 
-[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Quality and release evidence](docs/DEVELOPMENT-STATUS.md) · [Core product scope](docs/CORE-PRODUCT-FIRST.md)
+[Contribution policy](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Quality and release evidence](docs/DEVELOPMENT-STATUS.md) · [Core product scope](docs/CORE-PRODUCT-FIRST.md)
+
+External code contributions are not accepted at present. Ideas, feedback and ordinary bugs are welcome in [Issues](https://github.com/sdev-ch/zacte/issues), without a commitment to adoption; security reports follow [SECURITY.md](SECURITY.md) privately. See the [contribution policy](CONTRIBUTING.md). Existing license rights are unchanged.
 
 ## License and authorship
 
