@@ -153,6 +153,20 @@
     this.checkpoints.set(key,record);this.writeDurableRecord(record);return record;
    });
   }
+  // Automatic dispatch is limited to explicitly staged records. Read the
+  // queue inside the same serialized transport operation; do not substitute
+  // an arbitrary local-origin checkpoint when no staged record remains.
+  sendPendingCheckpoint(key){
+   if(!this.checkpointReady()||!this.checkpointKeys.has(key))return Promise.reject(Error('checkpoint unavailable'));
+   return this.durableTask(async store=>{
+    await this.assertDurableAssociation(key);
+    const record=await store.pendingCheckpoint(this.pairedPeer,key);
+    if(!record)return null;
+    if(record.writer!==this.pairedId||record.key!==key)throw Error('invalid pending record');
+    if(!this.checkpointReady())throw Error('closed');
+    this.checkpoints.set(key,record);this.writeDurableRecord(record);return record;
+   });
+  }
   async receiveCheckpoint(x){
    if(durableStores.has(this))return this.durableTask(async store=>{
     if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS||Object.keys(x).length!==4||this.seen.has(x.id)||this.seen.size>=256)throw Error('checkpoint unavailable');

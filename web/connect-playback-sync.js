@@ -55,7 +55,7 @@
    const targets=await store.stageMedia(ref,value);
    if(!active(t))return;
    say(L('Position queued for ','Position en attente pour ')+targets.length+L(' associated screens.',' écrans associés.'));
-   if(ready&&peer&&selectedId===id){record=await peer.resendStoredCheckpoint(selectedKey);if(active(t))draw();}
+   if(ready&&peer&&selectedId===id){const next=await peer.sendPendingCheckpoint(selectedKey);if(active(t)&&next){record=next;draw();}}
   });
   const retry=button(positions,'syncRetry',L('Retry saved position','Renvoyer la position'),async t=>{await verifySelection(t);const r=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&!r)say(L('No local record to resend.','Aucune position locale à renvoyer.'));});
   const clear=button(positions,'syncClear',L('Clear shared position','Effacer la position partagée'),async t=>{await verifySelection(t);const r=await peer.sendStoredCheckpoint(selectedKey,{state:'cleared'});if(active(t)){record=r;draw();}});
@@ -98,9 +98,8 @@
    autoStarted=true;
    try{
     await verifySelection(t);
-    const queued=await store.pendingCheckpoint(selectedPeer,selectedKey);
-    if(!active(t)||g!==session||!peer?.checkpointReady()||!queued)return;
-    const transport=peer,key=selectedKey,next=await transport.resendStoredCheckpoint(key);if(active(t)&&g===session&&peer===transport){if(next)record=next;draw();}
+    if(!active(t)||g!==session||!peer?.checkpointReady())return;
+    const transport=peer,key=selectedKey,next=await transport.sendPendingCheckpoint(key);if(active(t)&&g===session&&peer===transport){if(next)record=next;draw();}
    }catch{if(active(t)&&g===session)say(L('Queued position not sent. Retry when ready.','Position en attente non envoyée. Réessayez une fois connecté.'));}
   }
   async function prepare(t){

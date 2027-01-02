@@ -57,6 +57,8 @@ try:
    a.wait_for_function('receipts.length===1')
    assert a.evaluate('receipts[0].status')=='stored'
    assert a.evaluate('receipts[0].record')==rec
+   assert a.evaluate('k=>peer.sendPendingCheckpoint(k)',key) is None
+   assert a.evaluate('receipts.length')==1
    assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==rec
    for p in (a,b):
     p.evaluate("async()=>{peer.close();await store.lock()}")

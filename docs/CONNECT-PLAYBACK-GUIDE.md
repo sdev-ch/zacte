@@ -25,3 +25,5 @@ The current implementation uses explicit sessions; it does not yet automatically
 - `python tests/connect_playback_sync_ui.py`
 - `python tests/connect_multiscreen_runtime.py`
 Install Playwright Chromium and Firefox per the Web CI workflow. Tests use synthetic media identities and real WebRTC/IndexedDB, including three browser contexts, offline restart, separate receipts and explicit import. They do not establish actual playback seek on physical devices. See exact revision workflow evidence before promotion.
+
+The automatic delivery method explicitly reads only a staged checkpoint inside the serialized transport operation. Ordinary saved positions require the explicit Send or Retry control; an empty queue sends nothing. The transport test verifies that a normal local checkpoint is not automatically resent.
