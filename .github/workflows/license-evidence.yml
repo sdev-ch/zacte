@@ -1,0 +1,87 @@
+name: Zacte — component license evidence
+on:
+  push:
+    branches: [release/0.1.5]
+    paths:
+      - 'scripts/license-evidence.init.gradle'
+      - 'scripts/npm-license-evidence.cjs'
+      - '.github/workflows/license-evidence.yml'
+      - '**/build.gradle'
+      - '**/package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: gradle -p android -I "$PWD/scripts/license-evidence.init.gradle" zacteLicenseEvidence
+        env:
+          ZACTE_LICENSE_OUT: ${{ runner.temp }}/license-android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: license-evidence-android
+          path: ${{ runner.temp }}/license-android
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: |
+          sdkmanager --install 'cmdline-tools;latest'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 'platforms;android-37.2' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - run: gradle -p gecko-lab -I "$PWD/scripts/license-evidence.init.gradle" zacteLicenseEvidence
+        env:
+          ZACTE_LICENSE_OUT: ${{ runner.temp }}/license-browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: license-evidence-browser
+          path: ${{ runner.temp }}/license-browser
+          if-no-files-found: error
+  npm:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm install --prefix desktop --no-audit --no-fund
+      - run: npm install --prefix filter-lab --ignore-scripts --no-audit --no-fund
+      - shell: pwsh
+        run: |
+          node scripts/npm-license-evidence.cjs . evidence/web
+          if ($LASTEXITCODE -ne 0) { throw 'Web evidence failed' }
+          node scripts/npm-license-evidence.cjs desktop evidence/desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop evidence failed' }
+          node scripts/npm-license-evidence.cjs filter-lab evidence/filter
+          if ($LASTEXITCODE -ne 0) { throw 'Filter evidence failed' }
+          $electron = 'desktop/node_modules/electron/dist'
+          if (!(Test-Path "$electron/LICENSE") -or !(Test-Path "$electron/LICENSES.chromium.html")) { throw 'Missing Electron binary notices' }
+          Copy-Item "$electron/LICENSE","$electron/LICENSES.chromium.html" evidence/desktop/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: license-evidence-npm
+          path: evidence/
+          if-no-files-found: error

@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright 2027 AIO
+ * Evidence only: never infer legal clearance from package metadata. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const [baseArg,outArg]=process.argv.slice(2);
+if(!baseArg||!outArg)throw Error('Usage: node scripts/npm-license-evidence.cjs PROJECT OUTPUT');
+const base=path.resolve(baseArg),out=path.resolve(outArg);
+const lock=JSON.parse(fs.readFileSync(path.join(base,'package-lock.json'),'utf8'));
+if(!lock.packages)throw Error('Package lock v2/v3 required');
+fs.mkdirSync(path.join(out,'notices'),{recursive:true});
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const records=[];
+for(const [relative,entry] of Object.entries(lock.packages)){
+ if(!relative)continue;
+ const dir=path.resolve(base,relative);
+ if(!dir.startsWith(base+path.sep))throw Error('Invalid package path');
+ const pkgfile=path.join(dir,'package.json');
+ if(!fs.existsSync(pkgfile)){records.push({relative,version:entry.version,dev:!!entry.dev,optional:!!entry.optional,missing:true});continue;}
+ const pkg=JSON.parse(fs.readFileSync(pkgfile,'utf8')),notices=[];
+ for(const name of fs.readdirSync(dir).sort()){
+  if(!/^(licen[cs]e|copying|notice|copyright|authors)([._-]|$)/i.test(name))continue;
+  const f=path.join(dir,name);
+  if(!fs.statSync(f).isFile())continue;
+  const bytes=fs.readFileSync(f),sha256=hash(bytes);
+  fs.writeFileSync(path.join(out,'notices',sha256+'.txt'),bytes);
+  notices.push({name,sha256});
+ }
+ records.push({relative,name:pkg.name,version:pkg.version,declaredLicense:pkg.license??null,repository:pkg.repository??null,dev:!!entry.dev,optional:!!entry.optional,integrity:entry.integrity??null,notices});
+}
+if(!records.length)throw Error('No package evidence');
+fs.copyFileSync(path.join(base,'package-lock.json'),path.join(out,'package-lock.json'));
+fs.writeFileSync(path.join(out,'npm-runtime-review.json'),JSON.stringify({revision:process.env.GITHUB_SHA??null,clearance:false,records},null,2));
+console.log('Collected '+records.length+' npm package records; no legal approval inferred.');

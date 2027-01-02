@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2027 AIO
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+import java.security.MessageDigest
+
+gradle.projectsEvaluated {
+    gradle.rootProject.tasks.register('zacteLicenseEvidence') {
+        doLast {
+            def out = new File(System.getenv('ZACTE_LICENSE_OUT') ?: '')
+            if (!System.getenv('ZACTE_LICENSE_OUT')) throw new GradleException('Set ZACTE_LICENSE_OUT')
+            out.mkdirs()
+            def digest = { File f ->
+                def md = MessageDigest.getInstance('SHA-256')
+                f.withInputStream { input ->
+                    byte[] buf = new byte[65536]; int n
+                    while ((n = input.read(buf)) != -1) md.update(buf, 0, n)
+                }
+                md.digest().encodeHex().toString()
+            }
+            def reports = []
+            gradle.rootProject.allprojects.each { p ->
+                p.configurations.findAll { it.canBeResolved && it.name.endsWith('DebugRuntimeClasspath') || it.canBeResolved && it.name == 'debugRuntimeClasspath' }.each { cfg ->
+                    def components = cfg.incoming.resolutionResult.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+                    def artifacts = cfg.resolvedConfiguration.resolvedArtifacts.collect { a ->
+                        [module:a.moduleVersion.id.toString(), name:a.file.name, sha256:digest(a.file)]
+                    }.sort { it.module + ':' + it.name }
+                    def poms = []
+                    if (components) {
+                        def result = p.dependencies.createArtifactResolutionQuery().forComponents(components).withArtifacts(MavenModule, MavenPomArtifact).execute()
+                        result.resolvedComponents.each { component ->
+                            component.getArtifacts(MavenPomArtifact).each { artifact ->
+                                if (artifact instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult) {
+                                    def f = artifact.file
+                                    def target = new File(out, 'poms/' + digest(f) + '.pom')
+                                    target.parentFile.mkdirs()
+                                    target.bytes = f.bytes
+                                    poms << [module:component.id.displayName, file:'poms/' + target.name]
+                                } else {
+                                    poms << [module:component.id.displayName, unresolved:true]
+                                }
+                            }
+                        }
+                    }
+                    def resolved = poms.findAll { !it.unresolved }.collect { it.module } as Set
+                    reports << [project:p.path, variant:cfg.name, modules:components.collect{it.displayName}.sort(), artifacts:artifacts, poms:poms, missingPom:components.collect{it.displayName}.findAll{!resolved.contains(it)}.sort()]
+                }
+            }
+            if (!reports) throw new GradleException('No Android debug runtime configurations resolved')
+            new File(out,'android-runtime.json').text = JsonOutput.prettyPrint(JsonOutput.toJson([revision:System.getenv('GITHUB_SHA'), clearance:false, variants:reports]))
+        }
+    }
+}

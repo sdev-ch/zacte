@@ -34,3 +34,7 @@ Primary sources:
 - https://developers.google.com/android/guides/opensource
 - https://github.com/androidx/media/blob/release/LICENSE
 - https://github.com/video-dev/hls.js/blob/master/LICENSE
+
+## Evidence collection (not approval)
+The declared dependency inventory is now supplemented by a separate read-only CI workflow. Android runtime variants produce resolved modules, artifact SHA-256 and raw Maven POMs including unresolved POM entries; the npm jobs retain platform-resolved lockfiles, package metadata, notice bytes and Electron/Chromium binary notices. Includes the filter-lab dependency tree (Ghostery adblocker 2.20.3 and esbuild 0.25.12); the pinned filter-list snapshot and its GPL notices require separate source/asset review. These resolution runs are not yet same-run packaged-file inventories and cannot certify a particular installer, inherited POM license, native library or codec. No approval file generated. Google Cast terms §7.1 distinguish open-source components from other SDK software; Android Play services docs describe embedded client libraries, so an AGPL system-library exception is not assumed. Preserve Cast functionality pending review; no new distribution of affected binaries until the combination and redistribution rights are resolved.
+References: https://developers.google.com/cast/docs/terms/ ; https://developers.google.com/android/guides/overview ; https://www.mozilla.org/en-US/MPL/2.0/FAQ/ .
