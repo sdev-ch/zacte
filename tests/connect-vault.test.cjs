@@ -92,3 +92,19 @@ test('retired keys cannot resurrect old records after forget, revoke, repin or r
  const bounded=await V.open(await V.seal({...a,retiredKeys:full},P),P);
  await assert.rejects(V.authorize(bounded,id,'f'.repeat(32)),/limit/);
 });
+
+test('three-screen fan-out is sealed, pairwise, and old receipts cannot clear newer queued positions',async()=>{
+ let [a,b]=await pair();const c=await V.create(),id=b.identity.id,cid=c.identity.id,ref='d'.repeat(64),second='e'.repeat(32);
+ a=await V.pinPeer(a,c.identity.publicKey,await V.fingerprint(c.identity.publicKey));
+ a=await V.bindMedia(a,id,K,ref);a=await V.bindMedia(a,cid,second,ref);
+ a=await V.stageMedia(a,ref,{state:'position',atMs:7000,durationMs:20000});
+ const old=a.peers[0].records[0];assert.deepEqual(a.pendingKeys,[K,second]);
+ a=await V.open(await V.seal(a,P),P);assert.deepEqual(a.pendingKeys,[K,second]);
+ assert.equal(a.peers[1].records[0].key,second);assert.equal(a.peers[1].records[0].atMs,7000);
+ a=await V.stageMedia(a,ref,{state:'position',atMs:8000,durationMs:20000});
+ a=await V.acknowledge(a,id,old);assert.deepEqual(a.pendingKeys,[K,second]);
+ a=await V.acknowledge(a,id,a.peers[0].records[0]);assert.deepEqual(a.pendingKeys,[second]);
+ await assert.rejects(V.acknowledge(a,id,a.peers[1].records[0]),/not authorized/);
+ a=await V.revoke(a,cid);assert.equal(a.pendingKeys,undefined);
+ await assert.rejects(V.stageMedia(a,'f'.repeat(64),{state:'cleared'}),/no associated/);
+});

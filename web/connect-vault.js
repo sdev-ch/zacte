@@ -25,7 +25,7 @@
   return {v:1,identity:{id:(await fingerprint(publicKey)).slice(0,32),publicKey,privateKey},peers:[]};
  }
  async function validate(raw){
-  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
+  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys','pendingKeys'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
   const identity={...raw.identity};
   if((await fingerprint(identity.publicKey)).slice(0,32)!==identity.id)fail();
   const challenge=crypto().getRandomValues(new Uint8Array(32));
@@ -59,7 +59,16 @@
    for(const k of raw.retiredKeys){if(typeof k!=='string'||!ID.test(k)||allKeys.has(k))fail();allKeys.add(k);retiredKeys.push(k);}
   }
   if(allKeys.size>MAX_LIFETIME_KEYS)fail();
-  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{})};
+  const pendingKeys=[];
+  if(Object.hasOwn(raw,'pendingKeys')){
+   if(!Array.isArray(raw.pendingKeys)||raw.pendingKeys.length>MAX_PEERS*MAX_KEYS)fail();
+   const seen=new Set();
+   for(const k of raw.pendingKeys){
+    if(typeof k!=='string'||!boundKeys.has(k)||seen.has(k)||!peers.some(p=>p.records.some(r=>r.key===k&&r.writer===identity.id)))fail();
+    seen.add(k);pendingKeys.push(k);
+   }
+  }
+  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{}),...(pendingKeys.length?{pendingKeys}:{})};
  }
  // A public key alone proves no association. The UI must compare the complete
  // fingerprint through a previously verified channel, with explicit consent.
@@ -88,20 +97,44 @@
   if(!existing)s.bindings=[...list,{peerId:id,key,localRef}];
   return s;
  }
- function retire(s,keys){if(keys.length)s.retiredKeys=[...(s.retiredKeys||[]),...keys];}
+ function dropPending(s,keys){
+  if(s.pendingKeys){s.pendingKeys=s.pendingKeys.filter(k=>!keys.includes(k));if(!s.pendingKeys.length)delete s.pendingKeys;}
+ }
+ function retire(s,keys){if(keys.length)s.retiredKeys=[...(s.retiredKeys||[]),...keys];dropPending(s,keys);}
+ // Explicit user-selected fan-out; distinct pairwise keys and counters.
+ // One candidate is sealed in a single CAS transaction by the store.
+ async function stageMedia(state,localRef,value){
+  if(typeof localRef!=='string'||!HASH.test(localRef))throw Error('invalid local media reference');
+  const s=await validate(state),bindings=(s.bindings||[]).filter(b=>b.localRef===localRef);
+  if(!bindings.length)throw Error('no associated screens');
+  for(const b of bindings){
+   const p=peer(s,b.peerId);
+   setRecord(p,R.write(p.records.find(r=>r.key===b.key),{key:b.key,writer:s.identity.id,state:value.state,atMs:value.atMs??0,durationMs:value.durationMs??0}));
+  }
+  s.pendingKeys=[...new Set([...(s.pendingKeys||[]),...bindings.map(b=>b.key)])];
+  return s;
+ }
+ async function acknowledge(state,id,raw){
+  const s=await validate(state),p=peer(s,id),r=R.validate(raw);
+  if(!p.keys.includes(r.key)||r.writer!==s.identity.id)throw Error('receipt not authorized');
+  const current=p.records.find(x=>x.key===r.key);
+  // A delayed receipt cannot remove a newer queued position.
+  if(current&&JSON.stringify(current)===JSON.stringify(r))dropPending(s,[r.key]);
+  return s;
+ }
  async function revoke(state,id){const s=await validate(state);retire(s,peer(s,id).keys);s.peers=s.peers.filter(p=>p.id!==id);if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
  async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');retire(s,[key]);p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);if(s.bindings){s.bindings=s.bindings.filter(b=>b.key!==key);if(!s.bindings.length)delete s.bindings;}return s;}
  function setRecord(p,r){p.records=p.records.filter(x=>x.key!==r.key);p.records.push(r);}
  async function localWrite(state,id,key,value){
   const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');
-  const record=R.write(p.records.find(x=>x.key===key),{key,writer:s.identity.id,state:value.state,atMs:value.atMs??0,durationMs:value.durationMs??0});setRecord(p,record);return s;
+  const record=R.write(p.records.find(x=>x.key===key),{key,writer:s.identity.id,state:value.state,atMs:value.atMs??0,durationMs:value.durationMs??0});setRecord(p,record);dropPending(s,[key]);return s;
  }
  // Must be called only after a fresh session proof has been authenticated.
  // Counter gaps are bounded. An offline acknowledgement protocol is still needed.
  async function receive(state,id,raw){
   const s=await validate(state),p=peer(s,id),record=R.validate(raw),current=p.records.find(x=>x.key===record.key);
   if(record.seq>(current?.seq||0)+64)throw Error('checkpoint sequence jump');
-  setRecord(p,R.receive(current,record,{peerId:id,sharedKeys:new Set(p.keys)}));return s;
+  const next=R.receive(current,record,{peerId:id,sharedKeys:new Set(p.keys)});setRecord(p,next);if(next.writer!==s.identity.id)dropPending(s,[record.key]);return s;
  }
  function transcript(digest,signer,recipient,role){
   if(typeof digest!=='string'||!HASH.test(digest)||!ID.test(signer)||!ID.test(recipient)||signer===recipient||!['offer','answer'].includes(role))throw Error('invalid session transcript');
@@ -134,5 +167,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,authorize,bindMedia,revoke,forgetMedia,localWrite,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,authorize,bindMedia,revoke,forgetMedia,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });

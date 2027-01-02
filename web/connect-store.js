@@ -90,6 +90,9 @@
    revoke:peerId=>mutate('revoke',[peerId]),
    forgetMedia:(peerId,key)=>mutate('forgetMedia',[peerId,key]),
    localWrite:(peerId,key,value)=>mutate('localWrite',[peerId,key,value],s=>find(s,peerId).records.find(r=>r.key===key)),
+   stageMedia:(localRef,value)=>mutate('stageMedia',[localRef,value],s=>(s.bindings||[]).filter(b=>b.localRef===localRef).map(b=>({peerId:b.peerId,key:b.key}))),
+   pendingCheckpoint:(peerId,key)=>operation(async()=>{await assertCurrent();const p=find(state,peerId);if(!p.keys.includes(key))throw Error('media not authorized');return copy(state.pendingKeys?.includes(key)?p.records.find(r=>r.key===key):null);}),
+   acknowledge:(peerId,record)=>mutate('acknowledge',[peerId,record]),
    // Caller must verify the current session before passing a remote frame.
    receive:(peerId,raw)=>mutate('receive',[peerId,raw],s=>find(s,peerId).records.find(r=>r.key===raw.key)),
    checkpoint:(peerId,key)=>operation(async()=>{await assertCurrent();const p=find(state,peerId);if(!p.keys.includes(key))throw Error('media not authorized');return copy(p.records.find(r=>r.key===key)||null);}),

@@ -134,6 +134,9 @@
    await this.assertDurableAssociation(x.key);
    const pending=b.receipts.get(x.id);
    if(!pending||x.key!==pending.record.key||x.writer!==pending.record.writer||x.seq!==pending.record.seq)throw Error('unexpected checkpoint receipt');
+   // Only a correlated authenticated receipt can clear the sealed queue.
+   await b.store.acknowledge(this.pairedPeer,pending.record);
+   if(this.closed)return;
    clearTimeout(pending.timer);b.receipts.delete(x.id);
    this.reportCheckpointReceipt(b,{id:x.id,record:pending.record,status:x.status});
   }

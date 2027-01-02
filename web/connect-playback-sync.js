@@ -13,7 +13,7 @@
    el.id=id;label.htmlFor=id;if(el.tagName==='INPUT')el.type=type;el.autocomplete='off';el.spellcheck=false;return el;
   }
   function button(parent,id,txt,fn){const el=make('button',txt,parent);el.type='button';el.id=id;el.className='secondary';el.onclick=()=>run(fn);return el;}
-  let store=null,peer=null,busy=false,epoch=0,ready=false,phase='idle',record=null,selectedKey='',selectedId='',selectedRef='',selectedPeer='',remembered=false;
+  let store=null,peer=null,busy=false,epoch=0,ready=false,phase='idle',record=null,selectedKey='',selectedId='',selectedRef='',selectedPeer='',remembered=false,session=0,autoStarted=false;
   const active=t=>d.open&&epoch===t;
   const title=make('h2',L('Playback sync','Synchronisation de lecture'));title.id='syncTitle';d.setAttribute('aria-labelledby',title.id);
   make('p',L('Select the same film on both trusted screens. No media URL is sent.','Sélectionnez le même film sur les deux écrans de confiance. Aucune adresse média n’est transmise.'));
@@ -47,9 +47,22 @@
    await verifySelection(t);
    const value=adapter.snapshot(selectedId);if(!value)throw Error('no local position');say(L('Waiting for confirmation.','En attente de confirmation.'));const r=await peer.sendStoredCheckpoint(selectedKey,value);if(active(t)){record=r;draw();}
   });
+  const stage=button(positions,'syncStageAll',L('Share my position with associated screens','Partager ma position avec les écrans associés'),async t=>{
+   if(!store||!rows.has(local.value))throw Error('media unavailable');
+   const id=local.value,ref=await adapter.binding(id),value=adapter.snapshot(id);
+   if(!active(t)||!value)throw Error('no local position');
+   if(peer)await verifySelection(t);
+   const targets=await store.stageMedia(ref,value);
+   if(!active(t))return;
+   say(L('Position queued for ','Position en attente pour ')+targets.length+L(' associated screens.',' écrans associés.'));
+   if(ready&&peer&&selectedId===id){record=await peer.resendStoredCheckpoint(selectedKey);if(active(t))draw();}
+  });
   const retry=button(positions,'syncRetry',L('Retry saved position','Renvoyer la position'),async t=>{await verifySelection(t);const r=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&!r)say(L('No local record to resend.','Aucune position locale à renvoyer.'));});
   const clear=button(positions,'syncClear',L('Clear shared position','Effacer la position partagée'),async t=>{await verifySelection(t);const r=await peer.sendStoredCheckpoint(selectedKey,{state:'cleared'});if(active(t)){record=r;draw();}});
   const apply=button(positions,'syncApply',L('Use position in my library','Utiliser la position dans ma bibliothèque'),async t=>{await verifySelection(t);const latest=await store.checkpoint(selectedPeer,selectedKey);if(!active(t)||!peer?.checkpointReady()||!latest||!record||JSON.stringify(latest)!==JSON.stringify(record)){if(active(t)){record=latest;draw();}throw Error('position changed; review again');}adapter.apply(selectedId,latest);say(L('Position applied. Open the film to resume.','Position appliquée. Ouvrez le film pour reprendre.'));});
+  const switchScreen=button(transport,'syncSwitchScreen',L('Disconnect and choose another screen','Déconnecter et choisir un autre écran'),async t=>{
+   session++;const previous=peer;peer=null;ready=false;phase='idle';record=null;selectedKey=selectedId=selectedRef=selectedPeer='';autoStarted=false;input.value=output.value='';previous?.close();await restoreBinding(t);draw();say(L('Choose an associated screen.','Choisissez un écran associé.'));
+  });
   const close=make('button',L('Disconnect and lock','Déconnecter et verrouiller'));close.id='syncClose';close.type='button';close.className='secondary';close.onclick=()=>d.close();
   const rows=new Map();for(const m of adapter.media()){if(rows.has(m.id))continue;rows.set(m.id,m);const o=make('option',m.name,local);o.value=m.id;}
   function draw(){
@@ -63,6 +76,7 @@
    pin.disabled||=!other.value.trim()||!fp.value.trim();revoke.disabled||=!peers.value;
    const possible=!!store&&!!peers.value&&rows.has(local.value)&&/^[a-f0-9]{32}$/.test(key.value.trim());
    create.disabled=busy||!!peer||!possible;accept.disabled=create.disabled||!input.value.trim();finish.disabled=busy||phase!=='offer'||!input.value.trim();
+   stage.disabled=busy||!store||!rows.has(local.value)||!!peer&&!ready;switchScreen.disabled=busy||!peer;
    input.disabled=busy||ready;for(const el of [save,retry,clear])el.disabled=busy||!ready;apply.disabled=busy||!ready||!record;d.dataset.syncPhase=phase;
   }
   async function refresh(t,id=''){const x=await store.status();if(!active(t))return;peers.replaceChildren();for(const p of x.peers){const o=make('option',p.id,peers);o.value=p.id;}if(id)peers.value=id;await restoreBinding(t);}
@@ -79,14 +93,25 @@
    const binding=await store.binding(selectedPeer,selectedRef);
    if(!active(t)||!peer?.checkpointReady()||binding?.key!==selectedKey)throw Error('association revoked or changed');
   }
+  async function deliverQueued(t,g){
+   if(autoStarted||!active(t)||g!==session||!peer?.checkpointReady())return;
+   autoStarted=true;
+   try{
+    await verifySelection(t);
+    const queued=await store.pendingCheckpoint(selectedPeer,selectedKey);
+    if(!active(t)||g!==session||!peer?.checkpointReady()||!queued)return;
+    record=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&g===session)draw();
+   }catch{if(active(t)&&g===session)say(L('Queued position not sent. Retry when ready.','Position en attente non envoyée. Réessayez une fois connecté.'));}
+  }
   async function prepare(t){
    if(peer||!store||!rows.has(local.value)||!peers.value||!/^[a-f0-9]{32}$/.test(key.value.trim()))throw Error('invalid selection');
    const id=peers.value;selectedPeer=id;selectedId=local.value;selectedKey=key.value.trim();selectedRef=await adapter.binding(selectedId);if(!active(t))return;await store.bindMedia(id,selectedKey,selectedRef);if(!active(t))return;
    record=await store.checkpoint(id,selectedKey);if(!active(t))return;
+   const g=++session;autoStarted=false;
    const next=await root.ZacteLocalConnect.fromStore(store,id,{mediaKey:selectedKey,
-    onState:x=>{if(!active(t))return;ready=!!x.pairedAuthenticated&&!!x.checkpointReady;if(x.closed){phase='closed';say(L('Disconnected. Close and reopen to retry.','Déconnecté. Fermez et rouvrez pour réessayer.'));}else if(ready){phase='ready';say(L('Trusted connection ready.','Connexion de confiance établie.'));}draw();},
-    onCheckpoint:r=>{if(active(t)&&r.key===selectedKey){record=r;draw();say(L('Position received. Apply it if desired.','Position reçue. Appliquez-la si souhaité.'));}},
-    onCheckpointReceipt:r=>{if(active(t)&&r.record.key===selectedKey)say(r.status==='stored'?L('Confirmed by the other screen.','Confirmée par l’autre écran.'):r.status==='superseded'?L('Other screen has a newer position.','L’autre écran possède une position plus récente.'):L('Delivery not confirmed.','Réception non confirmée.'));}
+    onState:x=>{if(!active(t)||g!==session)return;ready=!!x.pairedAuthenticated&&!!x.checkpointReady;if(x.closed){phase='closed';say(L('Disconnected. Close and reopen to retry.','Déconnecté. Fermez et rouvrez pour réessayer.'));}else if(ready){phase='ready';say(L('Trusted connection ready.','Connexion de confiance établie.'));void deliverQueued(t,g);}draw();},
+    onCheckpoint:r=>{if(active(t)&&g===session&&r.key===selectedKey){record=r;draw();say(L('Position received. Apply it if desired.','Position reçue. Appliquez-la si souhaité.'));}},
+    onCheckpointReceipt:r=>{if(active(t)&&g===session&&r.record.key===selectedKey)say(r.status==='stored'?L('Confirmed by the other screen.','Confirmée par l’autre écran.'):r.status==='superseded'?L('Other screen has a newer position.','L’autre écran possède une position plus récente.'):L('Delivery not confirmed.','Réception non confirmée.'));}
    });
    if(!active(t)){next.close();return;}peer=next;phase='connecting';draw();
   }
