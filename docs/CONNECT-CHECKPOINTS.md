@@ -79,3 +79,6 @@ The playback UI now bundles the opaque media key and scoped offer in one explici
 
 ### Podcast continuity candidate
 The same pairwise protocol can carry finite podcast checkpoints without changing wire format. Web/desktop Player now stores measured episode duration alongside its existing position-only storage, refuses sync for private/non-stable sources and checks duration on resume. Legacy entries without duration are not exported. Native podcast synchronization remains disabled until its playback bridge supplies verified duration. See CONNECT-PLAYBACK-GUIDE.md. CI pending.
+
+### Local screen labels and offline import
+Optional sealed `screenNames` metadata is bounded to 16 trusted peers, 48 characters per name, and excludes control/bidi override characters. It is absent from transport snapshots and deleted on revocation. The UI restores a committed record for the selected binding without requiring a live connection, but import revalidates the local source reference, binding and exact persisted record. Connected imports retain session authorization checks. The Android 35 instrumented pull gesture now waits for the Browser window to own input focus, retaining the original touch and reload assertions. CI pending.

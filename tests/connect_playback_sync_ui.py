@@ -61,6 +61,9 @@ try:
     p.wait_for_function("document.querySelector('#syncPeer').options.length===1")
    # The invitation now includes a generated opaque key. No second copy step.
    assert not a.locator('#syncKey').input_value() and not b.locator('#syncKey').input_value()
+   a.locator('#syncScreenName').fill('Living room')
+   a.locator('#syncRenameScreen').click()
+   a.wait_for_function("document.querySelector('#syncPeer').selectedOptions[0].textContent.startsWith('Living room')")
    connect(a,b)
    key=a.locator('#syncKey').input_value()
    assert len(key)==32 and b.locator('#syncKey').input_value()==key
@@ -80,6 +83,12 @@ try:
    for page in (a,b):
     page.wait_for_function("document.querySelector('#syncKey').disabled&&document.querySelector('#syncKey').value.length===32")
     assert page.locator('#syncKey').input_value()==key
+   assert a.locator('#syncScreenName').input_value()=='Living room'
+   assert '0:07' in b.locator('#syncPosition').inner_text()
+   # Import the committed position while no WebRTC session exists.
+   b.locator('#syncApply').click()
+   b.wait_for_function('applied.length===2')
+   assert b.evaluate('applied[1].record.atMs')==7000
    connect(a,b)
    assert '0:07' in b.locator('#syncPosition').inner_text()
    b.locator('#syncClear').click()

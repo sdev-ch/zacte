@@ -84,6 +84,8 @@
    status:()=>operation(async()=>{await assertCurrent();return {id:state.identity.id,peers:state.peers.map(p=>({id:p.id,keys:p.keys.length}))};}),
    publicIdentity:()=>operation(async()=>{await assertCurrent();return {id:state.identity.id,publicKey:state.identity.publicKey,fingerprint:await V.fingerprint(state.identity.publicKey)};}),
    pinPeer:(key,fingerprint)=>mutate('pinPeer',[key,fingerprint]),
+   renamePeer:(id,name)=>mutate('renamePeer',[id,name]),
+   screenNames:()=>operation(async()=>{await assertCurrent();return copy(state.screenNames||[]);}),
    authorize:(peerId,key)=>mutate('authorize',[peerId,key]),
    bindMedia:(peerId,key,localRef)=>mutate('bindMedia',[peerId,key,localRef]),
    binding:(peerId,localRef)=>operation(async()=>{await assertCurrent();find(state,peerId);return copy(state.bindings?.find(b=>b.peerId===peerId&&b.localRef===localRef)||null);}),

@@ -21,6 +21,9 @@ public class GeckoBrowserSmokeTest {
  }
  private void pull(ActivityScenario<GeckoBrowserActivity> s){
   final float[] xy=new float[3];
+  AtomicBoolean focused=new AtomicBoolean();long deadline=SystemClock.elapsedRealtime()+10000;
+  while(!focused.get()&&SystemClock.elapsedRealtime()<deadline){s.onActivity(a->{android.view.View v=a.getWindow().getDecorView().findViewWithTag("gecko_browser_view");focused.set(a.hasWindowFocus()&&v!=null&&v.isShown()&&v.hasWindowFocus()&&v.getWidth()>0&&v.getHeight()>0);});if(!focused.get())SystemClock.sleep(100);}
+  assertTrue("Browser window owns touch focus before gesture",focused.get());
   s.onActivity(a->{android.view.View v=a.getWindow().getDecorView().findViewWithTag("gecko_browser_view");int[] p=new int[2];v.getLocationOnScreen(p);xy[0]=p[0]+v.getWidth()/2f;xy[1]=p[1]+v.getHeight()*.24f;xy[2]=Math.min(v.getHeight()*.40f,160*a.getResources().getDisplayMetrics().density);});
   android.app.Instrumentation inst=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();long down=SystemClock.uptimeMillis();
   android.view.MotionEvent event=android.view.MotionEvent.obtain(down,down,android.view.MotionEvent.ACTION_DOWN,xy[0],xy[1],0);event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);inst.sendPointerSync(event);event.recycle();SystemClock.sleep(250);

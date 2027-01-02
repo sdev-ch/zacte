@@ -37,6 +37,8 @@
    await store.pinPeer(x.publicKey,f);if(!active(t))return;other.value=fp.value='';await refresh(t,x.id);
   });
   const peers=field(assoc,'syncPeer',L('Trusted screen','Écran de confiance'),'select');
+  const name=field(assoc,'syncScreenName',L('Screen name (only on this device)','Nom de l’écran (uniquement sur cet appareil)'));name.maxLength=48;
+  const rename=button(assoc,'syncRenameScreen',L('Save name','Enregistrer le nom'),async t=>{const id=peers.value;await store.renamePeer(id,name.value.trim());if(active(t))await refresh(t,id);});
   const revoke=button(assoc,'syncRevoke',L('Forget screen','Oublier cet écran'),async t=>{await store.revoke(peers.value);await refresh(t);});
   const media=group(L('Shared media','Média partagé')),local=field(media,'syncMedia',L('Local film, series or podcast','Film, série ou podcast local'),'select'),key=field(media,'syncKey',L('Same random media key on both screens','Même clé média aléatoire sur les deux écrans'));key.maxLength=32;
   const rememberedLabel=make('p','',media);rememberedLabel.id='syncRemembered';rememberedLabel.setAttribute('role','status');
@@ -71,7 +73,18 @@
   });
   const retry=button(positions,'syncRetry',L('Retry saved position','Renvoyer la position'),async t=>{await verifySelection(t);const r=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&!r)say(L('No local record to resend.','Aucune position locale à renvoyer.'));});
   const clear=button(positions,'syncClear',L('Clear shared position','Effacer la position partagée'),async t=>{await verifySelection(t);const r=await peer.sendStoredCheckpoint(selectedKey,{state:'cleared'});if(active(t)){record=r;draw();}});
-  const apply=button(positions,'syncApply',L('Use position in my library','Utiliser la position dans ma bibliothèque'),async t=>{await verifySelection(t);const latest=await store.checkpoint(selectedPeer,selectedKey);if(!active(t)||!peer?.checkpointReady()||!latest||!record||JSON.stringify(latest)!==JSON.stringify(record)){if(active(t)){record=latest;draw();}throw Error('position changed; review again');}adapter.apply(selectedId,latest);say(L('Position applied. Open the media to resume.','Position appliquée. Ouvrez le média pour reprendre.'));});
+  const apply=button(positions,'syncApply',L('Use position in my library','Utiliser la position dans ma bibliothèque'),async t=>{
+   const connected=!!peer,id=connected?selectedPeer:peers.value,mediaId=connected?selectedId:local.value,shown=record;
+   if(!shown||(!connected&&!remembered))throw Error('no saved position');
+   if(connected)await verifySelection(t);
+   const ref=await adapter.binding(mediaId),binding=await store.binding(id,ref);
+   if(!active(t)||binding?.key!==shown.key)throw Error('association changed');
+   const latest=await store.checkpoint(id,binding.key);
+   if(!active(t)||(connected&&!peer?.checkpointReady())||(!connected&&(peer||peers.value!==id||local.value!==mediaId))||!latest||JSON.stringify(latest)!==JSON.stringify(shown)){
+    if(active(t)){record=latest;draw();}throw Error('position changed; review again');
+   }
+   adapter.apply(mediaId,latest);say(L('Position applied. Open the media to resume.','Position appliquée. Ouvrez le média pour reprendre.'));
+  });
   const switchScreen=button(transport,'syncSwitchScreen',L('Disconnect and choose another screen','Déconnecter et choisir un autre écran'),async t=>{
    session++;const previous=peer;peer=null;ready=false;phase='idle';record=null;selectedKey=selectedId=selectedRef=selectedPeer='';autoStarted=false;input.value=output.value='';previous?.close();await restoreBinding(t);draw();say(L('Choose an associated screen.','Choisissez un écran associé.'));
   });
@@ -83,22 +96,22 @@
   }
   function sync(){
    assoc.hidden=media.hidden=transport.hidden=positions.hidden=!store;unlock.disabled=pass.disabled=busy||!!store;
-   for(const el of [other,fp,pin,peers,revoke,local,key,generate])el.disabled=busy||!!peer;
+   for(const el of [other,fp,pin,peers,revoke,local,key,generate,name,rename])el.disabled=busy||!!peer;
    key.disabled||=remembered;generate.disabled||=remembered;
-   pin.disabled||=!other.value.trim()||!fp.value.trim();revoke.disabled||=!peers.value;
+   pin.disabled||=!other.value.trim()||!fp.value.trim();revoke.disabled||=!peers.value;rename.disabled||=!peers.value||!name.value.trim();
    const possible=!!store&&!!peers.value&&rows.has(local.value)&&(!key.value.trim()||validKey(key.value.trim()));
    create.disabled=busy||!!peer||!possible;accept.disabled=create.disabled||!input.value.trim();copyOut.disabled=busy||!output.value;finish.disabled=busy||phase!=='offer'||!input.value.trim();
    stage.disabled=busy||!store||!rows.has(local.value)||!!peer&&!ready;switchScreen.disabled=busy||!peer;
-   input.disabled=busy||ready;for(const el of [save,retry,clear])el.disabled=busy||!ready;apply.disabled=busy||!ready||!record;d.dataset.syncPhase=phase;
+   input.disabled=busy||ready;for(const el of [save,retry,clear])el.disabled=busy||!ready;apply.disabled=busy||!record||(!ready&&(!!peer||!remembered));d.dataset.syncPhase=phase;
   }
-  async function refresh(t,id=''){const x=await store.status();if(!active(t))return;peers.replaceChildren();for(const p of x.peers){const o=make('option',p.id,peers);o.value=p.id;}if(id)peers.value=id;await restoreBinding(t);}
+  async function refresh(t,id=''){const x=await store.status(),names=await store.screenNames();if(!active(t))return;peers.replaceChildren();for(const p of x.peers){const n=names.find(n=>n.peerId===p.id),o=make('option',(n?n.name+' · ':L('Screen ','Écran '))+p.id.slice(0,8),peers);o.value=p.id;o.dataset.name=n?.name||'';}if(id)peers.value=id;await restoreBinding(t);}
   async function restoreBinding(t){
-   remembered=false;key.value='';rememberedLabel.textContent='';
+   remembered=false;record=null;key.value='';name.value=peers.selectedOptions[0]?.dataset.name||'';rememberedLabel.textContent='';
    const id=peers.value,mediaId=local.value;
-   if(!store||!id||!rows.has(mediaId)||peer)return;
+   if(!store||!id||!rows.has(mediaId)||peer){draw();return;}
    const ref=await adapter.binding(mediaId),binding=await store.binding(id,ref);
    if(!active(t)||peers.value!==id||local.value!==mediaId)return;
-   if(binding){remembered=true;key.value=binding.key;rememberedLabel.textContent=L('Saved media association restored.','Association média retrouvée.');}
+   if(binding){const saved=await store.checkpoint(id,binding.key);if(!active(t)||peers.value!==id||local.value!==mediaId)return;remembered=true;key.value=binding.key;record=saved;rememberedLabel.textContent=L('Saved media association restored.','Association média retrouvée.');}draw();
   }
   async function verifySelection(t){
    if(!active(t)||!peer?.checkpointReady()||await adapter.binding(selectedId)!==selectedRef)throw Error('media or session changed');
@@ -144,9 +157,9 @@
    if(!active(t)){next.close();return;}peer=next;phase='connecting';draw();
   }
   async function run(fn){if(busy||!d.open)return;const t=epoch;busy=true;sync();try{await fn(t);}catch{if(active(t))say(L('Action unavailable. Check the screen, film or connection.','Action indisponible. Vérifiez l’écran, le film ou la connexion.'));}finally{if(active(t)){busy=false;sync();}}}
-  for(const el of [other,fp,key,input])el.addEventListener('input',sync);
+  for(const el of [other,fp,key,input,name])el.addEventListener('input',sync);
   for(const el of [peers,local])el.addEventListener('change',()=>run(restoreBinding));
-  d.addEventListener('close',()=>{epoch++;const p=peer,v=store;peer=store=null;p?.close();v?.lock().catch(()=>{});pass.value=own.value=other.value=fp.value=key.value=input.value=output.value='';d.replaceChildren();if(focus?.isConnected)focus.focus({preventScroll:true});},{once:true});
+  d.addEventListener('close',()=>{epoch++;const p=peer,v=store;peer=store=null;p?.close();v?.lock().catch(()=>{});pass.value=own.value=other.value=fp.value=key.value=input.value=output.value=name.value='';d.replaceChildren();if(focus?.isConnected)focus.focus({preventScroll:true});},{once:true});
   d.showModal();say(L('Open your private vault to begin.','Ouvrez votre coffre privé pour commencer.'));draw();pass.focus();
  }
  root.ZactePlaybackSync=Object.freeze({open});

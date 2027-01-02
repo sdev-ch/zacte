@@ -108,3 +108,13 @@ test('three-screen fan-out is sealed, pairwise, and old receipts cannot clear ne
  a=await V.revoke(a,cid);assert.equal(a.pendingKeys,undefined);
  await assert.rejects(V.stageMedia(a,'f'.repeat(64),{state:'cleared'}),/no associated/);
 });
+
+test('local screen names survive sealing and are removed on revoke',async()=>{
+ let [a,b]=await pair();const id=b.identity.id;
+ a=await V.renamePeer(a,id,'Salon');a=await V.open(await V.seal(a,P),P);
+ assert.deepEqual(a.screenNames,[{peerId:id,name:'Salon'}]);
+ await assert.rejects(V.renamePeer(a,id,'x'.repeat(49)),/invalid/);
+ await assert.rejects(V.renamePeer(a,id,'bad\\nname'),/invalid/);
+ a=await V.renamePeer(a,id,'TV');assert.deepEqual(a.screenNames,[{peerId:id,name:'TV'}]);
+ a=await V.revoke(a,id);assert.equal(a.screenNames,undefined);
+});

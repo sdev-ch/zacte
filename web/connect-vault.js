@@ -25,7 +25,7 @@
   return {v:1,identity:{id:(await fingerprint(publicKey)).slice(0,32),publicKey,privateKey},peers:[]};
  }
  async function validate(raw){
-  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys','pendingKeys'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
+  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys','pendingKeys','screenNames'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
   const identity={...raw.identity};
   if((await fingerprint(identity.publicKey)).slice(0,32)!==identity.id)fail();
   const challenge=crypto().getRandomValues(new Uint8Array(32));
@@ -68,7 +68,15 @@
     seen.add(k);pendingKeys.push(k);
    }
   }
-  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{}),...(pendingKeys.length?{pendingKeys}:{})};
+  const screenNames=[],named=new Set();
+  if(Object.hasOwn(raw,'screenNames')){
+   if(!Array.isArray(raw.screenNames)||raw.screenNames.length>MAX_PEERS)fail();
+   for(const n of raw.screenNames){
+    if(!exact(n,['peerId','name'])||!peers.some(p=>p.id===n.peerId)||named.has(n.peerId)||!validName(n.name))fail();
+    named.add(n.peerId);screenNames.push({...n});
+   }
+  }
+  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{}),...(pendingKeys.length?{pendingKeys}:{}),...(screenNames.length?{screenNames}:{})};
  }
  // A public key alone proves no association. The UI must compare the complete
  // fingerprint through a previously verified channel, with explicit consent.
@@ -80,6 +88,8 @@
   if(s.peers.length>=MAX_PEERS)throw Error('peer limit');
   s.peers.push({id,fingerprint:fp,publicKey,keys:[],records:[]});return s;
  }
+ const validName=n=>typeof n==='string'&&n.length>=1&&n.length<=48&&n===n.trim()&&!/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(n);
+ async function renamePeer(state,id,name){const s=await validate(state);peer(s,id);if(!validName(name))throw Error('invalid screen name');s.screenNames=[...(s.screenNames||[]).filter(n=>n.peerId!==id),{peerId:id,name}];return s;}
  function peer(s,id){const p=s.peers.find(x=>x.id===id);if(!p)throw Error('peer not paired');return p;}
  async function authorize(state,id,key){
   const s=await validate(state),p=peer(s,id);
@@ -122,7 +132,7 @@
   if(current&&JSON.stringify(current)===JSON.stringify(r))dropPending(s,[r.key]);
   return s;
  }
- async function revoke(state,id){const s=await validate(state);retire(s,peer(s,id).keys);s.peers=s.peers.filter(p=>p.id!==id);if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
+ async function revoke(state,id){const s=await validate(state);retire(s,peer(s,id).keys);s.peers=s.peers.filter(p=>p.id!==id);if(s.screenNames){s.screenNames=s.screenNames.filter(n=>n.peerId!==id);if(!s.screenNames.length)delete s.screenNames;}if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
  async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');retire(s,[key]);p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);if(s.bindings){s.bindings=s.bindings.filter(b=>b.key!==key);if(!s.bindings.length)delete s.bindings;}return s;}
  function setRecord(p,r){p.records=p.records.filter(x=>x.key!==r.key);p.records.push(r);}
  async function localWrite(state,id,key,value){
@@ -167,5 +177,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,authorize,bindMedia,revoke,forgetMedia,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });
