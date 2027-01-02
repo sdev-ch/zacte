@@ -374,6 +374,27 @@ with sync_playwright() as p:
  m.wait_for_function("()=>document.querySelector('#video').currentTime>.15")
  assert m.locator('#radioTimeline').is_visible()
  m.locator('#closePlayer').tap()
+ # Versioned encrypted recovery preserves public library and preferences without leaking private credentials.
+ m.evaluate("""async()=>{const publicUrl='https://example.test/public.mp3',secretUrl='https://example.test/secret?token=fixture';
+ const raw={channels:[{source:'public',name:'Public',url:publicUrl,media:'podcast'},{source:'private',name:'Private',url:secretUrl}],sources:[],favorites:[C.hash('public|'+publicUrl)]};
+ const clean=C.cleanConfig(raw),payload={recoveryVersion:2,cfg:clean,privateSources:[],privateEpg:false,preferences:{theme:'mist',sound:false,arbitrary:'ignored'}};
+ const seal=await C.sealVault(payload,'fixture recovery passphrase');window.recoveryFixture=seal;
+ const opened=await C.openVault(seal,'fixture recovery passphrase');const privacy=C.recoveryPrivacy(clean,opened);
+ if(privacy.privateIds.has('public')||!privacy.privateIds.has('private')||C.recoveryPrefs(opened.preferences).arbitrary)throw Error('privacy');
+ if(!C.recoveryPrivacy(clean,{cfg:clean}).privateIds.has('public'))throw Error('legacy privacy');
+ }""")
+ recovery=m.evaluate("()=>recoveryFixture")
+ restored=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
+ rp=restored.new_page();rp.route('**/*',choice_route if 'choice_route' in locals() else route)
+ rp.goto('https://zacte.test/zacte/player.html')
+ rp.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ rp.on('dialog',lambda dialog:dialog.accept())
+ rp.evaluate("async x=>restoreVault(await C.openVault(x,'fixture recovery passphrase'))",recovery)
+ assert rp.evaluate("()=>cfg.channels.length===2&&prefs.theme==='mist'&&cfg.favorites.length===1")
+ assert rp.evaluate("()=>JSON.parse(localStorage.getItem('zapnoria-v1')).channels.length===1")
+ rp.reload();rp.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ assert rp.evaluate("()=>cfg.channels.length===1&&cfg.favorites.length===1&&prefs.theme==='mist'")
+ restored.close()
  m.screenshot(path=str(out/'Zacte-Mobile-Podcasts.png'),animations='disabled')
  # Real Player adapter: only finite stable podcast entries with measured durations can sync.
  # Seed duration via the same playback capture path, then verify import and local resume.

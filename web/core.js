@@ -104,6 +104,24 @@ else
         throw Error(msg("Invalid Zapnoria configuration")); const str = (v, n = 250) => typeof v === 'string' ? v.slice(0, n) : ''; const channels = o.channels.slice(0, 20000).map(c => { if (!c || typeof c !== 'object')
         return null; const url = allowed(c.url); if (!url)
         return null; const source = str(c.source) || 'import'; return { id: hash(source + '|' + url), name: str(c.name) || 'Channel', group: str(c.group) || 'Other', url, logo: allowed(c.logo, undefined, ['http:', 'https:']), tvgId: str(c.tvgId), source, kind: ['hls', 'dash', 'auto'].includes(c.kind) ? c.kind : 'auto', media: ['movie', 'series', 'radio', 'podcast'].includes(c.media) ? c.media : 'live' }; }).filter(Boolean); const ids = new Set(channels.map(c => c.id)); return { version: 1, channels: [...new Map(channels.map(c => [c.id, c])).values()], sources: Array.isArray(o.sources) ? o.sources.slice(0, 100).filter(s => s && typeof s.id === 'string').map(s => ({ id: str(s.id), name: str(s.name), url: allowed(s.url, undefined, ['http:', 'https:']), type: s.type === 'xtream' ? 'xtream' : s.type === 'basic' ? 'basic' : 'm3u', mediaKind: ['live','radio','movie'].includes(s.mediaKind) ? s.mediaKind : 'auto' })) : [], favorites: Array.isArray(o.favorites) ? o.favorites.filter(id => ids.has(id)) : [], recent: Array.isArray(o.recent) ? o.recent.filter(id => ids.has(id)).slice(0, 24) : [], hidden: Array.isArray(o.hidden) ? o.hidden.filter(id => ids.has(id)) : [], epgUrl: allowed(o.epgUrl, undefined, ['http:', 'https:']),podcastFeeds:podcastRows(o.podcastFeeds,podcastPublicUrl,100),podcastReferences:podcastRows(o.podcastReferences,podcastReferenceUrl,500) }; }
+    // Recovery metadata is strictly local to the encrypted library payload.
+    // Do not restore arbitrary settings, pairing secrets or device identity.
+    function recoveryPrefs(raw){
+        const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+        for(const k of ['sound','introSound','resumeMovies'])if(typeof raw[k]==='boolean')out[k]=raw[k];
+        for(const [k,allowed] of Object.entries({theme:['aurora','light','mist'],layout:['grid','list'],sort:['provider','az']}))if(allowed.includes(raw[k]))out[k]=raw[k];
+        return out;
+    }
+    function recoveryPrivacy(cfg,payload){
+        const ids=new Set([...cfg.sources.map(s=>s.id),...cfg.channels.map(c=>c.source)]);
+        const privateIds=new Set(payload.recoveryVersion===2&&Array.isArray(payload.privateSources)?payload.privateSources.filter(id=>ids.has(id)):ids);
+        // Never loosen restrictions for credentials or subscription sources,
+        // even if a malformed payload omits them from its explicit list.
+        for(const s of cfg.sources)if(s.type!=='m3u'||hasCredentials(s.url))privateIds.add(s.id);
+        for(const c of cfg.channels)if(hasCredentials(c.url)||hasCredentials(c.logo))privateIds.add(c.source);
+        for(const field of ['xtream','basic'])if(Array.isArray(payload[field]))for(const pair of payload[field].slice(0,100))if(Array.isArray(pair)&&ids.has(pair[0]))privateIds.add(pair[0]);
+        return {privateIds,privateEpg:!!cfg.epgUrl&&(payload.recoveryVersion!==2||payload.privateEpg!==false||hasCredentials(cfg.epgUrl))};
+    }
     async function vaultKey(pass, salt) { if (!globalThis.crypto?.subtle)
         throw Error(msg("Vault unavailable: open the portal over HTTPS or localhost.")); const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
     const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192)
@@ -131,5 +149,5 @@ else
         u.searchParams.delete('showcase'); u.searchParams.delete('demo');
         return u.href;
     }
-    return { podcastPublicUrl,podcastReferenceUrl,hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault, withoutDemoMode };
+    return { podcastPublicUrl,podcastReferenceUrl,hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, recoveryPrefs, recoveryPrivacy, xtreamUrls, xtreamChannels, sealVault, openVault, withoutDemoMode };
 });
