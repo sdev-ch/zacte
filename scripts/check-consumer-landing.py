@@ -17,6 +17,8 @@ with sync_playwright() as pw:
  assert page.locator('.hero .zact-definition').is_visible()
  assert page.locator('.hero a[href="status.html"]').is_visible()
  assert page.locator('#suite .connect-continuity [data-copy=syncGuide]').count()==1
+ assert page.locator('#continuity .continuity-film svg').count()==1
+ assert float(page.locator('.continuity-film').get_attribute('data-progress'))==1
  assert page.locator('.hero-film,.control-section,main .runtime-evidence').count()==0
  for name in ('TV','Radio','Video'):
   page.locator('[data-choice='+name+']').click()
@@ -95,7 +97,7 @@ with sync_playwright() as pw:
     raise
   def progress(selector):
    return float(motion.locator(selector).get_attribute('data-progress'))
-  for selector,label in [('.attention-film','Attention'),('.download-film','Devices')]:
+  for selector,label in [('.attention-film','Attention'),('.download-film','Devices'),('.continuity-film','Continuity')]:
    at(selector,.84)
    motion.wait_for_function("s=>Number(document.querySelector(s).dataset.progress)<.15",arg=selector)
    p0=progress(selector)

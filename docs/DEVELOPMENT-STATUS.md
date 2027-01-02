@@ -34,3 +34,6 @@ Exact revision `f9f3c5a94b6a22f7170c968a73e4c596cf33e07d`: [Web validation](http
 
 ### Podcast Web promotion — 2027-01-02
 Revision `8ee8ac189c578b5d003963ff567608765f74f459`: Web validation and suite Web gates succeeded ([53296816331](https://github.com/sdev-ch/zacte/actions/runs/53296816331), [53296816333](https://github.com/sdev-ch/zacte/actions/runs/53296816333)). Windows and Android packages compiled; 11 of 12 technical jobs passed. Browser Android 35 failed during instrumented touch injection (window ownership error). This is not treated as a successful native acceptance. The independent Web promotion preserves both passing Web gates and unchanged native installer links. Podcast support is limited to the compatible Web/Desktop adapter; physical cross-device playback remains unverified.
+
+### Continuity storytelling
+The consumer overlay includes a monochrome three-device SVG showing a shared playback position at 18:42, with a scroll-driven transfer trace and final confirmation. Reduced-motion shows the completed state. Localized existing continuity text, no claim of automatic signalling. Added motion/geometry regression on mobile and desktop. Current public runtime stays pinned to the tested podcast revision until the next suite passes.
