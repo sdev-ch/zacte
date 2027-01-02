@@ -1,4 +1,4 @@
-# Zacte contributor instructions
+# Zacte maintainer instructions
 
 For every visual, UX, frontend, media-control, icon, chart, documentation or marketing change, read [DESIGN.md](DESIGN.md) and [the canonical colors](design/tokens/colors.json) first. They are normative for Player, Browser, Remote, Connect, Signal and all platforms. They supersede older visual directions, including Mineral Jade. Keep black/white/gray dominant, functional green only where warranted, original Zacte/AIO geometry and a distinct original icon family. Respect each platform interaction model. Do not add parallel palettes, copy proprietary third-party assets, change version, remove features or alter security/media contracts. Run and record applicable acceptance checks; do not claim unexecuted tests. Owner approval is required for fundamental design changes. Also read docs/PROJECT.md and docs/QUALITY-GATES.md. If conflicts remain, report them before changing design fundamentals.
 
@@ -16,3 +16,6 @@ Use AIO and aio@sdev.ch as public attribution/contact, never civil identity. New
 
 ## Core product first (owner decision 2027-01-01)
 See [core scope and distribution decision](docs/CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.
+
+## Contribution policy
+Official repository development is maintainer-led. No external code contributions or merges of external pull requests for the time being. Feedback and ordinary bugs via Issues without commitment; security reports follow SECURITY.md privately. Preserve all existing license rights. See CONTRIBUTING.md.
