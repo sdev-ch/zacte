@@ -38,7 +38,7 @@ try:
    remote=a.evaluate('ZacteConnectVault.create()')
    rid=remote['identity']['id']
    a.evaluate("async r=>{const fp=await ZacteConnectVault.fingerprint(r.identity.publicKey);await store.pinPeer(r.identity.publicKey,fp)}",remote)
-   a.evaluate("([id,k])=>store.authorize(id,k)",[rid,key])
+   a.evaluate("([id,k])=>store.bindMedia(id,k,'d'.repeat(64))",[rid,key])
    rec=a.evaluate("([id,k])=>store.localWrite(id,k,{state:'position',atMs:6000,durationMs:18000})",[rid,key])
    assert rec['seq']==1
    row=a.evaluate("""()=>new Promise((resolve,reject)=>{const q=indexedDB.open('zacte-connect-private-v1',1);q.onerror=reject;q.onsuccess=()=>{const db=q.result,tx=db.transaction('vault'),r=tx.objectStore('vault').get('current');r.onsuccess=()=>{resolve(r.result);db.close()};r.onerror=reject}})""")
@@ -51,6 +51,8 @@ try:
    reject(a,"p=>ZacteConnectStore.unlock(p)",'wrong passphrase for testing')
    a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
    assert a.evaluate('store.publicIdentity()')==identity
+   assert a.evaluate("id=>store.binding(id,'d'.repeat(64))",rid)=={'peerId':rid,'key':key,'localRef':'d'*64}
+   assert 'bindings' not in a.evaluate('id=>store.snapshotForPairedTransport(id)',rid)
    assert a.evaluate("([id,k])=>store.checkpoint(id,k)",[rid,key])==rec
    b=ctx.new_page();setup(b)
    b.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)

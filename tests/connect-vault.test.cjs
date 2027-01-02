@@ -65,3 +65,15 @@ test('durable receive rejects jumps, impersonation and extra data',async()=>{
  await assert.rejects(V.receive(b,a.identity.id,{...record,writer:b.identity.id}),/not authorized/);
  await assert.rejects(V.receive(b,a.identity.id,{...record,title:'private'}));
 });
+
+test('sealed local bindings survive reopen, reject ambiguous reassignment and follow revocation',async()=>{
+ let [a,b]=await pair();const id=b.identity.id,ref='d'.repeat(64),other='e'.repeat(64),key2='f'.repeat(32);
+ a=await V.bindMedia(a,id,K,ref);const blob=await V.seal(a,P);assert(!blob.includes(ref));a=await V.open(blob,P);
+ assert.deepEqual(a.bindings,[{peerId:id,key:K,localRef:ref}]);
+ assert.deepEqual(await V.bindMedia(a,id,K,ref),a);
+ await assert.rejects(V.bindMedia(a,id,key2,ref),/conflict/);
+ await assert.rejects(V.bindMedia(a,id,K,other),/conflict/);
+ await assert.rejects(V.seal({...a,bindings:[...a.bindings,...a.bindings]},P));
+ a=await V.forgetMedia(a,id,K);assert.equal(a.bindings,undefined);
+ a=await V.bindMedia(a,id,key2,other);a=await V.revoke(a,id);assert.equal(a.bindings,undefined);
+});

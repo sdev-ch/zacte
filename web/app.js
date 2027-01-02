@@ -1164,6 +1164,8 @@ function openPlaybackSync(){
  try{ZactePlaybackSync.open({
   fr:ZI18n.language()==='fr',
   media:()=>cfg.channels.filter(movieEligible).map(c=>({id:c.id,name:c.name})),
+  // Local fingerprint only: never transmitted, never derived into a shared key.
+  binding:async id=>{const c=channel(id);if(!movieEligible(c))throw Error('media unavailable');const bytes=new TextEncoder().encode(JSON.stringify(['zacte-local-media-v1',c.id,c.url]));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');},
   snapshot:id=>{const m=moviePosition(channel(id));return m?{state:'position',atMs:Math.round(m.at*1000),durationMs:Math.round(m.duration*1000)}:null;},
   apply:(id,raw)=>{const record=ZacteCheckpointRegister.validate(raw);if(!movieEligible(channel(id))||dialog.open)throw Error('media unavailable');
    if(record.state==='cleared'){forgetMovie(id);render();return;}

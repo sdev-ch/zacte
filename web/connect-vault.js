@@ -25,7 +25,7 @@
   return {v:1,identity:{id:(await fingerprint(publicKey)).slice(0,32),publicKey,privateKey},peers:[]};
  }
  async function validate(raw){
-  if(!exact(raw,['v','identity','peers'])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
+  if(!(exact(raw,['v','identity','peers'])||exact(raw,['v','identity','peers','bindings']))||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
   const identity={...raw.identity};
   if((await fingerprint(identity.publicKey)).slice(0,32)!==identity.id)fail();
   const challenge=crypto().getRandomValues(new Uint8Array(32));
@@ -41,7 +41,19 @@
    for(const r of p.records){const record=R.validate(r);if(!keys.has(record.key)||recordKeys.has(record.key)||![identity.id,p.id].includes(record.writer))fail();recordKeys.add(record.key);records.push(record);}
    peers.push({id:p.id,fingerprint:p.fingerprint,publicKey:p.publicKey,keys:[...keys],records});
   }
-  return {v:1,identity,peers};
+  // Optional local-only bindings extend the v1 sealed payload. Old vaults
+  // remain readable; the transport snapshot omits this field entirely.
+  const bindings=[],localPairs=new Set(),boundKeys=new Set();
+  if(Object.hasOwn(raw,'bindings')){
+   if(!Array.isArray(raw.bindings)||raw.bindings.length>MAX_PEERS*MAX_KEYS)fail();
+   for(const b of raw.bindings){
+    if(!exact(b,['peerId','key','localRef'])||!ID.test(b.peerId)||!ID.test(b.key)||typeof b.localRef!=='string'||!HASH.test(b.localRef))fail();
+    const p=peers.find(p=>p.id===b.peerId),pair=b.peerId+':'+b.localRef;
+    if(!p||!p.keys.includes(b.key)||localPairs.has(pair)||boundKeys.has(b.key))fail();
+    localPairs.add(pair);boundKeys.add(b.key);bindings.push({...b});
+   }
+  }
+  return {v:1,identity,peers,...(bindings.length?{bindings}:{})};
  }
  // A public key alone proves no association. The UI must compare the complete
  // fingerprint through a previously verified channel, with explicit consent.
@@ -61,8 +73,16 @@
   if(p.keys.length>=MAX_KEYS||s.peers.some(x=>x.keys.includes(key)))throw Error('key limit or reuse');
   p.keys.push(key);return s;
  }
- async function revoke(state,id){const s=await validate(state);peer(s,id);s.peers=s.peers.filter(p=>p.id!==id);return s;}
- async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);return s;}
+ async function bindMedia(state,id,key,localRef){
+  if(typeof localRef!=='string'||!HASH.test(localRef))throw Error('invalid local media reference');
+  const s=await authorize(state,id,key);
+  const list=s.bindings||[],existing=list.find(b=>b.peerId===id&&b.localRef===localRef),byKey=list.find(b=>b.key===key);
+  if(existing&&existing.key!==key||byKey&&(byKey.peerId!==id||byKey.localRef!==localRef))throw Error('media association conflict');
+  if(!existing)s.bindings=[...list,{peerId:id,key,localRef}];
+  return s;
+ }
+ async function revoke(state,id){const s=await validate(state);peer(s,id);s.peers=s.peers.filter(p=>p.id!==id);if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
+ async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);if(s.bindings){s.bindings=s.bindings.filter(b=>b.key!==key);if(!s.bindings.length)delete s.bindings;}return s;}
  function setRecord(p,r){p.records=p.records.filter(x=>x.key!==r.key);p.records.push(r);}
  async function localWrite(state,id,key,value){
   const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');
@@ -106,5 +126,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,authorize,revoke,forgetMedia,localWrite,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,authorize,bindMedia,revoke,forgetMedia,localWrite,receive,prove,verify,seal,open});
 });

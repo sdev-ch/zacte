@@ -16,15 +16,16 @@ def make_page(ctx,id):
  p.goto(url+'sync-test.html')
  for name in ('connect-checkpoint-register.js','connect-vault.js','connect-store.js','connect-web.js','connect-playback-sync.js'):
   p.add_script_tag(url=url+name)
- p.evaluate("""id=>{window.applied=[];window.openSync=()=>ZactePlaybackSync.open({fr:false,media:()=>[{id,name:'Same film'}],snapshot:x=>x===id?{state:'position',atMs:7000,durationMs:20000}:null,apply:(x,r)=>applied.push({id:x,record:r})});openSync()}""",id)
+ p.evaluate("""id=>{window.applied=[];window.openSync=()=>ZactePlaybackSync.open({fr:false,media:()=>[{id,name:'Same film'}],binding:async x=>{if(x!==id)throw Error();return (id==='local-a'?'a':'b').repeat(64)},snapshot:x=>x===id?{state:'position',atMs:7000,durationMs:20000}:null,apply:(x,r)=>applied.push({id:x,record:r})});openSync()}""",id)
  return p
 def unlock(p):
  p.locator('#syncPass').fill(password)
  p.locator('#syncUnlock').click()
  p.wait_for_function("document.querySelector('#syncOwnIdentity').value.length>0")
  return json.loads(p.locator('#syncOwnIdentity').input_value())
-def connect(a,b,key):
- for p in (a,b):p.locator('#syncKey').fill(key)
+def connect(a,b,key=None):
+ if key is not None:
+  for p in (a,b):p.locator('#syncKey').fill(key)
  a.locator('#syncCreate').click()
  a.wait_for_function("document.querySelector('#syncOutput').value.length>0")
  b.locator('#syncExchange').fill(a.locator('#syncOutput').input_value())
@@ -65,7 +66,10 @@ try:
     p.wait_for_function("!document.querySelector('#playbackSyncDialog').open&&document.querySelector('#playbackSyncDialog').children.length===0")
     p.evaluate('openSync()');unlock(p)
     p.wait_for_function("document.querySelector('#syncPeer').options.length===1")
-   connect(a,b,key)
+   for page in (a,b):
+    page.wait_for_function("document.querySelector('#syncKey').disabled&&document.querySelector('#syncKey').value.length===32")
+    assert page.locator('#syncKey').input_value()==key
+   connect(a,b)
    assert '0:07' in b.locator('#syncPosition').inner_text()
    b.locator('#syncClear').click()
    a.wait_for_function("document.querySelector('#syncPosition').textContent.includes('cleared')")

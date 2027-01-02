@@ -85,6 +85,8 @@
    publicIdentity:()=>operation(async()=>{await assertCurrent();return {id:state.identity.id,publicKey:state.identity.publicKey,fingerprint:await V.fingerprint(state.identity.publicKey)};}),
    pinPeer:(key,fingerprint)=>mutate('pinPeer',[key,fingerprint]),
    authorize:(peerId,key)=>mutate('authorize',[peerId,key]),
+   bindMedia:(peerId,key,localRef)=>mutate('bindMedia',[peerId,key,localRef]),
+   binding:(peerId,localRef)=>operation(async()=>{await assertCurrent();find(state,peerId);return copy(state.bindings?.find(b=>b.peerId===peerId&&b.localRef===localRef)||null);}),
    revoke:peerId=>mutate('revoke',[peerId]),
    forgetMedia:(peerId,key)=>mutate('forgetMedia',[peerId,key]),
    localWrite:(peerId,key,value)=>mutate('localWrite',[peerId,key,value],s=>find(s,peerId).records.find(r=>r.key===key)),
