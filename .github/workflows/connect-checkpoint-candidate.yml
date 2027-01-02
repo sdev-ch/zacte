@@ -24,3 +24,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_store_runtime.py
       - run: python tests/connect_web_runtime.py
+      - run: python tests/connect_durable_transport.py

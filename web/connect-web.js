@@ -6,7 +6,7 @@
 (function(root){
  const MAX_TOKEN=65536, MAX_FRAME=8192, ID=/^[a-f0-9]{32}$/;
  const MAX_CHECKPOINT_KEYS=32, MAX_CHECKPOINT_EVENTS=256, MAX_CHECKPOINT_ADVANCE=64;
- const pairedVaults=new WeakMap();
+ const pairedVaults=new WeakMap(),durableStores=new WeakMap();
  const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
  const newId=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
  const available=()=>!!(root.isSecureContext&&root.crypto?.subtle&&root.RTCPeerConnection);
@@ -71,11 +71,43 @@
   negotiateCheckpoint(remote){if(remote?.checkpoint&&this.checkpointWriter){if(remote.checkpoint.writer===this.checkpointWriter)throw Error('duplicate checkpoint identity');this.checkpointPeer=remote.checkpoint.writer;}}
   checkpointState(key){if(!this.checkpointKeys.has(key))throw Error('checkpoint not authorized');return this.checkpoints.get(key)||null;}
   sendCheckpoint(key,{state,atMs=0,durationMs=0}={}){
+   if(durableStores.has(this))throw Error('use durable checkpoint method');
    if(!this.checkpointReady()||!this.checkpointKeys.has(key)||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS)throw Error('checkpoint unavailable');
    const record=root.ZacteCheckpointRegister.write(this.checkpointState(key),{key,writer:this.checkpointWriter,state,atMs,durationMs});
    this.write({type:'checkpoint',id:newId(),record});this.checkpointEvents++;this.checkpoints.set(key,record);return record;
   }
-  receiveCheckpoint(x){
+  durableTask(fn){
+   const binding=durableStores.get(this);if(!binding)return Promise.reject(Error('durable store required'));
+   if(binding.pending>=32){this.close();return Promise.reject(Error('checkpoint queue limit'));}
+   binding.pending++;const task=binding.queue.then(async()=>{if(this.closed)throw Error('closed');return fn(binding.store);});
+   binding.queue=task.catch(()=>this.close()).finally(()=>binding.pending--);return task;
+  }
+  async assertDurableAssociation(){
+   const binding=durableStores.get(this);if(!binding)return;
+   const status=await binding.store.status();
+   if(status.id!==this.pairedId||!status.peers.some(p=>p.id===this.pairedPeer))throw Error('peer revoked');
+  }
+  sendStoredCheckpoint(key,value){
+   if(!this.checkpointReady()||!this.checkpointKeys.has(key))return Promise.reject(Error('checkpoint unavailable'));
+   return this.durableTask(async store=>{
+    if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS)throw Error('checkpoint unavailable');
+    await this.assertDurableAssociation();
+    const record=await store.localWrite(this.pairedPeer,key,value);
+    if(!this.checkpointReady())throw Error('closed after local commit');
+    this.checkpoints.set(key,record);
+    this.write({type:'checkpoint',id:newId(),record});this.checkpointEvents++;return record;
+   });
+  }
+  async receiveCheckpoint(x){
+   if(durableStores.has(this))return this.durableTask(async store=>{
+    if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS||Object.keys(x).length!==4||this.seen.has(x.id)||this.seen.size>=256)throw Error('checkpoint unavailable');
+    await this.assertDurableAssociation();
+    const record=root.ZacteCheckpointRegister.validate(x.record),current=this.checkpointState(record.key);
+    const next=await store.receive(this.pairedPeer,record);
+    if(!this.checkpointReady())throw Error('closed after local commit');
+    this.seen.add(x.id);this.checkpointEvents++;
+    if(!current||JSON.stringify(next)!==JSON.stringify(current)){this.checkpoints.set(record.key,next);this.onCheckpoint(next);}
+   });
    if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS||Object.keys(x).length!==4||this.seen.has(x.id))throw Error('checkpoint unavailable');
    const register=root.ZacteCheckpointRegister,record=register.validate(x.record),current=this.checkpointState(record.key);
    if(record.seq>(current?.seq||0)+MAX_CHECKPOINT_ADVANCE)throw Error('checkpoint sequence jump');
@@ -130,9 +162,9 @@
    }
    if(x.type==='verify'){if(this.pairedId||!this.hash||x.hash!==this.hash)throw Error('verification mismatch');this.remoteConfirmed=true;this.emit();return;}
    if(!this.ready()||typeof x.id!=='string'||!ID.test(x.id))throw Error('unauthorized frame');
-   if(x.type==='checkpoint'){this.receiveCheckpoint(x);return;}
+   if(x.type==='checkpoint'){await this.receiveCheckpoint(x);return;}
    if(x.type==='media'){
-    link(x.url);
+    if(durableStores.has(this))throw Error('checkpoint-only candidate');link(x.url);
     if(this.seen.has(x.id)||this.seen.size>=256)throw Error('duplicate or session limit');
     this.seen.add(x.id);
     if(this.incoming){this.write({type:'receipt',id:x.id,state:'busy'});return;}
@@ -145,6 +177,7 @@
    throw Error('unexpected message');
   }
   sendMedia(url){
+   if(durableStores.has(this))throw Error('checkpoint-only candidate');
    if(!this.ready()||this.outgoing)throw Error('not ready or busy');
    const id=newId();this.write({type:'media',id,url:link(url)});this.outgoing={id};
    this.outgoingTimer=setTimeout(()=>{this.outgoing=null;this.close();this.onReceipt({id,state:'timeout'});},65000);this.emit();return id;
@@ -158,5 +191,11 @@
    try{this.channel?.close();}catch{}try{this.pc.close();}catch{}this.emit();
   }
  }
- root.ZacteLocalConnect=Object.freeze({available,Peer,validateMedia:link});
+ async function fromStore(store,peerId,callbacks={}){
+  const vault=await store.snapshotForPairedTransport(peerId);
+  const peer=new Peer({...callbacks,paired:{vault,peerId}});
+  durableStores.set(peer,{store,queue:Promise.resolve(),pending:0});
+  return peer;
+ }
+ root.ZacteLocalConnect=Object.freeze({available,Peer,fromStore,validateMedia:link});
 })(globalThis);
