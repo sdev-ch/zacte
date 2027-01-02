@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  status.on('pageerror',lambda e:page_errors.append(str(e)))
  status.goto(url+'status.html')
  assert status.locator('.status-grid article').count()==4 and status.locator('details.runtime-evidence').is_visible()
- assert status.locator('a[href*="165142896166"]').count()==1
+ assert status.locator('a[href*="165154683875"]').count()==1
  status.locator('#language').click();status.locator('[data-language-choice=fr]').click()
  assert status.locator('h1').inner_text()=='État du projet'
  assert status.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
