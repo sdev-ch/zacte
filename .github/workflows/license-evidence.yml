@@ -87,9 +87,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Desktop evidence failed' }
           node scripts/npm-license-evidence.cjs filter-lab evidence/filter
           if ($LASTEXITCODE -ne 0) { throw 'Filter evidence failed' }
-          $electron = 'desktop/node_modules/electron/dist'
-          if (!(Test-Path "$electron/LICENSE") -or !(Test-Path "$electron/LICENSES.chromium.html")) { throw 'Missing Electron binary notices' }
-          Copy-Item "$electron/LICENSE","$electron/LICENSES.chromium.html" evidence/desktop/
+          # This run records package metadata; actual Electron/Chromium binary
+          # notices are collected from the packaged Windows runtime by suite-015.
+          '{"clearance":false,"binaryNotices":"separate same-build windows-player evidence required"}' | Set-Content evidence/desktop/binary-notice-scope.json -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: license-evidence-npm

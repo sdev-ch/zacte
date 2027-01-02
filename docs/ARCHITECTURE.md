@@ -2,7 +2,7 @@
 
 [Product charter](PROJECT.md) · [Quality gates](QUALITY-GATES.md) · [Distribution](DISTRIBUTION.md)
 
-The system spans Player, Browser, Remote, Connect/Cast and Signal. The inherited WebView implementation is an engineering reference, not the target browser. The active GeckoView implementation lives on `feature/gecko-streams`; direct receiver integration is unfinished.
+The system spans Player, Browser, Remote, Zacte Connect and Signal. The official media handoff and remote control use the project's authenticated local protocol, without the Google Cast SDK. The inherited WebView implementation and browser extension remain engineering references; the active Browser and native receiver are built and tested on release/0.1.5. Physical device acceptance remains separate.
 
 ## Components
 
@@ -14,7 +14,7 @@ The system spans Player, Browser, Remote, Connect/Cast and Signal. The inherited
 | Browser (target) | GeckoView, Java, built-in WebExtension | HTTPS navigation, frame-scoped network evidence and exact playback-source correlation; candidate/receiver integration pending |
 | Browser (legacy reference) | Android System WebView, Java | Existing discovery and handoff regression baseline, not the new consumer engine |
 | Remote | AndroidX, ZXing | Pairing, catalog, authenticated commands |
-| Cast | Chrome MV3 | Explicit active-tab discovery and encrypted local link handoff |
+| Connect | Authenticated LAN transport, WebRTC experimental checkpoint transport | Discovery, association, media handoff and control of compatible Zacte receivers; durable checkpoint integration is pending |
 
 ## Local connection
 

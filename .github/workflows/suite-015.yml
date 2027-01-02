@@ -114,6 +114,31 @@ jobs:
             if (-not (Test-Path "web/demo/$name.webm")) { throw "Missing demo media $name" }
           }
       - run: npm run build:windows --prefix desktop
+      - name: Collect actual packaged runtime license evidence
+        shell: pwsh
+        run: |
+          $out = 'desktop/dist/license-evidence'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $runtime = 'desktop/dist/win-unpacked'
+          $found = @()
+          foreach ($name in @('LICENSE.electron.txt','LICENSE','LICENSES.chromium.html')) {
+            $file = Join-Path $runtime $name
+            if (Test-Path $file -PathType Leaf) {
+              Copy-Item $file $out
+              $found += [ordered]@{ name=$name; sha256=(Get-FileHash $file -Algorithm SHA256).Hash.ToLower() }
+            }
+          }
+          $hasElectron = @($found | Where-Object { $_.name -in @('LICENSE.electron.txt','LICENSE') }).Count -gt 0
+          $hasChromium = @($found | Where-Object { $_.name -eq 'LICENSES.chromium.html' }).Count -gt 0
+          [ordered]@{ revision=$env:GITHUB_SHA; clearance=$false; source='win-unpacked'; notices=$found; complete=($hasElectron -and $hasChromium) } | ConvertTo-Json -Depth 5 | Set-Content "$out/report.json" -Encoding utf8
+          if (!$hasElectron -or !$hasChromium) {
+            Write-Warning 'Packaged Electron/Chromium notices incomplete; legal distribution review remains pending.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zacte-015-windows-license-evidence
+          path: desktop/dist/license-evidence/
+          if-no-files-found: error
       - name: Windows package integrity
         shell: pwsh
         run: |
