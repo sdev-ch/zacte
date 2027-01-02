@@ -19,3 +19,6 @@ References: https://owasp.org/www-project-application-security-verification-stan
 
 ### Direct transport lab
 The security workflow now also exercises real DTLS/SCTP data channels with independent encrypted stores in Chromium and Firefox, exact SDP-bound mutual proofs, default denial and revocation after connection. No external STUN in CI. The lab source is outside the published Web tree; the production boundary regression forbids its entrypoint. The test does not establish cross-network NAT traversal or independently audited security.
+
+### SEC-CON-08 — signaling privacy and authenticity
+Require dedicated signing domain, pinned identity/recipient, current receiver grant, short-lived one-use tickets, separate HKDF-derived AES-GCM keys for both signaling directions and authenticated ciphertext. Reject altered or replayed envelopes before applying SDP. Lab uses ephemeral WebCrypto keys; rendezvous metadata remains visible and no external service is configured. The security workflow exercises the encrypted signaling wrapper around real data channels; production entrypoints remain forbidden. Independent design review still required before exposure.

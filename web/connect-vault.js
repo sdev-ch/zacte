@@ -168,6 +168,28 @@
   if(Date.now()>=ctx.deadline||currentRemote(next,ctx.sender,ctx.key).id!==ctx.grant)throw Error('remote permission expired');
   return next;
  }
+ // Dedicated signatures for encrypted signaling; not LAN or admission proofs.
+ function signalTranscript(x){
+  if(!exact(x,['v','sender','receiver','key','grant','kind','digest','expiresAt'])||x.v!==1||!['ticket','offer','answer'].includes(x.kind)||![x.sender,x.receiver,x.key,x.grant].every(k=>typeof k==='string'&&ID.test(k))||x.sender===x.receiver||typeof x.digest!=='string'||!HASH.test(x.digest)||!Number.isSafeInteger(x.expiresAt)||x.expiresAt<=Date.now()||x.expiresAt>Date.now()+120000)throw Error('invalid signaling context');
+  return encoder().encode(JSON.stringify(['zacte-private-signal-proof-v1',x.sender,x.receiver,x.key,x.grant,x.kind,x.digest,x.expiresAt]));
+ }
+ async function signalSigner(state,x,sign){
+  const payload=signalTranscript(x),s=await validate(state),senderSide=x.kind==='offer',signer=senderSide?x.sender:x.receiver,recipient=senderSide?x.receiver:x.sender;
+  if(s.identity.id!==(sign?signer:recipient))throw Error('wrong signaling identity');
+  const remote=s.identity.id===x.sender?x.receiver:x.sender;
+  const p=peer(s,remote);
+  if(!s.bindings?.some(b=>b.peerId===remote&&b.key===x.key))throw Error('media not bound');
+  if(s.identity.id===x.receiver&&currentRemote(s,x.sender,x.key).id!==x.grant)throw Error('remote permission changed');
+  return {s,p,payload};
+ }
+ async function signSignal(state,x){
+  const {s,payload}=await signalSigner(state,x,true);
+  return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),payload));
+ }
+ async function verifySignal(state,x,proof){
+  const {p,payload}=await signalSigner(state,x,false);
+  return crypto().subtle.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(p.publicKey),bytes(proof,64),payload);
+ }
  async function verifyRemote(state,x,proof){
   const payload=remoteTranscript(x),s=await validate(state);
   if(x.receiver!==s.identity.id||currentRemote(s,x.sender,x.key).id!==x.grant)throw Error('remote permission changed');
@@ -239,5 +261,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,signRemoteChallenge,verifyRemoteChallenge,receiveRemote,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,signRemoteChallenge,verifyRemoteChallenge,receiveRemote,signSignal,verifySignal,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });

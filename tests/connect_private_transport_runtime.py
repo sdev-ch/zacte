@@ -18,7 +18,7 @@ def page(ctx):
  p=ctx.new_page()
  p.route(url+'lab-fixture.html',lambda r:r.fulfill(status=200,content_type='text/html',body='<html><body>Private transport lab</body></html>'))
  p.goto(url+'lab-fixture.html')
- for name in ('web/connect-checkpoint-register.js','web/connect-vault.js','web/connect-store.js','web/connect-remote-policy.js','lab/connect-private-transport.js'):
+ for name in ('web/connect-checkpoint-register.js','web/connect-vault.js','web/connect-store.js','web/connect-remote-policy.js','lab/connect-private-transport.js','lab/connect-private-signaling.js'):
   p.add_script_tag(url=url+name)
  p.evaluate("async pass=>{window.store=await ZacteConnectStore.create(pass);window.receipts=[]}",password)
  return p
@@ -28,9 +28,18 @@ def prepare(p,peer,role):
  p.evaluate("async ([peerId,key,role])=>{window.link=await ZactePrivateTransportLab.open({store,peerId,key,role,onReceipt:r=>receipts.push(r)})}",[peer,key,role])
 def connect(a,b,ai,bi):
  prepare(a,bi,'sender');prepare(b,ai,'receiver')
- offer=a.evaluate('link.makeOffer()')
- answer=b.evaluate('o=>link.acceptOffer(o)',offer)
- a.evaluate('o=>link.acceptAnswer(o)',answer)
+ ticket=b.evaluate("async ([id,k])=>{window.signal=await ZactePrivateSignalLab.receiver(store,id,k);return signal.ticket}",[ai,key])
+ # Wrong destination, changed signed prekey and wrong proof fail before SDP.
+ reject(a,"([id,k,t])=>ZactePrivateSignalLab.sender(store,id,k,t)",[ai,key,ticket])
+ wrong=dict(ticket,nonce='f'*32 if ticket['nonce']!='f'*32 else 'e'*32)
+ reject(a,"([id,k,t])=>ZactePrivateSignalLab.sender(store,id,k,t)",[bi,key,wrong])
+ a.evaluate("async ([id,k,t])=>{window.signal=await ZactePrivateSignalLab.sender(store,id,k,t)}",[bi,key,ticket])
+ envelope=a.evaluate("async()=>signal.sealOffer(await link.makeOffer())")
+ assert 'sdp' not in envelope and 'candidate:' not in json.dumps(envelope)
+ answer=b.evaluate("async x=>signal.sealAnswer(await link.acceptOffer(await signal.openOffer(x)))",envelope)
+ reject(b,'x=>signal.openOffer(x)',envelope)
+ a.evaluate("async x=>link.acceptAnswer(await signal.openAnswer(x))",answer)
+ reject(a,'x=>signal.openAnswer(x)',answer)
  for p in (a,b):p.wait_for_function("link.state().phase==='ready'",timeout=25000)
 try:
  with sync_playwright() as pw:
@@ -44,6 +53,13 @@ try:
    reject(b,"([peerId,key])=>ZactePrivateTransportLab.open({store,peerId,key,role:'receiver'})",[ai['id'],key])
    b.evaluate("([id,k])=>store.grantRemote(id,k,3600)",[ai['id'],key])
    reject(b,"([peerId,key])=>ZactePrivateTransportLab.open({store,peerId,key,role:'receiver',stun:'turn:example.invalid'})",[ai['id'],key])
+   # Corrupt a ciphertext on a disposable ticket; it cannot be retried.
+   ticket=b.evaluate("async ([id,k])=>{window.badSignal=await ZactePrivateSignalLab.receiver(store,id,k);return badSignal.ticket}",[ai['id'],key])
+   a.evaluate("async ([id,k,t])=>{window.badSignal=await ZactePrivateSignalLab.sender(store,id,k,t)}",[bi['id'],key,ticket])
+   msg=a.evaluate("badSignal.sealOffer('synthetic private invitation')")
+   bad=dict(msg,data=('0' if msg['data'][0]!='0' else '1')+msg['data'][1:])
+   reject(b,'x=>badSignal.openOffer(x)',bad)
+   reject(b,'x=>badSignal.openOffer(x)',msg)
    connect(a,b,ai['id'],bi['id'])
    record=a.evaluate("([id,k])=>store.localWrite(id,k,{state:'position',atMs:7000,durationMs:20000})",[bi['id'],key])
    assert a.evaluate('link.sendStored()')==record
@@ -66,5 +82,5 @@ try:
    for p in (a,b):p.evaluate('link.close()')
    for p in (a,b,other):p.evaluate('store.lock()')
    ca.close();cb.close();browser.close()
-   print('PASS '+engine.name+': actual data channel, mutual transcript proof, committed receipt, WAN opt-in and cross-tab revocation',flush=True)
+   print('PASS '+engine.name+': encrypted one-use signaling, actual data channel, mutual transcript proof, committed receipt, WAN opt-in and cross-tab revocation',flush=True)
 finally:server.shutdown()

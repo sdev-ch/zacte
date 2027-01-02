@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium firefox
-      - name: Exercise isolated private transport on actual data channels
+      - name: Exercise encrypted signaling and isolated private transport on actual data channels
         run: python tests/connect_private_transport_runtime.py
       - name: Record exact revision and scope
         run: |

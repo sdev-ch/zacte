@@ -97,6 +97,8 @@
    verifyRemote:(challenge,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifyRemote(state,challenge,proof);await assertCurrent();return ok;}),
    signRemoteChallenge:challenge=>operation(async()=>{await assertCurrent();const proof=await V.signRemoteChallenge(state,challenge);await assertCurrent();return proof;}),
    verifyRemoteChallenge:(challenge,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifyRemoteChallenge(state,challenge,proof);await assertCurrent();return ok;}),
+   signSignal:ctx=>operation(async()=>{await assertCurrent();const proof=await V.signSignal(state,ctx);await assertCurrent();return proof;}),
+   verifySignal:(ctx,proof)=>operation(async()=>{await assertCurrent();const ok=await V.verifySignal(state,ctx,proof);await assertCurrent();return ok;}),
    receiveRemote:(ctx,raw)=>mutate('receiveRemote',[ctx,raw],s=>find(s,ctx.sender).records.find(r=>r.key===ctx.key)),
    forgetMedia:(peerId,key)=>mutate('forgetMedia',[peerId,key]),
    localWrite:(peerId,key,value)=>mutate('localWrite',[peerId,key,value],s=>find(s,peerId).records.find(r=>r.key===key)),
