@@ -5,7 +5,12 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=r
 const inside=(base,target)=>{const r=path.relative(base,target);return r===''||(!path.isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+path.sep));};
 function createWorkspace(source,tempBase,output){
  const pkg=JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8'));
+ const parent=JSON.parse(fs.readFileSync(path.join(source,'..','package.json'),'utf8'));
  for(const deps of [pkg.dependencies,pkg.devDependencies]){
+  if(deps&&deps[parent.name]==='file:..'&&parent.name==='zacte'){
+   delete deps[parent.name];
+   console.log('Removed implicit npm parent-project reference from isolated manifest');
+  }
   for(const [name,v] of Object.entries(deps||{}))assert(!/^(file:|link:|workspace:|[.]{1,2}[\\/])/.test(v),'Local dependency forbidden in packaged app: '+name);
  }
  const work=fs.mkdtempSync(path.join(tempBase,'zacte-windows-'));

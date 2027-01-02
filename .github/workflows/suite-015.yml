@@ -19,7 +19,7 @@ jobs:
       - run: npm install --ignore-scripts && npm run check && npm test && npm run vendor
       - run: node scripts/check-suite.cjs
       - run: bash gecko-lab/tests/test-physical-smoke.sh
-      - run: npm install --prefix desktop --ignore-scripts
+      - run: npm install --prefix desktop --no-save --ignore-scripts --package-lock=false
       - run: node --test desktop/tests/companion.test.cjs
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium firefox
@@ -83,7 +83,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts && npm run vendor
-      - run: npm install --prefix desktop
+      - run: npm install --prefix desktop --no-save --ignore-scripts --package-lock=false
+      - run: git diff --exit-code -- desktop/package.json
       - run: npm test --prefix desktop
       - run: node scripts/brand-assets.cjs
       - uses: actions/setup-python@v5

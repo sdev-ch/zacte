@@ -50,3 +50,6 @@ CI 53272150553 collected 24 Web, 294 Desktop and 41 filter-lab npm records, but 
 
 ### Windows package isolation
 The completed 53273333699 npm artifact shows an unexpected `zacte: file:..` parent dependency in the generated Desktop lockfile. Windows build 53273333724 logs show a nested copy of the runtime inside that dependency, despite successful compilation. Actual Electron/Chromium notices are complete (artifact 18455223649). New isolated build stages only the app file allowlist, installs npm dependencies outside the repository, rejects parent links, checks packaged runtime, and retains exact build manifest and lock. No runtime feature or installer format removed; CI pending. Review all remaining dependencies normally.
+
+### Windows isolated packaging follow-up
+CI 53276993483 caught an npm-generated `zacte: file:..` in the mutable Desktop manifest before workspace creation. Unit-test installation now uses `--no-save --ignore-scripts --package-lock=false`, with a tracked-manifest check; isolated staging also removes only that exact known self-reference and rejects other local dependencies. Regression fixture covers the exact mutation and an unrelated forbidden local dependency. Full EXE build still requires validation. No new public distribution approval.
