@@ -77,5 +77,5 @@ Copyright © 2026–2027 [AIO](https://aio.sdev.ch/). Newly licensed original co
 <p align="center">
   <strong>GO ZACTE.</strong><br>
   <sub>Human engineering · AI-assisted development · Open source</sub><br>
-  <a href="https://aio.sdev.ch/"><img height="20" src="docs/brand/aio-badge.svg" alt="AIO"></a> &nbsp; <img height="20" src="docs/brand/aio-contact.svg" alt="AIO contact address">
+  <a href="https://aio.sdev.ch/"><img width="128" height="24" src="docs/brand/aio-contact.svg" alt="AIO — contact signature"></a>
 </p>
