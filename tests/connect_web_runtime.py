@@ -97,6 +97,107 @@ try:
    y.locator('#connectClose').click()
    assert y.locator('#launch').evaluate('(el)=>document.activeElement===el')
    x.locator('#connectClose').click();x.close();y.close()
+   # Experimental session-only checkpoint transport. Explicit opaque media key
+   # supplied independently to both peers, never a URL or provider identifier.
+   key='a'*32
+   def checkpoint_pair(left=True,right=True):
+    pages=[browser.new_page(),browser.new_page()]
+    for page,enabled in zip(pages,(left,right)):
+     page.route(url+'checkpoint-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>Checkpoint test</body></html>'))
+     page.goto(url+'checkpoint-test.html')
+     page.add_script_tag(url=url+'connect-checkpoint-register.js')
+     page.add_script_tag(url=url+'connect-web.js')
+     page.evaluate("""keys=>{window.events=[];window.peer=new ZacteLocalConnect.Peer({checkpointKeys:keys,onState:s=>window.state=s,onCheckpoint:r=>events.push(r)});peer.emit()}""",[key] if enabled else [])
+    x,y=pages
+    invitation=x.evaluate('peer.makeOffer()')
+    answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+    x.evaluate('(o)=>peer.acceptAnswer(o)',answer)
+    for page in pages:page.wait_for_function('state.connected && state.code',timeout=25000)
+    assert x.evaluate('state.code')==y.evaluate('state.code')
+    assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'position',atMs:6000,durationMs:18000});return false}catch{return true}}",key)
+    x.evaluate('peer.confirm()');y.evaluate('peer.confirm()')
+    for page in pages:page.wait_for_function('state.ready',timeout=8000)
+    return x,y
+   x,y=checkpoint_pair()
+   assert x.evaluate('peer.checkpointReady()') and y.evaluate('peer.checkpointReady()')
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:6000,durationMs:18000})",key)
+   y.wait_for_function('events.length===1')
+   assert y.evaluate('events[0].atMs')==6000
+   assert set(y.evaluate('Object.keys(events[0])'))=={'v','key','writer','seq','state','atMs','durationMs'}
+   y.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:3000,durationMs:18000})",key)
+   x.wait_for_function('events.length===1')
+   assert x.evaluate('events[0].atMs')==3000
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'cleared'})",key)
+   y.wait_for_function('events.length===2')
+   assert y.evaluate('events[1].state')=='cleared'
+   assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'cleared'});return false}catch{return true}}",'b'*32)
+   # Reject an attempted replay of stale positions; no callback or resurrection.
+   x.evaluate("""k=>peer.write({type:'checkpoint',id:'1'.repeat(32),record:{v:1,key:k,writer:peer.checkpointWriter,seq:1,state:'position',atMs:6000,durationMs:18000}})""",key)
+   y.wait_for_function('peer.seen.has("1".repeat(32))')
+   assert y.evaluate('events.length')==2 and y.evaluate('(k)=>peer.checkpointState(k).state',key)=='cleared'
+   # A malicious peer cannot exhaust the logical counter or impersonate a writer.
+   x.evaluate("""k=>peer.write({type:'checkpoint',id:'2'.repeat(32),record:{v:1,key:k,writer:peer.checkpointWriter,seq:2147483647,state:'cleared',atMs:0,durationMs:0}})""",key)
+   y.wait_for_function('state.closed',timeout=10000)
+   x.close();y.close()
+   for flags in [(True,False),(False,True)]:
+    x,y=checkpoint_pair(*flags)
+    assert not x.evaluate('peer.checkpointReady()') and not y.evaluate('peer.checkpointReady()')
+    assert x.evaluate("(k)=>{try{peer.sendCheckpoint(k,{state:'cleared'});return false}catch{return true}}",key)
+    x.close();y.close()
+   print('PASS: '+engine.name+' negotiated checkpoint transfer, clear, stale event, counter rejection and legacy fallback')
+   # Persistent identity proof over fresh real WebRTC sessions.
+   # Vaults are provisioned explicitly by the harness; no production pairing UI.
+   def proof_page():
+    page=browser.new_page()
+    page.route(url+'proof-test.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>Proof test</body></html>'))
+    page.goto(url+'proof-test.html')
+    for name in ('connect-checkpoint-register.js','connect-vault.js','connect-web.js'):page.add_script_tag(url=url+name)
+    return page
+   x,y=proof_page(),proof_page()
+   a=x.evaluate('ZacteConnectVault.create()');b=y.evaluate('ZacteConnectVault.create()')
+   def prepare(page,local,remote):
+    return page.evaluate("""async ([a,b,k])=>{const V=ZacteConnectVault;a=await V.pinPeer(a,b.identity.publicKey,await V.fingerprint(b.identity.publicKey));a=await V.authorize(a,b.identity.id,k);a=await V.localWrite(a,b.identity.id,k,{state:'cleared'});return V.seal(a,'test only passphrase 2027')}""",[local,remote,key])
+   ax=prepare(x,a,b);by=prepare(y,b,a)
+   x.close();y.close()
+   def restored(blob,remote):
+    page=proof_page()
+    page.evaluate("""async ([blob,id])=>{const vault=await ZacteConnectVault.open(blob,'test only passphrase 2027');window.events=[];window.peer=new ZacteLocalConnect.Peer({paired:{vault,peerId:id},onState:s=>window.state=s,onCheckpoint:r=>events.push(r)});peer.emit()}""",[blob,remote])
+    return page
+   def exchange(x,y):
+    invitation=x.evaluate('peer.makeOffer()')
+    answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+    x.evaluate('(o)=>peer.acceptAnswer(o)',answer)
+    return invitation,answer
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   invitation,answer=exchange(x,y)
+   for page in (x,y):page.wait_for_function('state.pairedAuthenticated && state.checkpointReady',timeout=25000)
+   assert x.evaluate('state.code')==y.evaluate('state.code')
+   assert x.evaluate("()=>{try{peer.confirm();return false}catch{return true}}")
+   assert x.evaluate('(k)=>peer.checkpointState(k).state',key)=='cleared'
+   x.evaluate("(k)=>peer.sendCheckpoint(k,{state:'position',atMs:7000,durationMs:18000})",key)
+   y.wait_for_function('events.length===1')
+   assert y.evaluate('events[0].seq')==2
+   assert y.evaluate('events[0].writer')==a['identity']['id']
+   old_hash=x.evaluate('peer.hash')
+   # Capture a legitimate proof for the old transcript; it must fail in a fresh one.
+   old_proof=x.evaluate("""async ([blob,id,hash])=>ZacteConnectVault.prove(await ZacteConnectVault.open(blob,'test only passphrase 2027'),id,hash,'offer')""",[ax,b['identity']['id'],old_hash])
+   x.close();y.close()
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   x.evaluate("""proof=>{ZacteLocalConnect.Peer.prototype.tryVerify=function(){if(this.hash&&this.channel?.readyState==='open'&&!this.proofStarted){this.proofStarted=true;this.write({type:'paired-proof',proof});}}}""",old_proof)
+   exchange(x,y)
+   y.wait_for_function('state.closed',timeout=25000)
+   assert not y.evaluate('state.pairedAuthenticated')
+   x.close();y.close()
+   # A removed paired capability must not silently revert to manual confirmation.
+   import json
+   x,y=restored(ax,b['identity']['id']),restored(by,a['identity']['id'])
+   invitation=x.evaluate('peer.makeOffer()')
+   answer=y.evaluate('(o)=>peer.acceptOffer(o)',invitation)
+   stripped=json.loads(answer);stripped.pop('paired')
+   assert x.evaluate("""async raw=>{try{await peer.acceptAnswer(raw);return false}catch{return true}}""",json.dumps(stripped))
+   assert not x.evaluate('state.ready')
+   x.close();y.close()
+   print('PASS: '+engine.name+' restored identity, fresh mutual proof, prior checkpoint, replay rejection and downgrade rejection')
    browser.close()
    print('PASS: '+engine.name+' real WebRTC, mutual confirmation, exact URL, refusal, receipt and close')
 finally:server.shutdown()
