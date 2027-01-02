@@ -59,6 +59,7 @@ try:
    b.wait_for_function("document.querySelector('#syncPosition').textContent.includes('0:07')")
    assert b.evaluate('applied.length')==0
    b.locator('#syncApply').click()
+   b.wait_for_function('applied.length===1')
    assert b.evaluate('applied[0].id')=='local-b'
    assert b.evaluate('applied[0].record.atMs')==7000
    a.locator('#syncClose').click();b.locator('#syncClose').click()
@@ -74,6 +75,7 @@ try:
    b.locator('#syncClear').click()
    a.wait_for_function("document.querySelector('#syncPosition').textContent.includes('cleared')")
    a.locator('#syncApply').click()
+   a.wait_for_function('applied.length===1')
    assert a.evaluate('applied[0].record.state')=='cleared'
    # Another unlocked handle revokes the peer. The UI must not import a cached record.
    a.locator('#syncSave').click()
