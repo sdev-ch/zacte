@@ -13,7 +13,7 @@
   "scripts": {
     "start": "node stage.cjs && electron .",
     "test": "node --test tests/*.test.cjs",
-    "build:windows": "node stage.cjs && electron-builder --win --x64 --publish never"
+    "build:windows": "node build-isolated.cjs"
   },
   "devDependencies": {
     "electron": "45.8.2",

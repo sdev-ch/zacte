@@ -119,6 +119,7 @@ jobs:
         run: |
           $out = 'desktop/dist/license-evidence'
           New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item 'desktop/dist/WINDOWS-PACKAGE-LOCK.json','desktop/dist/WINDOWS-PACKAGE-MANIFEST.json' $out
           $runtime = 'desktop/dist/win-unpacked'
           $found = @()
           foreach ($name in @('LICENSE.electron.txt','LICENSE','LICENSES.chromium.html')) {

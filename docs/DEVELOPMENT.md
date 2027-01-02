@@ -21,3 +21,6 @@ Test distinct visual channels and rapid zapping; old frames must not flash. Pair
 ## Release
 
 Preview tags are immutable. Increment Android versionCode for updates, preserve application identifiers, publish checksums and signing report. Production requires signing and distribution approval. [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases).
+
+## Isolated Windows packaging
+`npm run build:windows --prefix desktop` stages the same Player, then builds in a disposable directory outside the repository. It refuses local package links and retains the exact generated npm lockfile and manifest with runtime notices. NSIS produces Setup and Portable EXE without paid installer tooling. The Windows host and optional code-signing certificate are separate from the open-source application. Development artifacts remain separate from approved public distribution.
