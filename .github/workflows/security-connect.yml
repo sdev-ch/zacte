@@ -16,7 +16,7 @@ jobs:
       - name: Reject unauthorized protocol boundary changes
         run: node tests/connect-security-boundary.cjs
       - name: Verify cryptographic and state regressions
-        run: node --test tests/connect-checkpoint-register.test.cjs tests/connect-vault.test.cjs tests/connect-remote-policy.test.cjs
+        run: node --test tests/connect-checkpoint-register.test.cjs tests/connect-vault.test.cjs tests/connect-remote-policy.test.cjs tests/connect-library-replica.test.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

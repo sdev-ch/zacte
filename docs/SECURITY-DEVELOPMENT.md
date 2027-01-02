@@ -25,3 +25,6 @@ Require dedicated signing domain, pinned identity/recipient, current receiver gr
 
 ### SEC-CON-09 — explicit pending delivery
 Automatic laboratory delivery is opt-in and reads only the sealed pending queue after mutual admission. Empty queue sends no frame. Exact-record correlated stored receipts clear only matching staged state; superseded/timeout retains it. Tests reconnect with ordinary and staged positions, reopen the sender vault and check that revocation still rejects writes. No production activation.
+
+### SEC-CON-10 — library replica candidate
+Require signed canonical records, authenticated local membership map, group separation, strict bounded schema, deterministic conflict resolution and retained tombstones. Tests cover three logical replicas, repeated delivery, stale state, wrong identity, malformed data and equivocation. No network, storage, credential or production UI integration. Membership revocation, counter recovery, encryption, source restore and whole-vault rollback remain open. See [library replication](ZACTE-PROTOCOL-LIBRARY.md).

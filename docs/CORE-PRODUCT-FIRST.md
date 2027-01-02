@@ -31,3 +31,6 @@ Every validated user-visible capability must update landing, linked product/stat
 
 ## Optional wide-area device transport — feasibility decision (2027-01-02)
 Owner proposes a scoped Zacte-to-Zacte Internet tunnel between previously paired devices (e.g. mobile data and home Wi-Fi). This is distinct from the deferred general-purpose VPN/home gateway business exploration above. Investigate as a future optional Zacte Protocol transport; preserve LAN-first behavior and independent local delivery. Remote access is off by default, requires explicit extra receiver-side permission per trusted peer and operation, and never exposes the existing LAN ports to the Internet. No claim of universal direct connectivity, mandatory account, relay-free connectivity on all networks, or delivered functionality. See [remote transport feasibility](ZACTE-PROTOCOL-REMOTE.md). No public product claim until actual acceptance tests and release review.
+
+### Private library replication
+Initial isolated signed list/favorite/member replica and security tests are in development. See [ZACTE-PROTOCOL-LIBRARY.md](ZACTE-PROTOCOL-LIBRARY.md). Do not market full restoration before source import, membership, persistence and physical acceptance are validated.
