@@ -31,6 +31,10 @@
    const p=x.paired;if(!p||typeof p!=='object'||Object.keys(p).length!==3||p.v!==1||typeof p.id!=='string'||!ID.test(p.id)||typeof p.peer!=='string'||!ID.test(p.peer)||p.id===p.peer)throw Error('invalid paired capability');
    out.paired={v:1,id:p.id,peer:p.peer};
   }
+  if(Object.prototype.hasOwnProperty.call(x,'durable')){
+   if(x.durable!==1||!out.checkpoint||!out.paired)throw Error('invalid durable capability');
+   out.durable=1;
+  }
   return out;
  }
  async function digest(offer,answer){
@@ -39,6 +43,7 @@
   const transcript=[offer.id,offer.sdp,answer.sdp];
   if(offer.checkpoint&&answer.checkpoint)transcript.push('checkpoint-v1',offer.checkpoint.writer,answer.checkpoint.writer);
   if(offer.paired&&answer.paired)transcript.push('paired-v1',offer.paired.id,offer.paired.peer,answer.paired.id,answer.paired.peer);
+  if(offer.durable===1&&answer.durable===1)transcript.push('durable-checkpoint-receipt-v1');
   const raw=JSON.stringify(transcript);
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))));
  }
@@ -66,8 +71,8 @@
   ready(){return !this.closed&&this.channel?.readyState==='open'&&!!this.hash&&this.confirmed&&this.remoteConfirmed;}
   checkpointReady(){return this.ready()&&!!this.checkpointWriter&&!!this.checkpointPeer;}
   pairedCapability(){return this.pairedId?{paired:{v:1,id:this.pairedId,peer:this.pairedPeer}}:{};}
-  requirePaired(remote){if(!this.pairedId){if(remote.paired)throw Error('paired mode required');return;}const p=remote.paired;if(!p||p.id!==this.pairedPeer||p.peer!==this.pairedId)throw Error('paired identity mismatch or downgrade');if(remote.checkpoint&&remote.checkpoint.writer!==p.id)throw Error('checkpoint writer mismatch');}
-  checkpointCapability(){return this.checkpointWriter?{checkpoint:{v:1,writer:this.checkpointWriter}}:{};}
+  requirePaired(remote){if((remote.durable===1)!==durableStores.has(this))throw Error('durable capability mismatch or downgrade');if(!this.pairedId){if(remote.paired)throw Error('paired mode required');return;}const p=remote.paired;if(!p||p.id!==this.pairedPeer||p.peer!==this.pairedId)throw Error('paired identity mismatch or downgrade');if(remote.checkpoint&&remote.checkpoint.writer!==p.id)throw Error('checkpoint writer mismatch');}
+  checkpointCapability(){return this.checkpointWriter?{checkpoint:{v:1,writer:this.checkpointWriter},...(durableStores.has(this)?{durable:1}:{})}:{};}
   negotiateCheckpoint(remote){if(remote?.checkpoint&&this.checkpointWriter){if(remote.checkpoint.writer===this.checkpointWriter)throw Error('duplicate checkpoint identity');this.checkpointPeer=remote.checkpoint.writer;}}
   checkpointState(key){if(!this.checkpointKeys.has(key))throw Error('checkpoint not authorized');return this.checkpoints.get(key)||null;}
   sendCheckpoint(key,{state,atMs=0,durationMs=0}={}){
@@ -95,7 +100,45 @@
     const record=await store.localWrite(this.pairedPeer,key,value);
     if(!this.checkpointReady())throw Error('closed after local commit');
     this.checkpoints.set(key,record);
-    this.write({type:'checkpoint',id:newId(),record});this.checkpointEvents++;return record;
+    this.writeDurableRecord(record);return record;
+   });
+  }
+  // A local commit is not a remote delivery. Receipt is sent only after the
+  // receiving store has committed its result. Never block the write queue
+  // waiting for an acknowledgement from the remote message queue.
+  writeDurableRecord(record){
+   const b=durableStores.get(this);
+   if(!b||b.receipts.size>=32||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS)throw Error('checkpoint delivery limit');
+   const id=newId(),timer=setTimeout(()=>{
+    if(!b.receipts.delete(id))return;
+    this.reportCheckpointReceipt(b,{id,record,status:'unconfirmed'});
+    this.close();
+   },15000);
+   b.receipts.set(id,{record,timer});
+   try{this.write({type:'checkpoint',id,record});this.checkpointEvents++;}
+   catch(e){clearTimeout(timer);b.receipts.delete(id);throw e;}
+  }
+  reportCheckpointReceipt(binding,event){try{binding.onCheckpointReceipt(Object.freeze(event));}catch{/* consumer errors do not change the protocol */}}
+  async receiveDurableReceipt(x){
+   const b=durableStores.get(this);
+   if(!b||!this.checkpointReady()||Object.keys(x).length!==7||!['stored','superseded'].includes(x.status))throw Error('invalid checkpoint receipt');
+   await this.assertDurableAssociation();
+   const pending=b.receipts.get(x.id);
+   if(!pending||x.key!==pending.record.key||x.writer!==pending.record.writer||x.seq!==pending.record.seq)throw Error('unexpected checkpoint receipt');
+   clearTimeout(pending.timer);b.receipts.delete(x.id);
+   this.reportCheckpointReceipt(b,{id:x.id,record:pending.record,status:x.status});
+  }
+  // Explicit reconciliation of a local-origin record after an offline write
+  // or unconfirmed delivery. Never relay a record signed by another writer,
+  // never create a new sequence just to retry a previously persisted record.
+  resendStoredCheckpoint(key){
+   if(!this.checkpointReady()||!this.checkpointKeys.has(key))return Promise.reject(Error('checkpoint unavailable'));
+   return this.durableTask(async store=>{
+    await this.assertDurableAssociation();
+    const record=await store.checkpoint(this.pairedPeer,key);
+    if(!record||record.writer!==this.pairedId)return null;
+    if(!this.checkpointReady())throw Error('closed');
+    this.checkpoints.set(key,record);this.writeDurableRecord(record);return record;
    });
   }
   async receiveCheckpoint(x){
@@ -106,7 +149,10 @@
     const next=await store.receive(this.pairedPeer,record);
     if(!this.checkpointReady())throw Error('closed after local commit');
     this.seen.add(x.id);this.checkpointEvents++;
-    if(!current||JSON.stringify(next)!==JSON.stringify(current)){this.checkpoints.set(record.key,next);this.onCheckpoint(next);}
+    const changed=!current||JSON.stringify(next)!==JSON.stringify(current);
+    if(changed)this.checkpoints.set(record.key,next);
+    this.write({type:'checkpoint-receipt',id:x.id,key:record.key,writer:record.writer,seq:record.seq,status:JSON.stringify(next)===JSON.stringify(record)?'stored':'superseded'});
+    if(changed)this.onCheckpoint(next);
    });
    if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS||Object.keys(x).length!==4||this.seen.has(x.id))throw Error('checkpoint unavailable');
    const register=root.ZacteCheckpointRegister,record=register.validate(x.record),current=this.checkpointState(record.key);
@@ -163,6 +209,7 @@
    if(x.type==='verify'){if(this.pairedId||!this.hash||x.hash!==this.hash)throw Error('verification mismatch');this.remoteConfirmed=true;this.emit();return;}
    if(!this.ready()||typeof x.id!=='string'||!ID.test(x.id))throw Error('unauthorized frame');
    if(x.type==='checkpoint'){await this.receiveCheckpoint(x);return;}
+   if(x.type==='checkpoint-receipt'){await this.receiveDurableReceipt(x);return;}
    if(x.type==='media'){
     if(durableStores.has(this))throw Error('checkpoint-only candidate');link(x.url);
     if(this.seen.has(x.id)||this.seen.size>=256)throw Error('duplicate or session limit');
@@ -188,13 +235,20 @@
   }
   close(){
    if(this.closed)return;this.closed=true;clearTimeout(this.expire);clearTimeout(this.incomingTimer);clearTimeout(this.outgoingTimer);this.incoming=null;this.outgoing=null;this.offer=null;this.answer=null;this.hash='';this.seen.clear();this.checkpointKeys.clear();this.checkpoints.clear();this.checkpointWriter='';this.checkpointPeer='';pairedVaults.delete(this);
+   const binding=durableStores.get(this);if(binding){
+    for(const [id,pending] of binding.receipts){clearTimeout(pending.timer);this.reportCheckpointReceipt(binding,{id,record:pending.record,status:'unconfirmed'});}
+    binding.receipts.clear();durableStores.delete(this);
+   }
    try{this.channel?.close();}catch{}try{this.pc.close();}catch{}this.emit();
   }
  }
  async function fromStore(store,peerId,callbacks={}){
   const vault=await store.snapshotForPairedTransport(peerId);
-  const peer=new Peer({...callbacks,paired:{vault,peerId}});
-  durableStores.set(peer,{store,queue:Promise.resolve(),pending:0});
+  if(!vault.peers.find(p=>p.id===peerId)?.keys.length)throw Error('no authorized checkpoint keys');
+  const {onCheckpointReceipt=()=>{},...options}=callbacks;
+  if(typeof onCheckpointReceipt!=='function')throw Error('invalid receipt callback');
+  const peer=new Peer({...options,paired:{vault,peerId}});
+  durableStores.set(peer,{store,queue:Promise.resolve(),pending:0,receipts:new Map(),onCheckpointReceipt});
   return peer;
  }
  root.ZacteLocalConnect=Object.freeze({available,Peer,fromStore,validateMedia:link});

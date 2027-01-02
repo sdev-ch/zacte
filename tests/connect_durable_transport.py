@@ -22,7 +22,7 @@ def page(ctx):
 
 def pair(a,b,aid,bid):
     for p,rid in ((a,bid),(b,aid)):
-        p.evaluate("async id=>{window.events=[];window.peer=await ZacteLocalConnect.fromStore(store,id,{onState:s=>window.state=s,onCheckpoint:r=>events.push(r)});peer.emit()}",rid)
+        p.evaluate("async id=>{window.events=[];window.receipts=[];window.peer=await ZacteLocalConnect.fromStore(store,id,{onState:s=>window.state=s,onCheckpoint:r=>events.push(r),onCheckpointReceipt:r=>receipts.push(r)});peer.emit()}",rid)
     offer=a.evaluate('peer.makeOffer()')
     answer=b.evaluate('o=>peer.acceptOffer(o)',offer)
     a.evaluate('o=>peer.acceptAnswer(o)',answer)
@@ -41,25 +41,42 @@ try:
    pair(a,b,ai['id'],bi['id'])
    rec=a.evaluate("k=>peer.sendStoredCheckpoint(k,{state:'position',atMs:7000,durationMs:20000})",key)
    b.wait_for_function('events.length===1')
+   a.wait_for_function('receipts.length===1')
+   assert a.evaluate('receipts[0].status')=='stored'
+   assert a.evaluate('receipts[0].record')==rec
    assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==rec
    for p in (a,b):
     p.evaluate("async()=>{peer.close();await store.lock()}")
     p.close()
    a,b=page(ca),page(cb)
    for p in (a,b):p.evaluate("async pass=>{window.store=await ZacteConnectStore.unlock(pass)}",password)
+   # A local playback update while disconnected remains local until a peer
+   # confirms it, and is retransmitted with the original logical counter.
+   offline=a.evaluate("([id,k])=>store.localWrite(id,k,{state:'position',atMs:9000,durationMs:20000})",[bi['id'],key])
    pair(a,b,ai['id'],bi['id'])
-   for p in (a,b):assert p.evaluate('k=>peer.checkpointState(k)',key)==rec
+   assert a.evaluate('k=>peer.checkpointState(k)',key)==offline
+   assert b.evaluate('k=>peer.checkpointState(k)',key)==rec
+   assert a.evaluate('k=>peer.resendStoredCheckpoint(k)',key)==offline
+   a.wait_for_function("receipts.length===1&&receipts[0].status==='stored'")
+   b.wait_for_function('events.length===1')
+   assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==offline
+   assert a.evaluate('k=>peer.resendStoredCheckpoint(k)',key)==offline
+   a.wait_for_function('receipts.length===2')
+   assert b.evaluate('events.length')==1
+   assert b.evaluate('k=>peer.resendStoredCheckpoint(k)',key) is None
    cleared=b.evaluate("k=>peer.sendStoredCheckpoint(k,{state:'cleared'})",key)
    a.wait_for_function('events.length===1')
-   assert cleared['seq']==2 and a.evaluate("([id,k])=>store.checkpoint(id,k)",[bi['id'],key])==cleared
+   b.wait_for_function("receipts.length===1&&receipts[0].status==='stored'")
+   assert cleared['seq']==3 and a.evaluate("([id,k])=>store.checkpoint(id,k)",[bi['id'],key])==cleared
    # Existing authenticated session cannot accept another checkpoint after revoke.
    a.evaluate("id=>store.revoke(id)",bi['id'])
    b.evaluate("k=>peer.sendStoredCheckpoint(k,{state:'position',atMs:4000,durationMs:20000})",key)
    a.wait_for_function('state.closed',timeout=10000)
    assert a.evaluate('events.length')==1
+   b.wait_for_function("receipts.length===2&&receipts[1].status==='unconfirmed'")
    assert a.evaluate('store.status()')['peers']==[]
    for p in (a,b):p.evaluate("async()=>{peer.close();await store.lock()}")
    ca.close();cb.close();browser.close()
-   print('PASS '+engine.name+': persisted real transport checkpoint, page reload, clear and revocation rejection',flush=True)
+   print('PASS '+engine.name+': persisted transport, offline retry with receipt, duplicate suppression, clear and revocation rejection',flush=True)
 finally:
  server.shutdown()
