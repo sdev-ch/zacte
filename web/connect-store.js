@@ -95,7 +95,12 @@
    checkpoint:(peerId,key)=>operation(async()=>{await assertCurrent();const p=find(state,peerId);if(!p.keys.includes(key))throw Error('media not authorized');return copy(p.records.find(r=>r.key===key)||null);}),
    // Explicit in-memory snapshot only for the existing paired transport. It
    // contains private key material: never log, persist or send this snapshot.
-   snapshotForPairedTransport:peerId=>operation(async()=>{await assertCurrent();find(state,peerId);return copy({v:state.v,identity:state.identity,peers:[find(state,peerId)]});}),
+   snapshotForPairedTransport:(peerId,mediaKey=null)=>operation(async()=>{
+    await assertCurrent();const p=find(state,peerId);
+    if(mediaKey!==null&&!p.keys.includes(mediaKey))throw Error('media not authorized');
+    const scoped=mediaKey===null?p:{...p,keys:[mediaKey],records:p.records.filter(r=>r.key===mediaKey)};
+    return copy({v:state.v,identity:state.identity,peers:[scoped]});
+   }),
    lock:()=>{if(!lockPromise){closing=true;lockPromise=queue.finally(()=>{state=null;pass=null;current=null;db.close();});}return lockPromise;}
   });
  }

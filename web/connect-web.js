@@ -35,6 +35,10 @@
    if(x.durable!==1||!out.checkpoint||!out.paired)throw Error('invalid durable capability');
    out.durable=1;
   }
+  if(Object.hasOwn(x,'scope')){
+   if(out.durable!==1||typeof x.scope!=='string'||!/^[a-f0-9]{64}$/.test(x.scope))throw Error('invalid checkpoint scope');
+   out.scope=x.scope;
+  }
   return out;
  }
  async function digest(offer,answer){
@@ -44,6 +48,7 @@
   if(offer.checkpoint&&answer.checkpoint)transcript.push('checkpoint-v1',offer.checkpoint.writer,answer.checkpoint.writer);
   if(offer.paired&&answer.paired)transcript.push('paired-v1',offer.paired.id,offer.paired.peer,answer.paired.id,answer.paired.peer);
   if(offer.durable===1&&answer.durable===1)transcript.push('durable-checkpoint-receipt-v1');
+  if(offer.scope||answer.scope){if(!offer.scope||offer.scope!==answer.scope)throw Error('checkpoint scope mismatch');transcript.push('checkpoint-scope-v1',offer.scope);}
   const raw=JSON.stringify(transcript);
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))));
  }
@@ -71,8 +76,8 @@
   ready(){return !this.closed&&this.channel?.readyState==='open'&&!!this.hash&&this.confirmed&&this.remoteConfirmed;}
   checkpointReady(){return this.ready()&&!!this.checkpointWriter&&!!this.checkpointPeer;}
   pairedCapability(){return this.pairedId?{paired:{v:1,id:this.pairedId,peer:this.pairedPeer}}:{};}
-  requirePaired(remote){if((remote.durable===1)!==durableStores.has(this))throw Error('durable capability mismatch or downgrade');if(!this.pairedId){if(remote.paired)throw Error('paired mode required');return;}const p=remote.paired;if(!p||p.id!==this.pairedPeer||p.peer!==this.pairedId)throw Error('paired identity mismatch or downgrade');if(remote.checkpoint&&remote.checkpoint.writer!==p.id)throw Error('checkpoint writer mismatch');}
-  checkpointCapability(){return this.checkpointWriter?{checkpoint:{v:1,writer:this.checkpointWriter},...(durableStores.has(this)?{durable:1}:{})}:{};}
+  requirePaired(remote){if((remote.scope||'')!==(durableStores.get(this)?.scope||''))throw Error('checkpoint scope mismatch or downgrade');if((remote.durable===1)!==durableStores.has(this))throw Error('durable capability mismatch or downgrade');if(!this.pairedId){if(remote.paired)throw Error('paired mode required');return;}const p=remote.paired;if(!p||p.id!==this.pairedPeer||p.peer!==this.pairedId)throw Error('paired identity mismatch or downgrade');if(remote.checkpoint&&remote.checkpoint.writer!==p.id)throw Error('checkpoint writer mismatch');}
+  checkpointCapability(){return this.checkpointWriter?{checkpoint:{v:1,writer:this.checkpointWriter},...(durableStores.has(this)?{durable:1,...(durableStores.get(this).scope?{scope:durableStores.get(this).scope}:{})}:{})}:{};}
   negotiateCheckpoint(remote){if(remote?.checkpoint&&this.checkpointWriter){if(remote.checkpoint.writer===this.checkpointWriter)throw Error('duplicate checkpoint identity');this.checkpointPeer=remote.checkpoint.writer;}}
   checkpointState(key){if(!this.checkpointKeys.has(key))throw Error('checkpoint not authorized');return this.checkpoints.get(key)||null;}
   sendCheckpoint(key,{state,atMs=0,durationMs=0}={}){
@@ -87,16 +92,20 @@
    binding.pending++;const task=binding.queue.then(async()=>{if(this.closed)throw Error('closed');return fn(binding.store);});
    binding.queue=task.catch(()=>this.close()).finally(()=>binding.pending--);return task;
   }
-  async assertDurableAssociation(){
+  async assertDurableAssociation(key){
    const binding=durableStores.get(this);if(!binding)return;
    const status=await binding.store.status();
    if(status.id!==this.pairedId||!status.peers.some(p=>p.id===this.pairedPeer))throw Error('peer revoked');
+   const scoped=binding.mediaKey;
+   if(scoped&&key&&key!==scoped)throw Error('checkpoint outside selected scope');
+   if(key||scoped)await binding.store.checkpoint(this.pairedPeer,key||scoped);
+   if(this.closed)throw Error('closed');
   }
   sendStoredCheckpoint(key,value){
    if(!this.checkpointReady()||!this.checkpointKeys.has(key))return Promise.reject(Error('checkpoint unavailable'));
    return this.durableTask(async store=>{
     if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS)throw Error('checkpoint unavailable');
-    await this.assertDurableAssociation();
+    await this.assertDurableAssociation(key);
     const record=await store.localWrite(this.pairedPeer,key,value);
     if(!this.checkpointReady())throw Error('closed after local commit');
     this.checkpoints.set(key,record);
@@ -122,7 +131,7 @@
   async receiveDurableReceipt(x){
    const b=durableStores.get(this);
    if(!b||!this.checkpointReady()||Object.keys(x).length!==7||!['stored','superseded'].includes(x.status))throw Error('invalid checkpoint receipt');
-   await this.assertDurableAssociation();
+   await this.assertDurableAssociation(x.key);
    const pending=b.receipts.get(x.id);
    if(!pending||x.key!==pending.record.key||x.writer!==pending.record.writer||x.seq!==pending.record.seq)throw Error('unexpected checkpoint receipt');
    clearTimeout(pending.timer);b.receipts.delete(x.id);
@@ -134,7 +143,7 @@
   resendStoredCheckpoint(key){
    if(!this.checkpointReady()||!this.checkpointKeys.has(key))return Promise.reject(Error('checkpoint unavailable'));
    return this.durableTask(async store=>{
-    await this.assertDurableAssociation();
+    await this.assertDurableAssociation(key);
     const record=await store.checkpoint(this.pairedPeer,key);
     if(!record||record.writer!==this.pairedId)return null;
     if(!this.checkpointReady())throw Error('closed');
@@ -144,8 +153,8 @@
   async receiveCheckpoint(x){
    if(durableStores.has(this))return this.durableTask(async store=>{
     if(!this.checkpointReady()||this.checkpointEvents>=MAX_CHECKPOINT_EVENTS||Object.keys(x).length!==4||this.seen.has(x.id)||this.seen.size>=256)throw Error('checkpoint unavailable');
-    await this.assertDurableAssociation();
     const record=root.ZacteCheckpointRegister.validate(x.record),current=this.checkpointState(record.key);
+    await this.assertDurableAssociation(record.key);
     const next=await store.receive(this.pairedPeer,record);
     if(!this.checkpointReady())throw Error('closed after local commit');
     this.seen.add(x.id);this.checkpointEvents++;
@@ -193,7 +202,7 @@
    this.requirePaired(a);this.answer=a;if(a.checkpoint)this.negotiateCheckpoint(a);this.hash=await digest(this.offer,a);await this.pc.setRemoteDescription({type:'answer',sdp:a.sdp});this.tryVerify();this.emit();
   }
   confirm(){if(this.pairedId)throw Error('paired proof required');if(this.closed||!this.hash||this.channel?.readyState!=='open')throw Error('not connected');this.confirmed=true;this.tryVerify();this.emit();}
-  tryVerify(){if(this.pairedId){if(this.closed||!this.hash||this.channel?.readyState!=='open'||this.proofStarted)return;this.proofStarted=true;const hash=this.hash;root.ZacteConnectVault.prove(pairedVaults.get(this),this.pairedPeer,hash,this.role).then(proof=>{if(this.closed||this.hash!==hash)return;this.write({type:'paired-proof',proof});this.confirmed=true;this.emit();}).catch(()=>this.close());return;}if(this.confirmed&&this.channel?.readyState==='open')this.write({type:'verify',hash:this.hash});}
+  tryVerify(){if(this.pairedId){if(this.closed||!this.hash||this.channel?.readyState!=='open'||this.proofStarted)return;this.proofStarted=true;const hash=this.hash;this.assertDurableAssociation().then(()=>root.ZacteConnectVault.prove(pairedVaults.get(this),this.pairedPeer,hash,this.role)).then(async proof=>{await this.assertDurableAssociation();if(this.closed||this.hash!==hash)return;this.write({type:'paired-proof',proof});this.confirmed=true;this.emit();}).catch(()=>this.close());return;}if(this.confirmed&&this.channel?.readyState==='open')this.write({type:'verify',hash:this.hash});}
   write(x){
    const raw=JSON.stringify({v:1,...x});if(this.closed||this.channel?.readyState!=='open'||raw.length>MAX_FRAME||this.channel.bufferedAmount>MAX_FRAME*4)throw Error('channel unavailable');this.channel.send(raw);
   }
@@ -203,7 +212,9 @@
    if(x.type==='paired-proof'){
     if(!this.pairedId||!this.hash||this.proofReceived||Object.keys(x).length!==3||typeof x.proof!=='string'||!/^[a-f0-9]{128}$/.test(x.proof))throw Error('unexpected paired proof');
     this.proofReceived=true;const hash=this.hash;
+    await this.assertDurableAssociation();
     if(!await root.ZacteConnectVault.verify(pairedVaults.get(this),this.pairedPeer,hash,this.role==='offer'?'answer':'offer',x.proof))throw Error('peer proof failed');
+    await this.assertDurableAssociation();
     if(this.closed||this.hash!==hash)return;this.remoteConfirmed=true;this.emit();return;
    }
    if(x.type==='verify'){if(this.pairedId||!this.hash||x.hash!==this.hash)throw Error('verification mismatch');this.remoteConfirmed=true;this.emit();return;}
@@ -243,12 +254,14 @@
   }
  }
  async function fromStore(store,peerId,callbacks={}){
-  const vault=await store.snapshotForPairedTransport(peerId);
+  const {onCheckpointReceipt=()=>{},mediaKey=null,...options}=callbacks;
+  if(mediaKey!==null&&(typeof mediaKey!=='string'||!ID.test(mediaKey)))throw Error('invalid checkpoint scope');
+  const vault=await store.snapshotForPairedTransport(peerId,mediaKey);
   if(!vault.peers.find(p=>p.id===peerId)?.keys.length)throw Error('no authorized checkpoint keys');
-  const {onCheckpointReceipt=()=>{},...options}=callbacks;
+  const scope=mediaKey?hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zacte-checkpoint-scope-v1:'+mediaKey)))):'';
   if(typeof onCheckpointReceipt!=='function')throw Error('invalid receipt callback');
   const peer=new Peer({...options,paired:{vault,peerId}});
-  durableStores.set(peer,{store,queue:Promise.resolve(),pending:0,receipts:new Map(),onCheckpointReceipt});
+  durableStores.set(peer,{store,mediaKey,scope,queue:Promise.resolve(),pending:0,receipts:new Map(),onCheckpointReceipt});
   return peer;
  }
  root.ZacteLocalConnect=Object.freeze({available,Peer,fromStore,validateMedia:link});

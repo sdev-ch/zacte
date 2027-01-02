@@ -10,6 +10,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 key='c'*32
+other='d'*32
 password='test only durable transport phrase 2027'
 
 def page(ctx):
@@ -20,9 +21,12 @@ def page(ctx):
         p.add_script_tag(url=url+name)
     return p
 
+def prepare(a,b,aid,bid,ka=key,kb=key):
+    for p,rid,k in ((a,bid,ka),(b,aid,kb)):
+        p.evaluate("async ([id,k])=>{window.events=[];window.receipts=[];window.peer=await ZacteLocalConnect.fromStore(store,id,{mediaKey:k,onState:s=>window.state=s,onCheckpoint:r=>events.push(r),onCheckpointReceipt:r=>receipts.push(r)});peer.emit()}",[rid,k])
+
 def pair(a,b,aid,bid):
-    for p,rid in ((a,bid),(b,aid)):
-        p.evaluate("async id=>{window.events=[];window.receipts=[];window.peer=await ZacteLocalConnect.fromStore(store,id,{onState:s=>window.state=s,onCheckpoint:r=>events.push(r),onCheckpointReceipt:r=>receipts.push(r)});peer.emit()}",rid)
+    prepare(a,b,aid,bid)
     offer=a.evaluate('peer.makeOffer()')
     answer=b.evaluate('o=>peer.acceptOffer(o)',offer)
     a.evaluate('o=>peer.acceptAnswer(o)',answer)
@@ -38,7 +42,16 @@ try:
    ai,bi=a.evaluate('store.publicIdentity()'),b.evaluate('store.publicIdentity()')
    for p,r in ((a,bi),(b,ai)):
     p.evaluate("async ([r,k])=>{await store.pinPeer(r.publicKey,r.fingerprint);await store.authorize(r.id,k)}",[r,key])
+   for p,r in ((a,bi),(b,ai)):
+    p.evaluate("([id,k])=>store.authorize(id,k)",[r['id'],other])
+   prepare(a,b,ai['id'],bi['id'],key,other)
+   offer=a.evaluate('peer.makeOffer()')
+   assert b.evaluate("async o=>{try{await peer.acceptOffer(o);return false}catch{return true}}",offer)
+   for p in (a,b):p.evaluate('peer.close()')
    pair(a,b,ai['id'],bi['id'])
+   assert a.evaluate("k=>{try{peer.checkpointState(k);return false}catch{return true}}",other)
+   assert a.evaluate("async k=>{try{await peer.sendStoredCheckpoint(k,{state:'position',atMs:3000,durationMs:20000});return false}catch{return true}}",other)
+   assert a.evaluate("([id,k])=>store.checkpoint(id,k)",[bi['id'],other]) is None
    rec=a.evaluate("k=>peer.sendStoredCheckpoint(k,{state:'position',atMs:7000,durationMs:20000})",key)
    b.wait_for_function('events.length===1')
    a.wait_for_function('receipts.length===1')
