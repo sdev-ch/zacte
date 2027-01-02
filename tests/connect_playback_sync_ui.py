@@ -1,0 +1,77 @@
+"""Real browser UI / WebRTC / encrypted IndexedDB. Adapter fixture is not physical Player acceptance."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from functools import partial
+from threading import Thread
+import json
+root=Path(__file__).resolve().parents[1]/'web'
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+password='fixture-only playback sync password'
+def make_page(ctx,id):
+ p=ctx.new_page()
+ p.route(url+'sync-test.html',lambda r:r.fulfill(status=200,content_type='text/html',body='<html><body></body></html>'))
+ p.goto(url+'sync-test.html')
+ for name in ('connect-checkpoint-register.js','connect-vault.js','connect-store.js','connect-web.js','connect-playback-sync.js'):
+  p.add_script_tag(url=url+name)
+ p.evaluate("""id=>{window.applied=[];window.openSync=()=>ZactePlaybackSync.open({fr:false,media:()=>[{id,name:'Same film'}],snapshot:x=>x===id?{state:'position',atMs:7000,durationMs:20000}:null,apply:(x,r)=>applied.push({id:x,record:r})});openSync()}""",id)
+ return p
+def unlock(p):
+ p.locator('#syncPass').fill(password)
+ p.locator('#syncUnlock').click()
+ p.wait_for_function("document.querySelector('#syncOwnIdentity').value.length>0")
+ return json.loads(p.locator('#syncOwnIdentity').input_value())
+def connect(a,b,key):
+ for p in (a,b):p.locator('#syncKey').fill(key)
+ a.locator('#syncCreate').click()
+ a.wait_for_function("document.querySelector('#syncOutput').value.length>0")
+ b.locator('#syncExchange').fill(a.locator('#syncOutput').input_value())
+ b.locator('#syncAccept').click()
+ b.wait_for_function("document.querySelector('#syncOutput').value.length>0")
+ a.locator('#syncExchange').fill(b.locator('#syncOutput').input_value())
+ a.locator('#syncFinish').click()
+ for p in (a,b):p.wait_for_function("document.querySelector('#playbackSyncDialog').dataset.syncPhase==='ready'",timeout=25000)
+try:
+ with sync_playwright() as pw:
+  for engine in (pw.chromium,pw.firefox):
+   browser=engine.launch(headless=True)
+   ca,cb=browser.new_context(viewport={'width':390,'height':844}),browser.new_context(viewport={'width':1280,'height':900})
+   a,b=make_page(ca,'local-a'),make_page(cb,'local-b')
+   ai,bi=unlock(a),unlock(b)
+   for p,x in ((a,bi),(b,ai)):
+    p.locator('#syncRemoteIdentity').fill(json.dumps(x))
+    p.locator('#syncFingerprint').fill('0'*64)
+    p.locator('#syncPin').click()
+    p.wait_for_function("document.querySelector('#syncStatus').textContent.includes('unavailable')")
+    assert p.locator('#syncPeer option').count()==0
+    p.locator('#syncFingerprint').fill(x['fingerprint'])
+    p.locator('#syncPin').click()
+    p.wait_for_function("document.querySelector('#syncPeer').options.length===1")
+   a.locator('#syncGenerate').click()
+   key=a.locator('#syncKey').input_value()
+   assert len(key)==32
+   connect(a,b,key)
+   a.locator('#syncSave').click()
+   a.wait_for_function("document.querySelector('#syncStatus').textContent.includes('Confirmed by')")
+   b.wait_for_function("document.querySelector('#syncPosition').textContent.includes('0:07')")
+   assert b.evaluate('applied.length')==0
+   b.locator('#syncApply').click()
+   assert b.evaluate('applied[0].id')=='local-b'
+   assert b.evaluate('applied[0].record.atMs')==7000
+   a.locator('#syncClose').click();b.locator('#syncClose').click()
+   for p in (a,b):
+    p.wait_for_function("!document.querySelector('#playbackSyncDialog').open&&document.querySelector('#playbackSyncDialog').children.length===0")
+    p.evaluate('openSync()');unlock(p)
+    p.wait_for_function("document.querySelector('#syncPeer').options.length===1")
+   connect(a,b,key)
+   assert '0:07' in b.locator('#syncPosition').inner_text()
+   b.locator('#syncClear').click()
+   a.wait_for_function("document.querySelector('#syncPosition').textContent.includes('cleared')")
+   a.locator('#syncApply').click()
+   assert a.evaluate('applied[0].record.state')=='cleared'
+   for p in (a,b):p.locator('#syncClose').click()
+   ca.close();cb.close();browser.close()
+   print('PASS '+engine.name+': explicit pairing, stored receipt, separate local media IDs, reopening, clear')
+finally:server.shutdown()

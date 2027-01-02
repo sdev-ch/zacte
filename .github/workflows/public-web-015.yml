@@ -23,6 +23,7 @@ jobs:
       - run: npm install --ignore-scripts && npm run vendor && npm run check && npm test
       - run: pip install playwright && python -m playwright install --with-deps chromium firefox
       - run: python tests/connect_web_runtime.py
+      - run: python tests/connect_playback_sync_ui.py
       - name: Generate monochrome sample media
         run: |
           sudo apt-get update
