@@ -25,7 +25,7 @@
   return {v:1,identity:{id:(await fingerprint(publicKey)).slice(0,32),publicKey,privateKey},peers:[]};
  }
  async function validate(raw){
-  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys','pendingKeys','screenNames'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
+  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys','pendingKeys','screenNames','remoteGrants'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
   const identity={...raw.identity};
   if((await fingerprint(identity.publicKey)).slice(0,32)!==identity.id)fail();
   const challenge=crypto().getRandomValues(new Uint8Array(32));
@@ -76,7 +76,15 @@
     named.add(n.peerId);screenNames.push({...n});
    }
   }
-  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{}),...(pendingKeys.length?{pendingKeys}:{}),...(screenNames.length?{screenNames}:{})};
+  const remoteGrants=[],granted=new Set(),grantIds=new Set();
+  if(Object.hasOwn(raw,'remoteGrants')){
+   if(!Array.isArray(raw.remoteGrants)||raw.remoteGrants.length>MAX_PEERS*MAX_KEYS)fail();
+   for(const g of raw.remoteGrants){
+    if(!exact(g,['peerId','key','id','issuedAt','expiresAt'])||typeof g.id!=='string'||!ID.test(g.id)||grantIds.has(g.id)||granted.has(g.key)||!bindings.some(b=>b.peerId===g.peerId&&b.key===g.key)||!Number.isSafeInteger(g.issuedAt)||g.issuedAt<0||!Number.isSafeInteger(g.expiresAt)||g.expiresAt<=g.issuedAt||g.expiresAt-g.issuedAt>30*86400000)fail();
+    grantIds.add(g.id);granted.add(g.key);remoteGrants.push({...g});
+   }
+  }
+  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{}),...(pendingKeys.length?{pendingKeys}:{}),...(screenNames.length?{screenNames}:{}),...(remoteGrants.length?{remoteGrants}:{})};
  }
  // A public key alone proves no association. The UI must compare the complete
  // fingerprint through a previously verified channel, with explicit consent.
@@ -110,7 +118,43 @@
  function dropPending(s,keys){
   if(s.pendingKeys){s.pendingKeys=s.pendingKeys.filter(k=>!keys.includes(k));if(!s.pendingKeys.length)delete s.pendingKeys;}
  }
- function retire(s,keys){if(keys.length)s.retiredKeys=[...(s.retiredKeys||[]),...keys];dropPending(s,keys);}
+ function dropRemote(s,keys){
+  if(s.remoteGrants){s.remoteGrants=s.remoteGrants.filter(g=>!keys.includes(g.key));if(!s.remoteGrants.length)delete s.remoteGrants;}
+ }
+ function retire(s,keys){if(keys.length)s.retiredKeys=[...(s.retiredKeys||[]),...keys];dropPending(s,keys);dropRemote(s,keys);}
+ // Inbound WAN checkpoint permission is separate from local pairing.
+ async function grantRemote(state,id,key,seconds){
+  const s=await validate(state);peer(s,id);
+  if(!s.bindings?.some(b=>b.peerId===id&&b.key===key))throw Error('media not bound');
+  if(!Number.isSafeInteger(seconds)||seconds<60||seconds>30*86400)throw Error('invalid remote permission duration');
+  const issuedAt=Date.now(),g={peerId:id,key,id:random(16),issuedAt,expiresAt:issuedAt+seconds*1000};
+  dropRemote(s,[key]);s.remoteGrants=[...(s.remoteGrants||[]),g];return s;
+ }
+ async function revokeRemote(state,id,key){
+  const s=await validate(state);const p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');dropRemote(s,[key]);return s;
+ }
+ function currentRemote(s,id,key){
+  const g=s.remoteGrants?.find(x=>x.peerId===id&&x.key===key),now=Date.now();
+  if(!g||now<g.issuedAt||now>=g.expiresAt)throw Error('remote permission unavailable');
+  return g;
+ }
+ async function remoteGrant(state,id,key){const s=await validate(state);peer(s,id);return {...currentRemote(s,id,key)};}
+ // Dedicated domain: a local pairing proof cannot authorize an Internet session.
+ function remoteTranscript(x){
+  if(!exact(x,['v','transport','operation','sender','receiver','key','grant','session','nonce','expiresAt'])||x.v!==1||x.transport!=='internet'||x.operation!=='checkpoint'||![x.sender,x.receiver,x.key,x.grant].every(k=>typeof k==='string'&&ID.test(k))||x.sender===x.receiver||![x.session,x.nonce].every(k=>typeof k==='string'&&HASH.test(k))||!Number.isSafeInteger(x.expiresAt))throw Error('invalid remote challenge');
+  const now=Date.now();if(x.expiresAt<=now||x.expiresAt>now+60000)throw Error('remote challenge expired or invalid');
+  return encoder().encode(JSON.stringify(['zacte-protocol-remote-proof-v1',x.v,x.transport,x.operation,x.sender,x.receiver,x.key,x.grant,x.session,x.nonce,x.expiresAt]));
+ }
+ async function signRemote(state,x){
+  const payload=remoteTranscript(x),s=await validate(state);
+  if(x.sender!==s.identity.id||!s.bindings?.some(b=>b.peerId===x.receiver&&b.key===x.key))throw Error('remote recipient or media not authorized');
+  return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),payload));
+ }
+ async function verifyRemote(state,x,proof){
+  const payload=remoteTranscript(x),s=await validate(state);
+  if(x.receiver!==s.identity.id||currentRemote(s,x.sender,x.key).id!==x.grant)throw Error('remote permission changed');
+  return crypto().subtle.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(peer(s,x.sender).publicKey),bytes(proof,64),payload);
+ }
  // Explicit user-selected fan-out; distinct pairwise keys and counters.
  // One candidate is sealed in a single CAS transaction by the store.
  async function stageMedia(state,localRef,value){
@@ -177,5 +221,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });

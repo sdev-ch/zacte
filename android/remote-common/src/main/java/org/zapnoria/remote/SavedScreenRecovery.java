@@ -2,12 +2,12 @@
 package org.zapnoria.remote;
 import java.net.*;
 import java.util.*;
-import java.util.function.BooleanSupplier;
 /** DNS-SD results are hints only. Require an authenticated PING, never replay a user command. */
 public final class SavedScreenRecovery {
  private SavedScreenRecovery(){}
+ public interface Current {boolean getAsBoolean();}
  public interface Probe {void authenticate(InetAddress ip)throws Exception;}
- public static InetAddress find(InetAddress old,List<InetAddress> hints,BooleanSupplier current,Probe probe){
+ public static InetAddress find(InetAddress old,List<InetAddress> hints,Current current,Probe probe){
   Set<InetAddress> seen=new HashSet<>();int attempts=0;
   for(InetAddress ip:hints){
    if(!current.getAsBoolean())return null;
