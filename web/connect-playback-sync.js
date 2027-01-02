@@ -15,14 +15,17 @@
   function button(parent,id,txt,fn){const el=make('button',txt,parent);el.type='button';el.id=id;el.className='secondary';el.onclick=()=>run(fn);return el;}
   let store=null,peer=null,busy=false,epoch=0,ready=false,phase='idle',record=null,selectedKey='',selectedId='',selectedRef='',selectedPeer='',remembered=false,session=0,autoStarted=false;
   const active=t=>d.open&&epoch===t;
+  const validKey=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+  const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  let ownId='';
   const title=make('h2',L('Playback sync','Synchronisation de lecture'));title.id='syncTitle';d.setAttribute('aria-labelledby',title.id);
-  make('p',L('Select the same film on both trusted screens. No media URL is sent.','Sélectionnez le même film sur les deux écrans de confiance. Aucune adresse média n’est transmise.'));
+  make('p',L('Select the same film on both trusted screens, then exchange one invitation and its response. No media URL is sent.','Sélectionnez le même film sur les deux écrans de confiance, puis échangez une invitation et sa réponse. Aucune adresse média n’est transmise.'));
   const status=make('p');status.id='syncStatus';status.setAttribute('role','status');const say=txt=>{status.textContent=txt;};
   const vault=group(L('Private vault','Coffre privé')),pass=field(vault,'syncPass',L('Passphrase (12 characters minimum)','Phrase secrète (12 caractères minimum)'),'password');pass.maxLength=1024;
   const unlock=button(vault,'syncUnlock',L('Create or unlock','Créer ou ouvrir'),async t=>{
    const password=pass.value;pass.value='';
    const next=await(root.ZacteConnectStore.exists().then(exists=>exists?root.ZacteConnectStore.unlock(password):root.ZacteConnectStore.create(password)));
-   if(!active(t)){await next.lock();return;}store=next;const identity=await store.publicIdentity();if(!active(t))return;own.value=JSON.stringify(identity);await refresh(t);say(L('Vault open. Verify the other screen identity.','Coffre ouvert. Vérifiez l’identité de l’autre écran.'));
+   if(!active(t)){await next.lock();return;}store=next;const identity=await store.publicIdentity();if(!active(t))return;ownId=identity.id;own.value=JSON.stringify(identity);await refresh(t);say(L('Vault open. Verify the other screen identity.','Coffre ouvert. Vérifiez l’identité de l’autre écran.'));
   });
   const assoc=group(L('Associated screen','Écran associé'));
   const own=field(assoc,'syncOwnIdentity',L('My public identity','Mon identité publique'),'textarea');own.readOnly=true;
@@ -37,10 +40,19 @@
   const revoke=button(assoc,'syncRevoke',L('Forget screen','Oublier cet écran'),async t=>{await store.revoke(peers.value);await refresh(t);});
   const media=group(L('Shared film','Film partagé')),local=field(media,'syncMedia',L('Local film or series','Film ou série locale'),'select'),key=field(media,'syncKey',L('Same random media key on both screens','Même clé média aléatoire sur les deux écrans'));key.maxLength=32;
   const rememberedLabel=make('p','',media);rememberedLabel.id='syncRemembered';rememberedLabel.setAttribute('role','status');
-  const generate=button(media,'syncGenerate',L('Generate shared key','Générer la clé partagée'),()=>{key.value=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');});
-  const transport=group(L('Local connection','Connexion locale')),input=field(transport,'syncExchange',L('Invitation or response from other screen','Invitation ou réponse de l’autre écran'),'textarea'),output=field(transport,'syncOutput',L('Copy to the other screen','Copier sur l’autre écran'),'textarea');input.maxLength=65536;output.readOnly=true;
-  const create=button(transport,'syncCreate',L('Create invitation','Créer une invitation'),async t=>{await prepare(t);if(!active(t))return;const raw=await peer.makeOffer();if(active(t)){output.value=raw;phase='offer';}});
-  const accept=button(transport,'syncAccept',L('Accept invitation','Accepter l’invitation'),async t=>{const raw=input.value;await prepare(t);if(!active(t))return;const response=await peer.acceptOffer(raw);if(active(t)){output.value=response;input.value='';phase=ready?'ready':'answer';}});
+  const generate=button(media,'syncGenerate',L('Generate shared key','Générer la clé partagée'),()=>{key.value=newKey();});
+  const transport=group(L('Local connection','Connexion locale')),input=field(transport,'syncExchange',L('Invitation or response from other screen','Invitation ou réponse de l’autre écran'),'textarea'),output=field(transport,'syncOutput',L('Copy to the other screen','Copier sur l’autre écran'),'textarea');input.maxLength=66000;output.readOnly=true;
+  const copyOut=button(transport,'syncCopyInvitation',L('Copy invitation or response','Copier l’invitation ou la réponse'),async t=>{try{await navigator.clipboard.writeText(output.value);if(active(t))say(L('Copied. Share only with the selected screen.','Copié. Partagez uniquement avec l’écran choisi.'));}catch{if(active(t)){output.focus();output.select();say(L('Text selected. Copy it manually.','Texte sélectionné. Copiez-le manuellement.'));}}});
+  const create=button(transport,'syncCreate',L('Create invitation','Créer une invitation'),async t=>{
+   if(!key.value.trim())key.value=newKey();
+   await prepare(t);if(!active(t))return;const raw=await peer.makeOffer();
+   if(active(t)){output.value=JSON.stringify({v:1,type:'zacte-playback-invitation',key:selectedKey,offer:raw});phase='offer';say(L('Copy this invitation to the selected screen.','Copiez cette invitation sur l’écran choisi.'));}
+  });
+  const accept=button(transport,'syncAccept',L('Accept invitation','Accepter l’invitation'),async t=>{
+   const raw=await readInvitation(t);if(!active(t))return;
+   await prepare(t);if(!active(t))return;const response=await peer.acceptOffer(raw);
+   if(active(t)){output.value=response;input.value='';phase=ready?'ready':'answer';say(L('Copy the response to the first screen.','Copiez la réponse sur le premier écran.'));}
+  });
   const finish=button(transport,'syncFinish',L('Finish connection','Terminer la connexion'),async t=>{await peer.acceptAnswer(input.value);if(active(t)){input.value=output.value='';phase=ready?'ready':'answer';}});
   const positions=group(L('Playback position','Position de lecture')),detail=make('p','',positions);detail.id='syncPosition';detail.setAttribute('aria-live','polite');
   const save=button(positions,'syncSave',L('Send my saved position','Envoyer ma position enregistrée'),async t=>{
@@ -74,8 +86,8 @@
    for(const el of [other,fp,pin,peers,revoke,local,key,generate])el.disabled=busy||!!peer;
    key.disabled||=remembered;generate.disabled||=remembered;
    pin.disabled||=!other.value.trim()||!fp.value.trim();revoke.disabled||=!peers.value;
-   const possible=!!store&&!!peers.value&&rows.has(local.value)&&/^[a-f0-9]{32}$/.test(key.value.trim());
-   create.disabled=busy||!!peer||!possible;accept.disabled=create.disabled||!input.value.trim();finish.disabled=busy||phase!=='offer'||!input.value.trim();
+   const possible=!!store&&!!peers.value&&rows.has(local.value)&&(!key.value.trim()||validKey(key.value.trim()));
+   create.disabled=busy||!!peer||!possible;accept.disabled=create.disabled||!input.value.trim();copyOut.disabled=busy||!output.value;finish.disabled=busy||phase!=='offer'||!input.value.trim();
    stage.disabled=busy||!store||!rows.has(local.value)||!!peer&&!ready;switchScreen.disabled=busy||!peer;
    input.disabled=busy||ready;for(const el of [save,retry,clear])el.disabled=busy||!ready;apply.disabled=busy||!ready||!record;d.dataset.syncPhase=phase;
   }
@@ -102,13 +114,30 @@
     const transport=peer,key=selectedKey,next=await transport.sendPendingCheckpoint(key);if(active(t)&&g===session&&peer===transport){if(next)record=next;draw();}
    }catch{if(active(t)&&g===session)say(L('Queued position not sent. Retry when ready.','Position en attente non envoyée. Réessayez une fois connecté.'));}
   }
+  async function readInvitation(t){
+   const raw=input.value.trim();
+   if(!raw||raw.length>66000)throw Error('invalid invitation');
+   const envelope=JSON.parse(raw);
+   let offer=raw,k=key.value.trim();
+   if(envelope?.type==='zacte-playback-invitation'){
+    if(envelope.v!==1||Object.keys(envelope).length!==4||!validKey(envelope.key)||typeof envelope.offer!=='string'||envelope.offer.length>65536)throw Error('invalid invitation');
+    if(k&&k!==envelope.key)throw Error('media key mismatch');
+    k=envelope.key;offer=envelope.offer;
+   }
+   if(!validKey(k))throw Error('missing media association');
+   const token=JSON.parse(offer);
+   if(token?.v!==1||token.type!=='offer'||token.durable!==1||token.paired?.id!==peers.value||token.paired?.peer!==ownId||token.checkpoint?.writer!==peers.value)throw Error('wrong screen');
+   const scope=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zacte-checkpoint-scope-v1:'+k))),x=>x.toString(16).padStart(2,'0')).join('');
+   if(!active(t)||token.scope!==scope)throw Error('media scope mismatch');
+   key.value=k;return offer;
+  }
   async function prepare(t){
    if(peer||!store||!rows.has(local.value)||!peers.value||!/^[a-f0-9]{32}$/.test(key.value.trim()))throw Error('invalid selection');
    const id=peers.value;selectedPeer=id;selectedId=local.value;selectedKey=key.value.trim();selectedRef=await adapter.binding(selectedId);if(!active(t))return;await store.bindMedia(id,selectedKey,selectedRef);if(!active(t))return;
    record=await store.checkpoint(id,selectedKey);if(!active(t))return;
    const g=++session;autoStarted=false;
    const next=await root.ZacteLocalConnect.fromStore(store,id,{mediaKey:selectedKey,
-    onState:x=>{if(!active(t)||g!==session)return;ready=!!x.pairedAuthenticated&&!!x.checkpointReady;if(x.closed){phase='closed';say(L('Disconnected. Close and reopen to retry.','Déconnecté. Fermez et rouvrez pour réessayer.'));}else if(ready){phase='ready';say(L('Trusted connection ready.','Connexion de confiance établie.'));void deliverQueued(t,g);}draw();},
+    onState:x=>{if(!active(t)||g!==session)return;ready=!!x.pairedAuthenticated&&!!x.checkpointReady;if(x.closed){phase='closed';say(L('Disconnected. Choose another screen or reconnect.','Déconnecté. Choisissez un autre écran ou reconnectez-vous.'));}else if(ready){phase='ready';say(L('Trusted connection ready.','Connexion de confiance établie.'));void deliverQueued(t,g);}draw();},
     onCheckpoint:r=>{if(active(t)&&g===session&&r.key===selectedKey){record=r;draw();say(L('Position received. Apply it if desired.','Position reçue. Appliquez-la si souhaité.'));}},
     onCheckpointReceipt:r=>{if(active(t)&&g===session&&r.record.key===selectedKey)say(r.status==='stored'?L('Confirmed by the other screen.','Confirmée par l’autre écran.'):r.status==='superseded'?L('Other screen has a newer position.','L’autre écran possède une position plus récente.'):L('Delivery not confirmed.','Réception non confirmée.'));}
    });

@@ -25,10 +25,19 @@ def unlock(p):
  return json.loads(p.locator('#syncOwnIdentity').input_value())
 def connect(a,b,key=None):
  if key is not None:
-  for p in (a,b):p.locator('#syncKey').fill(key)
+  a.locator('#syncKey').fill(key)
  a.locator('#syncCreate').click()
  a.wait_for_function("document.querySelector('#syncOutput').value.length>0")
- b.locator('#syncExchange').fill(a.locator('#syncOutput').input_value())
+ invitation=a.locator('#syncOutput').input_value()
+ wrapped=json.loads(invitation)
+ assert wrapped['type']=='zacte-playback-invitation'
+ # Corrupted key must fail before the receiving screen opens a session.
+ wrong=dict(wrapped,key=('0' if wrapped['key'][0]!='0' else '1')+wrapped['key'][1:])
+ b.locator('#syncExchange').fill(json.dumps(wrong))
+ b.locator('#syncAccept').click()
+ b.wait_for_function("document.querySelector('#syncStatus').textContent.includes('unavailable')")
+ assert b.locator('#playbackSyncDialog').get_attribute('data-sync-phase')=='idle'
+ b.locator('#syncExchange').fill(invitation)
  b.locator('#syncAccept').click()
  b.wait_for_function("document.querySelector('#syncOutput').value.length>0")
  a.locator('#syncExchange').fill(b.locator('#syncOutput').input_value())
@@ -50,10 +59,11 @@ try:
     p.locator('#syncFingerprint').fill(x['fingerprint'])
     p.locator('#syncPin').click()
     p.wait_for_function("document.querySelector('#syncPeer').options.length===1")
-   a.locator('#syncGenerate').click()
+   # The invitation now includes a generated opaque key. No second copy step.
+   assert not a.locator('#syncKey').input_value() and not b.locator('#syncKey').input_value()
+   connect(a,b)
    key=a.locator('#syncKey').input_value()
-   assert len(key)==32
-   connect(a,b,key)
+   assert len(key)==32 and b.locator('#syncKey').input_value()==key
    a.locator('#syncSave').click()
    a.wait_for_function("document.querySelector('#syncStatus').textContent.includes('Confirmed by')")
    b.wait_for_function("document.querySelector('#syncPosition').textContent.includes('0:07')")
