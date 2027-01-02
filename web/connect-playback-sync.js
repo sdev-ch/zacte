@@ -19,7 +19,7 @@
   const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   let ownId='';
   const title=make('h2',L('Playback sync','Synchronisation de lecture'));title.id='syncTitle';d.setAttribute('aria-labelledby',title.id);
-  make('p',L('Select the same film on both trusted screens, then exchange one invitation and its response. No media URL is sent.','Sélectionnez le même film sur les deux écrans de confiance, puis échangez une invitation et sa réponse. Aucune adresse média n’est transmise.'));
+  make('p',L('Select the same film, series or podcast on both trusted screens, then exchange one invitation and its response. No media URL is sent.','Sélectionnez le même film, la même série ou le même podcast sur les deux écrans de confiance, puis échangez une invitation et sa réponse. Aucune adresse média n’est transmise.'));
   const status=make('p');status.id='syncStatus';status.setAttribute('role','status');const say=txt=>{status.textContent=txt;};
   const vault=group(L('Private vault','Coffre privé')),pass=field(vault,'syncPass',L('Passphrase (12 characters minimum)','Phrase secrète (12 caractères minimum)'),'password');pass.maxLength=1024;
   const unlock=button(vault,'syncUnlock',L('Create or unlock','Créer ou ouvrir'),async t=>{
@@ -38,7 +38,7 @@
   });
   const peers=field(assoc,'syncPeer',L('Trusted screen','Écran de confiance'),'select');
   const revoke=button(assoc,'syncRevoke',L('Forget screen','Oublier cet écran'),async t=>{await store.revoke(peers.value);await refresh(t);});
-  const media=group(L('Shared film','Film partagé')),local=field(media,'syncMedia',L('Local film or series','Film ou série locale'),'select'),key=field(media,'syncKey',L('Same random media key on both screens','Même clé média aléatoire sur les deux écrans'));key.maxLength=32;
+  const media=group(L('Shared media','Média partagé')),local=field(media,'syncMedia',L('Local film, series or podcast','Film, série ou podcast local'),'select'),key=field(media,'syncKey',L('Same random media key on both screens','Même clé média aléatoire sur les deux écrans'));key.maxLength=32;
   const rememberedLabel=make('p','',media);rememberedLabel.id='syncRemembered';rememberedLabel.setAttribute('role','status');
   const generate=button(media,'syncGenerate',L('Generate shared key','Générer la clé partagée'),()=>{key.value=newKey();});
   const transport=group(L('Local connection','Connexion locale')),input=field(transport,'syncExchange',L('Invitation or response from other screen','Invitation ou réponse de l’autre écran'),'textarea'),output=field(transport,'syncOutput',L('Copy to the other screen','Copier sur l’autre écran'),'textarea');input.maxLength=66000;output.readOnly=true;
@@ -71,7 +71,7 @@
   });
   const retry=button(positions,'syncRetry',L('Retry saved position','Renvoyer la position'),async t=>{await verifySelection(t);const r=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&!r)say(L('No local record to resend.','Aucune position locale à renvoyer.'));});
   const clear=button(positions,'syncClear',L('Clear shared position','Effacer la position partagée'),async t=>{await verifySelection(t);const r=await peer.sendStoredCheckpoint(selectedKey,{state:'cleared'});if(active(t)){record=r;draw();}});
-  const apply=button(positions,'syncApply',L('Use position in my library','Utiliser la position dans ma bibliothèque'),async t=>{await verifySelection(t);const latest=await store.checkpoint(selectedPeer,selectedKey);if(!active(t)||!peer?.checkpointReady()||!latest||!record||JSON.stringify(latest)!==JSON.stringify(record)){if(active(t)){record=latest;draw();}throw Error('position changed; review again');}adapter.apply(selectedId,latest);say(L('Position applied. Open the film to resume.','Position appliquée. Ouvrez le film pour reprendre.'));});
+  const apply=button(positions,'syncApply',L('Use position in my library','Utiliser la position dans ma bibliothèque'),async t=>{await verifySelection(t);const latest=await store.checkpoint(selectedPeer,selectedKey);if(!active(t)||!peer?.checkpointReady()||!latest||!record||JSON.stringify(latest)!==JSON.stringify(record)){if(active(t)){record=latest;draw();}throw Error('position changed; review again');}adapter.apply(selectedId,latest);say(L('Position applied. Open the media to resume.','Position appliquée. Ouvrez le média pour reprendre.'));});
   const switchScreen=button(transport,'syncSwitchScreen',L('Disconnect and choose another screen','Déconnecter et choisir un autre écran'),async t=>{
    session++;const previous=peer;peer=null;ready=false;phase='idle';record=null;selectedKey=selectedId=selectedRef=selectedPeer='';autoStarted=false;input.value=output.value='';previous?.close();await restoreBinding(t);draw();say(L('Choose an associated screen.','Choisissez un écran associé.'));
   });

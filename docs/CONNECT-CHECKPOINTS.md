@@ -76,3 +76,6 @@ User workflow, protocol state, threat boundaries and reproducible acceptance: [C
 
 ### Single invitation setup
 The playback UI now bundles the opaque media key and scoped offer in one explicit invitation; the receiving user selects a matching local medium and a pinned peer, and the UI validates both intended identities and scope before authorizing the key. Raw offers with a known key remain supported. Added a negative test for a modified invitation key and a first connection without copying a separate media key. No automatic discovery or trusted-channel replacement. CI pending.
+
+### Podcast continuity candidate
+The same pairwise protocol can carry finite podcast checkpoints without changing wire format. Web/desktop Player now stores measured episode duration alongside its existing position-only storage, refuses sync for private/non-stable sources and checks duration on resume. Legacy entries without duration are not exported. Native podcast synchronization remains disabled until its playback bridge supplies verified duration. See CONNECT-PLAYBACK-GUIDE.md. CI pending.

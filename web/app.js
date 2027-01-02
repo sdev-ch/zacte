@@ -38,10 +38,33 @@ let navs = makeNavs();
 
 /* A finite user-owned collection of direct audio episode URLs. */
 const podcastMarks=Object.create(null);try{const raw=JSON.parse(localStorage.getItem('zacte-podcast-positions-v1')||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const [id,pos] of Object.entries(raw).slice(0,500))if(/^[a-z0-9_-]{1,80}$/i.test(id)&&Number.isFinite(pos)&&pos>=0&&pos<=604800)podcastMarks[id]=pos;}catch{}
+// Preserve old position-only entries; only duration-validated episodes may sync.
+const podcastSyncKey='zacte-podcast-sync-positions-v1',podcastSyncMarks=new Map();
+try{const raw=JSON.parse(localStorage.getItem(podcastSyncKey)||'[]');if(Array.isArray(raw))for(const item of raw.slice(0,500)){
+ if(!Array.isArray(item)||item.length!==2)continue;const [id,m]=item;
+ if(typeof id==='string'&&/^[a-z0-9_-]{1,80}$/i.test(id)&&m&&Number.isSafeInteger(m.atMs)&&Number.isSafeInteger(m.durationMs)&&m.durationMs>=10000&&m.durationMs<=604800000&&m.atMs>=2000&&m.atMs<=m.durationMs-1001&&Math.floor(m.atMs/1000)===podcastMarks[id])podcastSyncMarks.set(id,{atMs:m.atMs,durationMs:m.durationMs});
+}}catch{}
+function podcastSyncEligible(c){
+ if(native||demoMode||!c||c.media!=='podcast'||c.source!=='personal-podcasts'||!(/^[a-z0-9_-]{1,80}$/i.test(c.id))||privateSources.has(c.source)||channel(c.id)?.url!==c.url||C.hasCredentials(c.url))return false;
+ try{const u=new URL(c.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&c.id===C.hash(c.source+'|'+c.url);}catch{return false;}
+}
+function podcastSyncPosition(c){if(!podcastSyncEligible(c))return null;const m=podcastSyncMarks.get(c.id);return m&&Math.floor(m.atMs/1000)===podcastPosition(c.id)?m:null;}
+function putPodcastSync(id,m){
+ podcastSyncMarks.delete(id);
+ if(m){podcastSyncMarks.set(id,m);if(podcastSyncMarks.size>500)podcastSyncMarks.delete(podcastSyncMarks.keys().next().value);}
+}
+function flushPodcastSync(){try{localStorage.setItem(podcastSyncKey,JSON.stringify([...podcastSyncMarks]));}catch{}}
 let podcastMarkSaved=0;
 function podcastPosition(id){return Math.max(0,Number(podcastMarks[id])||0);}
-function flushPodcastMarks(){try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));podcastMarkSaved=Date.now();}catch{}}
-function savePodcastPosition(id,seconds){if(demoMode||channel(id)?.media!=='podcast'||!Number.isFinite(seconds)||seconds<0||seconds>604800)return;podcastMarks[id]=Math.floor(seconds);if(seconds===0||Date.now()-podcastMarkSaved>=5000){try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));podcastMarkSaved=Date.now();}catch{}}}
+function flushPodcastMarks(){try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));podcastMarkSaved=Date.now();flushPodcastSync();}catch{}}
+function savePodcastPosition(id,seconds,duration=null){
+ const c=channel(id);if(demoMode||c?.media!=='podcast'||!Number.isFinite(seconds)||seconds<0||seconds>604800)return;
+ podcastMarks[id]=Math.floor(seconds);
+ const atMs=Math.round(seconds*1000),durationMs=Math.round(duration*1000);
+ if(podcastSyncEligible(c)&&Number.isFinite(duration)&&durationMs>=10000&&durationMs<=604800000&&atMs>=2000&&atMs<=durationMs-1001&&Math.floor(atMs/1000)===podcastMarks[id])putPodcastSync(id,{atMs,durationMs});
+ else putPodcastSync(id,null);
+ if(seconds===0||Date.now()-podcastMarkSaved>=5000)flushPodcastMarks();
+}
 window.zapPodcastPosition=(id,ms)=>savePodcastPosition(id,ms/1000);
 window.addEventListener('pagehide',flushPodcastMarks);
 
@@ -100,7 +123,7 @@ function savePodcastSelection(indices){if(demoMode||!podcastDraft)return;const d
 function addPodcastReference(name,raw){if(demoMode)return;const url=C.podcastReferenceUrl(raw),title=String(name).trim().slice(0,160),list=cfg.podcastReferences||[];if(!url||!title)throw Error(podcastText('Use a YouTube video or Spotify show/episode link.','Utilisez une vidéo YouTube ou un épisode/une émission Spotify.','استخدم رابط فيديو YouTube أو حلقة Spotify.'));if(list.some(x=>x.url===url)||list.length>=500)throw Error('Reference already saved or library full');const prior=cfg;cfg={...cfg,podcastReferences:[...list,{url,name:title}]};if(!persist()){cfg=prior;return;}render();}
 function removePodcastSource(key,index){if(demoMode)return;const prior=cfg;cfg={...cfg,[key]:(cfg[key]||[]).filter((_,i)=>i!==index)};if(!persist()){cfg=prior;return;}render();}
 function addPodcast(name,raw){if(demoMode)throw Error(podcastText('Leave demo first.','Quittez la démo.','اخرج من العرض التجريبي أولاً.'));const url=mediaAddress(raw),u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||C.hasCredentials(url))throw Error(podcastText('Use a stable HTTPS episode link, or open it temporarily in Media.','Utilisez un lien HTTPS stable, ou ouvrez-le temporairement dans Médias.','استخدم رابط HTTPS ثابتاً أو افتحه مؤقتاً في الوسائط.'));const title=String(name).trim().slice(0,160);if(!title)throw Error(podcastText('Enter a title.','Saisissez un titre.','أدخل عنواناً.'));const source='personal-podcasts',id=C.hash(source+'|'+url);if(cfg.channels.some(c=>c.id===id))throw Error(podcastText('Episode already saved.','Épisode déjà enregistré.','الحلقة محفوظة بالفعل.'));const previous=cfg.channels;cfg.channels=[...previous,{id,source,name:title,group:'Podcasts',url,logo:'',tvgId:'',kind:'auto',media:'podcast'}];if(!persist()){cfg.channels=previous;return;}render();}
-function removePodcast(id){if(channel(id)?.media!=='podcast'||demoMode)return;const prior=cfg;cfg={...cfg,channels:cfg.channels.filter(c=>c.id!==id),favorites:cfg.favorites.filter(x=>x!==id),recent:cfg.recent.filter(x=>x!==id),hidden:cfg.hidden.filter(x=>x!==id)};if(!persist()){cfg=prior;return;}delete podcastMarks[id];try{localStorage.setItem('zacte-podcast-positions-v1',JSON.stringify(podcastMarks));}catch{}render();}
+function removePodcast(id){if(channel(id)?.media!=='podcast'||demoMode)return;const prior=cfg;cfg={...cfg,channels:cfg.channels.filter(c=>c.id!==id),favorites:cfg.favorites.filter(x=>x!==id),recent:cfg.recent.filter(x=>x!==id),hidden:cfg.hidden.filter(x=>x!==id)};if(!persist()){cfg=prior;return;}delete podcastMarks[id];putPodcastSync(id,null);flushPodcastMarks();render();}
 
 const mobilePrimary=['home','live','radio','podcasts'];
 let mobileProfile=deviceProfile==='mobile';
@@ -318,7 +341,7 @@ function startPlayer(id,replay=false) { resetWall();const c = channel(id); if (!
 } activeBefore = document.activeElement; if (!dialog.open)
     dialog.showModal(); tune(!replay?(c.media==='podcast'?podcastPosition(c.id):moviePosition(c)?.at??null):null); }
 function tune(resumeAt=null) { const c = playing[pi]; if (!c)
-    return; stop();const epoch=primaryEpoch,element=video;const current=()=>epoch===primaryEpoch&&element===video&&playing[pi]===c&&dialog.open;const statusText=msg=>{if(current())setPrimaryStatus(t(msg));};if(!native&&movieEligible(c)&&!wallSlots.length)movieSession={c,v:element,epoch,started:false,expectedDuration:moviePosition(c)?.duration??null};if(Number.isFinite(resumeAt)&&resumeAt>0){const v=video,abort=new AbortController();webResume=abort;const deadline=setTimeout(()=>abort.abort(),12000);abort.signal.addEventListener('abort',()=>{clearTimeout(deadline);if(webResume===abort)webResume=null;},{once:true});const restore=()=>{if(v!==video||playing[pi]!==c||!dialog.open){abort.abort();return;}if(!Number.isFinite(v.duration)||v.duration<=0||!v.seekable.length)return;const expected=movieSession?.expectedDuration;if(resumeAt>=v.duration-1||(movieEligible(c)&&Number.isFinite(expected)&&Math.abs(v.duration-expected)>Math.max(2,expected*.02))){abort.abort();if(movieEligible(c))forgetMovie(c.id);return;}for(let i=0;i<v.seekable.length;i++){const start=v.seekable.start(i),end=v.seekable.end(i);if(resumeAt>=start&&resumeAt<=end){try{v.currentTime=resumeAt;abort.abort();}catch{}return;}}};for(const name of ['loadedmetadata','durationchange','canplay','progress'])v.addEventListener(name,restore,{signal:abort.signal});}syncRecovered=false;applyPicture(0); saveRecent(c);if(desktopPairActive)publishRemoteLibrary(); $('#playingName').textContent = c.name;updatePlayerArt(c);updateRadioStage(c);$('#lastChannelBtn').disabled=previousWebChannel<0;updateWallButtons(); const fictional=demoMode&&!showcaseMode&&!localVideoUrl; $('#demoScreen').hidden = !fictional; video.hidden = fictional; video.loop=false;$('#showcaseEnd').hidden=true;updateShowcaseCaption(); $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (fictional) {
+    return; stop();const epoch=primaryEpoch,element=video;const current=()=>epoch===primaryEpoch&&element===video&&playing[pi]===c&&dialog.open;const statusText=msg=>{if(current())setPrimaryStatus(t(msg));};if(!native&&movieEligible(c)&&!wallSlots.length)movieSession={c,v:element,epoch,started:false,expectedDuration:moviePosition(c)?.duration??null};if(Number.isFinite(resumeAt)&&resumeAt>0){const v=video,abort=new AbortController();webResume=abort;const deadline=setTimeout(()=>abort.abort(),12000);abort.signal.addEventListener('abort',()=>{clearTimeout(deadline);if(webResume===abort)webResume=null;},{once:true});const restore=()=>{if(v!==video||playing[pi]!==c||!dialog.open){abort.abort();return;}if(!Number.isFinite(v.duration)||v.duration<=0||!v.seekable.length)return;const podcastRecord=podcastSyncPosition(c),expected=podcastRecord?podcastRecord.durationMs/1000:movieSession?.expectedDuration;if(resumeAt>=v.duration-1||((movieEligible(c)||podcastRecord)&&Number.isFinite(expected)&&Math.abs(v.duration-expected)>Math.max(2,expected*.02))){abort.abort();if(movieEligible(c))forgetMovie(c.id);if(c.media==='podcast')savePodcastPosition(c.id,0);return;}for(let i=0;i<v.seekable.length;i++){const start=v.seekable.start(i),end=v.seekable.end(i);if(resumeAt>=start&&resumeAt<=end){try{v.currentTime=resumeAt;abort.abort();}catch{}return;}}};for(const name of ['loadedmetadata','durationchange','canplay','progress'])v.addEventListener(name,restore,{signal:abort.signal});}syncRecovered=false;applyPicture(0); saveRecent(c);if(desktopPairActive)publishRemoteLibrary(); $('#playingName').textContent = c.name;updatePlayerArt(c);updateRadioStage(c);$('#lastChannelBtn').disabled=previousWebChannel<0;updateWallButtons(); const fictional=demoMode&&!showcaseMode&&!localVideoUrl; $('#demoScreen').hidden = !fictional; video.hidden = fictional; video.loop=false;$('#showcaseEnd').hidden=true;updateShowcaseCaption(); $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (fictional) {
     $('#demoName').textContent = c.name;
     statusText('Fictional preview · no stream');
     return;
@@ -396,7 +419,7 @@ function bindPrimary(v){
  for(const event of ['play','playing','pause','waiting','ended','emptied','error','seeking'])v.addEventListener(event,()=>{if(v===video){if(event!=='play')syncRadioRhythm(event==='playing');syncRadioControls();}});
  v.addEventListener('playing',()=>{if(v!==video||!dialog.open||v.paused||v.error)return;v.classList.remove('awaiting-frame');beginCastProof(v);setPrimaryStatus(t('Playing'));startSyncWatch();});
  for(const event of ['loadedmetadata','durationchange','seeked','timeupdate'])v.addEventListener(event,()=>{if(v===video)syncRadioControls();});
- v.addEventListener('timeupdate',()=>{if(v===video&&dialog.open)captureMovieProgress();sampleCastProof(v);if(v===video&&dialog.open&&playing[pi]?.media==='podcast'&&Number.isFinite(v.duration)&&v.readyState>=2&&!webResume){savePodcastPosition(playing[pi].id,v.currentTime);}});
+ v.addEventListener('timeupdate',()=>{if(v===video&&dialog.open)captureMovieProgress();sampleCastProof(v);if(v===video&&dialog.open&&playing[pi]?.media==='podcast'&&Number.isFinite(v.duration)&&v.readyState>=2&&!webResume){if(!v.seeking&&!v.error&&v.seekable.length)savePodcastPosition(playing[pi].id,v.currentTime,v.duration);}});
  v.addEventListener('ended',()=>{if(v!==video)return;captureMovieProgress(true);if(playing[pi]?.media==='podcast')savePodcastPosition(playing[pi].id,0);stopSyncWatch();if(showcaseMode&&dialog.open){setPrimaryStatus(formCopy('Selection ended','Sélection terminée'));updateShowcaseEnd();}});
  v.addEventListener('playing',()=>{if(v===video){$('#showcaseEnd').hidden=true;updateShowcaseCaption();}});
  for(const event of ['seeking','waiting','stalled','emptied','pause'])v.addEventListener(event,()=>resetCastProgress(v));
@@ -1160,14 +1183,15 @@ function updatePlayerArt(c){const art=$('#playerArt');if(!art)return;art.replace
 
 /* Explicit private playback synchronization — original AIO additions AGPL-3.0-only. */
 function openPlaybackSync(){
- if(demoMode||prefs.resumeMovies===false){toast(formCopy('Enable film positions first.','Activez d’abord la mémorisation des films.'));return;}
+ if(demoMode||!cfg.channels.some(c=>movieEligible(c)||podcastSyncEligible(c))){toast(formCopy('Add an eligible film, series or podcast first.','Ajoutez d’abord un film, une série ou un podcast compatible.'));return;}
  try{ZactePlaybackSync.open({
   fr:ZI18n.language()==='fr',
-  media:()=>cfg.channels.filter(movieEligible).map(c=>({id:c.id,name:c.name})),
+  media:()=>cfg.channels.filter(c=>movieEligible(c)||podcastSyncEligible(c)).map(c=>({id:c.id,name:c.name})),
   // Local fingerprint only: never transmitted, never derived into a shared key.
-  binding:async id=>{const c=channel(id);if(!movieEligible(c))throw Error('media unavailable');const bytes=new TextEncoder().encode(JSON.stringify(['zacte-local-media-v1',c.id,c.url]));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');},
-  snapshot:id=>{const m=moviePosition(channel(id));return m?{state:'position',atMs:Math.round(m.at*1000),durationMs:Math.round(m.duration*1000)}:null;},
-  apply:(id,raw)=>{const record=ZacteCheckpointRegister.validate(raw);if(!movieEligible(channel(id))||dialog.open)throw Error('media unavailable');
+  binding:async id=>{const c=channel(id);if(!movieEligible(c)&&!podcastSyncEligible(c))throw Error('media unavailable');const bytes=new TextEncoder().encode(JSON.stringify(['zacte-local-media-v1',c.id,c.url]));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');},
+  snapshot:id=>{const c=channel(id),p=podcastSyncPosition(c);if(p)return {state:'position',...p};const m=moviePosition(c);return m?{state:'position',atMs:Math.round(m.at*1000),durationMs:Math.round(m.duration*1000)}:null;},
+  apply:(id,raw)=>{const record=ZacteCheckpointRegister.validate(raw);const c=channel(id);if((!movieEligible(c)&&!podcastSyncEligible(c))||dialog.open)throw Error('media unavailable');
+   if(podcastSyncEligible(c)){if(record.state==='cleared')savePodcastPosition(id,0);else{podcastMarks[id]=Math.floor(record.atMs/1000);putPodcastSync(id,{atMs:record.atMs,durationMs:record.durationMs});flushPodcastMarks();}render();return;}
    if(record.state==='cleared'){forgetMovie(id);render();return;}
    if(movieMarks.size>=500&&!movieMarks.has(id)){const old=[...movieMarks].sort((a,b)=>a[1].updated-b[1].updated)[0];if(old)movieMarks.delete(old[0]);}
    movieMarks.set(id,{at:record.atMs/1000,duration:record.durationMs/1000,updated:Date.now()});movieMarksDirty=true;flushMovieMarks();render();

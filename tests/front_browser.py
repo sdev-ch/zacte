@@ -375,6 +375,19 @@ with sync_playwright() as p:
  assert m.locator('#radioTimeline').is_visible()
  m.locator('#closePlayer').tap()
  m.screenshot(path=str(out/'Zacte-Mobile-Podcasts.png'),animations='disabled')
+ # Real Player adapter: only finite stable podcast entries with measured durations can sync.
+ # Seed duration via the same playback capture path, then verify import and local resume.
+ m.evaluate("""()=>{window.podcastSyncId=cfg.channels.find(c=>c.media==='podcast').id;
+ const original=window.ZactePlaybackSync;window.ZactePlaybackSync={open:adapter=>{window.podcastSyncAdapter=adapter}};openPlaybackSync();window.ZactePlaybackSync=original;}""")
+ assert m.evaluate("()=>podcastSyncAdapter.media().some(x=>x.id===podcastSyncId)")
+ m.evaluate("()=>savePodcastPosition(podcastSyncId,7,30)")
+ assert m.evaluate("()=>podcastSyncAdapter.snapshot(podcastSyncId)") == {'state':'position','atMs':7000,'durationMs':30000}
+ m.evaluate("""()=>podcastSyncAdapter.apply(podcastSyncId,{v:1,key:'a'.repeat(32),writer:'b'.repeat(32),seq:1,state:'position',atMs:12000,durationMs:30000})""")
+ assert m.evaluate("()=>podcastPosition(podcastSyncId)") == 12
+ m.reload();m.wait_for_function("()=>document.documentElement.dataset.ready==='true'")
+ assert m.evaluate("()=>{const c=cfg.channels.find(c=>c.media==='podcast');return podcastSyncPosition(c).durationMs}") == 30000
+ m.evaluate("()=>{const c=cfg.channels.find(c=>c.media==='podcast');savePodcastPosition(c.id,7);flushPodcastMarks()}")
+ assert m.evaluate("()=>podcastSyncPosition(cfg.channels.find(c=>c.media==='podcast'))===null")
  mobile.close()
  # Fresh Web setup: optional sounds off, equal choices and local persistence.
  setup=browser.new_context(viewport={'width':390,'height':844})
