@@ -9,13 +9,20 @@ for(const file of sources){
  const text=fs.readFileSync(path.join(root,file),'utf8');
  assert(!text.includes('sdev-ch/zapnoria')&&!text.includes('sdev-ch.github.io/zapnoria'),file+' has obsolete repository URL');
  assert(!/https:\/\/github\.com\/sdev-ch\/zacte\/actions\/runs\/\d+\/artifacts\//.test(text),file+' uses authenticated CI artifact as consumer link');
- assert(text.includes(primary),file+' missing primary public ARM64 APK');
+ // README is a project overview, not an archive download catalogue.
+ // Keep the public landing canonical; legacy downloadable files remain audited.
+ if(file==='README.md'){
+  assert(text.includes('https://sdev-ch.github.io/zacte/#download'),file+' missing canonical download chooser');
+  assert(!text.includes(primary),file+' promotes obsolete 0.1.4 APK');
+ }else{
+  assert(text.includes(primary),file+' missing historical public ARM64 APK');
+ }
  for(const match of text.matchAll(/https:\/\/github\.com\/sdev-ch\/zacte\/releases\/download\/([^/"\s<)]+)\/([^/"\s<)]+)/g)){
   if(!tags.has(match[1]))tags.set(match[1],new Set());tags.get(match[1]).add(match[2]);
  }
 }
 assert(tags.size>=2);
-console.log('PASS: canonical URLs, public primary ARM64 APK and no authenticated artifact links');
+console.log('PASS: canonical README download chooser, historical public ARM64 APK and no authenticated artifact links');
 (async()=>{
  if(!process.argv.includes('--online'))return;
  for(const [tag,names] of tags){

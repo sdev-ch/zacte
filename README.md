@@ -14,7 +14,6 @@
   <a href="https://github.com/sdev-ch/zacte/actions/workflows/public-web-015.yml"><img height="20" src="https://github.com/sdev-ch/zacte/actions/workflows/public-web-015.yml/badge.svg?branch=release%2F0.1.5" alt="Web validation"></a>
   <a href="https://github.com/sdev-ch/zacte/actions/workflows/deploy-015-site.yml"><img height="20" src="https://github.com/sdev-ch/zacte/actions/workflows/deploy-015-site.yml/badge.svg?branch=main" alt="Website deployment"></a>
   <a href="https://github.com/sdev-ch/zacte/actions/workflows/preview-015.yml"><img height="20" src="https://github.com/sdev-ch/zacte/actions/workflows/preview-015.yml/badge.svg?branch=release%2F0.1.5" alt="Native preview and distribution gate"></a>
-  <a href="https://aio.sdev.ch/"><img height="20" src="docs/brand/aio-badge.svg" alt="Engineered by AIO"></a>
 </p>
 
 <p align="center">
@@ -78,5 +77,5 @@ Copyright © 2026–2027 [AIO](https://aio.sdev.ch/). Newly licensed original co
 <p align="center">
   <strong>GO ZACTE.</strong><br>
   <sub>Human engineering · AI-assisted development · Open source</sub><br>
-  <sub><a href="https://aio.sdev.ch/">AIO</a> · <a href="mailto:aio@sdev.ch">aio@sdev.ch</a></sub>
+  <a href="https://aio.sdev.ch/"><img height="20" src="docs/brand/aio-badge.svg" alt="AIO"></a> &nbsp; <img height="20" src="docs/brand/aio-contact.svg" alt="AIO contact address">
 </p>
