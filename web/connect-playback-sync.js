@@ -100,7 +100,7 @@
     await verifySelection(t);
     const queued=await store.pendingCheckpoint(selectedPeer,selectedKey);
     if(!active(t)||g!==session||!peer?.checkpointReady()||!queued)return;
-    record=await peer.resendStoredCheckpoint(selectedKey);if(active(t)&&g===session)draw();
+    const transport=peer,key=selectedKey,next=await transport.resendStoredCheckpoint(key);if(active(t)&&g===session&&peer===transport){if(next)record=next;draw();}
    }catch{if(active(t)&&g===session)say(L('Queued position not sent. Retry when ready.','Position en attente non envoyée. Réessayez une fois connecté.'));}
   }
   async function prepare(t){

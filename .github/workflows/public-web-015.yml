@@ -25,6 +25,7 @@ jobs:
       - run: python tests/connect_web_runtime.py
       - run: python tests/connect_durable_transport.py
       - run: python tests/connect_playback_sync_ui.py
+      - run: python tests/connect_multiscreen_runtime.py
       - name: Generate monochrome sample media
         run: |
           sudo apt-get update
