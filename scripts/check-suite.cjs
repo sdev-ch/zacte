@@ -86,6 +86,6 @@ for(const edition of ['remote','browser']){
  }
 }
 for(const file of ['android/remote/src/main/java/org/zapnoria/remote/RemoteActivity.java','android/browser/src/main/java/org/zapnoria/browser/BrowserActivity.java']){
- const source=fs.readFileSync(file,'utf8');assert(!source.includes('GoogleCastActivity'),file);assert(source.includes('discoverDevices()'),file);assert(source.includes('CAST_URL'),file);
+ const source=fs.readFileSync(file,'utf8');assert(!source.includes('GoogleCastActivity'),file);assert(source.includes('discoverDevices()'),file);if(file.endsWith('/RemoteActivity.java')){assert(source.includes('RemoteClient.send(')&&source.includes('openCast(')&&source.includes('CastLink.valid('),file);}else{assert(source.includes('CAST_URL')&&source.includes('RemoteClient.send('),file);}
 }
 console.log('PASS: Zacte local protocol preserved; external Cast SDK removed from app configuration');
