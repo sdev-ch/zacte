@@ -1,0 +1,70 @@
+"""Real DTLS/SCTP channel with separate encrypted browser stores.
+Host-only test path; no external STUN service or independently routed WAN proof."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from threading import Thread
+import json
+
+root=Path(__file__).resolve().parents[1]
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+password='fixture only private transport password'
+key='a'*32
+
+def page(ctx):
+ p=ctx.new_page()
+ p.route(url+'lab-fixture.html',lambda r:r.fulfill(status=200,content_type='text/html',body='<html><body>Private transport lab</body></html>'))
+ p.goto(url+'lab-fixture.html')
+ for name in ('web/connect-checkpoint-register.js','web/connect-vault.js','web/connect-store.js','web/connect-remote-policy.js','lab/connect-private-transport.js'):
+  p.add_script_tag(url=url+name)
+ p.evaluate("async pass=>{window.store=await ZacteConnectStore.create(pass);window.receipts=[]}",password)
+ return p
+def reject(p,fn,arg):
+ assert p.evaluate("async arg=>{try{await ("+fn+")(arg);return false}catch{return true}}",arg)
+def prepare(p,peer,role):
+ p.evaluate("async ([peerId,key,role])=>{window.link=await ZactePrivateTransportLab.open({store,peerId,key,role,onReceipt:r=>receipts.push(r)})}",[peer,key,role])
+def connect(a,b,ai,bi):
+ prepare(a,bi,'sender');prepare(b,ai,'receiver')
+ offer=a.evaluate('link.makeOffer()')
+ answer=b.evaluate('o=>link.acceptOffer(o)',offer)
+ a.evaluate('o=>link.acceptAnswer(o)',answer)
+ for p in (a,b):p.wait_for_function("link.state().phase==='ready'",timeout=25000)
+try:
+ with sync_playwright() as pw:
+  for engine in (pw.chromium,pw.firefox):
+   browser=engine.launch(headless=True)
+   ca,cb=browser.new_context(),browser.new_context()
+   a,b=page(ca),page(cb)
+   ai,bi=a.evaluate('store.publicIdentity()'),b.evaluate('store.publicIdentity()')
+   for p,r,ref in ((a,bi,'c'*64),(b,ai,'d'*64)):
+    p.evaluate("async ([r,k,ref])=>{await store.pinPeer(r.publicKey,r.fingerprint);await store.bindMedia(r.id,k,ref)}",[r,key,ref])
+   reject(b,"([peerId,key])=>ZactePrivateTransportLab.open({store,peerId,key,role:'receiver'})",[ai['id'],key])
+   b.evaluate("([id,k])=>store.grantRemote(id,k,3600)",[ai['id'],key])
+   reject(b,"([peerId,key])=>ZactePrivateTransportLab.open({store,peerId,key,role:'receiver',stun:'turn:example.invalid'})",[ai['id'],key])
+   connect(a,b,ai['id'],bi['id'])
+   record=a.evaluate("([id,k])=>store.localWrite(id,k,{state:'position',atMs:7000,durationMs:20000})",[bi['id'],key])
+   assert a.evaluate('link.sendStored()')==record
+   a.wait_for_function('receipts.length===1')
+   assert a.evaluate('receipts[0]')=={'seq':1,'status':'stored'}
+   assert b.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==record
+   # Revocation from an independent tab invalidates the established receiver.
+   other=cb.new_page();other.goto(url+'lab-fixture.html')
+   for name in ('web/connect-checkpoint-register.js','web/connect-vault.js','web/connect-store.js'):
+    other.add_script_tag(url=url+name)
+   other.evaluate("async pass=>{window.store=await ZacteConnectStore.unlock(pass)}",password)
+   other.evaluate("([id,k])=>store.revokeRemote(id,k)",[ai['id'],key])
+   a.evaluate("([id,k])=>store.localWrite(id,k,{state:'cleared'})",[bi['id'],key])
+   a.evaluate('link.sendStored()')
+   b.wait_for_function('link.state().closed')
+   assert a.evaluate('receipts.length')==1
+   assert other.evaluate("([id,k])=>store.checkpoint(id,k)",[ai['id'],key])==record
+   # LAN association is unaffected by WAN revocation.
+   assert other.evaluate('store.status()')['peers'][0]['id']==ai['id']
+   for p in (a,b):p.evaluate('link.close()')
+   for p in (a,b,other):p.evaluate('store.lock()')
+   ca.close();cb.close();browser.close()
+   print('PASS '+engine.name+': actual data channel, mutual transcript proof, committed receipt, WAN opt-in and cross-tab revocation',flush=True)
+finally:server.shutdown()

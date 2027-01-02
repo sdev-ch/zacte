@@ -16,3 +16,6 @@ The reusable security workflow runs alongside ordinary builds on release/0.1.5 a
 Before every protocol promotion: review new interfaces and third-party dependencies, inspect test evidence, verify actual transport/identity binding and document unresolved issues. Require independent review and real separate-network tests before WAN activation. No external service is selected or paid for.
 
 References: https://owasp.org/www-project-application-security-verification-standard/ ; https://csrc.nist.gov/Projects/ssdf ; https://www.rfc-editor.org/info/rfc8445/
+
+### Direct transport lab
+The security workflow now also exercises real DTLS/SCTP data channels with independent encrypted stores in Chromium and Firefox, exact SDP-bound mutual proofs, default denial and revocation after connection. No external STUN in CI. The lab source is outside the published Web tree; the production boundary regression forbids its entrypoint. The test does not establish cross-network NAT traversal or independently audited security.
