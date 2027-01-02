@@ -85,16 +85,21 @@ try:
    a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
    grant=a.evaluate("([id,k])=>store.remoteGrant(id,k)",[rid,key])
    assert grant['peerId']==rid and grant['key']==key
-   token=a.evaluate("async ([id,k])=>{window.admission=await ZacteRemotePolicy.challenge(store,id,k,'b'.repeat(64));return admission.token}",[rid,key])
-   proof=a.evaluate("async ([r,identity,k,x])=>{r=await ZacteConnectVault.pinPeer(r,identity.publicKey,identity.fingerprint);r=await ZacteConnectVault.bindMedia(r,identity.id,k,'e'.repeat(64));return ZacteConnectVault.signRemote(r,x)}",[remote,identity,key,token])
+   token=a.evaluate("async ([id,k])=>{window.admission=await ZacteRemotePolicy.challenge(store,id,k,'b'.repeat(64));return {token:admission.token,receiverProof:admission.receiverProof}}",[rid,key])
+   proof=a.evaluate("async ([r,identity,k,x])=>{r=await ZacteConnectVault.pinPeer(r,identity.publicKey,identity.fingerprint);r=await ZacteConnectVault.bindMedia(r,identity.id,k,'e'.repeat(64));if(!await ZacteConnectVault.verifyRemoteChallenge(r,x.token,x.receiverProof))throw Error('receiver proof');return ZacteConnectVault.signRemote(r,x.token)}",[remote,identity,key,token])
    a.evaluate("async proof=>{window.session=await admission.admit(proof);await session.assertAllowed(admission.token)}",proof)
    reject(a,"proof=>admission.admit(proof)",proof)
+   remote_record=dict(old,seq=3,state='position',atMs=8000,durationMs=18000)
+   frame={'seq':1,'session':'b'*64,'record':remote_record}
+   assert a.evaluate("frame=>session.receiveCheckpoint(frame)",frame)==remote_record
+   # A separate tab must revoke against the just-committed revision.
+
    reject(a,"()=>session.assertAllowed({...admission.token,transport:'local'})",None)
    other=ctx.new_page();setup(other)
    other.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)
    other.evaluate("([id,k])=>store.revokeRemote(id,k)",[rid,key])
    reject(a,"()=>session.assertAllowed(admission.token)",None)
-   assert other.evaluate("([id,k])=>store.checkpoint(id,k)",[rid,key])['state']=='cleared'
+   assert other.evaluate("([id,k])=>store.checkpoint(id,k)",[rid,key])==remote_record
    reject(other,"([id,k])=>store.remoteGrant(id,k)",[rid,key])
    other.evaluate("store.lock()");other.close();a.evaluate("store.lock()");a.close()
    a=ctx.new_page();setup(a);a.evaluate("async p=>{window.store=await ZacteConnectStore.unlock(p)}",password)

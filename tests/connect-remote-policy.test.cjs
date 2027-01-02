@@ -10,7 +10,7 @@ async function pair(){
  a=await V.bindMedia(a,b.identity.id,K,'c'.repeat(64));b=await V.bindMedia(b,a.identity.id,K,'d'.repeat(64));
  return [a,b];
 }
-function handle(state){return {publicIdentity:async()=>({id:state().identity.id}),remoteGrant:(id,k)=>V.remoteGrant(state(),id,k),verifyRemote:(x,proof)=>V.verifyRemote(state(),x,proof)};}
+function handle(state){return {publicIdentity:async()=>({id:state().identity.id}),remoteGrant:(id,k)=>V.remoteGrant(state(),id,k),verifyRemote:(x,proof)=>V.verifyRemote(state(),x,proof),signRemoteChallenge:x=>V.signRemoteChallenge(state(),x),verifyRemoteChallenge:(x,proof)=>V.verifyRemoteChallenge(state(),x,proof),signRemote:x=>V.signRemote(state(),x)};}
 test('WAN denied by default; sealed grants, expiry, revocation and local independence',async()=>{
  let [a,b]=await pair();const id=a.identity.id;
  await assert.rejects(V.remoteGrant(b,id,K),/unavailable/);
@@ -45,4 +45,30 @@ test('one-time WAN admission: proof, scope, recipient, transport and revocation'
  const fresh=await G.challenge(handle(()=>b),id,K,D);
  b=await V.revoke(b,id);await assert.rejects(fresh.admit(await V.signRemote(a,fresh.token)));
  assert.equal(b.remoteGrants,undefined);
+});
+
+test('mutual admission, ordered checkpoint dispatch and rejection before commit',async()=>{
+ let [a,b]=await pair();const id=a.identity.id,receiver=b.identity.id;
+ b=await V.grantRemote(b,id,K,3600);
+ const H=handle(()=>b);H.receiveRemote=async(ctx,r)=>{b=await V.receiveRemote(b,ctx,r);return b.peers[0].records[0];};
+ const g=await G.challenge(H,id,K,D);
+ await assert.rejects(G.respond(handle(()=>a),g.token,'0'.repeat(128),D,receiver,K),/proof invalid/);
+ await assert.rejects(G.respond(handle(()=>a),g.token,g.receiverProof,'f'.repeat(64),receiver,K),/proof invalid/);
+ const proof=await G.respond(handle(()=>a),g.token,g.receiverProof,D,receiver,K);
+ assert.notEqual(proof,g.receiverProof);
+ const session=await g.admit(proof);
+ const R=require('../web/connect-checkpoint-register.js'),r=R.write(null,{key:K,writer:id,state:'position',atMs:6000,durationMs:20000});
+ assert.deepEqual(await session.receiveCheckpoint({seq:1,session:D,record:r}),r);
+ await assert.rejects(session.receiveCheckpoint({seq:1,session:D,record:r}),/denied/);
+ const h=await G.challenge(H,id,K,D),next=await h.admit(await G.respond(handle(()=>a),h.token,h.receiverProof,D,receiver,K));
+ const changed=R.write(r,{key:K,writer:id,state:'cleared'});
+ b=await V.revokeRemote(b,id,K);
+ await assert.rejects(next.receiveCheckpoint({seq:1,session:D,record:changed}));
+ assert.deepEqual(b.peers[0].records[0],r);
+ await assert.rejects(V.receiveRemote(b,{sender:id,receiver,key:K,grant:g.token.grant,deadline:Date.now()+10000},changed));
+ assert.deepEqual(b.peers[0].records[0],r);
+ b=await V.grantRemote(b,id,K,3600);
+ const z=await G.challenge(H,id,K,D),last=await z.admit(await G.respond(handle(()=>a),z.token,z.receiverProof,D,receiver,K));
+ await assert.rejects(last.receiveCheckpoint({seq:1,session:D,record:{...changed,url:'https://example.invalid'}}),/schema/);
+ assert.deepEqual(b.peers[0].records[0],r);
 });

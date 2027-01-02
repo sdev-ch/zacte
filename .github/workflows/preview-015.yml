@@ -11,6 +11,8 @@ concurrency:
   group: zacte-015-preview-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  security:
+    uses: ./.github/workflows/security-connect.yml
   media:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -74,7 +76,7 @@ jobs:
           echo 'eligible=true' >> "$GITHUB_OUTPUT"
           echo '### Distribution review record accepted; publication still requires successful technical gates.' >> "$GITHUB_STEP_SUMMARY"
   publish:
-    needs: [suite, player, browser, receiver, release-review]
+    needs: [suite, player, browser, receiver, release-review, security]
     if: github.ref == 'refs/heads/release/0.1.5' && needs.release-review.outputs.eligible == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25

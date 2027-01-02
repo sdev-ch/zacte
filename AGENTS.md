@@ -25,3 +25,6 @@ Use AIO and aio@sdev.ch publicly, never the civil identity. New original code AG
 
 ## Core product first (owner decision 2027-01-01)
 See [core scope and distribution decision](docs/CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.
+
+## Continuous protocol security (mandatory)
+For every Connect change, read docs/SECURITY-DEVELOPMENT.md and update the threat/evidence ledger. Keep the automatic security gate mandatory for technical acceptance and publication; preserve ordinary compilation in parallel. No network endpoint or WAN activation until direct-path lab and independent threat review; do not claim a test is an independent security audit. No silent dependency, permission or fallback changes.

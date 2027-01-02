@@ -1,0 +1,23 @@
+name: Zacte — protocol security gate
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protocol-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reject unauthorized protocol boundary changes
+        run: node tests/connect-security-boundary.cjs
+      - name: Verify cryptographic and state regressions
+        run: node --test tests/connect-checkpoint-register.test.cjs tests/connect-vault.test.cjs tests/connect-remote-policy.test.cjs
+      - name: Record exact revision and scope
+        run: |
+          echo "### Protocol security regression — $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Passing tests are not an independent audit or physical WAN acceptance. Native and Web runtime gates and distribution clearance remain required.' >> "$GITHUB_STEP_SUMMARY"

@@ -125,3 +125,6 @@ Preserve published 508caf6; prioritize observed graphical defects, not new brand
 
 ## Core product first (owner decision 2027-01-01)
 See [core scope and distribution decision](CORE-PRODUCT-FIRST.md). Local Connect and base applications take precedence; VPN and commercial hardware are deferred, with the laboratory branch preserved. No weakening of AGPL, corresponding-source, graphical or distribution gates.
+
+### SEC-CON-01..07 — continuous protocol security
+Baseline d43a2c1 passed Web 53308634050 and technical suite 53308634020; publication skipped for license review. Three dependency evidence jobs 53308535171 passed. Add mutually verified WAN admission and bounded checkpoint-only dispatcher with grant check inside CAS mutation, negative tests and mandatory reusable security workflow. No networking activated. CI pending. See SECURITY-DEVELOPMENT.md.

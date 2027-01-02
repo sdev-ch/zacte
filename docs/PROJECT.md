@@ -23,7 +23,7 @@ No optional filtering or sounds enabled by default for new installations. Offer 
 | Player | TV, radio, films, personal library, guide, multiview | Native Android/TV Media3, web/Windows compatible engines |
 | Browser | Navigate, observe media, correlate playback with source, offer explicit actions | GeckoView only as target; earlier WebView reference retained for regression evidence |
 | Remote | Select media, control playback and browse paired devices | Authenticated local transport; clear receiver state |
-| Connect | Device discovery, pairing, session lifecycle and receiver handoff | Shared protocol; standard Google Cast when supported, private LAN receiver |
+| Connect | Device discovery, pairing, session lifecycle and receiver handoff | Zacte Protocol; authenticated private LAN, optional WAN candidate (not enabled) receiver |
 | Signal | Quality diagnostics and optional audio/video improvements | Original content remains default, measurable optional processing |
 
 ## Media decision pipeline

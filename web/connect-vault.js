@@ -150,6 +150,24 @@
   if(x.sender!==s.identity.id||!s.bindings?.some(b=>b.peerId===x.receiver&&b.key===x.key))throw Error('remote recipient or media not authorized');
   return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),payload));
  }
+ async function signRemoteChallenge(state,x){
+  const payload=remoteTranscript(x),s=await validate(state);
+  if(x.receiver!==s.identity.id||currentRemote(s,x.sender,x.key).id!==x.grant)throw Error('remote permission changed');
+  return hex(await crypto().subtle.sign({name:'ECDSA',hash:'SHA-256'},await privKey(s.identity.privateKey),encoder().encode(JSON.stringify(['zacte-remote-receiver-v1',hex(payload)]))));
+ }
+ async function verifyRemoteChallenge(state,x,proof){
+  const payload=remoteTranscript(x),s=await validate(state);
+  if(x.sender!==s.identity.id||!s.bindings?.some(b=>b.peerId===x.receiver&&b.key===x.key))throw Error('remote recipient or media not authorized');
+  return crypto().subtle.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(peer(s,x.receiver).publicKey),bytes(proof,64),encoder().encode(JSON.stringify(['zacte-remote-receiver-v1',hex(payload)])));
+ }
+ async function receiveRemote(state,ctx,raw){
+  const s=await validate(state),r=R.validate(raw);
+  if(!exact(ctx,['sender','receiver','key','grant','deadline'])||ctx.receiver!==s.identity.id||ctx.sender!==r.writer||ctx.key!==r.key||!Number.isSafeInteger(ctx.deadline)||Date.now()>=ctx.deadline)throw Error('remote operation denied');
+  if(currentRemote(s,ctx.sender,ctx.key).id!==ctx.grant)throw Error('remote permission changed');
+  const next=await receive(s,ctx.sender,r);
+  if(Date.now()>=ctx.deadline||currentRemote(next,ctx.sender,ctx.key).id!==ctx.grant)throw Error('remote permission expired');
+  return next;
+ }
  async function verifyRemote(state,x,proof){
   const payload=remoteTranscript(x),s=await validate(state);
   if(x.receiver!==s.identity.id||currentRemote(s,x.sender,x.key).id!==x.grant)throw Error('remote permission changed');
@@ -221,5 +239,5 @@
   const data=await crypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},key,ciphertext);
   return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)));
  }
- return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
+ return Object.freeze({create,fingerprint,pinPeer,renamePeer,authorize,bindMedia,revoke,forgetMedia,grantRemote,revokeRemote,remoteGrant,signRemote,verifyRemote,signRemoteChallenge,verifyRemoteChallenge,receiveRemote,localWrite,stageMedia,acknowledge,receive,prove,verify,seal,open});
 });

@@ -10,6 +10,8 @@ concurrency:
   group: zacte-public-web-preview
   cancel-in-progress: true
 jobs:
+  security:
+    uses: ./.github/workflows/security-connect.yml
   validate:
     runs-on: ubuntu-24.04
     steps:

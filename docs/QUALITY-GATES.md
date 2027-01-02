@@ -44,3 +44,6 @@ In addition to functional checks, require actual candidate screenshots at five v
 
 ## Card layout contract (mandatory)
 Use explicit artwork/copy zones and a separate favorite control in normal flow for both list and grid. Every visible title, metadata, progress, thumbnail and favorite rectangle must be nonempty, contained by its own card, and pairwise nonintersecting (1 CSS px rounding tolerance); title separated from art by at least 5 CSS px, controls at least 44 CSS px, no text clipping or page overflow. Fail before lengthy integration tests. Matrix: 320/360/390/412/768/844 landscape/1280/1920 × three themes × list/grid × home/live/radio/movies/favorites/search. Review physical device screenshots; no self-certification from DOM tests alone.
+
+## Continuous protocol security (0.1.5)
+See [Security development](SECURITY-DEVELOPMENT.md). Mandatory reusable security workflow for release and Web validation; failed security tests prevent promotion, not parallel build artifacts. Physical and independent security acceptance remain separate.
