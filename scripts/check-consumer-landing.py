@@ -16,6 +16,7 @@ with sync_playwright() as pw:
  assert page.locator('.hero .choice-film:visible').count()==1
  assert page.locator('.hero .zact-definition').is_visible()
  assert page.locator('.hero a[href="status.html"]').is_visible()
+ assert page.locator('#suite .connect-continuity [data-copy=syncGuide]').count()==1
  assert page.locator('.hero-film,.control-section,main .runtime-evidence').count()==0
  for name in ('TV','Radio','Video'):
   page.locator('[data-choice='+name+']').click()
@@ -28,8 +29,8 @@ with sync_playwright() as pw:
  status=b.new_page(reduced_motion='reduce',viewport={'width':390,'height':844})
  status.on('pageerror',lambda e:page_errors.append(str(e)))
  status.goto(url+'status.html')
- assert status.locator('.status-grid article').count()==3 and status.locator('details.runtime-evidence').is_visible()
- assert status.locator('a[href*="164975080915"]').count()==1
+ assert status.locator('.status-grid article').count()==4 and status.locator('details.runtime-evidence').is_visible()
+ assert status.locator('a[href*="165047646447"]').count()==1
  status.locator('#language').click();status.locator('[data-language-choice=fr]').click()
  assert status.locator('h1').inner_text()=='État du projet'
  assert status.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')

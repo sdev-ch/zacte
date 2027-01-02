@@ -39,7 +39,7 @@ Zacte supplies tools, not a mandatory catalogue. No product-added advertising, i
 | **Zacte Player** | Your media library, playback, guide and MultiView | Web, Android, Android TV, Windows |
 | **Zacte Browser** | Browse, discover compatible media and hand it off to the Player | Android, Android TV; Windows in development |
 | **Zacte Remote** | Control a paired screen from your mobile device | Android |
-| **Zacte Connect** | Authorized local device pairing and media handoff | Supported paired devices |
+| **Zacte Connect** | Authorized local pairing, media handoff and private playback continuity between associated screens | Supported paired devices · Web sync preview |
 
 Optional signal enhancement and stream diagnostics are part of Player. Private cross-device playback continuity is under development. See the [platform acceptance record](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/DEVICE-VALIDATION.md) for verified capabilities and remaining device tests.
 
@@ -65,6 +65,8 @@ The active implementation is on [release/0.1.5](https://github.com/sdev-ch/zacte
 | [Research foundations](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/research/ATTENTION.md) | Attention and user autonomy · [Français](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/research/ATTENTION.fr.md) |
 
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Quality and release evidence](docs/DEVELOPMENT-STATUS.md) · [Core product scope](docs/CORE-PRODUCT-FIRST.md)
+
+[Playback synchronization guide](https://github.com/sdev-ch/zacte/blob/release/0.1.5/docs/CONNECT-PLAYBACK-GUIDE.md) · [Live project status](https://sdev-ch.github.io/zacte/status.html)
 
 ## License and authorship
 

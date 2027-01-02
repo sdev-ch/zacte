@@ -16,9 +16,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53272150611'
-  WEB_RUN: '53272150615'
-  SOURCE_SHA: 'c8cfbfc4a0ed6b0f99b229be59a30fd40226fea5'
+  SOURCE_RUN: '53294987454'
+  WEB_RUN: '53294987433'
+  SOURCE_SHA: 'f9f3c5a94b6a22f7170c968a73e4c596cf33e07d'
   INSTALLER_RUN: '53182615658'
   INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
@@ -327,7 +327,7 @@ jobs:
               assert page.locator('details.runtime-evidence').count()==0
               status=context.new_page()
               status.goto(os.environ['PAGE_URL'].rstrip('/')+'/status.html',wait_until='domcontentloaded')
-              assert status.locator('.status-grid article').count()==3
+              assert status.locator('.status-grid article').count()==4
               for im in status.locator('img.product-capture').all():
                   im.scroll_into_view_if_needed()
                   status.wait_for_function('(im)=>im.complete&&im.naturalWidth>0',arg=im.element_handle(),timeout=10000)
