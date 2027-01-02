@@ -143,7 +143,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - run: gradle -p android :remote:assembleDebug :remote:testDebugUnitTest :remote:lintDebug
+      - run: gradle -p android :remote:assembleDebug :remote:testDebugUnitTest :remote:lintDebug :browser:assembleDebug :browser:testDebugUnitTest :browser:lintDebug
+      - name: Verify resolved Remote and legacy Browser have no external Cast SDK
+        run: |
+          gradle -p android :remote:dependencies :browser:dependencies --configuration debugRuntimeClasspath > runtime-dependencies.txt
+          if grep -Ei 'com.google.android.gms:play-services-cast|com.google.android.gms:play-services-cast-framework' runtime-dependencies.txt; then exit 1; fi
       - run: |
           mkdir -p dist
           cp android/remote/build/outputs/apk/debug/*.apk dist/Zacte-0.1.5-Remote-Android.apk

@@ -28,7 +28,7 @@
 <string name="privacy">Clear browsing data</string>
 <string name="privacy_done">Browsing data cleared.</string>
 <string name="legal">Use media you are authorized to access. Protected streams, private sessions and embedded ads may not be compatible.</string>
-<string name="about_text">Browse. Watch. Cast.\n\nAn independent multimedia browser designed to simplify playback across your screens.\n\nHUMAN ENGINEERING · AI · OPEN SOURCE\nAIO combines human creativity, AI tools and open-source resources.\n\nTECHNOLOGIES\nAndroid WebView · AndroidX · Java · JavaScript · Google Cast · Zapnoria Connect</string>
+<string name="about_text">Browse. Watch. Cast.\n\nAn independent multimedia browser designed to simplify playback across your screens.\n\nHUMAN ENGINEERING · AI · OPEN SOURCE\nAIO combines human creativity, AI tools and open-source resources.\n\nTECHNOLOGIES\nAndroid WebView · AndroidX · Java · JavaScript · Zacte Connect</string>
 <string name="no_save">No durable media or page reference is available.</string>
 <string name="confirm">Send this media request?</string>
 <string name="clear_confirm">Clear cookies, cache and browsing history?</string>
@@ -127,7 +127,7 @@
 <string name="cast_failed">Receiver could not play this media</string>
 <string name="cast_cancelled">Playback request cancelled</string>
 <string name="cast_sent_unverified">Request sent; playback not confirmed</string>
-<string name="google_cast">Chromecast / Google Cast</string>
+
 <string name="frame_candidate">Playing frame source (unverified)</string>
 <string name="playback_redirect_blocked">Unwanted redirect blocked. Pause Shield for this site if needed.</string>
 <string name="audit_network">Requests: %1$d · media hints: %2$d · extensionless: %3$d · rejected candidates: %4$d</string>

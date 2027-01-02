@@ -77,3 +77,15 @@ console.log('PASS: isolated 17-item licensed demo catalog, M3U metadata, artwork
 
 assert.equal(new Set(demoRows.map(x=>x.logo)).size,17,'Each demo item needs distinct artwork');
 for(const row of demoRows){assert(row.artworkSource.startsWith('https://commons.wikimedia.org/wiki/File:'));assert(row.artworkLicense&&row.artworkAuthor);assert(fs.readFileSync('web/demo/credits.html','utf8').includes(row.artworkSource));}
+
+// Official Android distributions use the authenticated Zacte LAN protocol.
+for(const edition of ['remote','browser']){
+ for(const file of ['build.gradle','src/main/AndroidManifest.xml']){
+  const source=fs.readFileSync('android/'+edition+'/'+file,'utf8');
+  assert(!/play-services-cast|cast-sender-common|GoogleCast(?:Activity|Options)|com\\.google\\.android\\.gms\\.cast/.test(source),edition+' external SDK reintroduced');
+ }
+}
+for(const file of ['android/remote/src/main/java/org/zapnoria/remote/RemoteActivity.java','android/browser/src/main/java/org/zapnoria/browser/BrowserActivity.java']){
+ const source=fs.readFileSync(file,'utf8');assert(!source.includes('GoogleCastActivity'),file);assert(source.includes('discoverDevices()'),file);assert(source.includes('CAST_URL'),file);
+}
+console.log('PASS: Zacte local protocol preserved; external Cast SDK removed from app configuration');

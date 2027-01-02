@@ -17,6 +17,9 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const records=[];
 for(const [relative,entry] of Object.entries(lock.packages)){
  if(!relative||relative==='.'||relative==='./')continue;
+ // npm may include parent project metadata in a nested project's lock.
+ // Record it as unresolved, never read anything beyond the audit root.
+ if(relative==='..'||relative==='../'){records.push({relative,version:entry.version??null,externalProjectMetadata:true,unresolved:true});continue;}
  const dir=path.resolve(base,relative);
  if(!isInside(base,dir))throw Error('Invalid package path: '+JSON.stringify(relative));
  if(fs.existsSync(dir)&&!isInside(base,fs.realpathSync(dir)))throw Error('Package resolves outside project: '+relative);

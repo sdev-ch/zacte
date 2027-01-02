@@ -42,9 +42,40 @@ jobs:
     uses: ./.github/workflows/gecko-physical.yml
   receiver:
     uses: ./.github/workflows/browser-receiver-decode.yml
+  release-review:
+    runs-on: ubuntu-24.04
+    outputs:
+      eligible: ${{ steps.review.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Report distribution eligibility separately from build
+        id: review
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f quality/license-distribution-approval.json ]; then
+            echo 'eligible=false' >> "$GITHUB_OUTPUT"
+            echo '### Distribution pending — license review not approved' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Technical builds and tests remain independent. No new public installers will be published.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json,subprocess,pathlib
+          p='quality/license-distribution-approval.json'
+          a=json.loads(pathlib.Path(p).read_text())
+          assert a.get('approved') is True
+          sha=a['reviewed_commit']
+          assert len(sha)==40 and all(c in '0123456789abcdef' for c in sha)
+          subprocess.check_call(['git','merge-base','--is-ancestor',sha,'HEAD'])
+          assert subprocess.check_output(['git','diff','--name-only',sha,'HEAD']).decode().splitlines()==[p], 'New source changes require new review'
+          PY
+          echo 'eligible=true' >> "$GITHUB_OUTPUT"
+          echo '### Distribution review record accepted; publication still requires successful technical gates.' >> "$GITHUB_STEP_SUMMARY"
   publish:
-    needs: [suite, player, browser, receiver]
-    if: github.ref == 'refs/heads/release/0.1.5'
+    needs: [suite, player, browser, receiver, release-review]
+    if: github.ref == 'refs/heads/release/0.1.5' && needs.release-review.outputs.eligible == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
