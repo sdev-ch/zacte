@@ -36,3 +36,6 @@ Stable personal HTTPS podcast episodes can be selected in the same sync dialog o
 
 ### Screen names and offline resume
 Give a trusted screen a recognizable local name. Names are stored in the encrypted vault, never transmitted, and removed when that peer is revoked. A previously committed position can be explicitly imported while the other device is offline: unlock, select the associated screen and media, then use the saved position. The association and exact record are re-read from the current vault before import; stale or revoked handles fail closed. No implicit playback or remote delivery claim. Tests verify name persistence and offline import on Chromium and Firefox. CI pending.
+
+### Native Remote address recovery candidate
+When a saved receiver cannot be reached, foreground Remote can perform one bounded DNS-SD discovery and authenticate at up to eight distinct private IPv4 hints. Only a successful PING under the already saved pairing secret updates the address; no untrusted auto-pairing and no replay of the failed control command. A cancelled/paused operation cannot install a new address. This is native receiver recovery, not automatic WebRTC signaling. Unit and integration CI pending.

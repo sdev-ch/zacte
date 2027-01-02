@@ -114,7 +114,7 @@ test('local screen names survive sealing and are removed on revoke',async()=>{
  a=await V.renamePeer(a,id,'Salon');a=await V.open(await V.seal(a,P),P);
  assert.deepEqual(a.screenNames,[{peerId:id,name:'Salon'}]);
  await assert.rejects(V.renamePeer(a,id,'x'.repeat(49)),/invalid/);
- await assert.rejects(V.renamePeer(a,id,'bad\\nname'),/invalid/);
+ await assert.rejects(V.renamePeer(a,id,'bad\nname'),/invalid/);
  a=await V.renamePeer(a,id,'TV');assert.deepEqual(a.screenNames,[{peerId:id,name:'TV'}]);
  a=await V.revoke(a,id);assert.equal(a.screenNames,undefined);
 });
