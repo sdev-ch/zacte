@@ -16,9 +16,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53308634020'
-  WEB_RUN: '53308634050'
-  SOURCE_SHA: 'd43a2c175cdb893a72338c3bae84ffc4ebc102d4'
+  SOURCE_RUN: '53323047246'
+  WEB_RUN: '53323047575'
+  SOURCE_SHA: '5bb06ffcbf9db2dd57df88209110f89ce198e79c'
   INSTALLER_RUN: '53182615658'
   INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
@@ -45,14 +45,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN/jobs?per_page=100" > web-jobs.json
             suite=$(jq -r '.jobs[]|select(.name=="suite / suite")|.conclusion // "pending"' suite-jobs.json)
             web=$(jq -r '.jobs[]|select(.name=="validate")|.conclusion // "pending"' web-jobs.json)
-            if [[ "$SOURCE_SHA" == 'd43a2c175cdb893a72338c3bae84ffc4ebc102d4' ]]; then
-              # Exact historical baseline, validated before reusable security job existed.
-              sec_suite=success
-              sec_web=success
-            else
-              sec_suite=$(jq -r '[.jobs[]|select(.name=="security / protocol-security")|.conclusion // "pending"]|if length==1 then .[0] else "pending" end' suite-jobs.json)
-              sec_web=$(jq -r '[.jobs[]|select(.name=="security / protocol-security")|.conclusion // "pending"]|if length==1 then .[0] else "pending" end' web-jobs.json)
-            fi
+            sec_suite=$(jq -r '[.jobs[]|select(.name=="security / protocol-security")|.conclusion // "pending"]|if length==1 then .[0] else "pending" end' suite-jobs.json)
+            sec_web=$(jq -r '[.jobs[]|select(.name=="security / protocol-security")|.conclusion // "pending"]|if length==1 then .[0] else "pending" end' web-jobs.json)
             printf 'Pinned gates: suite=%s web=%s security-suite=%s security-web=%s\n' "$suite" "$web" "$sec_suite" "$sec_web"
             case "$suite:$web:$sec_suite:$sec_web" in *failure*|*cancelled*|*timed_out*|*skipped*) echo "::error::Pinned Web gate unsuccessful (suite=$suite, web=$web)"; exit 1;; esac
             if [[ "$suite" == success && "$web" == success && "$sec_suite" == success && "$sec_web" == success ]]; then break; fi
@@ -64,11 +58,9 @@ jobs:
           done
           jq -e '.jobs | any(.name=="suite / suite" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))' suite-jobs.json
           jq -e '.jobs | any(.name=="validate" and .conclusion=="success" and (.steps | any(.name=="Run python tests/front_browser.py" and .conclusion=="success")))' web-jobs.json
-          if [[ "$SOURCE_SHA" != 'd43a2c175cdb893a72338c3bae84ffc4ebc102d4' ]]; then
-            for jobs in suite-jobs.json web-jobs.json; do
-              jq -e '[.jobs[]|select(.name=="security / protocol-security" and .conclusion=="success")]|length==1' "$jobs"
-            done
-          fi
+          for jobs in suite-jobs.json web-jobs.json; do
+            jq -e '[.jobs[]|select(.name=="security / protocol-security" and .conclusion=="success")]|length==1' "$jobs"
+          done
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > artifacts.json
           SITE_ARTIFACT_ID=$(jq -er '.artifacts|map(select(.name=="zacte-015-site-development" and .expired==false))|if length==1 then .[0].id else error("missing unique Web artifact") end' artifacts.json)
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SITE_ARTIFACT_ID" > artifact.json
