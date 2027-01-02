@@ -14,6 +14,15 @@ try{
  const good=run();assert.equal(good.status,0,good.stderr);
  const report=JSON.parse(fs.readFileSync(path.join(out,'npm-runtime-review.json')));
  assert.equal(report.clearance,false);assert.equal(report.records.length,2);assert.equal(report.records.find(x=>x.relative==='..').unresolved,true);assert.equal(report.records.find(x=>x.name==='example').notices.length,1);
+ const external=path.join(tmp,'outside');fs.mkdirSync(external);
+ fs.writeFileSync(path.join(external,'package.json'),JSON.stringify({name:'outside',version:'1.0.0',license:'MIT'}));
+ fs.symlinkSync(external,path.join(root,'node_modules','outside'),process.platform==='win32'?'junction':'dir');
+ lock.packages['node_modules/outside']={link:true,resolved:'../outside'};
+ fs.writeFileSync(file,JSON.stringify(lock));
+ const linked=run();assert.equal(linked.status,0,linked.stderr);
+ const evidence=JSON.parse(fs.readFileSync(path.join(out,'npm-runtime-review.json')));
+ assert.equal(evidence.records.find(x=>x.relative==='node_modules/outside').externalProjectLink,true);
+ assert.equal(evidence.records.find(x=>x.relative==='node_modules/outside').declaredLicense,undefined);
  lock.packages['../outside']={version:'1.0.0'};fs.writeFileSync(file,JSON.stringify(lock));
  const bad=run();assert.notEqual(bad.status,0);assert.match(bad.stderr,/Invalid package path/);
  console.log('PASS: evidence collection, root alias, traversal rejection, no clearance');

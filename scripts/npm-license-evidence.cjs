@@ -22,7 +22,12 @@ for(const [relative,entry] of Object.entries(lock.packages)){
  if(relative==='..'||relative==='../'){records.push({relative,version:entry.version??null,externalProjectMetadata:true,unresolved:true});continue;}
  const dir=path.resolve(base,relative);
  if(!isInside(base,dir))throw Error('Invalid package path: '+JSON.stringify(relative));
- if(fs.existsSync(dir)&&!isInside(base,fs.realpathSync(dir)))throw Error('Package resolves outside project: '+relative);
+ if(fs.existsSync(dir)&&!isInside(base,fs.realpathSync(dir))){
+  // Nested npm installs may link the parent project into node_modules.
+  // Never follow this link; retain explicit unresolved evidence for review.
+  records.push({relative,version:entry.version??null,externalProjectLink:true,unresolved:true});
+  continue;
+ }
  const pkgfile=path.join(dir,'package.json');
  if(!fs.existsSync(pkgfile)){records.push({relative,version:entry.version,dev:!!entry.dev,optional:!!entry.optional,missing:true});continue;}
  const pkg=JSON.parse(fs.readFileSync(pkgfile,'utf8')),notices=[];
