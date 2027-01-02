@@ -8,7 +8,7 @@
  const api=factory(typeof module==='object'&&module.exports?require('./connect-checkpoint-register.js'):root.ZacteCheckpointRegister);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ZacteConnectVault=api;
 })(globalThis,function(R){
- const ID=/^[a-f0-9]{32}$/,HASH=/^[a-f0-9]{64}$/,MAX_PEERS=16,MAX_KEYS=32,MAX_BYTES=262144,ITER=310000;
+ const ID=/^[a-f0-9]{32}$/,HASH=/^[a-f0-9]{64}$/,MAX_PEERS=16,MAX_KEYS=32,MAX_LIFETIME_KEYS=1024,MAX_BYTES=262144,ITER=310000;
  const encoder=()=>new TextEncoder();
  const crypto=()=>{if(!globalThis.crypto?.subtle)throw Error('WebCrypto required');return globalThis.crypto;};
  const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -25,7 +25,7 @@
   return {v:1,identity:{id:(await fingerprint(publicKey)).slice(0,32),publicKey,privateKey},peers:[]};
  }
  async function validate(raw){
-  if(!(exact(raw,['v','identity','peers'])||exact(raw,['v','identity','peers','bindings']))||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
+  if(!raw||!exact(raw,['v','identity','peers',...['bindings','retiredKeys'].filter(k=>Object.hasOwn(raw,k))])||raw.v!==1||!exact(raw.identity,['id','publicKey','privateKey'])||!ID.test(raw.identity.id)||!Array.isArray(raw.peers)||raw.peers.length>MAX_PEERS)fail();
   const identity={...raw.identity};
   if((await fingerprint(identity.publicKey)).slice(0,32)!==identity.id)fail();
   const challenge=crypto().getRandomValues(new Uint8Array(32));
@@ -53,7 +53,13 @@
     localPairs.add(pair);boundKeys.add(b.key);bindings.push({...b});
    }
   }
-  return {v:1,identity,peers,...(bindings.length?{bindings}:{})};
+  const retiredKeys=[];
+  if(Object.hasOwn(raw,'retiredKeys')){
+   if(!Array.isArray(raw.retiredKeys)||raw.retiredKeys.length>MAX_LIFETIME_KEYS)fail();
+   for(const k of raw.retiredKeys){if(typeof k!=='string'||!ID.test(k)||allKeys.has(k))fail();allKeys.add(k);retiredKeys.push(k);}
+  }
+  if(allKeys.size>MAX_LIFETIME_KEYS)fail();
+  return {v:1,identity,peers,...(bindings.length?{bindings}:{}),...(retiredKeys.length?{retiredKeys}:{})};
  }
  // A public key alone proves no association. The UI must compare the complete
  // fingerprint through a previously verified channel, with explicit consent.
@@ -70,7 +76,8 @@
   const s=await validate(state),p=peer(s,id);
   if(typeof key!=='string'||!ID.test(key))throw Error('invalid shared key');
   if(p.keys.includes(key))return s;
-  if(p.keys.length>=MAX_KEYS||s.peers.some(x=>x.keys.includes(key)))throw Error('key limit or reuse');
+  if(s.retiredKeys?.includes(key))throw Error('retired media key; generate a new one');
+  if(p.keys.length>=MAX_KEYS||s.peers.some(x=>x.keys.includes(key))||(s.retiredKeys?.length||0)+s.peers.reduce((n,x)=>n+x.keys.length,0)>=MAX_LIFETIME_KEYS)throw Error('key limit or reuse');
   p.keys.push(key);return s;
  }
  async function bindMedia(state,id,key,localRef){
@@ -81,8 +88,9 @@
   if(!existing)s.bindings=[...list,{peerId:id,key,localRef}];
   return s;
  }
- async function revoke(state,id){const s=await validate(state);peer(s,id);s.peers=s.peers.filter(p=>p.id!==id);if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
- async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);if(s.bindings){s.bindings=s.bindings.filter(b=>b.key!==key);if(!s.bindings.length)delete s.bindings;}return s;}
+ function retire(s,keys){if(keys.length)s.retiredKeys=[...(s.retiredKeys||[]),...keys];}
+ async function revoke(state,id){const s=await validate(state);retire(s,peer(s,id).keys);s.peers=s.peers.filter(p=>p.id!==id);if(s.bindings){s.bindings=s.bindings.filter(b=>b.peerId!==id);if(!s.bindings.length)delete s.bindings;}return s;}
+ async function forgetMedia(state,id,key){const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');retire(s,[key]);p.keys=p.keys.filter(k=>k!==key);p.records=p.records.filter(r=>r.key!==key);if(s.bindings){s.bindings=s.bindings.filter(b=>b.key!==key);if(!s.bindings.length)delete s.bindings;}return s;}
  function setRecord(p,r){p.records=p.records.filter(x=>x.key!==r.key);p.records.push(r);}
  async function localWrite(state,id,key,value){
   const s=await validate(state),p=peer(s,id);if(!p.keys.includes(key))throw Error('media not authorized');

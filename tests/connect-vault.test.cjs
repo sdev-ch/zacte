@@ -77,3 +77,18 @@ test('sealed local bindings survive reopen, reject ambiguous reassignment and fo
  a=await V.forgetMedia(a,id,K);assert.equal(a.bindings,undefined);
  a=await V.bindMedia(a,id,key2,other);a=await V.revoke(a,id);assert.equal(a.bindings,undefined);
 });
+
+test('retired keys cannot resurrect old records after forget, revoke, repin or reopen',async()=>{
+ let [a,b]=await pair();const id=b.identity.id,newKey='c'.repeat(32);
+ a=await V.forgetMedia(a,id,K);a=await V.open(await V.seal(a,P),P);
+ await assert.rejects(V.authorize(a,id,K),/retired/);
+ a=await V.authorize(a,id,newKey);a=await V.revoke(a,id);
+ a=await V.open(await V.seal(a,P),P);
+ a=await V.pinPeer(a,b.identity.publicKey,await V.fingerprint(b.identity.publicKey));
+ for(const k of [K,newKey])await assert.rejects(V.authorize(a,id,k),/retired/);
+ assert.deepEqual(a.retiredKeys,[K,newKey]);
+ await assert.rejects(V.seal({...a,retiredKeys:[K,K]},P));
+ const full=Array.from({length:1024},(_,i)=>i.toString(16).padStart(32,'0'));
+ const bounded=await V.open(await V.seal({...a,retiredKeys:full},P),P);
+ await assert.rejects(V.authorize(bounded,id,'f'.repeat(32)),/limit/);
+});

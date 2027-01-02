@@ -75,6 +75,14 @@ try:
    a.wait_for_function("document.querySelector('#syncPosition').textContent.includes('cleared')")
    a.locator('#syncApply').click()
    assert a.evaluate('applied[0].record.state')=='cleared'
+   # Another unlocked handle revokes the peer. The UI must not import a cached record.
+   a.locator('#syncSave').click()
+   b.wait_for_function("document.querySelector('#syncPosition').textContent.includes('0:07')")
+   before=b.evaluate('applied.length')
+   b.evaluate("async ([pass,id])=>{const other=await ZacteConnectStore.unlock(pass);await other.revoke(id);await other.lock()}",[password,ai['id']])
+   b.locator('#syncApply').click()
+   b.wait_for_function("document.querySelector('#syncStatus').textContent.includes('unavailable')")
+   assert b.evaluate('applied.length')==before
    for p in (a,b):p.locator('#syncClose').click()
    ca.close();cb.close();browser.close()
    print('PASS '+engine.name+': explicit pairing, stored receipt, separate local media IDs, reopening, clear')
