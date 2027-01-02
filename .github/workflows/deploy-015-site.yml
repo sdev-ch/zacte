@@ -16,9 +16,9 @@ concurrency:
   group: zapnoria-pages
   cancel-in-progress: false
 env:
-  SOURCE_RUN: '53212502490'
-  WEB_RUN: '53212502430'
-  SOURCE_SHA: '061b240cb1bb4949a34f1523731aeaedfaa94d81'
+  SOURCE_RUN: '53272150611'
+  WEB_RUN: '53272150615'
+  SOURCE_SHA: 'c8cfbfc4a0ed6b0f99b229be59a30fd40226fea5'
   INSTALLER_RUN: '53182615658'
   INSTALLER_SHA: '31a1960a0c3c65a7589d1e09d1977fd2ded7f2b5'
 jobs:
