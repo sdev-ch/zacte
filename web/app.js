@@ -1157,3 +1157,18 @@ function updateRadioStage(c){
  if(c.logo&&/^https:\/\//i.test(c.logo)){const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onload=()=>{if(img.parentNode===art)initials.hidden=true;};img.onerror=()=>img.remove();art.append(img);img.src=c.logo;}
 }
 function updatePlayerArt(c){const art=$('#playerArt');if(!art)return;art.replaceChildren();const label=document.createElement('span');label.textContent=c.name.trim().slice(0,3).toUpperCase();art.append(label);if(c.logo&&/^https:\/\//i.test(c.logo)){const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onload=()=>{if(img.parentNode===art)label.hidden=true;};img.onerror=()=>img.remove();art.append(img);img.src=c.logo;}}
+
+/* Explicit private playback synchronization — original AIO additions AGPL-3.0-only. */
+function openPlaybackSync(){
+ if(demoMode||prefs.resumeMovies===false){toast(formCopy('Enable film positions first.','Activez d’abord la mémorisation des films.'));return;}
+ try{ZactePlaybackSync.open({
+  fr:ZI18n.language()==='fr',
+  media:()=>cfg.channels.filter(movieEligible).map(c=>({id:c.id,name:c.name})),
+  snapshot:id=>{const m=moviePosition(channel(id));return m?{state:'position',atMs:Math.round(m.at*1000),durationMs:Math.round(m.duration*1000)}:null;},
+  apply:(id,raw)=>{const record=ZacteCheckpointRegister.validate(raw);if(!movieEligible(channel(id))||dialog.open)throw Error('media unavailable');
+   if(record.state==='cleared'){forgetMovie(id);render();return;}
+   if(movieMarks.size>=500&&!movieMarks.has(id)){const old=[...movieMarks].sort((a,b)=>a[1].updated-b[1].updated)[0];if(old)movieMarks.delete(old[0]);}
+   movieMarks.set(id,{at:record.atMs/1000,duration:record.durationMs/1000,updated:Date.now()});movieMarksDirty=true;flushMovieMarks();render();
+  }
+ });}catch{toast(formCopy('Secure synchronization unavailable.','Synchronisation sécurisée indisponible.'));}
+}

@@ -56,8 +56,8 @@ function main(){
  const work=createWorkspace(source,os.tmpdir(),output);
  try{
   const env={...process.env};
-  for(const key of Object.keys(env))if(/^npm_config_(prefix|local_prefix|workspace|workspaces|global|ignore_scripts|package_lock)$/i.test(key)||/^npm_package_/i.test(key)||key==='INIT_CWD')delete env[key];
-  run(process.execPath,[npm,'install','--prefix',work,'--no-audit','--no-fund'],work,env);
+  for(const key of Object.keys(env))if(/^npm_config_(prefix|local_prefix|workspace|workspaces|global|ignore_scripts|package_lock)$/i.test(key)||/^npm_package_/i.test(key)||/^npm_lifecycle_/i.test(key)||['INIT_CWD','NODE_PATH'].includes(key))delete env[key];
+  run(process.execPath,[npm,'install','--workspaces=false','--no-audit','--no-fund'],work,env);
   verifyLock(work);
   // Remove stale generated runtime and executables; leave unrelated files alone.
   fs.rmSync(path.join(output,'win-unpacked'),{recursive:true,force:true});
